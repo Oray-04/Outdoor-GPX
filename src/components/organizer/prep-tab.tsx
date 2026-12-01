@@ -1,4 +1,6 @@
 "use client";
+import { budgetHref } from "@/lib/url";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { TriangleAlert, CircleCheck, Info, FileDown, Copy, FilePlus2, Loader2, Ruler, Siren } from "lucide-react";
 import clsx from "clsx";
@@ -9,7 +11,7 @@ import { download, safeName } from "@/lib/formats";
 import { prepPdf } from "@/lib/pdf";
 import { totalParticipants, type EventModel } from "@/lib/events";
 import type { LL } from "@/lib/types";
-import { BUDGET_LINES, EMERGENCY_NUMBERS, EMERGENCY_PROCEDURE, PREP_NOTICE, SITE_SIGNS, adminFile, ageCategories, budgetTotal, classify, departmentsAlong, logisticsChecks, mandatoryGear, medicalPlan, prepReport, raceDay, rulesDraft, timeline, type Prep } from "@/lib/race-prep";
+import { EMERGENCY_NUMBERS, EMERGENCY_PROCEDURE, PREP_NOTICE, SITE_SIGNS, adminFile, ageCategories, classify, departmentsAlong, logisticsChecks, mandatoryGear, medicalPlan, prepReport, raceDay, rulesDraft, timeline, type Prep } from "@/lib/race-prep";
 
 const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
 const card = "rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5";
@@ -126,10 +128,9 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
 
       {part === "documents" && (<>
       <section className={card} aria-labelledby="prep-budget">
-        <h2 id="prep-budget" className="text-lg font-bold">Budget prévisionnel</h2>
-        <p className="text-sm text-ink-500">Postes à la charge de l&apos;organisateur. Montants en euros, enregistrés sur cet appareil.</p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{BUDGET_LINES.map((l) => <label key={l.id} className="grid gap-1 text-sm">{l.label}<input type="number" min={0} step="10" className={inp} value={prep.budget?.[l.id] || ""} onChange={(e) => set({ budget: { ...(prep.budget ?? {}), [l.id]: Math.max(0, +e.target.value || 0) } })} placeholder="0" /></label>)}</div>
-        <p className="mt-3 text-sm font-semibold">Total des dépenses : <span className="font-display text-lg">{budgetTotal(prep.budget).toLocaleString("fr-FR")} €</span>{prep.participants ? <span className="font-normal text-ink-500"> · soit {(budgetTotal(prep.budget) / prep.participants).toFixed(2).replace(".", ",")} € par participant attendu</span> : null}</p>
+        <h2 id="prep-budget" className="text-lg font-bold">Budget</h2>
+        <p className="text-sm text-ink-600">Le budget a désormais sa propre page : tableau des dépenses et recettes, prévisionnel et réel, alertes et graphiques. Vos montants déjà saisis y sont repris.</p>
+        <Link href={budgetHref(ev.id)} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800">Ouvrir le budget</Link>
       </section>
       </>)}
 

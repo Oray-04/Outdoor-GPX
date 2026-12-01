@@ -381,3 +381,12 @@ Dans « Page de l'événement » : enregistrer la page comme réglages par défa
 - Barre d'outils en bulles avec libellés au survol (`ToolBubble`, `SearchBubble` dans `components/map/tool-bubble.tsx`, partagés avec l'éditeur).
 - Explorer : recherche, géolocalisation, itinéraires (GR…) et « zone visible » en bulles ; onglets Parcours / Itinéraires / Calques / POI en pilule.
 - Générer : recherche du départ et « ma position » en bulles ; panneau avec le bouton « Générer 4 propositions » toujours visible, pratiques en bulles d'icônes, distance, dénivelé maximisé, propositions et profil.
+
+### Budget de l'événement (Organisation Trail › Budget)
+
+- **Page dédiée** `/organisateurs/budget/?id=` et tuile de synthèse dans Organisation Trail ; l'ancien bloc « Budget prévisionnel » de Documents renvoie vers elle.
+- **Tableau type tableur** (`src/components/organizer/budget/budget-page.tsx`) : dépenses et recettes regroupées par catégories ; colonnes Poste, Prévisionnel, Réel, Écart, Date, Statut (prévu / engagé / payé ou encaissé), Fournisseur / financeur, Note ; colonnes personnalisées (texte ou nombre, totalisées) ; colonnes masquables ; ajout, duplication, suppression, réordonnancement (flèches ou glisser-déposer souris / doigt, y compris vers une autre catégorie) ; catégories renommables, déplaçables, supprimables ; Entrée = cellule suivante ; annuler / rétablir (Ctrl+Z / Ctrl+Y) ; filtres (dépenses, recettes, alertes) et recherche ; export Excel (CSV français).
+- **Calculs** (`src/lib/budget.ts`) : sous-totaux par catégorie, totaux, solde prévisionnel et réel, écarts, taux de réalisation, coût par participant ; **alertes** : dépense réelle au-dessus du prévu, recette encaissée en dessous du prévu.
+- **Budget de départ** : catégories types, montants de l'ancien budget repris, une ligne d'inscriptions par course = participants × tarif (quand les deux sont renseignés).
+- **Graphiques** liés au tableau (`budget-charts.tsx`) : répartition (anneau, dépenses ou recettes, prévu ou réel), prévu et réel par catégorie avec écarts, évolution cumulée des montants réels datés face aux totaux prévisionnels ; infobulles au survol.
+- **Sauvegarde automatique** avec l'événement (`EventModel.budget`), donc synchronisée avec le compte s'il y en a un ; repris dans le dossier de préparation PDF.

@@ -1,4 +1,5 @@
 import type { EventModel, Post, Race } from "./events";
+import { budgetTotals, normalizeBudget } from "./budget";
 import { clockAt, postsOfRace, totalParticipants } from "./events";
 import { estimateMinutes } from "./sports";
 import type { LL } from "./types";
@@ -268,7 +269,10 @@ export function prepReport(ev: EventModel, prep: Prep): ReportSection[] {
   const tot = totalParticipants(ev, prep); if (tot) { const m = medicalPlan(tot, maxKm); out.push({ title: `Dispositif médical — ${m.level}`, lines: [...m.items, "Composition conseillée de l'équipe : " + m.team.join(" ; ") + "."] }); }
   out.push({ title: "Échéancier", lines: timeline(ev.date, !!prep.multiDept).map((t) => `${t.due ? frDate(t.due) : t.when}${t.indicative ? " (indicatif)" : ""} — ${t.label}${(prep.done ?? []).includes(`t:${t.id}`) ? " [fait]" : ""}`) });
   out.push({ title: "Dossier administratif", lines: adminFile(ev, prep).map((f) => `[${f.ok ? "x" : " "}] ${f.label}${f.detail ? ` — ${f.detail}` : ""}`) });
-  if (budgetTotal(prep.budget) > 0) out.push({ title: "Budget prévisionnel", lines: [...BUDGET_LINES.filter((l) => prep.budget?.[l.id]).map((l) => `${l.label} : ${prep.budget![l.id]} €`), `Total : ${budgetTotal(prep.budget)} €`] });
+  // budget : tableau dédié s'il existe, sinon l'ancien budget par postes
+  const bud = normalizeBudget(ev.budget);
+  if (bud) { const t = budgetTotals(bud), e = (n: number) => `${n.toLocaleString("fr-FR")} €`; if (t.depenses.forecast || t.recettes.forecast || t.depenses.actual || t.recettes.actual) out.push({ title: "Budget", lines: [...t.categories.filter((c) => c.forecast || c.actual).map((c) => `${c.category.flow === "recette" ? "Recette" : "Dépense"} — ${c.category.name} : prévu ${e(c.forecast)}, réel ${e(c.actual)}`), `Dépenses : prévu ${e(t.depenses.forecast)}, réel ${e(t.depenses.actual)}`, `Recettes : prévu ${e(t.recettes.forecast)}, réel ${e(t.recettes.actual)}`, `Solde : prévu ${e(t.solde.forecast)}, réel ${e(t.solde.actual)}`] }); }
+  else if (budgetTotal(prep.budget) > 0) out.push({ title: "Budget prévisionnel", lines: [...BUDGET_LINES.filter((l) => prep.budget?.[l.id]).map((l) => `${l.label} : ${prep.budget![l.id]} €`), `Total : ${budgetTotal(prep.budget)} €`] });
   out.push({ title: "Affichage d'urgence (départ, arrivée, accueil)", lines: [EMERGENCY_NUMBERS.map(([n, l]) => `${n} ${l}`).join(" · ") + " · médecin de garde : [numéro]", ...EMERGENCY_PROCEDURE] });
   out.push({ title: "Signalétique du site", lines: [SITE_SIGNS.join(" · ")] });
   return out;

@@ -8,6 +8,7 @@ export const routeHref = (id: string) => `/parcours/voir/?id=${encodeURIComponen
 export const eventHref = (id: string) => `/evenements/voir/?id=${encodeURIComponent(id)}`;
 export const manageHref = (id: string) => `/organisateurs/gerer/?id=${encodeURIComponent(id)}`;
 export const logisticsHref = (id: string) => `/organisateurs/logistique/?id=${encodeURIComponent(id)}`;
+export const budgetHref = (id: string) => `/organisateurs/budget/?id=${encodeURIComponent(id)}`;
 export const editorHref = (id: string) => `/creer/?id=${encodeURIComponent(id)}`;
 
 export const validId = (s: string | null | undefined) => (s && /^[\w-]{3,64}$/.test(s) ? s : undefined);

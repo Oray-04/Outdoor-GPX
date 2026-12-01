@@ -77,6 +77,8 @@ export interface EventModel {
   publicMap?: import("./public-map").PublicMapSettings;
   /** Carte des coureurs reçue, déjà filtrée (événements publiés par d'autres) */
   runnerMap?: import("./public-map").RunnerMap;
+  /** Budget de l'événement : dépenses et recettes, prévisionnel et réel */
+  budget?: import("./budget").BudgetModel;
 }
 
 // ── Postes et bénévoles : une seule source (le poste noté sur la fiche du bénévole), lue par la carte comme par les fiches ──

@@ -9,6 +9,7 @@ import { RoutePage } from "./route/route-page";
 import { EventPage } from "./events/event-page";
 import { OrganizerEvent } from "./organizer/organizer-event";
 import { LogisticsPage } from "./organizer/logistics";
+import { BudgetPage } from "./organizer/budget/budget-page";
 import { CollectionPage } from "./collections/collection-page";
 import { OwnerPageView } from "./collections/owner-page";
 import { validId } from "@/lib/url";
@@ -52,3 +53,5 @@ export const ManageEventRoute = () => <Wrap><ManageInner /></Wrap>;
 
 function LogisticsInner() { return <LogisticsPage id={validId(useSearchParams().get("id")) ?? ""} />; }
 export const LogisticsRoute = () => <Wrap><LogisticsInner /></Wrap>;
+function BudgetInner() { return <BudgetPage id={validId(useSearchParams().get("id")) ?? ""} />; }
+export const BudgetRoute = () => <Wrap><BudgetInner /></Wrap>;

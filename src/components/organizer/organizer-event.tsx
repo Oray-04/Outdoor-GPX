@@ -3,11 +3,14 @@ import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { LocationFields } from "@/components/ui/location-fields";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus, Trash2, Eye, ChevronDown, Flag, Settings2, Route as RouteIcon, Users, MapPinned, ScanSearch, FileText, ClipboardCheck, Lock, Palette } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Eye, ChevronDown, Flag, Settings2, Route as RouteIcon, Users, MapPinned, ScanSearch, FileText, ClipboardCheck, Lock, Palette, Wallet } from "lucide-react";
 import clsx from "clsx";
 import { AnalysisTab } from "./analysis-tab";
 import { PrepTab } from "./prep-tab";
 import { PageDesigner } from "./page-designer";
+import { BudgetSummary } from "./budget/budget-page";
+import { budgetOf, budgetTotals, normalizeBudget } from "@/lib/budget";
+import { budgetHref } from "@/lib/url";
 import { publicPoints } from "@/lib/public-map";
 import { Consistency, LogisticsSummary } from "./logistics";
 import { StepParcours, FinalCheck, useFlow } from "./flow";
@@ -74,7 +77,7 @@ function Workspace({ ev }: { ev: EventModel }) {
         <div className="grid gap-3">
           <div role="img" aria-label={`Préparation : ${flow.percent} %`}><p className="flex items-baseline justify-between text-sm font-semibold text-white/80"><span>Préparation</span><span className="font-display text-3xl text-white">{flow.percent} %</span></p><div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gradient-to-r from-pine-500 to-brass-400 transition-all" style={{ width: `${flow.percent}%` }} /></div></div>
           <div className="flex flex-wrap gap-2"><Link href={eventHref(ev.id)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20"><Eye className="size-4" />Page publique</Link>
-            <button type="button" className="inline-flex h-9 items-center rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20" onClick={() => setOpen((s) => (s.size > 2 ? new Set() : new Set([...flow.steps.map((x) => x.id), "gerer", "page"])))}>{open.size > 2 ? "Tout réduire" : "Tout développer"}</button></div>
+            <button type="button" className="inline-flex h-9 items-center rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20" onClick={() => setOpen((s) => (s.size > 2 ? new Set() : new Set([...flow.steps.map((x) => x.id), "gerer", "page", "budget"])))}>{open.size > 2 ? "Tout réduire" : "Tout développer"}</button></div>
         </div>
       </header>
       <Consistency ev={ev} save={save} />
@@ -83,6 +86,9 @@ function Workspace({ ev }: { ev: EventModel }) {
         <SectionCard id="gerer" title="Gérer mon trail" icon={Settings2} status="optional" summary="Publication de l'événement, collection de parcours et équipe d'organisation." facts={[ev.visibility === "public" ? "Événement public" : "Événement privé", ev.collectionId ? "Collection créée" : "Pas de collection", `${ev.team.length} membre(s) d'équipe`]} open={open.has("gerer")} onToggle={() => toggle("gerer")}>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5"><Publication ev={ev} save={save} /></div>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5"><h3 className="mb-3 text-base font-bold">Équipe et rôles</h3><Team ev={ev} save={save} /></div>
+        </SectionCard>
+        <SectionCard id="budget" title="Budget" icon={Wallet} status="optional" wide summary="Dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques." facts={budgetFacts(ev)} open={open.has("budget")} onToggle={() => toggle("budget")}>
+          <BudgetSummary ev={ev} href={budgetHref(ev.id)} />
         </SectionCard>
         <SectionCard id="page" title="Page de l'événement" icon={Palette} status="optional" summary="Bandeau, couleurs et blocs de votre page publique : une page à l'image de votre trail." facts={ev.page ? ["Page personnalisée", `${ev.page.blocks.filter((b) => !b.hidden).length} bloc(s) affiché(s)`] : ["Page standard"]} open={open.has("page")} onToggle={() => toggle("page")}>
           <PageDesigner ev={ev} save={save} />
@@ -98,6 +104,13 @@ function Workspace({ ev }: { ev: EventModel }) {
   );
 }
 type P = { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => void };
+
+/** Résumé chiffré de la tuile Budget. */
+function budgetFacts(ev: EventModel): string[] {
+  const t = budgetTotals(budgetOf(ev)), e = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €`;
+  if (!normalizeBudget(ev.budget) && !t.depenses.forecast && !t.recettes.forecast) return ["Budget à établir"];
+  return [`Dépenses ${e(t.depenses.forecast)}`, `Recettes ${e(t.recettes.forecast)}`, `Solde ${e(t.solde.forecast)}`, ...(t.alerts.length ? [`${t.alerts.length} alerte(s)`] : [])];
+}
 
 function Infos({ ev, save }: P) {
   const set = (k: keyof EventModel, v: string) => save((e) => ({ ...e, [k]: v }));
