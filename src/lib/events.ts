@@ -79,6 +79,8 @@ export interface EventModel {
   runnerMap?: import("./public-map").RunnerMap;
   /** Budget de l'événement : dépenses et recettes, prévisionnel et réel */
   budget?: import("./budget").BudgetModel;
+  /** Planning de l'organisation (tâches, dépendances, responsables) */
+  planning?: import("./planning").PlanningModel;
 }
 
 // ── Postes et bénévoles : une seule source (le poste noté sur la fiche du bénévole), lue par la carte comme par les fiches ──

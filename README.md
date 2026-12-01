@@ -390,3 +390,13 @@ Dans « Page de l'événement » : enregistrer la page comme réglages par défa
 - **Budget de départ** : catégories types, montants de l'ancien budget repris, une ligne d'inscriptions par course = participants × tarif (quand les deux sont renseignés).
 - **Graphiques** liés au tableau (`budget-charts.tsx`) : répartition (anneau, dépenses ou recettes, prévu ou réel), prévu et réel par catégorie avec écarts, évolution cumulée des montants réels datés face aux totaux prévisionnels ; infobulles au survol.
 - **Sauvegarde automatique** avec l'événement (`EventModel.budget`), donc synchronisée avec le compte s'il y en a un ; repris dans le dossier de préparation PDF.
+
+### Planning de l'organisation (Organisation Trail › Planning)
+
+- **Page dédiée** `/organisateurs/planning/?id=` et tuile de synthèse (avancement, compteurs, retards, prochaines échéances).
+- **Diagramme de Gantt** : tâches par groupes repliables, chronologie jour / semaine / mois, lignes « aujourd'hui » et « jour J », barres colorées par état avec avancement, jalons, flèches de dépendance (en rouge pointillé si non respectée) ; glisser une barre pour la déplacer, ses bords pour changer début ou échéance — les tâches dépendantes sont repoussées en cascade, jamais avancées.
+- **Liste détaillée** triable (échéance, début, priorité, état, responsable), changement d'état en ligne.
+- **Détail d'une tâche** : titre, état, dates, durée, jalon, priorité, responsable (suggestions : équipe puis bénévoles), groupe, description, sous-tâches (la dernière cochée termine la tâche), dépendances sans boucle possible, alerte et recalage en cas de conflit, duplication, suppression.
+- **Suivi** : à faire / en cours / terminées / en retard (échéance passée non terminée), avancement global pondéré par la durée, filtres (état, priorité, responsable, groupe, recherche), recalage automatique des dépendances.
+- **Planning de départ** : l'échéancier de la préparation mis en tâches datées, groupées et enchaînées (`src/lib/planning.ts`).
+- **Sauvegarde automatique** avec l'événement (`EventModel.planning`) ; annuler / rétablir.

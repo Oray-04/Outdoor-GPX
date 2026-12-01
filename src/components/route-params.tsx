@@ -10,6 +10,7 @@ import { EventPage } from "./events/event-page";
 import { OrganizerEvent } from "./organizer/organizer-event";
 import { LogisticsPage } from "./organizer/logistics";
 import { BudgetPage } from "./organizer/budget/budget-page";
+import { PlanningPage } from "./organizer/planning/planning-page";
 import { CollectionPage } from "./collections/collection-page";
 import { OwnerPageView } from "./collections/owner-page";
 import { validId } from "@/lib/url";
@@ -55,3 +56,5 @@ function LogisticsInner() { return <LogisticsPage id={validId(useSearchParams().
 export const LogisticsRoute = () => <Wrap><LogisticsInner /></Wrap>;
 function BudgetInner() { return <BudgetPage id={validId(useSearchParams().get("id")) ?? ""} />; }
 export const BudgetRoute = () => <Wrap><BudgetInner /></Wrap>;
+function PlanningInner() { return <PlanningPage id={validId(useSearchParams().get("id")) ?? ""} />; }
+export const PlanningRoute = () => <Wrap><PlanningInner /></Wrap>;

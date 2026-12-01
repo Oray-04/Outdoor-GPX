@@ -1,0 +1,356 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import clsx from "clsx";
+import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil } from "lucide-react";
+import { eventsRepo } from "@/lib/repo";
+import { manageHref } from "@/lib/url";
+import type { EventModel } from "@/lib/events";
+import {
+  PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
+  overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+} from "@/lib/planning";
+
+type Save = (fn: (e: EventModel) => EventModel) => void;
+/** Couleurs d'état (réservées : jamais réutilisées pour autre chose), toujours accompagnées d'une icône et d'un libellé. */
+export const STATE_COLOR: Record<ShownState, { bar: string; soft: string; text: string }> = {
+  "a-faire": { bar: "#8796a0", soft: "#e9eef1", text: "#4b5a63" },
+  "en-cours": { bar: "#257de0", soft: "#e3effc", text: "#1a5fae" },
+  termine: { bar: "#1e7a58", soft: "#e2f2ea", text: "#16603f" },
+  retard: { bar: "#c0362c", soft: "#fbe6e4", text: "#a12a21" },
+};
+const StateIcon = ({ s, className = "size-3.5" }: { s: ShownState; className?: string }) => (s === "termine" ? <Check className={className} /> : s === "retard" ? <CircleAlert className={className} /> : s === "en-cours" ? <CircleDot className={className} /> : <CircleDashed className={className} />);
+const fmt = (d: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", o);
+const initials = (n?: string) => (n ?? "").split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join("");
+
+/** Planning de l'événement + sauvegarde automatique ; le planning de départ est enregistré dès l'ouverture. */
+export function usePlanning(ev: EventModel, save: Save) {
+  useEffect(() => { if (!normalizePlanning(ev.planning)) save((e) => (normalizePlanning(e.planning) ? e : { ...e, planning: { ...defaultPlanning(e), updatedAt: Date.now() } })); }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const p = useMemo(() => planningOf(ev), [ev]);
+  const set = useCallback((fn: (p: PlanningModel) => PlanningModel) => save((e) => ({ ...e, planning: { ...fn(planningOf(e)), updatedAt: Date.now() } })), [save]);
+  return { p, set };
+}
+
+export function PlanningPage({ id }: { id: string }) {
+  const ev = eventsRepo.useAll().find((e) => e.id === id);
+  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-3xl font-bold">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-semibold text-pine-700 underline">Retour</Link></div>;
+  return <PlanningWorkspace ev={ev} />;
+}
+
+interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; q: string }
+const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: "" };
+
+function PlanningWorkspace({ ev }: { ev: EventModel }) {
+  const save: Save = useCallback((fn) => { const cur = eventsRepo.get(ev.id) ?? ev; eventsRepo.upsert(fn(cur)); }, [ev]);
+  const { p, set: rawSet } = usePlanning(ev, save);
+  const past = useRef<PlanningModel[]>([]), future = useRef<PlanningModel[]>([]); const [, bump] = useState(0);
+  const pRef = useRef(p); pRef.current = p;
+  const set = useCallback((fn: (p: PlanningModel) => PlanningModel) => { past.current = [...past.current.slice(-79), pRef.current]; future.current = []; rawSet(fn); bump((x) => x + 1); }, [rawSet]);
+  const undo = useCallback(() => { const x = past.current.pop(); if (!x) return; future.current.push(pRef.current); rawSet(() => x); bump((v) => v + 1); }, [rawSet]);
+  const redo = useCallback(() => { const x = future.current.pop(); if (!x) return; past.current.push(pRef.current); rawSet(() => x); bump((v) => v + 1); }, [rawSet]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return; if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); } else if ((e.ctrlKey || e.metaKey) && (e.key === "y" || (e.key === "z" && e.shiftKey))) { e.preventDefault(); redo(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [undo, redo]);
+
+  const today = todayISO();
+  const [view, setView] = useState<"gantt" | "liste">("gantt");
+  const [f, setF] = useState<Filters>(NO_FILTER);
+  const [open, setOpen] = useState<string | null>(null);
+  const counts = stateCounts(p, today), prog = overallProgress(p), conflicts = depConflicts(p);
+  const owners = useMemo(() => [...new Set([...ownerSuggestions(ev), ...p.tasks.map((t) => t.owner).filter(Boolean) as string[]])], [ev, p.tasks]);
+  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.length || f.states.includes(shownState(t, today))) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase()))), [p.tasks, f, today]);
+  const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
+  const toggleState = (s: ShownState) => setF((x) => ({ ...x, states: x.states.includes(s) ? x.states.filter((y) => y !== s) : [...x.states, s] }));
+  const daysLeft = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? toDay(ev.date) - toDay(today) : null;
+  const next = upcoming(p, today, 1)[0];
+  const newTask = (group?: string) => { let id = ""; set((x) => { const r = addTask(x, { start: today < (ev.date || today) ? today : ev.date, group }); id = r.id; return r.planning; }); setTimeout(() => setOpen(id), 0); };
+  const task = p.tasks.find((t) => t.id === open);
+
+  return (
+    <div className="mx-auto max-w-[110rem] px-3 py-5 sm:px-6" data-planning>
+      <Link href={`${manageHref(ev.id)}#rubrique-planning`} className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
+      <header className="mt-2 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0"><p className="eyebrow">Organisation Trail · Planning</p><h1 className="text-3xl sm:text-4xl">Planning de l&apos;organisation</h1>
+          <p className="mt-1 text-sm text-ink-600">Tâches, échéances, dépendances et responsables. Enregistrement automatique{p.updatedAt ? <span className="text-ink-400"> · {new Date(p.updatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span> : null}.</p></div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Round label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></Round>
+          <Round label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></Round>
+          <button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800" data-action="nouvelle-tache"><Plus className="size-4" />Nouvelle tâche</button>
+        </div>
+      </header>
+
+      {/* Avancement */}
+      <section aria-label="Avancement" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-planning-kpis>
+        <div className="col-span-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100 md:col-span-1 xl:col-span-2">
+          <div className="flex items-baseline justify-between"><p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Avancement global</p><p className="font-display text-2xl font-bold tabular-nums" data-progress>{prog} %</p></div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={prog} aria-valuemin={0} aria-valuemax={100} aria-label={`Avancement global ${prog} %`}><div className="h-full rounded-full bg-gradient-to-r from-pine-600 to-pine-500 transition-all" style={{ width: `${prog}%` }} /></div>
+          <p className="mt-1.5 text-xs text-ink-500">{p.tasks.length} tâche(s){daysLeft != null ? ` · ${daysLeft > 0 ? `J−${daysLeft}` : daysLeft === 0 ? "Jour J" : "événement passé"}` : ""}{next ? ` · prochaine échéance : ${next.title.slice(0, 40)}${next.title.length > 40 ? "…" : ""} (${fmt(next.end)})` : ""}</p>
+        </div>
+        {(["a-faire", "en-cours", "termine", "retard"] as ShownState[]).map((s) => (
+          <button key={s} type="button" aria-pressed={f.states.includes(s)} onClick={() => toggleState(s)} className={clsx("rounded-2xl p-4 text-left ring-1 transition", f.states.includes(s) ? "ring-2" : "ring-ink-100 hover:ring-ink-300", s === "retard" && counts.retard > 0 ? "bg-danger/5" : "bg-white")} style={f.states.includes(s) ? { boxShadow: `0 0 0 2px ${STATE_COLOR[s].bar}` } : undefined} data-count={s}>
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: STATE_COLOR[s].text }}><StateIcon s={s} />{STATE_LABEL[s]}</p>
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums">{counts[s]}</p>
+            <p className="text-[11px] text-ink-500">{f.states.includes(s) ? "filtre actif" : "filtrer"}</p>
+          </button>))}
+      </section>
+      {conflicts.length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-warn/10 px-3 py-2 text-sm text-ink-800"><Link2 className="size-4 text-warn" />{conflicts.length} dépendance(s) non respectée(s) : une tâche commence avant la fin d&apos;une tâche dont elle dépend.<button type="button" className="font-semibold text-pine-700 underline" onClick={() => set(fixConflicts)} data-action="recaler">Recaler automatiquement</button></p>}
+
+      {/* Barre d'outils */}
+      <div className="mt-4 flex flex-wrap items-center gap-2" data-planning-toolbar>
+        <div role="tablist" aria-label="Vue" className="flex rounded-full bg-ink-100 p-0.5 text-sm font-semibold">
+          {([["gantt", "Gantt", GanttChart], ["liste", "Liste détaillée", ListChecks]] as const).map(([k, l, I]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={clsx("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition", view === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")} data-view={k}><I className="size-4" />{l}</button>)}
+        </div>
+        <label className="flex h-9 min-w-[11rem] flex-1 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-ink-200 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher une tâche</span><input value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Rechercher une tâche…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
+        <Sel label="Priorité" value={f.priority} onChange={(v) => setF({ ...f, priority: v as Priority | "" })} options={[["", "Toutes priorités"], ...(Object.keys(PRIORITY) as Priority[]).map((k) => [k, PRIORITY[k].label] as [string, string])]} />
+        <Sel label="Responsable" value={f.owner} onChange={(v) => setF({ ...f, owner: v })} options={[["", "Tous responsables"], ["—", "Sans responsable"], ...owners.map((o) => [o, o] as [string, string])]} />
+        <Sel label="Groupe" value={f.group} onChange={(v) => setF({ ...f, group: v })} options={[["", "Tous groupes"], ...p.groups.map((g) => [g, g] as [string, string]), ["—", "Sans groupe"]]} />
+        {filtered && <button type="button" onClick={() => setF(NO_FILTER)} className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-600 hover:bg-ink-100"><X className="size-4" />Effacer les filtres</button>}
+        <span className="ml-auto text-xs text-ink-500">{visible.length}/{p.tasks.length} tâche(s)</span>
+      </div>
+
+      {!p.tasks.length ? (
+        <div className="mt-4 rounded-3xl border border-dashed border-ink-200 bg-white p-10 text-center"><CalendarRange className="mx-auto size-8 text-ink-300" /><p className="mt-2 font-semibold">Aucune tâche</p><p className="text-sm text-ink-500">{/^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? "Ajoutez votre première tâche." : "Renseignez la date de l'événement pour recevoir un planning de départ, ou ajoutez vos tâches."}</p>
+          <div className="mt-3 flex justify-center gap-2"><button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-950 px-4 text-sm font-semibold text-white"><Plus className="size-4" />Nouvelle tâche</button>{/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <button type="button" onClick={() => set(() => defaultPlanning(ev))} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink-200"><Wand2 className="size-4" />Planning type</button>}</div></div>
+      ) : view === "gantt" ? <Gantt p={p} tasks={visible} ev={ev} set={set} onOpen={setOpen} onAdd={newTask} today={today} />
+        : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
+
+      {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} />}
+    </div>
+  );
+}
+
+const Round = ({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) => (
+  <span className="group/tool relative"><button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-full bg-white text-ink-700 ring-1 ring-ink-200 transition hover:bg-ink-50 disabled:text-ink-300">{children}</button>
+    <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span></span>
+);
+const Sel = ({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) => (
+  <label className="relative"><span className="sr-only">{label}</span><select value={value} onChange={(e) => onChange(e.target.value)} className={clsx("h-9 cursor-pointer appearance-none rounded-full bg-white pl-3 pr-8 text-sm ring-1 ring-ink-200", value && "font-semibold ring-ink-900")} data-filter={label}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" /></label>
+);
+
+// ───────────────────────── Gantt ─────────────────────────
+const ROW = 40, HEAD = 52;
+const ZOOMS = { jour: { label: "Jour", px: 34 }, semaine: { label: "Semaine", px: 13 }, mois: { label: "Mois", px: 4.2 } } as const;
+type Zoom = keyof typeof ZOOMS;
+type Row = { kind: "group"; name: string; tasks: PlanTask[] } | { kind: "task"; t: PlanTask };
+
+function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; tasks: PlanTask[]; ev: EventModel; set: (fn: (p: PlanningModel) => PlanningModel) => void; onOpen: (id: string) => void; onAdd: (group?: string) => void; today: string }) {
+  const [zoom, setZoom] = useState<Zoom>("semaine"); const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [drag, setDrag] = useState<{ id: string; mode: "move" | "start" | "end"; delta: number } | null>(null);
+  const scroller = useRef<HTMLDivElement>(null); const [leftW, setLeftW] = useState(300);
+  useEffect(() => { const r = () => setLeftW(window.innerWidth < 640 ? 150 : window.innerWidth < 1024 ? 220 : 300); r(); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
+  const px = ZOOMS[zoom].px, evDay = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? toDay(ev.date) : null;
+  const all = p.tasks.length ? p.tasks : tasks;
+  const d0 = Math.min(...all.map((t) => toDay(t.start)), toDay(today), evDay ?? Infinity) - 7, d1 = Math.max(...all.map((t) => toDay(t.end)), toDay(today), evDay ?? -Infinity) + 14;
+  const W = (d1 - d0 + 1) * px, X = (d: string | number) => ((typeof d === "string" ? toDay(d) : d) - d0) * px;
+  // lignes : groupes dans leur ordre, puis tâches sans groupe
+  const rows: Row[] = useMemo(() => {
+    const out: Row[] = [], names = [...p.groups, ...new Set(tasks.map((t) => t.group).filter((g): g is string => !!g && !p.groups.includes(g)))];
+    for (const g of names) { const ts = tasks.filter((t) => t.group === g); if (!ts.length && tasks.length !== p.tasks.length) continue; out.push({ kind: "group", name: g, tasks: ts }); if (!collapsed.has(g)) ts.forEach((t) => out.push({ kind: "task", t })); }
+    const none = tasks.filter((t) => !t.group || !names.includes(t.group)); if (none.length) { out.push({ kind: "group", name: "", tasks: none }); if (!collapsed.has("")) none.forEach((t) => out.push({ kind: "task", t })); }
+    return out;
+  }, [p.groups, p.tasks.length, tasks, collapsed]);
+  const yOf = new Map<string, number>(); rows.forEach((r, i) => { if (r.kind === "task") yOf.set(r.t.id, i * ROW + ROW / 2); });
+  const H = rows.length * ROW;
+  // aperçu pendant un glisser
+  const geom = (t: PlanTask) => { let s = toDay(t.start), e = toDay(t.end); if (drag?.id === t.id) { if (drag.mode === "move") { s += drag.delta; e += drag.delta; } else if (drag.mode === "start") s = Math.min(e, s + drag.delta); else e = Math.max(s, e + drag.delta); } return { s, e }; };
+  useEffect(() => { const el = scroller.current; if (el) el.scrollLeft = Math.max(0, X(today) - el.clientWidth / 3); }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startDrag = (e: React.PointerEvent, t: PlanTask, mode: "move" | "start" | "end") => {
+    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); const x0 = e.clientX; let delta = 0, moved = false;
+    const mv = (ev2: PointerEvent) => { const d = Math.round((ev2.clientX - x0) / px); if (Math.abs(ev2.clientX - x0) > 3) moved = true; if (d !== delta) { delta = d; setDrag({ id: t.id, mode, delta: d }); } };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setDrag(null);
+      if (!moved) { if (mode === "move") onOpen(t.id); return; }
+      if (delta) set((x) => (mode === "move" ? shiftTask(x, t.id, delta) : resizeTask(x, t.id, mode, fromDay((mode === "start" ? toDay(t.start) : toDay(t.end)) + delta)))); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  };
+  // graduations
+  const months: { x: number; w: number; label: string }[] = []; for (let d = d0; d <= d1;) { const dt = new Date(d * 86400000), m0 = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1) / 86400000, end = Math.min(d1 + 1, m0); months.push({ x: (d - d0) * px, w: (end - d) * px, label: dt.toLocaleDateString("fr-FR", { month: zoom === "mois" ? "short" : "long", year: "numeric", timeZone: "UTC" }) }); d = end; }
+  const ticks: { x: number; label: string; weekend?: boolean }[] = [];
+  for (let d = d0; d <= d1; d++) { const dt = new Date(d * 86400000), wd = dt.getUTCDay(); if (zoom === "jour") ticks.push({ x: (d - d0) * px, label: String(dt.getUTCDate()), weekend: wd === 0 || wd === 6 }); else if (zoom === "semaine" && wd === 1) ticks.push({ x: (d - d0) * px, label: String(dt.getUTCDate()) }); }
+  const conflicts = new Set(depConflicts(p).map((c) => `${c.task}|${c.dep}`));
+
+  return (
+    <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-100" data-gantt>
+      <div className="flex flex-wrap items-center gap-2 border-b border-ink-100 px-3 py-2">
+        <div role="group" aria-label="Échelle" className="flex rounded-full bg-ink-100 p-0.5 text-xs font-semibold">{(Object.keys(ZOOMS) as Zoom[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("rounded-full px-2.5 py-1", zoom === z ? "bg-white text-ink-900 shadow-sm" : "text-ink-500")} data-zoom={z}>{ZOOMS[z].label}</button>)}</div>
+        <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(today) - el.clientWidth / 3), behavior: "smooth" }); }} className="rounded-full px-2.5 py-1 text-xs font-semibold text-ember-600 ring-1 ring-ember-500/40 hover:bg-ember-50">Aujourd&apos;hui</button>
+        {evDay != null && <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(evDay) - el.clientWidth / 2), behavior: "smooth" }); }} className="rounded-full px-2.5 py-1 text-xs font-semibold text-pine-700 ring-1 ring-pine-600/40 hover:bg-pine-50">Jour J</button>}
+        <ul className="ml-auto flex flex-wrap gap-3 text-[11px] text-ink-600" aria-label="Légende">{(Object.keys(STATE_COLOR) as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1"><i className="h-2.5 w-4 rounded-sm" style={{ background: STATE_COLOR[s].bar }} />{STATE_LABEL[s]}</li>)}<li className="inline-flex items-center gap-1"><Diamond className="size-3" />Jalon</li><li className="inline-flex items-center gap-1"><Link2 className="size-3" />Dépendance</li></ul>
+      </div>
+      <div ref={scroller} className="relative max-h-[70vh] overflow-auto overscroll-contain" data-gantt-scroll>
+        <div className="relative" style={{ width: leftW + W, height: HEAD + H }}>
+          {/* en-tête des dates */}
+          <div className="sticky top-0 z-20 flex" style={{ height: HEAD }}>
+            <div className="sticky left-0 z-30 flex shrink-0 items-end border-b border-r border-ink-100 bg-white px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-ink-500" style={{ width: leftW }}>Tâche</div>
+            <div className="relative shrink-0 border-b border-ink-100 bg-white" style={{ width: W }}>
+              {months.map((m) => <div key={m.x} className="absolute top-0 truncate border-l border-ink-100 px-1.5 pt-1.5 text-xs font-semibold capitalize text-ink-800" style={{ left: m.x, width: m.w }}>{m.label}</div>)}
+              {ticks.map((t) => <div key={t.x} className={clsx("absolute bottom-0 text-center text-[10px]", t.weekend ? "text-ink-400" : "text-ink-600")} style={{ left: t.x, width: zoom === "jour" ? px : 7 * px, paddingBottom: 6 }}>{t.label}</div>)}
+            </div>
+          </div>
+          {/* fond : week-ends, aujourd'hui, jour J */}
+          <div className="pointer-events-none absolute" style={{ left: leftW, top: HEAD, width: W, height: H }}>
+            {zoom === "jour" && ticks.filter((t) => t.weekend).map((t) => <div key={t.x} className="absolute top-0 h-full bg-ink-50" style={{ left: t.x, width: px }} />)}
+            {zoom !== "mois" && months.map((m) => <div key={m.x} className="absolute top-0 h-full border-l border-ink-100" style={{ left: m.x }} />)}
+            <div className="absolute top-0 z-[6] h-full w-0.5 bg-ember-500" style={{ left: X(today) + px / 2 }}><span className="absolute -top-0 left-1 whitespace-nowrap rounded bg-ember-500 px-1 text-[10px] font-semibold text-white">Aujourd&apos;hui</span></div>
+            {evDay != null && <div className="absolute top-0 z-[6] h-full w-0.5 bg-pine-600" style={{ left: X(evDay) + px / 2 }}><span className="absolute top-5 left-1 whitespace-nowrap rounded bg-pine-600 px-1 text-[10px] font-semibold text-white">Jour J</span></div>}
+          </div>
+          {/* dépendances */}
+          <svg className="pointer-events-none absolute z-[7]" style={{ left: leftW, top: HEAD }} width={W} height={H} aria-hidden="true">
+            <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#55655e" /></marker><marker id="arr-bad" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c0362c" /></marker></defs>
+            {tasks.flatMap((t) => t.deps.map((d) => { const dep = p.tasks.find((x) => x.id === d); const y1 = yOf.get(d), y2 = yOf.get(t.id); if (!dep || y1 == null || y2 == null) return null;
+              const a = geom(dep), b = geom(t), x1 = (a.e + 1 - d0) * px, x2 = (b.s - d0) * px, bad = conflicts.has(`${t.id}|${d}`), mid = Math.max(x1 + 8, Math.min(x2 - 8, x1 + 8));
+              return <path key={`${t.id}-${d}`} d={`M${x1},${y1} H${mid} V${y2} H${x2 - 2}`} fill="none" stroke={bad ? "#c0362c" : "#8a9a93"} strokeWidth={1.4} strokeDasharray={bad ? "4 3" : undefined} markerEnd={`url(#${bad ? "arr-bad" : "arr"})`} />; }))}
+          </svg>
+          {/* lignes */}
+          <div className="absolute left-0" style={{ top: HEAD, width: leftW + W }}>
+            {rows.map((r, i) => r.kind === "group" ? (
+              <div key={`g-${r.name}`} className="flex border-b border-ink-100 bg-ink-50/80" style={{ height: ROW }} data-gantt-group={r.name}>
+                <div className="sticky left-0 z-10 flex shrink-0 items-center gap-1.5 border-r border-ink-100 bg-ink-50 px-2" style={{ width: leftW }}>
+                  <button type="button" aria-expanded={!collapsed.has(r.name)} aria-label={`${collapsed.has(r.name) ? "Déplier" : "Replier"} ${r.name || "Sans groupe"}`} onClick={() => setCollapsed((s) => { const n = new Set(s); if (n.has(r.name)) n.delete(r.name); else n.add(r.name); return n; })} className="grid size-6 place-items-center rounded hover:bg-ink-200"><ChevronDown className={clsx("size-4 transition", collapsed.has(r.name) && "-rotate-90")} /></button>
+                  <span className="min-w-0 flex-1 truncate text-sm font-bold">{r.name || "Sans groupe"}</span>
+                  <span className="text-[11px] tabular-nums text-ink-500">{r.tasks.length ? `${Math.round(r.tasks.reduce((s, t) => s + progressOf(t), 0) / r.tasks.length)} %` : ""}</span>
+                  {r.name && leftW > 160 && <><button type="button" aria-label={`Renommer le groupe ${r.name}`} onClick={() => { const n = prompt("Nouveau nom du groupe", r.name); if (n && n.trim() && n.trim() !== r.name) set((x) => renameGroup(x, r.name, n)); }} className="grid size-6 place-items-center rounded text-ink-500 hover:bg-ink-200"><Pencil className="size-3.5" /></button>
+                    <button type="button" aria-label={`Supprimer le groupe ${r.name}`} onClick={() => { if (confirm(`Supprimer le groupe « ${r.name} » ? Ses tâches sont conservées, sans groupe.`)) set((x) => removeGroup(x, r.name)); }} className="grid size-6 place-items-center rounded text-ink-500 hover:bg-danger/10 hover:text-danger"><Trash2 className="size-3.5" /></button></>}
+                  <button type="button" aria-label={`Ajouter une tâche dans ${r.name || "Sans groupe"}`} onClick={() => onAdd(r.name || undefined)} className="grid size-6 place-items-center rounded text-pine-700 hover:bg-pine-100"><Plus className="size-4" /></button>
+                </div>
+                <div className="relative shrink-0" style={{ width: W }}>{r.tasks.length > 0 && (() => { const s = Math.min(...r.tasks.map((t) => toDay(t.start))), e = Math.max(...r.tasks.map((t) => toDay(t.end))); return <div className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink-300" style={{ left: X(s), width: (e - s + 1) * px }} />; })()}</div>
+              </div>) : (() => {
+              const t = r.t, st = shownState(t, today), c = STATE_COLOR[st], g = geom(t), left = (g.s - d0) * px, w = (g.e - g.s + 1) * px, pr = progressOf(t), label = t.title;
+              return (
+                <div key={t.id} className={clsx("group/row flex border-b border-ink-50", i % 2 && "bg-ink-50/30")} style={{ height: ROW }} data-gantt-task={t.id}>
+                  <button type="button" onClick={() => onOpen(t.id)} className="sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r border-ink-100 bg-white px-3 text-left hover:bg-ink-50" style={{ width: leftW }} title={t.title}>
+                    <span style={{ color: c.text }} aria-label={STATE_LABEL[st]}><StateIcon s={st} /></span>
+                    <span className="min-w-0 flex-1 truncate text-sm">{t.title || "Sans titre"}</span>
+                    {t.priority === "critique" || t.priority === "haute" ? <Flag className="size-3.5 shrink-0" style={{ color: t.priority === "critique" ? "#c0362c" : "#b7791f" }} aria-label={`Priorité ${PRIORITY[t.priority].label}`} /> : null}
+                    {t.owner && leftW > 160 && <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[10px] font-bold text-white" title={t.owner}>{initials(t.owner)}</span>}
+                  </button>
+                  <div className="relative shrink-0" style={{ width: W }}>
+                    {t.milestone ? (
+                      <button type="button" onPointerDown={(e) => startDrag(e, t, "move")} className="absolute top-1/2 z-[8] size-4 -translate-y-1/2 rotate-45 rounded-[3px] shadow ring-2 ring-white" style={{ left: left + px / 2 - 8, background: c.bar, touchAction: "none" }} aria-label={`Jalon ${t.title}, ${fmt(t.end, { day: "numeric", month: "long" })}`} data-bar={t.id} />
+                    ) : (
+                      <div className={clsx("absolute top-1/2 z-[8] flex h-6 -translate-y-1/2 cursor-grab items-center overflow-visible rounded-md shadow-sm ring-1 ring-black/5 active:cursor-grabbing", drag?.id === t.id && "ring-2 ring-ink-900")} style={{ left, width: Math.max(w, 6), background: c.soft, touchAction: "none" }}
+                        onPointerDown={(e) => startDrag(e, t, "move")} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(t.id); }} aria-label={`${t.title} : du ${fmt(t.start, { day: "numeric", month: "long" })} au ${fmt(t.end, { day: "numeric", month: "long" })}, ${STATE_LABEL[st]}, ${pr} %`} data-bar={t.id}>
+                        <div className="absolute inset-y-0 left-0 rounded-md" style={{ width: `${pr}%`, background: c.bar }} />
+                        <span className="absolute inset-y-0 left-0 w-1 rounded-l-md" style={{ background: c.bar }} />
+                        <span onPointerDown={(e) => startDrag(e, t, "start")} className="absolute inset-y-0 -left-1 z-10 w-3 cursor-ew-resize" aria-hidden="true" data-handle="start" />
+                        <span onPointerDown={(e) => startDrag(e, t, "end")} className="absolute inset-y-0 -right-1 z-10 w-3 cursor-ew-resize" aria-hidden="true" data-handle="end" />
+                        {w > 70 && <span className={clsx("relative truncate px-2 text-[11px] font-semibold", pr > 55 ? "text-white" : "text-ink-900")}>{label}</span>}
+                      </div>)}
+                    {(t.milestone || w <= 70) && <span className="pointer-events-none absolute top-1/2 z-[8] -translate-y-1/2 whitespace-nowrap text-[11px] font-medium text-ink-700" style={{ left: left + Math.max(w, px) + 8 }}>{label.length > 42 ? label.slice(0, 41) + "…" : label}</span>}
+                    {drag?.id === t.id && <span className="absolute -top-0.5 z-20 whitespace-nowrap rounded bg-ink-950 px-1.5 py-0.5 text-[10px] font-semibold text-white" style={{ left }}>{fmt(fromDay(g.s))} → {fmt(fromDay(g.e))} · {g.e - g.s + 1} j</span>}
+                  </div>
+                </div>); })())}
+          </div>
+        </div>
+      </div>
+      <p className="border-t border-ink-100 px-3 py-2 text-[11px] text-ink-500">Glissez une barre pour la déplacer, ses bords pour changer le début ou l&apos;échéance : les tâches qui en dépendent sont repoussées. Cliquez une tâche pour ouvrir son détail.</p>
+    </div>
+  );
+}
+
+// ───────────────────────── Liste détaillée ─────────────────────────
+function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: PlanTask[]; set: (fn: (p: PlanningModel) => PlanningModel) => void; onOpen: (id: string) => void; today: string }) {
+  const [sort, setSort] = useState<"end" | "start" | "priority" | "state" | "owner">("end");
+  const order: Record<ShownState, number> = { retard: 0, "en-cours": 1, "a-faire": 2, termine: 3 };
+  const sorted = [...tasks].sort((a, b) => sort === "priority" ? PRIORITY[a.priority].rank - PRIORITY[b.priority].rank || a.end.localeCompare(b.end) : sort === "state" ? order[shownState(a, today)] - order[shownState(b, today)] || a.end.localeCompare(b.end) : sort === "owner" ? (a.owner ?? "~").localeCompare(b.owner ?? "~", "fr") : sort === "start" ? a.start.localeCompare(b.start) : a.end.localeCompare(b.end));
+  const th = "whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-white";
+  return (
+    <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-100" data-task-list>
+      <div className="flex items-center gap-2 border-b border-ink-100 px-3 py-2 text-xs"><span className="font-semibold text-ink-500">Trier par</span>
+        <Sel label="Tri" value={sort} onChange={(v) => setSort(v as typeof sort)} options={[["end", "Échéance"], ["start", "Début"], ["priority", "Priorité"], ["state", "État"], ["owner", "Responsable"]]} /></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[56rem] border-separate border-spacing-0 text-sm">
+        <thead><tr className="bg-ink-950"><th className={th}>État</th><th className={clsx(th, "min-w-[16rem]")}>Tâche</th><th className={th}>Groupe</th><th className={th}>Responsable</th><th className={th}>Priorité</th><th className={th}>Début</th><th className={th}>Échéance</th><th className={clsx(th, "text-right")}>Durée</th><th className={clsx(th, "w-40")}>Avancement</th></tr></thead>
+        <tbody>{sorted.map((t) => { const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t); return (
+          <tr key={t.id} onClick={() => onOpen(t.id)} className="cursor-pointer hover:bg-ink-50" data-row={t.id}>
+            <td className="border-b border-ink-50 px-3 py-2" onClick={(e) => e.stopPropagation()}>
+              <label className="relative inline-flex items-center"><span className="sr-only">État de {t.title}</span><span className="pointer-events-none absolute left-2" style={{ color: c.text }}><StateIcon s={st} /></span>
+                <select value={t.state} onChange={(e) => set((x) => setState(x, t.id, e.target.value as TaskState))} className="h-8 cursor-pointer appearance-none rounded-full pl-7 pr-3 text-xs font-semibold" style={{ background: c.soft, color: c.text }}>{(["a-faire", "en-cours", "termine"] as TaskState[]).map((s) => <option key={s} value={s}>{st === "retard" && s === t.state ? `${STATE_LABEL[s]} (en retard)` : STATE_LABEL[s]}</option>)}</select></label></td>
+            <td className="border-b border-ink-50 px-3 py-2"><p className="font-semibold">{t.milestone && <Diamond className="mr-1 inline size-3.5 text-ink-500" />}{t.title || "Sans titre"}</p>{(t.subtasks.length > 0 || t.deps.length > 0) && <p className="text-xs text-ink-500">{t.subtasks.length ? `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length} sous-tâches` : ""}{t.subtasks.length && t.deps.length ? " · " : ""}{t.deps.length ? `dépend de ${t.deps.length} tâche(s)` : ""}</p>}</td>
+            <td className="border-b border-ink-50 px-3 py-2 text-ink-600">{t.group ?? "—"}</td>
+            <td className="border-b border-ink-50 px-3 py-2">{t.owner ? <span className="inline-flex items-center gap-1.5"><span className="grid size-6 place-items-center rounded-full bg-ink-900 text-[10px] font-bold text-white">{initials(t.owner)}</span>{t.owner}</span> : <span className="text-ink-400">—</span>}</td>
+            <td className="border-b border-ink-50 px-3 py-2"><span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: t.priority === "critique" ? "#a12a21" : t.priority === "haute" ? "#8a5a12" : "#55655e" }}><Flag className="size-3.5" />{PRIORITY[t.priority].label}</span></td>
+            <td className="border-b border-ink-50 px-3 py-2 tabular-nums">{fmt(t.start)}</td>
+            <td className={clsx("border-b border-ink-50 px-3 py-2 tabular-nums", st === "retard" && "font-semibold")} style={st === "retard" ? { color: c.text } : undefined}>{fmt(t.end, { day: "numeric", month: "short", year: "numeric" })}</td>
+            <td className="border-b border-ink-50 px-3 py-2 text-right tabular-nums">{duration(t)} j</td>
+            <td className="border-b border-ink-50 px-3 py-2"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full" style={{ width: `${pr}%`, background: c.bar }} /></div><span className="w-9 text-right text-xs tabular-nums text-ink-600">{pr} %</span></div></td>
+          </tr>); })}</tbody>
+      </table></div>
+      {!sorted.length && <p className="p-6 text-center text-sm text-ink-500">Aucune tâche ne correspond aux filtres.</p>}
+    </div>
+  );
+}
+
+// ───────────────────────── Détail d'une tâche ─────────────────────────
+function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: PlanningModel; set: (fn: (p: PlanningModel) => PlanningModel) => void; owners: string[]; onClose: () => void; today: string }) {
+  const [sub, setSub] = useState(""); const [newGroup, setNewGroup] = useState(""); const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  const upd = (patch: Partial<PlanTask>) => set((x) => patchTask(x, t.id, patch));
+  const candidates = p.tasks.filter((x) => x.id !== t.id && !t.deps.includes(x.id) && !wouldCycle(p, t.id, x.id));
+  const deps = t.deps.map((d) => p.tasks.find((x) => x.id === d)).filter((x): x is PlanTask => !!x), late = deps.filter((d) => toDay(t.start) <= toDay(d.end));
+  const dependents = p.tasks.filter((x) => x.deps.includes(t.id));
+  const inp = "h-10 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-3 text-sm";
+  const lab = "grid min-w-0 gap-1 text-xs font-semibold text-ink-600";
+  return (
+    <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30 backdrop-blur-[1px]" onClick={onClose} data-drawer>
+      <div role="dialog" aria-modal="true" aria-label={`Tâche : ${t.title}`} onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-[30rem] flex-col bg-white shadow-2xl sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl">
+        <div className="flex items-start gap-2 border-b border-ink-100 p-4">
+          <div className="min-w-0 flex-1"><p className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: c.text }}><StateIcon s={st} />{STATE_LABEL[st]} · {pr} %</p>
+            <input aria-label="Titre de la tâche" value={t.title} onChange={(e) => upd({ title: e.target.value })} className="mt-1 w-full rounded-lg border border-transparent px-1 text-xl font-bold outline-none hover:border-ink-200 focus:border-pine-600" autoFocus={t.title === "Nouvelle tâche"} onFocus={(e) => t.title === "Nouvelle tâche" && e.target.select()} data-field="titre" /></div>
+          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button>
+        </div>
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-y-auto overflow-x-hidden p-4">
+          <div role="group" aria-label="État" className="grid grid-cols-3 gap-1 rounded-xl bg-ink-100 p-1 text-sm font-semibold">{(["a-faire", "en-cours", "termine"] as TaskState[]).map((s) => <button key={s} type="button" aria-pressed={t.state === s} onClick={() => set((x) => setState(x, t.id, s))} className={clsx("inline-flex items-center justify-center gap-1 rounded-lg py-1.5", t.state === s ? "bg-white shadow-sm" : "text-ink-500")} style={t.state === s ? { color: STATE_COLOR[s].text } : undefined} data-state={s}><StateIcon s={s} />{STATE_LABEL[s]}</button>)}</div>
+          {st === "retard" && <p className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm" style={{ background: c.soft, color: c.text }}><CircleAlert className="size-4" />Échéance dépassée de {toDay(today) - toDay(t.end)} jour(s).</p>}
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+            <label className={lab}>Début<input type="date" value={t.start} onChange={(e) => e.target.value && set((x) => resizeTask(x, t.id, "start", e.target.value))} className={inp} disabled={t.milestone} data-field="debut" /></label>
+            <label className={lab}>Échéance<input type="date" value={t.end} onChange={(e) => e.target.value && set((x) => (t.milestone ? shiftTask(x, t.id, toDay(e.target.value) - toDay(t.end)) : resizeTask(x, t.id, "end", e.target.value)))} className={inp} data-field="echeance" /></label>
+            <p className="col-span-2 -mt-1 flex items-center gap-1.5 text-xs text-ink-500"><Clock className="size-3.5" />{t.milestone ? "Jalon (un jour)" : `Durée : ${duration(t)} jour(s)`} · <label className="inline-flex items-center gap-1"><input type="checkbox" checked={!!t.milestone} onChange={(e) => upd({ milestone: e.target.checked })} className="size-3.5 accent-[var(--color-pine-600)]" />jalon</label></p>
+            <label className={lab}>Priorité<select value={t.priority} onChange={(e) => upd({ priority: e.target.value as Priority })} className={inp} data-field="priorite">{(Object.keys(PRIORITY) as Priority[]).map((k) => <option key={k} value={k}>{PRIORITY[k].label}</option>)}</select></label>
+            <label className={lab}><span className="inline-flex items-center gap-1"><User className="size-3.5" />Responsable</span><input list="owners" value={t.owner ?? ""} onChange={(e) => upd({ owner: e.target.value || undefined })} placeholder="Nom" className={inp} data-field="responsable" /><datalist id="owners">{owners.map((o) => <option key={o} value={o} />)}</datalist></label>
+            <label className={clsx(lab, "col-span-2")}>Groupe
+              <div className="flex gap-2"><select value={t.group ?? ""} onChange={(e) => upd({ group: e.target.value || undefined })} className={inp} data-field="groupe"><option value="">Sans groupe</option>{p.groups.map((g) => <option key={g} value={g}>{g}</option>)}</select>
+                <input value={newGroup} onChange={(e) => setNewGroup(e.target.value)} placeholder="Nouveau groupe" aria-label="Nouveau groupe" className={clsx(inp, "max-w-[8rem]")} /><button type="button" disabled={!newGroup.trim()} onClick={() => { const g = newGroup.trim(); set((x) => patchTask(addGroup(x, g), t.id, { group: g })); setNewGroup(""); }} className="grid size-10 shrink-0 place-items-center rounded-lg bg-ink-100 disabled:opacity-40" aria-label="Créer le groupe"><Plus className="size-4" /></button></div></label>
+          </div>
+          <label className={lab}>Description<textarea value={t.description ?? ""} onChange={(e) => upd({ description: e.target.value || undefined })} rows={4} placeholder="Ce qu'il faut faire, contacts, liens…" className="rounded-lg border border-ink-200 px-3 py-2 text-sm font-normal" data-field="description" /></label>
+
+          <section aria-label="Sous-tâches">
+            <div className="mb-1.5 flex items-center justify-between"><p className="text-xs font-semibold text-ink-600">Sous-tâches {t.subtasks.length ? `· ${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}` : ""}</p>{!t.subtasks.length && <span className="text-[11px] text-ink-400">sinon, avancement manuel ci-dessous</span>}</div>
+            {!t.subtasks.length && <label className="mb-2 flex items-center gap-2 text-xs text-ink-600">Avancement<input type="range" min={0} max={100} step={5} value={pr} disabled={t.state === "termine"} onChange={(e) => upd({ progress: +e.target.value, state: +e.target.value > 0 && t.state === "a-faire" ? "en-cours" : t.state })} className="flex-1 accent-[var(--color-pine-600)]" aria-label="Avancement" data-field="avancement" /><b className="w-9 text-right tabular-nums">{pr} %</b></label>}
+            <ul className="grid gap-1" data-subtasks>{t.subtasks.map((s) => <li key={s.id} className="group/sub flex items-center gap-2 rounded-lg px-1 hover:bg-ink-50">
+              <input type="checkbox" checked={s.done} onChange={(e) => set((x) => patchSubtask(x, t.id, s.id, { done: e.target.checked }))} className="size-4 accent-[var(--color-pine-600)]" aria-label={`Terminer : ${s.label}`} />
+              <input value={s.label} onChange={(e) => set((x) => patchSubtask(x, t.id, s.id, { label: e.target.value }))} aria-label="Sous-tâche" className={clsx("h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-sm outline-none focus:border-ink-200", s.done && "text-ink-400 line-through")} />
+              <button type="button" aria-label={`Supprimer ${s.label}`} onClick={() => set((x) => removeSubtask(x, t.id, s.id))} className="grid size-7 place-items-center rounded text-ink-400 opacity-0 hover:text-danger group-hover/sub:opacity-100 focus:opacity-100"><Trash2 className="size-3.5" /></button></li>)}</ul>
+            <form onSubmit={(e) => { e.preventDefault(); if (!sub.trim()) return; set((x) => addSubtask(x, t.id, sub.trim())); setSub(""); }} className="mt-1 flex gap-2"><input value={sub} onChange={(e) => setSub(e.target.value)} placeholder="Ajouter une sous-tâche…" aria-label="Nouvelle sous-tâche" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm" data-field="nouvelle-sous-tache" /><button className="inline-flex h-9 items-center gap-1 rounded-lg bg-ink-100 px-3 text-sm font-semibold hover:bg-ink-200"><Plus className="size-4" />Ajouter</button></form>
+          </section>
+
+          <section aria-label="Dépendances">
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink-600"><Link2 className="size-3.5" />Commence après la fin de</p>
+            <ul className="grid gap-1" data-deps>{deps.map((d) => <li key={d.id} className={clsx("flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ring-1", late.includes(d) ? "bg-danger/5 ring-danger/30" : "ring-ink-100")}><StateIcon s={shownState(d, today)} /><span className="min-w-0 flex-1 truncate">{d.title}</span><span className="text-xs tabular-nums text-ink-500">fin {fmt(d.end)}</span><button type="button" aria-label={`Retirer la dépendance ${d.title}`} onClick={() => set((x) => removeDep(x, t.id, d.id))} className="grid size-7 place-items-center rounded text-ink-400 hover:text-danger"><X className="size-3.5" /></button></li>)}</ul>
+            {late.length > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-danger">Cette tâche commence avant la fin de {late.length} tâche(s) préalable(s).<button type="button" className="font-semibold underline" onClick={() => { const min = Math.max(...late.map((d) => toDay(d.end))) + 1; set((x) => shiftTask(x, t.id, min - toDay(t.start))); }}>La décaler</button></p>}
+            {candidates.length > 0 && <select value="" onChange={(e) => e.target.value && set((x) => addDep(x, t.id, e.target.value))} className={clsx(inp, "mt-1.5")} aria-label="Ajouter une dépendance" data-field="dependance"><option value="">Ajouter une tâche préalable…</option>{candidates.map((x) => <option key={x.id} value={x.id}>{x.title} (fin {fmt(x.end)})</option>)}</select>}
+            {dependents.length > 0 && <p className="mt-2 text-xs text-ink-500">Bloque : {dependents.map((x) => x.title).join(", ")}.</p>}
+          </section>
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-ink-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button type="button" onClick={() => set((x) => duplicateTask(x, t.id))} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"><Copy className="size-4" />Dupliquer</button>
+          <button type="button" onClick={() => { if (confirm(`Supprimer « ${t.title} » ?`)) { set((x) => removeTask(x, t.id)); onClose(); } }} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-danger ring-1 ring-danger/30 hover:bg-danger/5" data-action="supprimer-tache"><Trash2 className="size-4" />Supprimer</button>
+          <button type="button" onClick={onClose} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-ink-950 px-4 text-sm font-semibold text-white"><Check className="size-4" />Terminé</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ───────────────────────── Résumé (tuile Organisation Trail) ─────────────────────────
+export function PlanningSummary({ ev, href }: { ev: EventModel; href: string }) {
+  const p = planningOf(ev), today = todayISO(), c = stateCounts(p, today), prog = overallProgress(p), next = upcoming(p, today, 3), late = p.tasks.filter((t) => shownState(t, today) === "retard").slice(0, 3);
+  return (
+    <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift" data-planning-summary>
+      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Page dédiée</p><h3 className="mt-1 text-xl font-bold">Diagramme de Gantt</h3>
+        <p className="mt-1 max-w-xl text-sm text-white/70">Tâches, échéances, dépendances, responsables et avancement.{normalizePlanning(ev.planning) ? "" : " Le planning de départ reprend l'échéancier de la préparation."}</p></div>
+        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-semibold text-ink-950 hover:bg-brass-400" data-action="ouvrir-planning"><GanttChart className="size-5" />Ouvrir le planning</Link></div>
+      <div className="mt-4"><div className="flex items-baseline justify-between text-sm"><span className="text-white/70">Avancement global</span><b className="font-display text-xl">{prog} %</b></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gradient-to-r from-pine-500 to-brass-400" style={{ width: `${prog}%` }} /></div></div>
+      <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">{(["a-faire", "en-cours", "termine", "retard"] as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1"><StateIcon s={s} className="size-3" />{STATE_LABEL[s]} : {c[s]}</li>)}</ul>
+      {late.length > 0 && <p className="mt-3 rounded-xl bg-danger/25 px-3 py-2 text-sm"><CircleAlert className="mr-1 inline size-4" />En retard : {late.map((t) => t.title).join(" · ")}</p>}
+      {next.length > 0 && <ul className="mt-3 grid gap-1 text-sm" aria-label="Prochaines échéances">{next.map((t) => <li key={t.id} className="flex items-center gap-2"><span className="w-16 shrink-0 tabular-nums text-white/60">{fmt(t.end)}</span><span className="min-w-0 flex-1 truncate">{t.title}</span>{t.owner && <span className="text-xs text-white/60">{t.owner}</span>}</li>)}</ul>}
+    </div>
+  );
+}
