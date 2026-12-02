@@ -45,3 +45,17 @@ describe("migration du planning (schéma 1 → 2)", () => {
     expect(parseState("à faire")).toBe("a-faire"); expect(parseState("EN COURS")).toBe("en-cours"); expect(parsePriority("Haute")).toBe("haute"); expect(parsePriority("Basse")).toBe("basse");
   });
 });
+
+import { setState, blockedWithoutReason, stateCounts, shownState } from "../src/lib/planning";
+describe("état « bloquée »", () => {
+  const m = normalizePlanning({ tasks: [{ id: "a", title: "A", start: "2027-01-01", end: "2027-01-05", state: "en-cours", progress: 40 }, { id: "b", title: "B", start: "2027-01-01", end: "2027-01-02", state: "bloque" }], groups: [] })!;
+  it("motif obligatoire ; retiré quand la tâche est débloquée ; avancement inchangé", () => {
+    expect(setState(m, "a", "bloque")).toBe(m); expect(setState(m, "a", "bloque", "  ")).toBe(m);
+    const b = setState(m, "a", "bloque", "Attente mairie"); expect(b.tasks[0]).toMatchObject({ state: "bloque", blockedReason: "Attente mairie", progress: 40 });
+    const u = setState(b, "a", "en-cours"); expect(u.tasks[0].blockedReason).toBeUndefined(); expect(u.tasks[0].progress).toBe(40);
+  });
+  it("comptée à part, prioritaire sur le retard ; bloquée importée sans motif signalée", () => {
+    expect(shownState(m.tasks[1], "2027-03-01")).toBe("bloque"); expect(stateCounts(m, "2027-03-01")).toMatchObject({ bloque: 1, retard: 1 });
+    expect(blockedWithoutReason(m).map((t) => t.id)).toEqual(["b"]);
+  });
+});

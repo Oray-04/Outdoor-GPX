@@ -150,10 +150,19 @@ export const patchSubtask = (m: PlanningModel, id: string, sid: string, p: Parti
 });
 export const removeSubtask = (m: PlanningModel, id: string, sid: string): PlanningModel => patchTaskRaw(m, id, (t) => ({ ...t, subtasks: t.subtasks.filter((s) => s.id !== sid) }));
 const patchTaskRaw = (m: PlanningModel, id: string, fn: (t: PlanTask) => PlanTask): PlanningModel => ({ ...m, tasks: m.tasks.map((t) => (t.id === id ? fn(t) : t)) });
-/** Changer l'état : « terminée » met l'avancement à 100 %, « à faire » le remet à 0 si rien n'était coché. */
-export function setState(m: PlanningModel, id: string, state: TaskState): PlanningModel {
-  return patchTaskRaw(m, id, (t) => ({ ...t, state, progress: state === "termine" ? 100 : state === "a-faire" && !t.subtasks.some((s) => s.done) ? 0 : t.progress === 100 ? 50 : t.progress }));
+/**
+ * Changer l'état. « Terminée » met l'avancement à 100 %. « Bloquée » exige un motif (sinon rien ne change) ;
+ * quitter « bloquée » retire le motif. L'avancement n'est jamais modifié pour les autres états.
+ */
+export function setState(m: PlanningModel, id: string, state: TaskState, reason?: string): PlanningModel {
+  if (state === "bloque" && !reason?.trim()) return m;
+  return patchTaskRaw(m, id, (t) => {
+    const { blockedReason: _r, ...rest } = t; void _r;
+    return { ...rest, state, ...(state === "bloque" ? { blockedReason: reason!.trim().slice(0, 500) } : {}), progress: state === "termine" ? 100 : t.progress };
+  });
 }
+/** Tâches bloquées sans motif (données importées) : à compléter. */
+export const blockedWithoutReason = (m: PlanningModel) => m.tasks.filter((t) => t.state === "bloque" && !t.blockedReason?.trim());
 export const addGroup = (m: PlanningModel, name: string): PlanningModel => (m.groups.includes(name) || !name.trim() ? m : { ...m, groups: [...m.groups, name.trim()] });
 export function renameGroup(m: PlanningModel, from: string, to: string): PlanningModel {
   const name = to.trim(); if (!name || m.groups.includes(name)) return m;
