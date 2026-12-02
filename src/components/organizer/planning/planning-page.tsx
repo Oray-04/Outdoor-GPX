@@ -13,7 +13,7 @@ import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, raceDayMismatches, alignToRaceDay, inRaceWeek, isRaceDayTask, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
@@ -57,7 +57,7 @@ export function PlanningPage({ id }: { id: string }) {
   return <PlanningWorkspace ev={ev} />;
 }
 
-interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; pole?: string; q: string; issues?: boolean; milestones?: boolean }
+interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; pole?: string; q: string; issues?: boolean; milestones?: boolean; raceWeek?: boolean }
 const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: "" };
 
 function PlanningWorkspace({ ev }: { ev: EventModel }) {
@@ -80,8 +80,9 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const known = useMemo(() => ownerSuggestions(ev), [ev]);
   const owners = useMemo(() => directory(p, known), [p, known]);
   const [polesOpen, setPolesOpen] = useState(false);
-  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.pole || (t.pole ?? "") === (f.pole === "—" ? "" : f.pole)) && (!f.q.trim() || `${t.title} ${(t.comments ?? []).map((c) => `${c.text} ${c.author ?? ""}`).join(" ")} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
-  const incoherent = coherenceIssues(p);
+  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.raceWeek || inRaceWeek(t, ev.date)) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.pole || (t.pole ?? "") === (f.pole === "—" ? "" : f.pole)) && (!f.q.trim() || `${t.title} ${(t.comments ?? []).map((c) => `${c.text} ${c.author ?? ""}`).join(" ")} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
+  const incoherent = coherenceIssues(p), offDay = raceDayMismatches(p, ev.date);
+  const dayLabel = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? fmt(ev.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
   const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
   const toggleState = (s: ShownState) => setF((x) => ({ ...x, states: x.states.includes(s) ? x.states.filter((y) => y !== s) : [...x.states, s] }));
   const daysLeft = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? toDay(ev.date) - toDay(today) : null;
@@ -128,6 +129,8 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
       </section>
       {f.states.length > 0 && <p className="mt-2 text-xs text-ink-500">Filtre : {f.states.filter((x) => x !== "retard").map((x) => STATE_LABEL[x]).join(" ou ") || "tous statuts"}{f.states.includes("retard") ? ", en retard uniquement" : ""}.</p>}
       {blockedWithoutReason(p).length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#fdf0dc] px-3 py-2 text-sm text-ink-800" data-blocked-noreason><Ban className="size-4" style={{ color: STATE_COLOR.bloque.text }} />{blockedWithoutReason(p).length} tâche(s) bloquée(s) sans motif : {blockedWithoutReason(p).slice(0, 3).map((t) => t.title).join(", ")}{blockedWithoutReason(p).length > 3 ? "…" : ""}. Ouvrez-les pour indiquer la raison du blocage.</p>}
+      {offDay.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-pine-50 px-3 py-2 text-sm text-ink-800" data-raceday><Flag className="size-4 text-pine-700" />{offDay.length} tâche(s) « Jour J » ne tombent pas le jour de l&apos;épreuve ({dayLabel}) : {offDay.slice(0, 3).map((t) => `${t.title} (${fmt(t.end)})`).join(", ")}{offDay.length > 3 ? ` et ${offDay.length - 3} autre(s).` : "."}
+        <button type="button" className="font-semibold text-pine-700 underline" onClick={() => { if (confirm(`Placer ${offDay.length} tâche(s) « Jour J » au ${dayLabel} ? Leur durée est conservée ; annulable avec Ctrl+Z.`)) set((x) => alignToRaceDay(x, offDay.map((t) => t.id), ev.date)); }} data-action="aligner-jour-j">Aligner sur la date de l&apos;épreuve</button></p>}
       {incoherent.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-ink-100 px-3 py-2 text-sm text-ink-800" data-coherence><CircleAlert className="size-4 text-warn" />{incoherent.length} incohérence(s) entre statut et avancement (ex. « {incoherent[0].task.title} » : {incoherent[0].issue.message.toLowerCase()}). Rien n&apos;est corrigé sans votre accord.
         <button type="button" aria-pressed={!!f.issues} className="font-semibold text-pine-700 underline" onClick={() => setF((x) => ({ ...x, issues: !x.issues }))} data-action="voir-incoherences">{f.issues ? "Voir toutes les tâches" : "Afficher ces tâches"}</button></p>}
       {conflicts.length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-warn/10 px-3 py-2 text-sm text-ink-800"><Link2 className="size-4 text-warn" />{conflicts.length} dépendance(s) non respectée(s) : une tâche commence avant la fin d&apos;une tâche dont elle dépend.<button type="button" className="font-semibold text-pine-700 underline" onClick={() => set(fixConflicts)} data-action="recaler">Recaler automatiquement</button></p>}
@@ -142,6 +145,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         <Sel label="Responsable" value={f.owner} onChange={(v) => setF({ ...f, owner: v })} options={[["", "Tous responsables"], ["—", "Sans responsable"], ...owners.map((o) => [o, o] as [string, string])]} />
         <Sel label="Pôle" value={f.pole ?? ""} onChange={(v) => setF({ ...f, pole: v || undefined })} options={[["", "Tous pôles"], ...(p.poles ?? []).map((x, i) => [x.id, `${i + 1}. ${x.name}`] as [string, string]), ["—", "Sans pôle"]]} />
         <Sel label="Groupe" value={f.group} onChange={(v) => setF({ ...f, group: v })} options={[["", "Tous groupes"], ...p.groups.map((g) => [g, g] as [string, string]), ["—", "Sans groupe"]]} />
+        {/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <button type="button" aria-pressed={!!f.raceWeek} onClick={() => setF((x) => ({ ...x, raceWeek: !x.raceWeek || undefined }))} className={clsx("inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold ring-1", f.raceWeek ? "bg-pine-600 text-white ring-pine-600" : "bg-white ring-ink-200 hover:bg-ink-50")} title={`Du ${fmt(addDays(ev.date, -7))} au ${fmt(ev.date)}`} data-action="semaine-course"><Flag className="size-4" />Semaine de course</button>}
         {filtered && <button type="button" onClick={() => setF(NO_FILTER)} className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-600 hover:bg-ink-100"><X className="size-4" />Effacer les filtres</button>}
         <span className="ml-auto text-xs text-ink-500">{visible.length}/{p.tasks.length} tâche(s)</span>
       </div>
@@ -152,7 +156,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
       ) : view === "gantt" ? <Gantt p={p} tasks={visible} ev={ev} set={set} onOpen={setOpen} onAdd={newTask} today={today} />
         : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
 
-      {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} />}
+      {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} eventDate={ev.date} />}
       {polesOpen && <PolesPanel p={p} set={set} known={known} onClose={() => setPolesOpen(false)} onFilter={(id) => { setF({ ...NO_FILTER, pole: id }); setPolesOpen(false); }} />}
     </div>
   );
@@ -335,7 +339,7 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
 }
 
 // ───────────────────────── Détail d'une tâche ─────────────────────────
-function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: PlanningModel; set: (fn: (p: PlanningModel) => PlanningModel) => void; owners: string[]; onClose: () => void; today: string }) {
+function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanTask; p: PlanningModel; set: (fn: (p: PlanningModel) => PlanningModel) => void; owners: string[]; onClose: () => void; today: string; eventDate: string }) {
   const [sub, setSub] = useState(""); const [newGroup, setNewGroup] = useState(""); const [blocking, setBlocking] = useState<string | null>(null); const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   const upd = (patch: Partial<PlanTask>) => set((x) => patchTask(x, t.id, patch));
@@ -363,6 +367,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
             <textarea rows={2} defaultValue={t.blockedReason ?? ""} onChange={(e) => { if (e.target.value.trim()) upd({ blockedReason: e.target.value }); }} className={clsx("rounded-lg border bg-white px-3 py-2 text-sm font-normal text-ink-900", t.blockedReason?.trim() ? "border-ink-200" : "border-danger")} data-field="motif-edit" />
             {!t.blockedReason?.trim() && <span className="text-danger">Indiquez pourquoi la tâche est bloquée.</span>}</label>}
           {coherence(t) && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-warn/10 px-3 py-2 text-sm" data-coherence-hint><CircleAlert className="size-4 text-warn" /><span className="min-w-0 flex-1">{coherence(t)!.message}.</span><button type="button" onClick={() => set((x) => applyCoherenceFix(x, t.id))} className="rounded-full bg-white px-3 py-1 text-xs font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="corriger-coherence">{coherence(t)!.action}</button></div>}
+          {isRaceDayTask(t) && /^\d{4}-\d{2}-\d{2}$/.test(eventDate) && t.end !== eventDate && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-pine-50 px-3 py-2 text-sm" data-raceday-hint><Flag className="size-4 text-pine-700" /><span className="min-w-0 flex-1">Tâche « Jour J » prévue le {fmt(t.end, { day: "numeric", month: "long" })}, l&apos;épreuve a lieu le {fmt(eventDate, { day: "numeric", month: "long" })}.</span><button type="button" onClick={() => set((x) => alignToRaceDay(x, [t.id], eventDate))} className="rounded-full bg-white px-3 py-1 text-xs font-semibold ring-1 ring-ink-200" data-action="aligner-tache">Aligner</button></div>}
           {st === "retard" && <p className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm" style={{ background: c.soft, color: c.text }}><CircleAlert className="size-4" />Échéance dépassée de {toDay(today) - toDay(t.end)} jour(s).</p>}
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
             <label className={lab}>Début<input type="date" value={t.start} onChange={(e) => e.target.value && set((x) => resizeTask(x, t.id, "start", e.target.value))} className={inp} disabled={t.milestone} data-field="debut" /></label>

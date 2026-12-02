@@ -343,3 +343,24 @@ export function resolveInitials(ini: string, people: string[]): string | null {
   const cands = [...new Set(people.map((p) => p.replace(/\s+/g, " ").trim()).filter((p) => p.includes(" ") && norm(p) === ini.toUpperCase()))];
   return cands.length === 1 ? cands[0] : null;
 }
+
+// ── Date de l'épreuve (event.date) ──
+const JOUR_J = /\bjour\s*-?\s*j\b/i;
+/** Tâche « Jour J » : groupe ou titre « Jour J », ou jalon du jour de l'épreuve du planning type. */
+export const isRaceDayTask = (t: PlanTask) => JOUR_J.test(t.group ?? "") || JOUR_J.test(t.title) || /^jour de l['’]épreuve/i.test(t.title);
+/** Tâches « Jour J » dont l'échéance n'est pas le jour de l'épreuve. */
+export function raceDayMismatches(m: PlanningModel, eventDate: string): PlanTask[] {
+  if (!ISO.test(eventDate)) return [];
+  return m.tasks.filter((t) => isRaceDayTask(t) && t.end !== eventDate);
+}
+/** Aligne des tâches sur le jour de l'épreuve : l'échéance devient ce jour, la durée est conservée (dépendants repoussés si besoin). */
+export function alignToRaceDay(m: PlanningModel, ids: string[], eventDate: string): PlanningModel {
+  if (!ISO.test(eventDate)) return m;
+  let r = m; for (const id of ids) { const t = r.tasks.find((x) => x.id === id); if (t) r = shiftTask(r, id, toDay(eventDate) - toDay(t.end)); }
+  return r;
+}
+/** Semaine de course : du J−7 au jour J inclus. Vrai si la tâche a lieu, même en partie, dans cette période. */
+export function inRaceWeek(t: PlanTask, eventDate: string): boolean {
+  if (!ISO.test(eventDate)) return false; const j = toDay(eventDate);
+  return toDay(t.start) <= j && toDay(t.end) >= j - 7;
+}

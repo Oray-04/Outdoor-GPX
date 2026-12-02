@@ -119,3 +119,24 @@ describe("fil de commentaires", () => {
     expect(patchComment(m, "a", "a-desc", { author: "Marie Bernard" }).tasks[0].comments![0]).toMatchObject({ author: "Marie Bernard", migrated: true });
   });
 });
+
+import { raceDayMismatches, alignToRaceDay, inRaceWeek, isRaceDayTask } from "../src/lib/planning";
+describe("date de l'épreuve", () => {
+  const m = normalizePlanning({ tasks: [
+    { id: "a", title: "Accueil coureurs", group: "JOUR J", start: "2027-06-19", end: "2027-06-19" },
+    { id: "b", title: "Montage arche", group: "Jour J", start: "2027-06-18", end: "2027-06-20" },
+    { id: "c", title: "Briefing jour J", start: "2027-06-21", end: "2027-06-21", deps: [] },
+    { id: "d", title: "Débalisage", start: "2027-06-22", end: "2027-06-23", deps: ["a"] },
+    { id: "e", title: "Commande t-shirts", start: "2027-05-01", end: "2027-05-10" },
+  ], groups: ["JOUR J"] })!;
+  it("tâches Jour J décalées détectées, alignement à la demande (durée conservée)", () => {
+    expect(m.tasks.filter(isRaceDayTask).map((t) => t.id)).toEqual(["a", "b", "c"]);
+    expect(raceDayMismatches(m, "2027-06-20").map((t) => t.id)).toEqual(["a", "c"]);
+    const x = alignToRaceDay(m, ["a", "c"], "2027-06-20");
+    expect(x.tasks.map((t) => `${t.id}:${t.start}/${t.end}`).slice(0, 3)).toEqual(["a:2027-06-20/2027-06-20", "b:2027-06-18/2027-06-20", "c:2027-06-20/2027-06-20"]);
+    expect(raceDayMismatches(x, "2027-06-20")).toEqual([]); expect(raceDayMismatches(m, "")).toEqual([]);
+  });
+  it("semaine de course = J−7 au jour J", () => {
+    expect(m.tasks.filter((t) => inRaceWeek(t, "2027-06-20")).map((t) => t.id)).toEqual(["a", "b"]);
+  });
+});
