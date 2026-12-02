@@ -407,7 +407,16 @@ Dans « Page de l'événement » : enregistrer la page comme réglages par défa
 - **Page dédiée** `/organisateurs/planning/?id=` et tuile de synthèse (avancement, compteurs, retards, prochaines échéances).
 - **Diagramme de Gantt** : tâches par groupes repliables, chronologie jour / semaine / mois, lignes « aujourd'hui » et « jour J », barres colorées par état avec avancement, jalons, flèches de dépendance (en rouge pointillé si non respectée) ; glisser une barre pour la déplacer, ses bords pour changer début ou échéance — les tâches dépendantes sont repoussées en cascade, jamais avancées.
 - **Liste détaillée** triable (échéance, début, priorité, état, responsable), changement d'état en ligne.
-- **Détail d'une tâche** : titre, état, dates, durée, jalon, priorité, responsable (suggestions : équipe puis bénévoles), groupe, description, sous-tâches (la dernière cochée termine la tâche), dépendances sans boucle possible, alerte et recalage en cas de conflit, duplication, suppression.
+- **Détail d'une tâche** : titre, état, dates, durée, jalon, priorité, responsable (suggestions : équipe puis bénévoles), groupe, description, sous-tâches, dépendances sans boucle possible, alerte et recalage en cas de conflit, duplication, suppression.
 - **Suivi** : à faire / en cours / terminées / en retard (échéance passée non terminée), avancement global pondéré par la durée, filtres (état, priorité, responsable, groupe, recherche), recalage automatique des dépendances.
 - **Planning de départ** : l'échéancier de la préparation mis en tâches datées, groupées et enchaînées (`src/lib/planning.ts`).
 - **Sauvegarde automatique** avec l'événement (`EventModel.planning`) ; annuler / rétablir.
+- **Schéma versionné (v2)** : lecture de toute version sans perte (champs inconnus conservés, état non reconnu gardé dans `stateRaw`, échéance antérieure au début gardée dans `endRaw`) ; à la première ouverture d'un planning v1, copie intégrale de l'original (`crete:planning-backup:<id>`), rapport de migration et téléchargement de cette sauvegarde. La description unique reste stockée et apparaît comme premier commentaire.
+- **Statut « Bloquée »** avec motif obligatoire ; indicateur filtrable « Actions bloquées ».
+- **Cohérence statut / avancement** signalée, jamais imposée (terminée = 100 % ; à 100 % → proposer « Terminée » ; > 0 % sur « À faire » → proposer « En cours »).
+- **Indicateurs** : statuts d'origine avec « dont N en retard », retards à part, jalons comptés séparément ; avancement global expliqué (pondéré par la durée) et vue « tâches terminées / total ».
+- **8 pôles** (responsable, adjoints, membres) ; doublons de responsables détectés et fusionnés sur demande ; groupes rattachés aux pôles sur demande ; filtre par pôle (`src/lib/planning-people.ts`).
+- **Fil de commentaires** daté par tâche ; initiales (« MB : … ») attribuées à une personne seulement si une seule personne connue les porte.
+- **Date de l'épreuve** (`event.date`) : bouton « Jour J », filtre « Semaine de course » (J−7 au jour J), tâches « Jour J » décalées signalées et alignables.
+- **Dépendances** proposées (enchaînements types, tâche précédente du pôle), jamais créées d'office ; dépendances impossibles (commence avant la fin, boucle) et incohérentes (terminée avant sa tâche préalable, préalable bloquée) signalées dans le Gantt.
+- **Import CSV / XLSX** avec correspondance des colonnes, aperçu et rapport par ligne ; **export CSV / XLSX** et **sauvegarde / restauration JSON** complètes (`src/lib/planning-io.ts`, `src/lib/xlsx.ts`).
