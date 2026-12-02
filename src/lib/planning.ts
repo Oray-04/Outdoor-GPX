@@ -99,6 +99,22 @@ export function stateCounts(m: PlanningModel, today = todayISO()): Record<ShownS
   for (const t of m.tasks) c[shownState(t, today)]++;
   return c;
 }
+/**
+ * Compteurs détaillés : tâches par statut d'origine (hors jalons), avec le nombre en retard dans chacun ;
+ * jalons comptés à part ; total des retards.
+ */
+export function detailedCounts(m: PlanningModel, today = todayISO()) {
+  const byState = Object.fromEntries(TASK_STATES.map((s) => [s, { n: 0, late: 0 }])) as Record<TaskState, { n: number; late: number }>;
+  const milestones = { total: 0, done: 0, late: 0 }; let late = 0, tasks = 0;
+  for (const t of m.tasks) {
+    const l = isLate(t, today);
+    if (t.milestone) { milestones.total++; if (t.state === "termine") milestones.done++; if (l) milestones.late++; continue; }
+    tasks++; byState[t.state].n++; if (l) { byState[t.state].late++; late++; }
+  }
+  return { byState, milestones, late, tasks };
+}
+/** Vue alternative de l'avancement : tâches terminées / total des tâches (jalons exclus). */
+export function completionRatio(m: PlanningModel) { const ts = m.tasks.filter((t) => !t.milestone); const done = ts.filter((t) => t.state === "termine").length; return { done, total: ts.length, pct: ts.length ? Math.round((100 * done) / ts.length) : 0 }; }
 /** Dépendances non respectées : la tâche commence avant la fin d'une tâche dont elle dépend. */
 export function depConflicts(m: PlanningModel): { task: string; dep: string }[] {
   const by = new Map(m.tasks.map((t) => [t.id, t]));

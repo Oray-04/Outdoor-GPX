@@ -11,7 +11,7 @@ import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
@@ -55,7 +55,7 @@ export function PlanningPage({ id }: { id: string }) {
   return <PlanningWorkspace ev={ev} />;
 }
 
-interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; q: string; issues?: boolean }
+interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; q: string; issues?: boolean; milestones?: boolean }
 const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: "" };
 
 function PlanningWorkspace({ ev }: { ev: EventModel }) {
@@ -73,9 +73,10 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const [view, setView] = useState<"gantt" | "liste">("gantt");
   const [f, setF] = useState<Filters>(NO_FILTER);
   const [open, setOpen] = useState<string | null>(null);
-  const counts = stateCounts(p, today), prog = overallProgress(p), conflicts = depConflicts(p);
+  const dc = detailedCounts(p, today), prog = overallProgress(p), ratio = completionRatio(p), conflicts = depConflicts(p);
+  const [progView, setProgView] = useState<"duree" | "ratio">("duree");
   const owners = useMemo(() => [...new Set([...ownerSuggestions(ev), ...p.tasks.map((t) => t.owner).filter(Boolean) as string[]])], [ev, p.tasks]);
-  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.length || f.states.includes(shownState(t, today))) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
+  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
   const incoherent = coherenceIssues(p);
   const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
   const toggleState = (s: ShownState) => setF((x) => ({ ...x, states: x.states.includes(s) ? x.states.filter((y) => y !== s) : [...x.states, s] }));
@@ -99,19 +100,28 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
 
       {report && <MigrationNotice r={report} onClose={clearReport} onDownload={() => backup && download(`${safeName(ev.name)}-planning-original-v${backup.schema}.json`, JSON.stringify(backup, null, 2), "application/json")} />}
       {/* Avancement */}
-      <section aria-label="Avancement" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-7" data-planning-kpis>
-        <div className="col-span-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100 md:col-span-1 xl:col-span-2">
-          <div className="flex items-baseline justify-between"><p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Avancement global</p><p className="font-display text-2xl font-bold tabular-nums" data-progress>{prog} %</p></div>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={prog} aria-valuemin={0} aria-valuemax={100} aria-label={`Avancement global ${prog} %`}><div className="h-full rounded-full bg-gradient-to-r from-pine-600 to-pine-500 transition-all" style={{ width: `${prog}%` }} /></div>
-          <p className="mt-1.5 text-xs text-ink-500">{p.tasks.length} tâche(s){daysLeft != null ? ` · ${daysLeft > 0 ? `J−${daysLeft}` : daysLeft === 0 ? "Jour J" : "événement passé"}` : ""}{next ? ` · prochaine échéance : ${next.title.slice(0, 40)}${next.title.length > 40 ? "…" : ""} (${fmt(next.end)})` : ""}</p>
+      <section aria-label="Avancement" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8" data-planning-kpis>
+        <div className="col-span-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100" data-progress-card>
+          <div className="flex items-baseline justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Avancement global</p><p className="font-display text-2xl font-bold tabular-nums" data-progress>{progView === "duree" ? prog : ratio.pct} %</p></div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={progView === "duree" ? prog : ratio.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Avancement global ${progView === "duree" ? prog : ratio.pct} %`}><div className="h-full rounded-full bg-gradient-to-r from-pine-600 to-pine-500 transition-all" style={{ width: `${progView === "duree" ? prog : ratio.pct}%` }} /></div>
+          <div role="group" aria-label="Mode de calcul" className="mt-2 flex rounded-full bg-ink-100 p-0.5 text-[11px] font-semibold">{([["duree", "Pondéré par la durée"], ["ratio", `Terminées / total (${ratio.done}/${ratio.total})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={progView === k} onClick={() => setProgView(k)} className={clsx("flex-1 rounded-full px-2 py-1", progView === k ? "bg-white shadow-sm" : "text-ink-500")} data-progress-view={k}>{l}</button>)}</div>
+          <p className="mt-1.5 text-[11px] text-ink-500" data-progress-help>{progView === "duree" ? "Moyenne de l'avancement de chaque tâche (sous-tâches cochées, sinon curseur ; terminée = 100 %), pondérée par sa durée en jours : une tâche de 10 jours pèse 10 fois plus qu'une tâche d'un jour. Les jalons comptent pour un jour." : "Nombre de tâches terminées divisé par le nombre total de tâches, jalons exclus, quelle que soit leur durée."}</p>
+          <p className="mt-1 text-xs text-ink-500">{dc.tasks} tâche(s) et {dc.milestones.total} jalon(s){daysLeft != null ? ` · ${daysLeft > 0 ? `J−${daysLeft}` : daysLeft === 0 ? "Jour J" : "événement passé"}` : ""}{next ? ` · prochaine échéance : ${next.title.slice(0, 40)}${next.title.length > 40 ? "…" : ""} (${fmt(next.end)})` : ""}</p>
         </div>
-        {(["a-faire", "en-cours", "bloque", "termine", "retard"] as ShownState[]).map((s) => (
-          <button key={s} type="button" aria-pressed={f.states.includes(s)} onClick={() => toggleState(s)} className={clsx("rounded-2xl p-4 text-left ring-1 transition", f.states.includes(s) ? "ring-2" : "ring-ink-100 hover:ring-ink-300", s === "retard" && counts.retard > 0 ? "bg-danger/5" : s === "bloque" && counts.bloque > 0 ? "bg-[#fdf0dc]" : "bg-white")} style={f.states.includes(s) ? { boxShadow: `0 0 0 2px ${STATE_COLOR[s].bar}` } : undefined} data-count={s}>
+        {TASK_STATES.map((s) => { const on = f.states.includes(s), c = dc.byState[s]; return (
+          <button key={s} type="button" aria-pressed={on} onClick={() => toggleState(s)} className={clsx("rounded-2xl p-4 text-left ring-1 transition", on ? "ring-2" : "ring-ink-100 hover:ring-ink-300", s === "bloque" && c.n > 0 ? "bg-[#fdf0dc]" : "bg-white")} style={on ? { boxShadow: `0 0 0 2px ${STATE_COLOR[s].bar}` } : undefined} data-count={s}>
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: STATE_COLOR[s].text }}><StateIcon s={s} />{s === "bloque" ? "Actions bloquées" : STATE_LABEL[s]}</p>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums">{counts[s]}</p>
-            <p className="text-[11px] text-ink-500">{f.states.includes(s) ? "filtre actif" : "filtrer"}</p>
-          </button>))}
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums">{c.n}</p>
+            <p className="text-[11px] text-ink-500">{s === "termine" ? "tâches (hors jalons)" : c.late ? <span style={{ color: STATE_COLOR.retard.text }} className="font-semibold">dont {c.late} en retard</span> : "aucune en retard"}</p>
+          </button>); })}
+        <button type="button" aria-pressed={f.states.includes("retard")} onClick={() => toggleState("retard")} className={clsx("rounded-2xl p-4 text-left ring-1 transition", f.states.includes("retard") ? "ring-2" : "ring-ink-100 hover:ring-ink-300", dc.late ? "bg-danger/5" : "bg-white")} style={f.states.includes("retard") ? { boxShadow: `0 0 0 2px ${STATE_COLOR.retard.bar}` } : undefined} data-count="retard">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: STATE_COLOR.retard.text }}><StateIcon s="retard" />En retard</p>
+          <p className="mt-1 font-display text-2xl font-bold tabular-nums">{dc.late}</p><p className="text-[11px] text-ink-500">échéance passée, non terminées</p></button>
+        <button type="button" aria-pressed={!!f.milestones} onClick={() => setF((x) => ({ ...x, milestones: !x.milestones }))} className={clsx("rounded-2xl bg-white p-4 text-left ring-1 transition", f.milestones ? "ring-2 ring-ink-900" : "ring-ink-100 hover:ring-ink-300")} data-count="jalons">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-600"><Diamond className="size-3.5" />Jalons</p>
+          <p className="mt-1 font-display text-2xl font-bold tabular-nums">{dc.milestones.total}</p><p className="text-[11px] text-ink-500">{dc.milestones.done} franchi(s){dc.milestones.late ? ` · ${dc.milestones.late} en retard` : ""}</p></button>
       </section>
+      {f.states.length > 0 && <p className="mt-2 text-xs text-ink-500">Filtre : {f.states.filter((x) => x !== "retard").map((x) => STATE_LABEL[x]).join(" ou ") || "tous statuts"}{f.states.includes("retard") ? ", en retard uniquement" : ""}.</p>}
       {blockedWithoutReason(p).length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#fdf0dc] px-3 py-2 text-sm text-ink-800" data-blocked-noreason><Ban className="size-4" style={{ color: STATE_COLOR.bloque.text }} />{blockedWithoutReason(p).length} tâche(s) bloquée(s) sans motif : {blockedWithoutReason(p).slice(0, 3).map((t) => t.title).join(", ")}{blockedWithoutReason(p).length > 3 ? "…" : ""}. Ouvrez-les pour indiquer la raison du blocage.</p>}
       {incoherent.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-ink-100 px-3 py-2 text-sm text-ink-800" data-coherence><CircleAlert className="size-4 text-warn" />{incoherent.length} incohérence(s) entre statut et avancement (ex. « {incoherent[0].task.title} » : {incoherent[0].issue.message.toLowerCase()}). Rien n&apos;est corrigé sans votre accord.
         <button type="button" aria-pressed={!!f.issues} className="font-semibold text-pine-700 underline" onClick={() => setF((x) => ({ ...x, issues: !x.issues }))} data-action="voir-incoherences">{f.issues ? "Voir toutes les tâches" : "Afficher ces tâches"}</button></p>}
@@ -388,14 +398,14 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
 
 // ───────────────────────── Résumé (tuile Organisation Trail) ─────────────────────────
 export function PlanningSummary({ ev, href }: { ev: EventModel; href: string }) {
-  const p = planningOf(ev), today = todayISO(), c = stateCounts(p, today), prog = overallProgress(p), next = upcoming(p, today, 3), late = p.tasks.filter((t) => shownState(t, today) === "retard").slice(0, 3);
+  const p = planningOf(ev), today = todayISO(), dc = detailedCounts(p, today), prog = overallProgress(p), next = upcoming(p, today, 3), late = p.tasks.filter((t) => shownState(t, today) === "retard").slice(0, 3);
   return (
     <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift" data-planning-summary>
       <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Page dédiée</p><h3 className="mt-1 text-xl font-bold">Diagramme de Gantt</h3>
         <p className="mt-1 max-w-xl text-sm text-white/70">Tâches, échéances, dépendances, responsables et avancement.{normalizePlanning(ev.planning) ? "" : " Le planning de départ reprend l'échéancier de la préparation."}</p></div>
         <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-semibold text-ink-950 hover:bg-brass-400" data-action="ouvrir-planning"><GanttChart className="size-5" />Ouvrir le planning</Link></div>
       <div className="mt-4"><div className="flex items-baseline justify-between text-sm"><span className="text-white/70">Avancement global</span><b className="font-display text-xl">{prog} %</b></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gradient-to-r from-pine-500 to-brass-400" style={{ width: `${prog}%` }} /></div></div>
-      <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">{(["a-faire", "en-cours", "bloque", "termine", "retard"] as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1"><StateIcon s={s} className="size-3" />{STATE_LABEL[s]} : {c[s]}</li>)}</ul>
+      <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">{TASK_STATES.map((s) => <li key={s} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1"><StateIcon s={s} className="size-3" />{STATE_LABEL[s]} : {dc.byState[s].n}{dc.byState[s].late ? ` (dont ${dc.byState[s].late} en retard)` : ""}</li>)}<li className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1"><Diamond className="size-3" />Jalons : {dc.milestones.total}</li></ul>
       {late.length > 0 && <p className="mt-3 rounded-xl bg-danger/25 px-3 py-2 text-sm"><CircleAlert className="mr-1 inline size-4" />En retard : {late.map((t) => t.title).join(" · ")}</p>}
       {next.length > 0 && <ul className="mt-3 grid gap-1 text-sm" aria-label="Prochaines échéances">{next.map((t) => <li key={t.id} className="flex items-center gap-2"><span className="w-16 shrink-0 tabular-nums text-white/60">{fmt(t.end)}</span><span className="min-w-0 flex-1 truncate">{t.title}</span>{t.owner && <span className="text-xs text-white/60">{t.owner}</span>}</li>)}</ul>}
     </div>

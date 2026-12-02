@@ -81,3 +81,23 @@ describe("cohérence statut / avancement", () => {
     expect(applyCoherenceFix(m, "d")).toBe(m);
   });
 });
+
+import { detailedCounts, completionRatio, overallProgress } from "../src/lib/planning";
+describe("indicateurs", () => {
+  const m = normalizePlanning({ tasks: [
+    { id: "a", title: "A", start: "2027-01-01", end: "2027-01-10", state: "en-cours", progress: 50 },
+    { id: "b", title: "B", start: "2027-01-01", end: "2027-03-01", state: "en-cours", progress: 20 },
+    { id: "c", title: "C", start: "2027-01-01", end: "2027-01-02", state: "termine" },
+    { id: "d", title: "D", start: "2027-01-01", end: "2027-01-03", state: "bloque", blockedReason: "x" },
+    { id: "j", title: "J", start: "2027-01-05", end: "2027-01-05", state: "a-faire", milestone: true },
+  ], groups: [] })!;
+  it("statuts d'origine avec retards, jalons à part", () => {
+    const c = detailedCounts(m, "2027-02-01");
+    expect(c.byState["en-cours"]).toEqual({ n: 2, late: 1 }); expect(c.byState.bloque).toEqual({ n: 1, late: 1 }); expect(c.byState.termine).toEqual({ n: 1, late: 0 });
+    expect(c.milestones).toEqual({ total: 1, done: 0, late: 1 }); expect(c.late).toBe(2); expect(c.tasks).toBe(4);
+  });
+  it("deux vues de l'avancement", () => {
+    expect(completionRatio(m)).toEqual({ done: 1, total: 4, pct: 25 });
+    expect(overallProgress(m)).toBe(Math.round((50 * 10 + 20 * 60 + 100 * 2 + 0 * 3 + 0 * 1) / (10 + 60 + 2 + 3 + 1)));
+  });
+});

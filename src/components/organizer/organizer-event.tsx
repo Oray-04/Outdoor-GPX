@@ -10,7 +10,7 @@ import { PrepTab } from "./prep-tab";
 import { PageDesigner } from "./page-designer";
 import { BudgetSummary } from "./budget/budget-page";
 import { PlanningSummary } from "./planning/planning-page";
-import { overallProgress, planningOf, stateCounts, normalizePlanning } from "@/lib/planning";
+import { overallProgress, planningOf, detailedCounts, normalizePlanning } from "@/lib/planning";
 import { budgetContext, budgetOf, budgetTotals, feeAmount, normalizeBudget } from "@/lib/budget";
 import { budgetHref, planningHref } from "@/lib/url";
 import { publicPoints } from "@/lib/public-map";
@@ -113,8 +113,8 @@ type P = { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => void };
 /** Résumé de la tuile Planning. */
 function planningFacts(ev: EventModel): string[] {
   const p = planningOf(ev); if (!p.tasks.length) return ["Planning à établir"];
-  const c = stateCounts(p);
-  return [`${overallProgress(p)} % avancé`, `${p.tasks.length} tâche(s)`, ...(c.retard ? [`${c.retard} en retard`] : []), ...(normalizePlanning(ev.planning) ? [] : ["Planning type proposé"])];
+  const c = detailedCounts(p);
+  return [`${overallProgress(p)} % avancé`, `${c.tasks} tâche(s)${c.milestones.total ? ` et ${c.milestones.total} jalon(s)` : ""}`, ...(c.late ? [`${c.late} en retard`] : []), ...(c.byState.bloque.n ? [`${c.byState.bloque.n} bloquée(s)`] : []), ...(normalizePlanning(ev.planning) ? [] : ["Planning type proposé"])];
 }
 
 /** Résumé chiffré de la tuile Budget. */
