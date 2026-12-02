@@ -1,27 +1,38 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
-import { ArrowLeft, ArrowDown, ArrowUp, Columns3, Copy, Download, GripVertical, Plus, Redo2, Search, Trash2, TriangleAlert, Undo2, X, Check, CircleAlert, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowDown, ArrowUp, Calculator, ChevronDown, Columns3, Copy, Download, FileJson, FileSpreadsheet, GripVertical, Info, ListChecks, Plus, Redo2, Search, SlidersHorizontal, Trash2, TriangleAlert, Undo2, Upload, Users, X, Check, CircleAlert, Wallet } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { manageHref } from "@/lib/url";
 import { download, safeName } from "@/lib/formats";
-import { totalParticipants, type EventModel } from "@/lib/events";
+import type { EventModel } from "@/lib/events";
 import {
-  BUILTIN_COLUMNS, FLOW_LABEL, STATUS_LABEL, addCategory, addColumn, addLine, budgetCsv, budgetOf, budgetTotals, columnSum, defaultBudget, dropLine, duplicateLine, lineAlert,
-  moveCategory, moveLine, normalizeBudget, patchLine, removeCategory, removeColumn, removeLine, renameCategory, renameColumn, toggleBuiltin,
-  type BudgetLine, type BudgetModel, type BuiltinColumn, type Flow, type LineStatus,
+  BUILTIN_COLUMNS, FLOW_LABEL, STATUS_LABEL, VAT_RATES, addCategory, addColumn, addLine, budgetContext, budgetCsv, budgetOf, budgetTotals, columnSum, defaultBudget, dropLine, duplicateLine,
+  forecastLabel, kindOf, moveCategory, moveLine, normalizeBudget, patchLine, removeCategory, removeColumn, removeLine, renameCategory, renameColumn, synthesis, syncRegistrations, toggleBuiltin, treasury,
+  type BudgetContext, type BudgetLine, type BudgetModel, type BuiltinColumn, type Flow, type LineStatus, type ResolvedLine,
 } from "@/lib/budget";
+import { budgetXlsx } from "@/lib/budget-xlsx";
+import { applyImport, budgetBackup, readBackup, type ImportRow } from "@/lib/budget-import";
 import { CompareChart, ShareChart, TimelineChart, STATUS, categoryColor, eur } from "./budget-charts";
+import { LineDrawer, StorageNotice, SynthesisPanel, TreasuryPanel } from "./budget-panels";
+import { ImportDialog } from "./budget-import-dialog";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
 
 /** Budget de l'événement + sauvegarde automatique ; le budget de départ est enregistré dès l'ouverture (identifiants stables). */
 export function useBudget(ev: EventModel, save: Save) {
-  useEffect(() => { if (!normalizeBudget(ev.budget)) save((e) => (normalizeBudget(e.budget) ? e : { ...e, budget: { ...defaultBudget(e), updatedAt: Date.now() } })); }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // horodatages écrits par cette page : tout autre changement de `updatedAt` vient de l'extérieur (autre onglet, import par script)
+  const own = useRef(new Set<number>());
+  const stamp = (prev?: number) => { const ts = Math.max(Date.now(), (prev ?? 0) + 1); own.current.add(ts); return ts; };
+  useEffect(() => { if (ev.budget && typeof (ev.budget as BudgetModel).updatedAt === "number") own.current.add((ev.budget as BudgetModel).updatedAt!); if (!normalizeBudget(ev.budget)) save((e) => (normalizeBudget(e.budget) ? e : { ...e, budget: { ...defaultBudget(e), updatedAt: stamp() } })); }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const b = useMemo(() => budgetOf(ev), [ev]);
-  const set = useCallback((fn: (b: BudgetModel) => BudgetModel) => save((e) => ({ ...e, budget: { ...fn(budgetOf(e)), updatedAt: Date.now() } })), [save]);
-  return { b, set };
+  // la modification s'applique toujours au budget enregistré le plus récent (jamais à un état React périmé)
+  const set = useCallback((fn: (b: BudgetModel) => BudgetModel) => save((e) => { const cur = budgetOf(e); return { ...e, budget: { ...fn(cur), updatedAt: stamp(cur.updatedAt) } }; }), [save]); // eslint-disable-line react-hooks/exhaustive-deps
+  const isOwn = useCallback((ts?: number) => ts == null || own.current.has(ts), []);
+  const adopt = useCallback((ts?: number) => { if (ts != null) own.current.add(ts); }, []);
+  return { b, set, isOwn, adopt };
 }
 
 const n = (s: string) => { const v = Number(s.replace(/\s/g, "").replace(",", ".")); return Number.isFinite(v) ? Math.round(v * 100) / 100 : 0; };
@@ -34,22 +45,44 @@ export function BudgetPage({ id }: { id: string }) {
 
 function BudgetWorkspace({ ev }: { ev: EventModel }) {
   const save: Save = useCallback((fn) => { const cur = eventsRepo.get(ev.id) ?? ev; eventsRepo.upsert(fn(cur)); }, [ev]);
-  const { b, set: rawSet } = useBudget(ev, save);
+  const { b, set: rawSet, isOwn, adopt } = useBudget(ev, save);
   // historique : annuler / rétablir (Ctrl+Z / Ctrl+Y)
   const past = useRef<BudgetModel[]>([]), future = useRef<BudgetModel[]>([]); const [, bump] = useState(0);
   const bRef = useRef(b); bRef.current = b;
   const set = useCallback((fn: (b: BudgetModel) => BudgetModel) => { past.current = [...past.current.slice(-79), bRef.current]; future.current = []; rawSet(fn); bump((x) => x + 1); }, [rawSet]);
   const undo = useCallback(() => { const p = past.current.pop(); if (!p) return; future.current.push(bRef.current); rawSet(() => p); bump((x) => x + 1); }, [rawSet]);
   const redo = useCallback(() => { const f = future.current.pop(); if (!f) return; past.current.push(bRef.current); rawSet(() => f); bump((x) => x + 1); }, [rawSet]);
+  const [notice, setNotice] = useState<{ text: string; tone?: "warn" } | null>(null);
+  // modification extérieure : l'affichage suit le stockage, l'historique (devenu périmé) est vidé
+  useEffect(() => { if (isOwn(b.updatedAt)) return; adopt(b.updatedAt); past.current = []; future.current = []; bump((x) => x + 1); setNotice({ text: "Le budget a été modifié hors de cette page (autre onglet, import ou script) : affichage mis à jour, historique d'annulation vidé.", tone: "warn" }); }, [b.updatedAt, isOwn, adopt]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (!(e.ctrlKey || e.metaKey)) return; const t = e.target as HTMLElement; if (t.tagName === "INPUT" && (t as HTMLInputElement).type === "text" && e.key === "z" && !e.shiftKey && (t as HTMLInputElement).value) return; if (e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); } else if (e.key === "y" || (e.key === "z" && e.shiftKey)) { e.preventDefault(); redo(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [undo, redo]);
 
-  const t = useMemo(() => budgetTotals(b), [b]);
+  const participants = budgetContext(ev).participants;
+  const ctx = useMemo<BudgetContext>(() => ({ participants }), [participants]);
+  const t = useMemo(() => budgetTotals(b, ctx), [b, ctx]);
+  const syn = useMemo(() => synthesis(b, ctx), [b, ctx]);
+  const tr = useMemo(() => treasury(b, ev.date, ctx), [b, ev.date, ctx]);
+  const [detail, setDetail] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const jsonRef = useRef<HTMLInputElement>(null);
+  const backup = () => download(`${safeName(ev.name)}-budget-sauvegarde.json`, budgetBackup(ev, b), "application/json");
+  const exportXlsx = async () => { const blob = await budgetXlsx({ name: ev.name, date: ev.date, budget: b, ctx }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${safeName(ev.name)}-budget.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const genRegistrations = () => {
+    if (!ev.races.length) { setNotice({ text: "Aucune course sur la fiche événement : ajoutez des courses (participants et tarif d'inscription) pour générer les recettes.", tone: "warn" }); return; }
+    const r = syncRegistrations(bRef.current, ev.races); set(() => r.budget);
+    setNotice({ text: `Recettes d'inscription : ${r.created} ligne(s) créée(s), ${r.updated} mise(s) à jour${r.skipped.length ? ` · sans tarif ou sans participants : ${r.skipped.join(", ")} (à compléter sur la fiche événement)` : ""}. Ctrl+Z pour annuler.`, tone: r.skipped.length ? "warn" : undefined });
+  };
+  const restoreJson = async (f: File) => {
+    try { const { budget, event } = readBackup(await f.text()); if (!confirm(`Remplacer le budget actuel par la sauvegarde${event?.name ? ` « ${event.name} »` : ""} (${budget.lines.length} lignes) ? Vous pourrez annuler avec Ctrl+Z.`)) return; set(() => budget); setNotice({ text: "Sauvegarde restaurée. Ctrl+Z pour revenir au budget précédent." }); }
+    catch (e) { setNotice({ text: (e as Error).message, tone: "warn" }); }
+  };
+  const onImport = (rows: ImportRow[], mode: "ajouter" | "remplacer") => { set((x) => applyImport(x, rows, mode)); setImportOpen(false); setNotice({ text: `${rows.filter((r) => r.include).length} ligne(s) importée(s)${mode === "remplacer" ? " en remplacement des lignes précédentes" : ""}. Ctrl+Z pour annuler.` }); };
+  const detailLine = detail ? b.lines.find((l) => l.id === detail) : undefined;
   const [filter, setFilter] = useState<"tout" | Flow | "alertes">("tout");
   const [q, setQ] = useState("");
   const [colsOpen, setColsOpen] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   useEffect(() => { if (b.updatedAt) setSavedAt(b.updatedAt); }, [b.updatedAt]);
-  const participants = totalParticipants(ev);
 
   return (
     <div className="mx-auto max-w-[96rem] px-3 py-5 sm:px-6" data-budget>
@@ -60,9 +93,21 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <div className="flex flex-wrap gap-2">
           <IconBtn label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></IconBtn>
           <IconBtn label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></IconBtn>
-          <button type="button" onClick={() => download(`${safeName(ev.name)}-budget.csv`, budgetCsv(b), "text/csv;charset=utf-8")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800" data-action="budget-csv"><Download className="size-4" />Exporter (Excel)</button>
+          <button type="button" onClick={genRegistrations} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="generer-inscriptions" title="Une ligne par course dans « Inscriptions » : participants × tarif d'inscription"><Users className="size-4" />Inscriptions depuis les courses</button>
+          <Menu label="Importer" icon={<Upload className="size-4" />} id="importer" items={[
+            { label: "Budget Excel / CSV…", icon: <FileSpreadsheet className="size-4" />, onClick: () => setImportOpen(true), id: "import-tableur" },
+            { label: "Restaurer une sauvegarde JSON…", icon: <FileJson className="size-4" />, onClick: () => jsonRef.current?.click(), id: "import-json" },
+          ]} />
+          <Menu label="Exporter" icon={<Download className="size-4" />} id="exporter" dark items={[
+            { label: "Classeur Excel (.xlsx, formules)", icon: <FileSpreadsheet className="size-4" />, onClick: () => void exportXlsx(), id: "budget-xlsx" },
+            { label: "Tableau CSV", icon: <Download className="size-4" />, onClick: () => download(`${safeName(ev.name)}-budget.csv`, budgetCsv(b, ctx), "text/csv;charset=utf-8"), id: "budget-csv" },
+            { label: "Sauvegarde JSON", icon: <FileJson className="size-4" />, onClick: backup, id: "budget-json" },
+          ]} />
+          <input ref={jsonRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void restoreJson(f); e.target.value = ""; }} data-json-file />
         </div>
       </header>
+      <StorageNotice onBackup={backup} />
+      {notice && <div role="status" className={clsx("mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm", notice.tone === "warn" ? "bg-warn/10" : "bg-pine-50 text-pine-900")} data-budget-notice><Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 flex-1">{notice.text}</p><button type="button" aria-label="Masquer le message" onClick={() => setNotice(null)} className="grid size-6 place-items-center rounded-full hover:bg-black/5"><X className="size-3.5" /></button></div>}
 
       {/* Indicateurs clés */}
       <section aria-label="Indicateurs" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5" data-budget-kpis>
@@ -80,7 +125,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
 
       {/* Barre d'outils du tableau (collante tant que le tableau est à l'écran) */}
       <div>
-      <div className="sticky top-16 z-20 mt-5 flex flex-wrap items-center gap-2 rounded-2xl bg-paper/90 py-2 backdrop-blur">
+      <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-16 items-center gap-2 rounded-2xl bg-paper/90 py-2 backdrop-blur">
         <div role="group" aria-label="Filtrer" className="flex rounded-full bg-ink-100 p-0.5 text-sm font-semibold">
           {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-full px-3 py-1.5 transition", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
         </div>
@@ -94,14 +139,22 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <button type="button" onClick={() => set((x) => addCategory(x, "recette").budget)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="cat-recette"><Plus className="size-4" />Catégorie de recettes</button>
       </div>
 
-      <BudgetTable b={b} set={set} filter={filter} q={q} />
+      <BudgetTable b={b} set={set} filter={filter} q={q} ctx={ctx} onDetail={setDetail} />
+      </div>
+
+      <div className="mt-6 grid min-w-0 grid-cols-1 gap-4 [&>*]:min-w-0">
+        <SynthesisPanel s={syn} t={t} b={b} set={set} />
+        <TreasuryPanel tr={tr} hasDate={!!ev.date} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2" data-budget-charts>
-        <ShareChart b={b} />
-        <CompareChart b={b} />
-        <div className="lg:col-span-2"><TimelineChart b={b} /></div>
+        <ShareChart b={b} ctx={ctx} />
+        <CompareChart b={b} ctx={ctx} />
+        <div className="lg:col-span-2"><TimelineChart b={b} ctx={ctx} /></div>
       </div>
+      {/* hors du conteneur animé (transform) pour rester au-dessus de l'en-tête et de la barre de navigation */}
+      {detailLine && createPortal(<LineDrawer b={b} line={detailLine} r={t.resolved.get(detailLine.id)!} set={set} ctx={ctx} onClose={() => setDetail(null)} />, document.body)}
+      {importOpen && createPortal(<ImportDialog b={b} onApply={onImport} onClose={() => setImportOpen(false)} />, document.body)}
     </div>
   );
 }
@@ -110,6 +163,17 @@ const IconBtn = ({ label, onClick, disabled, children }: { label: string; onClic
   <span className="group/tool relative"><button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-full bg-white text-ink-700 ring-1 ring-ink-200 transition hover:bg-ink-50 disabled:text-ink-300">{children}</button>
     <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span></span>
 );
+
+function Menu({ label, icon, items, id, dark }: { label: string; icon: React.ReactNode; id: string; dark?: boolean; items: { label: string; icon: React.ReactNode; onClick: () => void; id: string }[] }) {
+  const [open, setOpen] = useState(false); const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-200 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
+      {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-1.5 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
+    </div>
+  );
+}
 
 function Kpi({ label, main, sub, rate, tone, icon }: { label: string; main: string; sub: string; rate?: number | null; tone: "over" | "ok" | "neutral"; icon?: boolean }) {
   const color = tone === "over" ? STATUS.over : tone === "ok" ? STATUS.ok : undefined;
@@ -147,10 +211,11 @@ const th = "sticky top-0 z-10 whitespace-nowrap bg-ink-950 px-2 py-2.5 text-left
 const cellIn = "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm outline-none transition hover:border-ink-200 focus:border-pine-600 focus:bg-white focus:ring-2 focus:ring-pine-600/20";
 const money = "text-right tabular-nums";
 
-function BudgetTable({ b, set, filter, q }: { b: BudgetModel; set: (fn: (b: BudgetModel) => BudgetModel) => void; filter: "tout" | Flow | "alertes"; q: string }) {
+function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set: (fn: (b: BudgetModel) => BudgetModel) => void; filter: "tout" | Flow | "alertes"; q: string; ctx: BudgetContext; onDetail: (id: string) => void }) {
   const show = (k: BuiltinColumn) => !(b.hidden ?? []).includes(k);
-  const cols = (["date", "status", "party", "note"] as BuiltinColumn[]).filter(show);
-  const t = useMemo(() => budgetTotals(b), [b]);
+  const pre = (["qty", "unitPrice"] as BuiltinColumn[]).filter(show), paid = show("paid");
+  const cols = (["kind", "vat", "date", "status", "party", "note"] as BuiltinColumn[]).filter(show);
+  const t = useMemo(() => budgetTotals(b, ctx), [b, ctx]), R = t.resolved;
   const [drag, setDrag] = useState<string | null>(null); const [over, setOver] = useState<string | null>(null);
   // glisser-déposer à la souris et au doigt depuis la poignée : la ligne survolée reçoit la ligne déplacée (même catégorie ou autre)
   const startDrag = (e: React.PointerEvent, id: string) => {
@@ -163,9 +228,12 @@ function BudgetTable({ b, set, filter, q }: { b: BudgetModel; set: (fn: (b: Budg
   const [focusId, setFocusId] = useState<string | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   useEffect(() => { if (!focusId) return; const el = tableRef.current?.querySelector<HTMLInputElement>(`[data-line="${focusId}"] [data-col="label"]`); el?.focus(); setFocusId(null); }, [focusId, b]);
-  const match = (l: BudgetLine) => (filter === "alertes" ? !!lineAlert(b, l) : true) && (!q.trim() || `${l.label} ${l.party ?? ""} ${l.note ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const match = (l: BudgetLine) => (filter === "alertes" ? !!R.get(l.id)?.alert : true) && (!q.trim() || `${l.label} ${l.party ?? ""} ${l.note ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
   const flows: Flow[] = filter === "depense" ? ["depense"] : filter === "recette" ? ["recette"] : ["depense", "recette"];
-  const nCols = 5 + cols.length + b.columns.length;
+  const nCols = 5 + pre.length + (paid ? 1 : 0) + cols.length + b.columns.length;
+  const W: Record<BuiltinColumn, number> = { qty: 5, unitPrice: 7, paid: 6, kind: 7.5, vat: 6, date: 9.5, status: 8.5, party: 10, note: 12 };
+  const minRem = 2 + 14 + 8 + 8 + 7 + [...pre, ...cols].reduce((s, k) => s + W[k], 0) + (paid ? W.paid : 0) + b.columns.length * 8 + 9;
+  const after = cols.length + b.columns.length + 1; // colonnes après « Écart » / « % réglé »
   // Entrée : cellule de la même colonne, ligne suivante (comme un tableur)
   const onKey = (e: React.KeyboardEvent<HTMLTableElement>) => {
     const el = e.target as HTMLElement; if (e.key !== "Enter" || el.tagName !== "INPUT") return; e.preventDefault();
@@ -175,13 +243,15 @@ function BudgetTable({ b, set, filter, q }: { b: BudgetModel; set: (fn: (b: Budg
   const addAfter = (catId: string, after?: string) => { let id = ""; set((x) => { const r = addLine(x, catId, after); id = r.id; return r.budget; }); setTimeout(() => setFocusId(id), 0); };
 
   return (
-    <div className="mt-3 overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-ink-100">
-      <table ref={tableRef} onKeyDown={onKey} className="w-full min-w-[46rem] border-separate border-spacing-0 text-sm" data-budget-table>
+    <div className="relative mt-3 overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-ink-100">
+      <table ref={tableRef} onKeyDown={onKey} style={{ minWidth: `${minRem}rem` }} className="w-full border-separate border-spacing-0 text-sm" data-budget-table>
         <thead><tr>
           <th className={clsx(th, "w-8")}><span className="sr-only">Déplacer</span></th>
           <th className={clsx(th, "sticky left-0 z-20 min-w-[14rem]")}>Poste</th>
+          {pre.map((k) => <th key={k} className={clsx(th, money, k === "qty" ? "w-20" : "w-28")}>{k === "qty" ? "Qté" : "Prix unit."}</th>)}
           <th className={clsx(th, money, "w-32")}>Prévisionnel</th><th className={clsx(th, money, "w-32")}>Réel</th><th className={clsx(th, money, "w-28")}>Écart</th>
-          {cols.map((k) => <th key={k} className={clsx(th, k === "note" ? "min-w-[12rem]" : k === "party" ? "min-w-[10rem]" : "w-36")}>{BUILTIN_COLUMNS[k]}</th>)}
+          {paid && <th className={clsx(th, money, "w-24")}>% réglé</th>}
+          {cols.map((k) => <th key={k} className={clsx(th, k === "note" ? "min-w-[12rem]" : k === "party" ? "min-w-[10rem]" : k === "kind" ? "w-28" : k === "vat" ? "w-24" : "w-36")}>{BUILTIN_COLUMNS[k]}</th>)}
           {b.columns.map((c) => <th key={c.id} className={clsx(th, c.kind === "nombre" && money, "min-w-[8rem]")}>{c.name || "Colonne"}</th>)}
           <th className={clsx(th, "w-24")}><span className="sr-only">Actions</span></th>
         </tr></thead>
@@ -194,9 +264,11 @@ function BudgetTable({ b, set, filter, q }: { b: BudgetModel; set: (fn: (b: Budg
                   <td className="border-b border-ink-100" />
                   <td className="sticky left-0 z-[5] border-b border-ink-100 bg-white px-1 py-1.5"><div className="flex items-center gap-1.5"><i className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(b, c.id) }} />
                     <input aria-label="Nom de la catégorie" value={c.name} onChange={(e) => set((x) => renameCategory(x, c.id, e.target.value))} className={clsx(cellIn, "font-bold")} data-cat-name /></div></td>
+                  {pre.map((k) => <td key={k} className="border-b border-ink-100" />)}
                   <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}>{eur(ct.forecast)}</td>
                   <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}>{eur(ct.actual)}</td>
-                  <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}><Diff v={ct.diff} flow={flow} alert={ct.alerts > 0} /></td>
+                  <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}><Diff v={ct.diff || null} flow={flow} alert={ct.alerts > 0} /></td>
+                  {paid && <td className="border-b border-ink-100" />}
                   {cols.map((k) => <td key={k} className="border-b border-ink-100" />)}
                   {b.columns.map((k) => <td key={k.id} className={clsx("border-b border-ink-100 px-2 text-xs font-semibold text-ink-600", money)}>{k.kind === "nombre" && columnSum(b, k.id, c.id) ? columnSum(b, k.id, c.id).toLocaleString("fr-FR") : ""}</td>)}
                   <td className="border-b border-ink-100 px-1"><div className="flex justify-end">
@@ -205,37 +277,49 @@ function BudgetTable({ b, set, filter, q }: { b: BudgetModel; set: (fn: (b: Budg
                     <Act label="Supprimer la catégorie" danger onClick={() => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && confirm(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`)) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && confirm(`Supprimer « ${c.name} » et ses lignes ?`)) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-3.5" /></Act>
                   </div></td>
                 </tr>
-                {lines.map((l, li) => { const alert = lineAlert(b, l); return (
+                {lines.map((l, li) => { const r = R.get(l.id)!, alert = r.alert; return (
                   <tr key={l.id} data-line={l.id}
                     className={clsx("group/row", drag === l.id && "opacity-40", over === l.id && drag !== l.id && "[&>td]:border-t-2 [&>td]:border-t-pine-600", alert === "depassement" && "bg-danger/[0.04]", alert === "manque" && "bg-warn/[0.06]")}>
                     <td className="border-b border-ink-50 px-1 text-center"><button type="button" tabIndex={-1} onPointerDown={(e) => startDrag(e, l.id)} style={{ touchAction: "none" }} className="inline-grid size-7 cursor-grab place-items-center rounded text-ink-300 hover:bg-ink-100 hover:text-ink-600 active:cursor-grabbing" aria-label={`Glisser pour déplacer ${l.label || "la ligne"}`} title="Glisser pour déplacer"><GripVertical className="size-4" /></button></td>
                     <td className="sticky left-0 z-[5] border-b border-ink-50 bg-white px-1 py-0.5"><div><input aria-label="Poste" value={l.label} placeholder={`Nouvelle ${FLOW_LABEL[flow].one}`} onChange={(e) => set((x) => patchLine(x, l.id, { label: e.target.value }))} className={cellIn} data-col="label" /></div></td>
-                    <td className="border-b border-ink-50 px-1"><NumIn label="Prévisionnel" value={l.forecast} onChange={(v) => set((x) => patchLine(x, l.id, { forecast: v }))} col="forecast" /></td>
-                    <td className="border-b border-ink-50 px-1"><NumIn label="Réel" value={l.actual} onChange={(v) => set((x) => patchLine(x, l.id, { actual: v }))} col="actual" /></td>
-                    <td className={clsx("border-b border-ink-50 px-2", money)}><Diff v={Math.round((l.actual - l.forecast) * 100) / 100} flow={flow} alert={!!alert} kind={alert} /></td>
-                    {cols.map((k) => <td key={k} className="border-b border-ink-50 px-1">{k === "date" ? <input type="date" aria-label="Date" value={l.date ?? ""} onChange={(e) => set((x) => patchLine(x, l.id, { date: e.target.value || undefined }))} className={cellIn} data-col="date" />
+                    {pre.map((k) => <td key={k} className="border-b border-ink-50 px-1">{l.formula ? <span className="block px-2 text-right text-ink-300" title="Prévisionnel calculé par formule">—</span>
+                      : <OptNum label={k === "qty" ? "Quantité" : "Prix unitaire"} value={k === "qty" ? l.qty : l.unitPrice} euro={k === "unitPrice"} col={k} onChange={(v) => set((x) => patchLine(x, l.id, k === "qty" ? { qty: v } : { unitPrice: v }))} />}</td>)}
+                    <td className="border-b border-ink-50 px-1">{r.computed
+                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-9 w-full items-center justify-end gap-1 rounded-md px-2 text-sm font-semibold text-pine-800 hover:bg-pine-50", money)} title={`Calculé : ${forecastLabel(l)}`} aria-label={`Prévisionnel calculé ${eur(r.forecast)} (${forecastLabel(l)}) — modifier le calcul`} data-col="forecast" data-computed={r.computed}><Calculator className="size-3.5 shrink-0" aria-hidden="true" />{eur(r.forecast)}</button>
+                      : <NumIn label="Prévisionnel" value={l.forecast} onChange={(v) => set((x) => patchLine(x, l.id, { forecast: v }))} col="forecast" />}</td>
+                    <td className="border-b border-ink-50 px-1">{l.payments?.length
+                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-9 w-full items-center justify-end gap-1 rounded-md px-2 text-sm hover:bg-ink-50", money)} title="Somme des versements" aria-label={`Réel ${eur(r.actual)} : somme de ${l.payments.length} versement(s) — voir les versements`} data-col="actual" data-payments={l.payments.length}><ListChecks className="size-3.5 shrink-0 text-ink-400" aria-hidden="true" />{eur(r.actual)}</button>
+                      : <NumIn label="Réel" value={l.actual} onChange={(v) => set((x) => patchLine(x, l.id, { actual: v }))} col="actual" />}</td>
+                    <td className={clsx("border-b border-ink-50 px-2", money)} data-diff={r.diff ?? ""}><Diff v={r.diff} flow={flow} alert={!!alert} kind={alert} /></td>
+                    {paid && <td className={clsx("border-b border-ink-50 px-2 text-xs", money)}><Paid r={r} /></td>}
+                    {cols.map((k) => <td key={k} className="border-b border-ink-50 px-1">{k === "kind" ? <select aria-label="Fixe ou variable" value={kindOf(l)} onChange={(e) => set((x) => patchLine(x, l.id, { kind: e.target.value as "fixe" | "variable" }))} className={clsx(cellIn, "cursor-pointer")} data-col="kind"><option value="fixe">Fixe</option><option value="variable">Variable</option></select>
+                      : k === "vat" ? <select aria-label="Taux de TVA" value={l.vat ?? ""} onChange={(e) => set((x) => patchLine(x, l.id, { vat: e.target.value === "" ? undefined : Number(e.target.value) }))} className={clsx(cellIn, "cursor-pointer")} data-col="vat"><option value="">—</option>{VAT_RATES.map((v) => <option key={v} value={v}>{String(v).replace(".", ",")} %</option>)}</select>
+                      : k === "date" ? <input type="date" aria-label="Date" value={l.date ?? ""} onChange={(e) => set((x) => patchLine(x, l.id, { date: e.target.value || undefined }))} className={cellIn} data-col="date" />
                       : k === "status" ? <select aria-label="Statut" value={l.status ?? "prevu"} onChange={(e) => set((x) => patchLine(x, l.id, { status: e.target.value as LineStatus }))} className={clsx(cellIn, "cursor-pointer", l.status === "regle" && "font-semibold text-pine-700")} data-col="status">{(["prevu", "engage", "regle"] as LineStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[flow][s]}</option>)}</select>
                       : <input aria-label={BUILTIN_COLUMNS[k]} value={(k === "party" ? l.party : l.note) ?? ""} onChange={(e) => set((x) => patchLine(x, l.id, { [k]: e.target.value }))} className={cellIn} data-col={k} />}</td>)}
                     {b.columns.map((k) => <td key={k.id} className="border-b border-ink-50 px-1">{k.kind === "nombre"
                       ? <NumIn label={k.name} value={typeof l.extra?.[k.id] === "number" ? (l.extra[k.id] as number) : 0} onChange={(v) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: v } }))} col={k.id} plain />
                       : <input aria-label={k.name} value={String(l.extra?.[k.id] ?? "")} onChange={(e) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: e.target.value } }))} className={cellIn} data-col={k.id} />}</td>)}
-                    <td className="border-b border-ink-50 px-1"><div className="flex justify-end opacity-60 transition group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+                    <td className="border-b border-ink-50 px-1"><div className="flex justify-end opacity-60 transition group-hover/row:opacity-100 group-focus-within/row:opacity-100" data-row-actions>
+                      <Act label="Détail, calcul et versements" onClick={() => onDetail(l.id)}><SlidersHorizontal className="size-3.5" /></Act>
                       <Act label="Monter" onClick={() => set((x) => moveLine(x, l.id, -1))} disabled={li === 0}><ArrowUp className="size-3.5" /></Act>
                       <Act label="Descendre" onClick={() => set((x) => moveLine(x, l.id, 1))} disabled={li === lines.length - 1}><ArrowDown className="size-3.5" /></Act>
                       <Act label="Dupliquer" onClick={() => set((x) => duplicateLine(x, l.id))}><Copy className="size-3.5" /></Act>
                       <Act label="Supprimer la ligne" danger onClick={() => set((x) => removeLine(x, l.id))}><Trash2 className="size-3.5" /></Act>
                     </div></td>
                   </tr>); })}
-                {filter !== "alertes" && <tr><td className="border-b border-ink-100" /><td colSpan={nCols} className="border-b border-ink-100 px-2 py-1"><button type="button" onClick={() => addAfter(c.id)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-pine-700 hover:bg-pine-50" data-action="ajouter-ligne"><Plus className="size-3.5" />Ajouter une ligne</button></td></tr>}
+                {filter !== "alertes" && <tr><td className="border-b border-ink-100" /><td colSpan={nCols} className="border-b border-ink-100 px-2 py-1"><button type="button" onClick={() => addAfter(c.id)} className="sticky left-10 z-[4] inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-1 text-xs font-semibold text-pine-700 hover:bg-pine-50" data-action="ajouter-ligne"><Plus className="size-3.5" />Ajouter une ligne</button></td></tr>}
               </Fragment>); })}
-            <tr className="bg-ink-50/70 font-bold"><td className="border-b border-ink-200" /><td className="sticky left-0 border-b border-ink-200 bg-ink-50 px-3 py-2">Total {FLOW_LABEL[flow].plural.toLowerCase()}</td>
-              <td className={clsx("border-b border-ink-200 px-2", money)}>{eur(tot.forecast)}</td><td className={clsx("border-b border-ink-200 px-2", money)}>{eur(tot.actual)}</td><td className={clsx("border-b border-ink-200 px-2", money)}><Diff v={tot.diff} flow={flow} alert={flow === "depense" ? tot.actual > tot.forecast : false} /></td>
-              <td colSpan={cols.length + b.columns.length + 1} className="border-b border-ink-200" /></tr>
+            <tr className="bg-ink-50/70 font-bold" data-total={flow}><td className="border-b border-ink-200" /><td className="sticky left-0 border-b border-ink-200 bg-ink-50 px-3 py-2">Total {FLOW_LABEL[flow].plural.toLowerCase()}</td>
+              {pre.map((k) => <td key={k} className="border-b border-ink-200" />)}
+              <td className={clsx("border-b border-ink-200 px-2", money)}>{eur(tot.forecast)}</td><td className={clsx("border-b border-ink-200 px-2", money)}>{eur(tot.actual)}</td><td className={clsx("border-b border-ink-200 px-2", money)} title="Somme des écarts des lignes engagées ou avec un réel"><Diff v={tot.diff || null} flow={flow} alert={flow === "depense" ? tot.diff > 0.004 : false} /></td>
+              <td colSpan={after + (paid ? 1 : 0)} className="border-b border-ink-200" /></tr>
           </tbody>); })}
         {flows.length === 2 && <tfoot><tr className="font-bold" data-solde><td /><td className="sticky left-0 rounded-bl-2xl bg-ink-950 px-3 py-3 text-white">Solde (recettes − dépenses)</td>
+          {pre.map((k) => <td key={k} className="bg-ink-950" />)}
           <td className={clsx("bg-ink-950 px-2 text-white", money)}>{eur(t.solde.forecast)}</td><td className={clsx("bg-ink-950 px-2 text-white", money)}>{eur(t.solde.actual)}</td>
-          <td className={clsx("bg-ink-950 px-2", money)} style={{ color: t.solde.actual - t.solde.forecast < 0 ? "#ff9b8f" : "#8fe0b8" }}>{t.solde.actual - t.solde.forecast >= 0 ? "+" : ""}{eur(Math.round((t.solde.actual - t.solde.forecast) * 100) / 100)}</td>
-          <td colSpan={cols.length + b.columns.length + 1} className="rounded-br-2xl bg-ink-950" /></tr></tfoot>}
+          <td className="bg-ink-950" />
+          <td colSpan={after + (paid ? 1 : 0)} className="rounded-br-2xl bg-ink-950" /></tr></tfoot>}
       </table>
     </div>
   );
@@ -247,8 +331,21 @@ function NumIn({ label, value, onChange, col, plain }: { label: string; value: n
     onFocus={(e) => { setDraft(value ? String(value).replace(".", ",") : ""); requestAnimationFrame(() => e.target.select()); }} onChange={(e) => { setDraft(e.target.value); onChange(Math.max(plain ? -1e12 : 0, n(e.target.value))); }} onBlur={() => setDraft(null)}
     className={clsx(cellIn, money, !plain && "pr-6")} />{!plain && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink-400">€</span>}</div>;
 }
-function Diff({ v, flow, alert, kind }: { v: number; flow: Flow; alert?: boolean; kind?: "depassement" | "manque" | null }) {
-  if (!v) return <span className="text-ink-300">—</span>;
+/** Saisie optionnelle (quantité, prix unitaire) : vide = non renseigné. */
+function OptNum({ label, value, onChange, col, euro }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; col: string; euro?: boolean }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return <div className="relative"><input aria-label={label} inputMode="decimal" data-col={col} value={draft ?? (value != null ? value.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "")} placeholder="—"
+    onFocus={(e) => { setDraft(value != null ? String(value).replace(".", ",") : ""); requestAnimationFrame(() => e.target.select()); }} onChange={(e) => { setDraft(e.target.value); onChange(e.target.value.trim() === "" ? undefined : Math.max(0, n(e.target.value))); }} onBlur={() => setDraft(null)}
+    className={clsx(cellIn, money, euro && "pr-6")} />{euro && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink-400">€</span>}</div>;
+}
+function Paid({ r }: { r: ResolvedLine }) {
+  if (r.paidPct == null || (!r.engaged && !r.actual)) return <span className="text-ink-300">—</span>;
+  const p = Math.round(r.paidPct * 100);
+  return <span className="inline-flex flex-col items-end gap-0.5" title={`${p} % du prévisionnel réglé`}><span className="font-semibold tabular-nums">{p} %</span><span className="h-1 w-12 overflow-hidden rounded-full bg-ink-100"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, p)}%`, background: p > 100 ? STATUS.over : "#12624b" }} /></span></span>;
+}
+function Diff({ v, flow, alert, kind }: { v: number | null; flow: Flow; alert?: boolean; kind?: "depassement" | "manque" | null }) {
+  if (v == null) return <span className="text-ink-300" title="Aucun réel saisi et ligne non engagée">—</span>;
+  if (!v) return <span className="tabular-nums text-ink-500">0 €</span>;
   const bad = alert, color = bad ? (kind === "manque" || flow === "recette" ? STATUS.short : STATUS.over) : "#55655e";
   return <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap font-semibold tabular-nums" style={{ color }} title={bad ? (kind === "manque" || (flow === "recette") ? "Recette inférieure au prévu" : "Dépassement du prévisionnel") : undefined}>{bad && <TriangleAlert className="size-3.5" aria-hidden="true" />}{v > 0 ? "+" : ""}{eur(v)}{bad && <span className="sr-only">{kind === "manque" || flow === "recette" ? " (manque)" : " (dépassement)"}</span>}</span>;
 }
@@ -258,7 +355,7 @@ const Act = ({ label, onClick, disabled, danger, children }: { label: string; on
 
 // ───────────────────────── Résumé (tuile Organisation Trail) ─────────────────────────
 export function BudgetSummary({ ev, href }: { ev: EventModel; href: string }) {
-  const b = budgetOf(ev), t = budgetTotals(b), started = !!normalizeBudget(ev.budget);
+  const b = budgetOf(ev), t = budgetTotals(b, budgetContext(ev)), started = !!normalizeBudget(ev.budget);
   const top = t.categories.filter((c) => c.category.flow === "depense" && c.forecast > 0).sort((a, z) => z.forecast - a.forecast).slice(0, 5), max = Math.max(1, ...top.map((c) => c.forecast));
   return (
     <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift" data-budget-summary>

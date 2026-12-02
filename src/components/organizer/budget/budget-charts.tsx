@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { TriangleAlert } from "lucide-react";
-import { budgetTotals, timeline, undatedActual, type BudgetModel, type Flow } from "@/lib/budget";
+import { budgetTotals, timeline, undatedActual, type BudgetContext, type BudgetModel, type Flow } from "@/lib/budget";
 
 /**
  * Graphiques du budget, calculés à partir du tableau (mis à jour à chaque saisie).
@@ -38,9 +38,9 @@ const Tip = ({ x, y, children, w }: { x: number; y: number; w: number; children:
 );
 
 /** Répartition par catégorie (anneau), dépenses ou recettes, prévu ou réel. */
-export function ShareChart({ b }: { b: BudgetModel }) {
+export function ShareChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext }) {
   const [flow, setFlow] = useState<Flow>("depense"); const [k, setK] = useState<"forecast" | "actual">("forecast"); const [hi, setHi] = useState<string | null>(null);
-  const t = useMemo(() => budgetTotals(b), [b]);
+  const t = useMemo(() => budgetTotals(b, ctx), [b, ctx]);
   const cats = t.categories.filter((c) => c.category.flow === flow);
   const slices = useMemo(() => {
     const main = cats.slice(0, 7).map((c) => ({ id: c.category.id, name: c.category.name, value: c[k], color: categoryColor(b, c.category.id) }));
@@ -70,10 +70,10 @@ export function ShareChart({ b }: { b: BudgetModel }) {
 }
 
 /** Prévu et réel par catégorie (barres horizontales groupées), écarts et dépassements signalés. */
-export function CompareChart({ b }: { b: BudgetModel }) {
+export function CompareChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext }) {
   const [flow, setFlow] = useState<Flow>("depense"); const [tip, setTip] = useState<{ x: number; y: number; id: string } | null>(null);
   const { ref, w } = useWidth();
-  const cats = budgetTotals(b).categories.filter((c) => c.category.flow === flow && (c.forecast || c.actual));
+  const cats = budgetTotals(b, ctx).categories.filter((c) => c.category.flow === flow && (c.forecast || c.actual));
   const W = Math.max(280, w), labelW = Math.min(150, W * 0.36), right = 74, barH = 9, rowH = 34, H = cats.length * rowH + 22;
   const raw = Math.max(1, ...cats.flatMap((c) => [c.forecast, c.actual])), step = niceStep(raw / 2), max = step * Math.ceil(raw / step), x = (v: number) => (v / max) * (W - labelW - right - 8);
   const sel = cats.find((c) => c.category.id === tip?.id);
@@ -101,8 +101,8 @@ export function CompareChart({ b }: { b: BudgetModel }) {
 }
 
 /** Évolution : cumul des montants réels datés, comparés aux totaux prévisionnels (une seule échelle en euros). */
-export function TimelineChart({ b }: { b: BudgetModel }) {
-  const pts = useMemo(() => timeline(b), [b]); const t = useMemo(() => budgetTotals(b), [b]); const undated = undatedActual(b);
+export function TimelineChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext }) {
+  const pts = useMemo(() => timeline(b), [b]); const t = useMemo(() => budgetTotals(b, ctx), [b, ctx]); const undated = undatedActual(b);
   const { ref, w } = useWidth(); const [hv, setHv] = useState<number | null>(null);
   const W = Math.max(280, w), H = 220, M = { l: 66, r: 14, t: 14, b: 26 };
   const days = pts.map((p) => Date.parse(p.date)), d0 = Math.min(...days), d1 = Math.max(...days, d0 + 86400000);

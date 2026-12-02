@@ -11,7 +11,7 @@ import { PageDesigner } from "./page-designer";
 import { BudgetSummary } from "./budget/budget-page";
 import { PlanningSummary } from "./planning/planning-page";
 import { overallProgress, planningOf, stateCounts, normalizePlanning } from "@/lib/planning";
-import { budgetOf, budgetTotals, normalizeBudget } from "@/lib/budget";
+import { budgetContext, budgetOf, budgetTotals, feeAmount, normalizeBudget } from "@/lib/budget";
 import { budgetHref, planningHref } from "@/lib/url";
 import { publicPoints } from "@/lib/public-map";
 import { Consistency, LogisticsSummary } from "./logistics";
@@ -119,7 +119,7 @@ function planningFacts(ev: EventModel): string[] {
 
 /** Résumé chiffré de la tuile Budget. */
 function budgetFacts(ev: EventModel): string[] {
-  const t = budgetTotals(budgetOf(ev)), e = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €`;
+  const t = budgetTotals(budgetOf(ev), budgetContext(ev)), e = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €`;
   if (!normalizeBudget(ev.budget) && !t.depenses.forecast && !t.recettes.forecast) return ["Budget à établir"];
   return [`Dépenses ${e(t.depenses.forecast)}`, `Recettes ${e(t.recettes.forecast)}`, `Solde ${e(t.solde.forecast)}`, ...(t.alerts.length ? [`${t.alerts.length} alerte(s)`] : [])];
 }
@@ -240,7 +240,8 @@ function Races({ ev, save }: P) {
             <input type="number" min={0} inputMode="numeric" aria-label={`Nombre de participants prévus sur ${r.label}`} placeholder="ex. 250" className="h-full min-w-0 flex-1 border-x border-ink-200 text-center text-sm font-semibold" value={r.participants ?? ""} onChange={(e) => upd(r.id, { participants: e.target.value === "" ? undefined : Math.max(0, Math.round(+e.target.value)) || undefined })} />
             <button type="button" aria-label={`10 participants de plus sur ${r.label}`} className="grid h-full w-10 place-items-center font-bold text-ink-700 hover:bg-ink-50" onClick={() => upd(r.id, { participants: (r.participants ?? 0) + 10 })}>+</button>
           </div></Field></div>
-          <div className="sm:col-span-2"><Field l="Tarif / note"><input className={inp} value={r.fee ?? ""} onChange={(e) => upd(r.id, { fee: e.target.value })} /></Field></div>
+          <div className="sm:col-span-2"><Field l="Tarif d'inscription (€)"><input type="number" min={0} step="0.5" inputMode="decimal" aria-label={`Tarif d'inscription de ${r.label} en euros`} placeholder={feeAmount(r.fee) != null ? `${String(feeAmount(r.fee)).replace(".", ",")} (repris de la note)` : "ex. 25"} className={inp} value={r.price ?? ""} onChange={(e) => upd(r.id, { price: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} /></Field></div>
+          <div className="sm:col-span-4"><Field l="Note tarif"><input className={inp} placeholder="ex. 25 € jusqu'au 1er mai, 30 € après" value={r.fee ?? ""} onChange={(e) => upd(r.id, { fee: e.target.value })} /></Field></div>
           <div className="flex justify-end sm:col-span-6"><Button variant="ghost" size="sm" onClick={() => confirm(`Supprimer la course « ${r.label} » et ses postes ?`) && save((e) => ({ ...e, races: e.races.filter((x) => x.id !== r.id), posts: e.posts.filter((p) => p.raceId !== r.id), volunteers: e.volunteers.map((v) => (e.posts.some((p) => p.id === v.postId && p.raceId === r.id) ? { ...v, postId: "" } : v)) }))}><Trash2 className="size-4" />Supprimer la course</Button></div>
         </article>); })}
       <section aria-labelledby="new-race" className="rounded-2xl border border-dashed border-ink-300 bg-white/60 p-4">

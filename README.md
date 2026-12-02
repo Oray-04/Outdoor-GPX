@@ -390,6 +390,17 @@ Dans « Page de l'événement » : enregistrer la page comme réglages par défa
 - **Budget de départ** : catégories types, montants de l'ancien budget repris, une ligne d'inscriptions par course = participants × tarif (quand les deux sont renseignés).
 - **Graphiques** liés au tableau (`budget-charts.tsx`) : répartition (anneau, dépenses ou recettes, prévu ou réel), prévu et réel par catégorie avec écarts, évolution cumulée des montants réels datés face aux totaux prévisionnels ; infobulles au survol.
 - **Sauvegarde automatique** avec l'événement (`EventModel.budget`), donc synchronisée avec le compte s'il y en a un ; repris dans le dossier de préparation PDF.
+- **Écart** : affiché (et compté comme dépassement) seulement si un réel est saisi, s'il y a des versements ou si la ligne est engagée / payée ; sinon « — ».
+- **Prévisionnel calculé** : quantité × prix unitaire (colonnes Qté et Prix unit.), ou formule — % du total des dépenses (sans les autres lignes « % des dépenses », jamais elle-même), % des recettes d'inscription, participants × montant (participants = total des courses, comme pour le coût par participant). Cellule en lecture seule avec icône calculatrice ; le calcul se règle dans le panneau de détail de la ligne.
+- **Fixe / variable**, **TVA** par ligne (0 / 5,5 / 10 / 20 %) et réglage global « montants saisis en TTC / HT » : totaux affichés dans les deux modes (une seule conversion).
+- **Versements** par ligne (acompte, solde…) : le réel devient leur somme ; colonne « % réglé ».
+- **Synthèse** : taux de couverture, résultat par participant, recettes d'inscription / hors inscription, coûts fixes / variables, seuil d'équilibre = coûts fixes ÷ (recette moyenne d'inscription − coût variable moyen par coureur), « N/A » si cette contribution est ≤ 0.
+- **Plan de trésorerie** : M-6 et avant, M-3, M-2, M-1, semaine de course, M+1 et après (dates des lignes pour le prévu, des versements pour le réel), net et cumul ; montants sans date indiqués à part.
+- **Inscriptions depuis les courses** : une ligne par course (participants × « Tarif d'inscription (€) », nouveau champ numérique de la course ; à défaut, nombre lu dans la note tarif), mise à jour sans doublon.
+- **Export Excel .xlsx** (`src/lib/budget-xlsx.ts`, écrit avec jszip) : feuilles Budget (toutes les colonnes, prévisionnels calculés et totaux en formules), Synthèse (indicateurs en formules), Trésorerie (net et cumul en formules), Versements (le réel des lignes en est la somme, SUMIF). Vérifié : recalculées par LibreOffice sans valeurs en cache, les formules redonnent les mêmes montants.
+- **Import Excel / CSV** (`src/lib/budget-import.ts`) : aperçu, correspondance des colonnes (poste, catégorie, quantité, prix unitaire, total, commentaire), catégorie proposée selon le libellé, signalement des textes et formules non reconnus, lignes de total ignorées ; ajout ou remplacement après confirmation, annulable (Ctrl+Z). Formats .xlsx et .csv (pas .xls / .ods).
+- **Sauvegarde JSON** (export / restauration) et avertissement « données stockées dans ce navigateur » (ou état de la synchronisation si un compte est connecté).
+- **Modifications extérieures** (autre onglet, script) : relues via l'événement `storage` et au retour sur la page ; l'historique d'annulation, devenu périmé, est vidé ; chaque modification s'applique au budget enregistré le plus récent.
 
 ### Planning de l'organisation (Organisation Trail › Planning)
 

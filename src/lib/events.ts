@@ -19,7 +19,7 @@ export const POST_KINDS: Record<PostKind, { label: string; color: string; letter
 export const POST_ICON: Record<PostKind, import("./types").PoiType | "start" | "finish"> = { depart: "start", arrivee: "finish", ravito: "ravito", eau: "eau", controle: "controle", secours: "secours", signaleur: "danger", parking: "parking", vue: "vue" };
 export const POST_COLOR: Record<PostKind, string> = { depart: "#1e7a58", arrivee: "#0d1b17", ravito: "#d9622b", eau: "#1f8fbf", controle: "#6b4bc4", secours: "#cf2a35", signaleur: "#b8862b", parking: "#2b4a8c", vue: "#1d7a5a" };
 
-export interface Race { id: string; label: string; sport: Sport; distanceKm: number; gainM: number; startTime: string; maxHours: number; routeId?: string; fee?: string; /** participants prévus sur cette course */ participants?: number; /** repris du parcours lié */ lossM?: number; minEle?: number; maxEle?: number }
+export interface Race { id: string; label: string; sport: Sport; distanceKm: number; gainM: number; startTime: string; maxHours: number; routeId?: string; fee?: string; /** tarif d'inscription (€), utilisé par le budget */ price?: number; /** participants prévus sur cette course */ participants?: number; /** repris du parcours lié */ lossM?: number; minEle?: number; maxEle?: number }
 
 /** Valeurs d'une course reprises du parcours lié (jamais saisies à la main) : distance, dénivelés, altitudes. */
 export function raceFactsFromRoute(coords: Pt[]): Pick<Race, "distanceKm" | "gainM" | "lossM" | "minEle" | "maxEle"> {

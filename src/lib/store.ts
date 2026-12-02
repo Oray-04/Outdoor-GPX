@@ -40,9 +40,11 @@ export function useStore<T>(key: string, initial: T): T {
     (cb) => {
       let s = listeners.get(key); if (!s) listeners.set(key, (s = new Set()));
       s.add(cb);
-      const onStorage = (e: StorageEvent) => { if (e.key === PREFIX + key) cb(); };
-      window.addEventListener("storage", onStorage);
-      return () => { s!.delete(cb); window.removeEventListener("storage", onStorage); };
+      const onStorage = (e: StorageEvent) => { if (e.key === PREFIX + key || e.key === null) cb(); };
+      // modification faite dans ce même onglet hors de l'application (script, console) : relue au retour sur la page
+      const onFocus = () => { if (document.visibilityState === "visible") cb(); };
+      window.addEventListener("storage", onStorage); window.addEventListener("focus", onFocus); document.addEventListener("visibilitychange", onFocus);
+      return () => { s!.delete(cb); window.removeEventListener("storage", onStorage); window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onFocus); };
     },
     () => read(key, initial),
     () => initial,
