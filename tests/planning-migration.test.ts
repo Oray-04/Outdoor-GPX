@@ -1,0 +1,47 @@
+import { describe, it, expect } from "vitest";
+import { normalizePlanning, migrationReport, parseState, parsePriority, PLANNING_SCHEMA, patchTask } from "../src/lib/planning";
+
+/** Planning au schéma 1 de même forme que l'événement réel (90 tâches, 20 groupes) — données de test, jamais écrites dans l'application. */
+function v1Fixture() {
+  const groups = Array.from({ length: 20 }, (_, i) => `Groupe ${i + 1}`);
+  const tasks = Array.from({ length: 90 }, (_, i) => ({
+    id: `t${i}`, title: `Tâche ${i}`, start: `2027-0${1 + (i % 5)}-1${i % 9}`, end: `2027-0${1 + (i % 5)}-2${i % 9}`,
+    state: ["a-faire", "en-cours", "termine"][i % 3], priority: ["basse", "normale", "haute", "critique"][i % 4], progress: (i * 7) % 101,
+    owner: i % 4 ? `Personne ${i % 6}` : undefined, group: groups[i % 20], deps: i > 0 && i % 10 === 0 ? [`t${i - 1}`] : [], subtasks: [],
+    ...(i % 5 === 0 ? { description: `Note ${i}\nMB : appeler la mairie` } : {}),
+    ...(i === 7 ? { source: "import-script", ligneExcel: 42 } : {}),
+  }));
+  return { v: 1, tasks, groups, updatedAt: 1700000000000, origine: "script" };
+}
+
+describe("migration du planning (schéma 1 → 2)", () => {
+  it("rien n'est perdu sur un planning de 90 tâches et 20 groupes", () => {
+    const raw = v1Fixture(), m = normalizePlanning(raw)!, r = migrationReport(raw, m);
+    expect(m.v).toBe(PLANNING_SCHEMA); expect(m.migratedFrom).toBe(1);
+    expect(r).toMatchObject({ tasksBefore: 90, tasksAfter: 90, groupsBefore: 20, groupsAfter: 20, rejected: [], descriptionsToComments: 18, unknownStates: [] });
+    expect(r.deps).toBe(r.depsBefore);
+    // champs inconnus conservés, au niveau tâche et planning
+    expect(m.tasks[7]).toMatchObject({ source: "import-script", ligneExcel: 42 }); expect(m.origine).toBe("script"); expect(r.extraFields).toEqual(["source", "ligneExcel"]);
+    // description gardée telle quelle et reprise en premier commentaire, sans auteur inventé
+    expect(m.tasks[0].description).toBe("Note 0\nMB : appeler la mairie");
+    expect(m.tasks[0].comments).toEqual([{ id: "t0-desc", text: "Note 0\nMB : appeler la mairie", migrated: true }]);
+    // titres, dates, états, priorités, responsables, groupes identiques
+    raw.tasks.forEach((t, i) => expect(m.tasks[i]).toMatchObject({ id: t.id, title: t.title, start: t.start, end: t.end, state: t.state, priority: t.priority, group: t.group, ...(t.owner ? { owner: t.owner } : {}) }));
+    expect(m.poles).toHaveLength(8);
+  });
+  it("relire un planning déjà migré ne change rien (pas de commentaire en double) ; modifier une tâche garde ses champs inconnus", () => {
+    const m = normalizePlanning(v1Fixture())!, again = normalizePlanning(JSON.parse(JSON.stringify(m)))!;
+    expect(again.tasks).toEqual(m.tasks); expect(again.poles).toEqual(m.poles);
+    expect(patchTask(m, "t7", { title: "Renommée" }).tasks[7]).toMatchObject({ title: "Renommée", source: "import-script" });
+  });
+  it("états et priorités saisis en libellés ; valeur inconnue conservée", () => {
+    const m = normalizePlanning({ tasks: [
+      { id: "a", title: "A", start: "2027-01-01", end: "2027-01-02", state: "Terminé", priority: "Moyenne" },
+      { id: "b", title: "B", start: "2027-01-01", end: "2027-01-02", state: "Bloquée", priority: "Urgente" },
+      { id: "c", title: "C", start: "2027-01-01", end: "2027-01-02", state: "En attente devis" },
+    ], groups: [] })!;
+    expect(m.tasks.map((t) => `${t.state}/${t.priority}`)).toEqual(["termine/normale", "bloque/critique", "a-faire/normale"]);
+    expect(m.tasks[2].stateRaw).toBe("En attente devis");
+    expect(parseState("à faire")).toBe("a-faire"); expect(parseState("EN COURS")).toBe("en-cours"); expect(parsePriority("Haute")).toBe("haute"); expect(parsePriority("Basse")).toBe("basse");
+  });
+});

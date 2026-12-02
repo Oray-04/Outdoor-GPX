@@ -6,12 +6,23 @@ import { timeline } from "./race-prep";
  * priorités, responsables et avancement. Enregistré avec l'événement.
  */
 export type Priority = "basse" | "normale" | "haute" | "critique";
-export type TaskState = "a-faire" | "en-cours" | "termine";
-/** État affiché : l'état saisi, ou « en retard » si l'échéance est passée sans que la tâche soit terminée. */
+export type TaskState = "a-faire" | "en-cours" | "bloque" | "termine";
+/** État affiché : l'état saisi, ou « en retard » si l'échéance est passée (tâche ni terminée ni bloquée). */
 export type ShownState = TaskState | "retard";
 export interface SubTask { id: string; label: string; done: boolean }
+/** Commentaire du fil d'une tâche. `author` n'est renseigné que si l'identité est sûre ; sinon `initials` garde la mention d'origine. */
+export interface TaskComment { id: string; text: string; author?: string; initials?: string; /** AAAA-MM-JJ ou date-heure ISO ; absente si inconnue */ date?: string; /** issu de l'ancienne description */ migrated?: boolean }
+/** Pôle d'organisation : responsable, adjoints, membres. */
+export interface Pole { id: string; name: string; lead?: string; deputies: string[]; members: string[] }
 export interface PlanTask {
-  id: string; title: string; description?: string;
+  id: string; title: string;
+  /** ancienne description unique (schéma 1) : conservée telle quelle pour la réversibilité, affichée comme premier commentaire */
+  description?: string;
+  comments?: TaskComment[];
+  /** motif obligatoire quand l'état est « bloquée » */
+  blockedReason?: string;
+  /** pôle (identifiant) */
+  pole?: string;
   /** dates AAAA-MM-JJ ; l'échéance est incluse */
   start: string; end: string;
   state: TaskState; priority: Priority;
@@ -20,11 +31,24 @@ export interface PlanTask {
   owner?: string; group?: string; milestone?: boolean;
   /** tâches qui doivent être terminées avant que celle-ci commence */
   deps: string[]; subtasks: SubTask[];
+  /** valeur d'état d'origine non reconnue (import), conservée */
+  stateRaw?: string;
+  /** champs inconnus conservés tels quels (données importées par script, versions futures) */
+  [extra: string]: unknown;
 }
-export interface PlanningModel { v: 1; tasks: PlanTask[]; groups: string[]; updatedAt?: number }
+/** Version du schéma. 1 : tâches + groupes. 2 : état « bloquée », pôles, fil de commentaires, champs inconnus conservés. */
+export const PLANNING_SCHEMA = 2;
+export interface PlanningModel { v: number; tasks: PlanTask[]; groups: string[]; poles?: Pole[]; updatedAt?: number; /** version du schéma lu avant migration */ migratedFrom?: number; [extra: string]: unknown }
 
 export const PRIORITY: Record<Priority, { label: string; rank: number }> = { critique: { label: "Critique", rank: 0 }, haute: { label: "Haute", rank: 1 }, normale: { label: "Normale", rank: 2 }, basse: { label: "Basse", rank: 3 } };
-export const STATE_LABEL: Record<ShownState, string> = { "a-faire": "À faire", "en-cours": "En cours", termine: "Terminée", retard: "En retard" };
+export const STATE_LABEL: Record<ShownState, string> = { "a-faire": "À faire", "en-cours": "En cours", bloque: "Bloquée", termine: "Terminée", retard: "En retard" };
+export const TASK_STATES: TaskState[] = ["a-faire", "en-cours", "bloque", "termine"];
+/** Les 8 pôles d'organisation (structure seule : responsables et membres à renseigner). */
+export const DEFAULT_POLES: [string, string][] = [
+  ["p1", "Direction / coordination"], ["p2", "Administratif / collectivités"], ["p3", "Parcours / balisage / environnement / course"], ["p4", "Sécurité / secours / circulation"],
+  ["p5", "Budget / trésorerie / achats"], ["p6", "Sponsors / partenaires / subventions"], ["p7", "Communication / inscriptions / animation"], ["p8", "Bénévoles / logistique / ravitaillements"],
+];
+export const defaultPoles = (): Pole[] => DEFAULT_POLES.map(([id, name]) => ({ id, name, deputies: [], members: [] }));
 
 let seq = 0;
 export const pid = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -40,14 +64,15 @@ export const duration = (t: Pick<PlanTask, "start" | "end">) => toDay(t.end) - t
 
 // ── États et avancement ──
 export const progressOf = (t: PlanTask) => (t.state === "termine" ? 100 : t.subtasks.length ? Math.round((100 * t.subtasks.filter((s) => s.done).length) / t.subtasks.length) : Math.max(0, Math.min(100, Math.round(t.progress))));
-export const shownState = (t: PlanTask, today = todayISO()): ShownState => (t.state !== "termine" && t.end < today ? "retard" : t.state);
+export const isLate = (t: PlanTask, today = todayISO()) => t.state !== "termine" && t.end < today;
+export const shownState = (t: PlanTask, today = todayISO()): ShownState => (t.state === "bloque" || t.state === "termine" ? t.state : isLate(t, today) ? "retard" : t.state);
 /** Avancement global : moyenne des avancements pondérée par la durée des tâches (les jalons comptent pour un jour). */
 export function overallProgress(m: PlanningModel) {
   const w = m.tasks.reduce((s, t) => s + duration(t), 0);
   return w ? Math.round(m.tasks.reduce((s, t) => s + progressOf(t) * duration(t), 0) / w) : 0;
 }
 export function stateCounts(m: PlanningModel, today = todayISO()): Record<ShownState, number> {
-  const c: Record<ShownState, number> = { "a-faire": 0, "en-cours": 0, termine: 0, retard: 0 };
+  const c: Record<ShownState, number> = { "a-faire": 0, "en-cours": 0, bloque: 0, termine: 0, retard: 0 };
   for (const t of m.tasks) c[shownState(t, today)]++;
   return c;
 }
@@ -143,7 +168,7 @@ const LEAD: Record<string, number> = { secours: 21, budget: 14, autorisations: 3
 /** Enchaînements logiques de l'échéancier (accords et secours avant le dossier, balisage avant le jour J…). */
 const LINKS: [string, string][] = [["dossier", "autorisations"], ["dossier", "secours"], ["veille", "balisage"], ["veille", "essais"], ["jour", "veille"], ["debalisage", "jour"], ["merci", "jour"]];
 export function defaultPlanning(ev: Pick<EventModel, "date" | "prep">): PlanningModel {
-  if (!ISO.test(ev.date)) return { v: 1, tasks: [], groups: [...DEFAULT_GROUPS] };
+  if (!ISO.test(ev.date)) return { v: PLANNING_SCHEMA, tasks: [], groups: [...DEFAULT_GROUPS], poles: defaultPoles() };
   const steps = timeline(ev.date, !!ev.prep?.multiDept), idOf = new Map<string, string>(), tasks: PlanTask[] = [];
   const day = toDay(ev.date);
   for (const s of steps) {
@@ -154,24 +179,93 @@ export function defaultPlanning(ev: Pick<EventModel, "date" | "prep">): Planning
   }
   for (const [t, dep] of LINKS) { const a = tasks.find((x) => x.id === idOf.get(t)), b = idOf.get(dep); if (a && b) a.deps.push(b); }
   // le jour J est déjà un jalon : on ne crée pas de doublon
-  return { v: 1, tasks, groups: [...DEFAULT_GROUPS] };
+  return { v: PLANNING_SCHEMA, tasks, groups: [...DEFAULT_GROUPS], poles: defaultPoles() };
 }
 
-// ── Nettoyage (données synchronisées) ──
+// ── Nettoyage et migration (données synchronisées, importées par script, anciennes versions) ──
+const KNOWN_TASK_KEYS = new Set(["id", "title", "description", "comments", "blockedReason", "pole", "start", "end", "state", "priority", "progress", "owner", "group", "milestone", "deps", "subtasks", "stateRaw"]);
+const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+/** État à partir d'un code ou d'un libellé (« Terminé », « en cours », « Bloquée »…). */
+export function parseState(v: unknown): TaskState | null {
+  if (typeof v !== "string") return null; const f = fold(v);
+  if (["a faire", "afaire", "todo", "a realiser", "non commence", "pas commence", "prevu"].includes(f)) return "a-faire";
+  if (["en cours", "encours", "in progress", "commence", "demarre"].includes(f)) return "en-cours";
+  if (["bloque", "bloquee", "blocked", "en attente bloque"].includes(f)) return "bloque";
+  if (["termine", "terminee", "fait", "faite", "done", "realise", "realisee", "clos", "cloture"].includes(f)) return "termine";
+  return null;
+}
+/** Priorité à partir d'un code ou d'un libellé (« Moyenne » = normale, « Urgente » = critique…). */
+export function parsePriority(v: unknown): Priority | null {
+  if (typeof v !== "string") return null; const f = fold(v);
+  if (["basse", "faible", "low", "mineure"].includes(f)) return "basse";
+  if (["normale", "moyenne", "medium", "normal", "standard"].includes(f)) return "normale";
+  if (["haute", "elevee", "high", "importante", "forte"].includes(f)) return "haute";
+  if (["critique", "urgente", "urgent", "critical", "tres haute", "bloquante", "max"].includes(f)) return "critique";
+  return null;
+}
+const jsonSafe = (v: unknown) => { try { return JSON.parse(JSON.stringify(v)) as unknown; } catch { return undefined; } };
+function normalizeComment(c: unknown): TaskComment | null {
+  if (!c || typeof c !== "object") return null; const r = c as Partial<TaskComment>;
+  const text = typeof r.text === "string" ? r.text.slice(0, 8000) : ""; if (!text.trim()) return null;
+  return { id: typeof r.id === "string" ? r.id : pid("c"), text, ...(typeof r.author === "string" && r.author ? { author: r.author.slice(0, 80) } : {}), ...(typeof r.initials === "string" && r.initials ? { initials: r.initials.slice(0, 6) } : {}), ...(typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}/.test(r.date) ? { date: r.date.slice(0, 25) } : {}), ...(r.migrated ? { migrated: true } : {}) };
+}
+function normalizeOne(t: PlanTask): PlanTask {
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(t)) if (!KNOWN_TASK_KEYS.has(k)) { const j = jsonSafe(v); if (j !== undefined) extra[k] = j; }
+  const parsed = TASK_STATES.includes(t.state) ? t.state : parseState(t.state);
+  const stateRaw = !parsed && typeof t.state === "string" && t.state ? t.state.slice(0, 40) : typeof t.stateRaw === "string" ? t.stateRaw : undefined;
+  const description = typeof t.description === "string" && t.description ? t.description.slice(0, 8000) : undefined;
+  let comments = (Array.isArray(t.comments) ? t.comments : []).map(normalizeComment).filter((c): c is TaskComment => !!c);
+  // schéma 1 → 2 : l'ancienne description devient le premier commentaire (elle reste aussi stockée telle quelle)
+  if (description && !comments.some((c) => c.migrated)) comments = [{ id: `${t.id}-desc`, text: description, migrated: true }, ...comments];
+  return normalizeTask({
+    ...extra,
+    id: t.id, title: String(t.title ?? "").slice(0, 160), ...(description ? { description } : {}), ...(comments.length ? { comments } : {}),
+    start: t.start, end: t.end,
+    state: parsed ?? "a-faire", ...(stateRaw ? { stateRaw } : {}),
+    ...(typeof t.blockedReason === "string" && t.blockedReason ? { blockedReason: t.blockedReason.slice(0, 500) } : {}),
+    priority: t.priority in PRIORITY ? t.priority : parsePriority(t.priority) ?? "normale",
+    progress: Number.isFinite(Number(t.progress)) ? Math.max(0, Math.min(100, Number(t.progress))) : 0,
+    ...(typeof t.owner === "string" && t.owner ? { owner: t.owner.slice(0, 80) } : {}), ...(typeof t.group === "string" && t.group ? { group: t.group.slice(0, 60) } : {}),
+    ...(typeof t.pole === "string" && t.pole ? { pole: t.pole.slice(0, 40) } : {}), ...(t.milestone ? { milestone: true } : {}),
+    deps: (Array.isArray(t.deps) ? t.deps : []).filter((d): d is string => typeof d === "string"),
+    subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).filter((x): x is SubTask => !!x && typeof x.id === "string").map((x) => ({ id: x.id, label: String(x.label ?? "").slice(0, 200), done: !!x.done })),
+  });
+}
+function normalizePole(x: unknown): Pole | null {
+  if (!x || typeof x !== "object") return null; const r = x as Partial<Pole>; if (typeof r.id !== "string" || typeof r.name !== "string") return null;
+  const names = (a: unknown) => (Array.isArray(a) ? a : []).filter((n): n is string => typeof n === "string" && !!n.trim()).map((n) => n.slice(0, 80));
+  return { id: r.id, name: r.name.slice(0, 80), ...(typeof r.lead === "string" && r.lead ? { lead: r.lead.slice(0, 80) } : {}), deputies: names(r.deputies), members: names(r.members) };
+}
+/**
+ * Lit un planning quelle que soit sa version et renvoie le schéma courant, sans rien perdre :
+ * champs inconnus conservés, état non reconnu gardé dans `stateRaw`, description gardée et reprise en commentaire.
+ */
 export function normalizePlanning(raw: unknown): PlanningModel | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const r = raw as Partial<PlanningModel>, groups = (Array.isArray(r.groups) ? r.groups : []).filter((g): g is string => typeof g === "string").map((g) => g.slice(0, 60));
-  const tasks = (Array.isArray(r.tasks) ? r.tasks : []).filter((t): t is PlanTask => !!t && typeof t.id === "string" && ISO.test(t.start) && ISO.test(t.end)).map((t) => normalizeTask({
-    id: t.id, title: String(t.title ?? "").slice(0, 160), ...(typeof t.description === "string" ? { description: t.description.slice(0, 4000) } : {}), start: t.start, end: t.end,
-    state: (["a-faire", "en-cours", "termine"] as const).includes(t.state) ? t.state : "a-faire", priority: t.priority in PRIORITY ? t.priority : "normale",
-    progress: Number.isFinite(t.progress) ? Math.max(0, Math.min(100, t.progress)) : 0,
-    ...(typeof t.owner === "string" && t.owner ? { owner: t.owner.slice(0, 80) } : {}), ...(typeof t.group === "string" && t.group ? { group: t.group.slice(0, 60) } : {}), ...(t.milestone ? { milestone: true } : {}),
-    deps: (Array.isArray(t.deps) ? t.deps : []).filter((d): d is string => typeof d === "string"),
-    subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).filter((s): s is SubTask => !!s && typeof s.id === "string").map((s) => ({ id: s.id, label: String(s.label ?? "").slice(0, 200), done: !!s.done })),
-  }));
+  const r = raw as Partial<PlanningModel>, from = typeof r.v === "number" ? r.v : 1;
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(r)) if (!["v", "tasks", "groups", "poles", "updatedAt", "migratedFrom"].includes(k)) { const j = jsonSafe(v); if (j !== undefined) extra[k] = j; }
+  const groups = (Array.isArray(r.groups) ? r.groups : []).filter((g): g is string => typeof g === "string").map((g) => g.slice(0, 60));
+  const tasks = (Array.isArray(r.tasks) ? r.tasks : []).filter((t): t is PlanTask => !!t && typeof t.id === "string" && ISO.test(t.start) && ISO.test(t.end)).map(normalizeOne);
   const ids = new Set(tasks.map((t) => t.id));
   for (const t of tasks) t.deps = t.deps.filter((d) => ids.has(d) && d !== t.id);
-  return { v: 1, tasks, groups, updatedAt: typeof r.updatedAt === "number" ? r.updatedAt : undefined };
+  const poles = Array.isArray(r.poles) ? r.poles.map(normalizePole).filter((x): x is Pole => !!x) : defaultPoles();
+  return { ...extra, v: PLANNING_SCHEMA, tasks, groups, poles, updatedAt: typeof r.updatedAt === "number" ? r.updatedAt : undefined, ...(from < PLANNING_SCHEMA ? { migratedFrom: from } : typeof r.migratedFrom === "number" ? { migratedFrom: r.migratedFrom } : {}) };
+}
+/** Bilan d'une migration : ce qui est conservé, ce qui a été repris (affiché après la première ouverture). */
+export function migrationReport(raw: unknown, m: PlanningModel) {
+  const r = (raw ?? {}) as { v?: number; tasks?: unknown[]; groups?: unknown[] };
+  const rawTasks = Array.isArray(r.tasks) ? r.tasks as Partial<PlanTask>[] : [];
+  return {
+    from: typeof r.v === "number" ? r.v : 1, to: PLANNING_SCHEMA,
+    tasksBefore: rawTasks.length, tasksAfter: m.tasks.length, groupsBefore: Array.isArray(r.groups) ? r.groups.length : 0, groupsAfter: m.groups.length,
+    rejected: rawTasks.filter((t) => !t || typeof t.id !== "string" || !ISO.test(String(t.start)) || !ISO.test(String(t.end))).map((t) => String(t?.title ?? t?.id ?? "?")),
+    descriptionsToComments: m.tasks.filter((t) => t.comments?.some((c) => c.migrated)).length,
+    unknownStates: m.tasks.filter((t) => t.stateRaw).map((t) => `${t.title} (« ${t.stateRaw} »)`),
+    extraFields: [...new Set(m.tasks.flatMap((t) => Object.keys(t).filter((k) => !KNOWN_TASK_KEYS.has(k))))],
+    deps: m.tasks.reduce((s, t) => s + t.deps.length, 0), depsBefore: rawTasks.reduce((s, t) => s + (Array.isArray(t?.deps) ? t.deps.length : 0), 0),
+  };
 }
 export const planningOf = (ev: Pick<EventModel, "date" | "prep" | "planning">): PlanningModel => normalizePlanning(ev.planning) ?? defaultPlanning(ev);
 /** Personnes proposées comme responsables : équipe d'organisation puis bénévoles. */

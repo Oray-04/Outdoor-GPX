@@ -26,7 +26,7 @@ describe("états et avancement", () => {
   const m = M([T("a", "2027-01-01", "2027-01-10", { state: "termine" }), T("b", "2027-01-05", "2027-01-06", { state: "en-cours", progress: 50 }), T("c", "2027-01-08", "2027-01-08"), T("d", "2027-02-01", "2027-02-04", { subtasks: [{ id: "s1", label: "x", done: true }, { id: "s2", label: "y", done: false }] })]);
   it("retard = échéance passée et non terminée ; compteurs", () => {
     expect(shownState(m.tasks[1], "2027-01-07")).toBe("retard"); expect(shownState(m.tasks[0], "2027-03-01")).toBe("termine"); expect(shownState(m.tasks[2], "2027-01-08")).toBe("a-faire");
-    expect(stateCounts(m, "2027-01-07")).toEqual({ "a-faire": 2, "en-cours": 0, termine: 1, retard: 1 });
+    expect(stateCounts(m, "2027-01-07")).toEqual({ "a-faire": 2, "en-cours": 0, bloque: 0, termine: 1, retard: 1 });
   });
   it("avancement : sous-tâches, saisi, terminé ; global pondéré par la durée", () => {
     expect(progressOf(m.tasks[3])).toBe(50); expect(progressOf(m.tasks[1])).toBe(50); expect(progressOf(m.tasks[0])).toBe(100);

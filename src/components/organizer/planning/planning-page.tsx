@@ -2,35 +2,52 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
+import { readStore, writeStore } from "@/lib/store";
+import { download, safeName } from "@/lib/formats";
 import { manageHref } from "@/lib/url";
 import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
+type MigrationReport = ReturnType<typeof migrationReport>;
 /** Couleurs d'état (réservées : jamais réutilisées pour autre chose), toujours accompagnées d'une icône et d'un libellé. */
 export const STATE_COLOR: Record<ShownState, { bar: string; soft: string; text: string }> = {
   "a-faire": { bar: "#8796a0", soft: "#e9eef1", text: "#4b5a63" },
   "en-cours": { bar: "#257de0", soft: "#e3effc", text: "#1a5fae" },
+  bloque: { bar: "#c26a00", soft: "#fdf0dc", text: "#8a4b00" },
   termine: { bar: "#1e7a58", soft: "#e2f2ea", text: "#16603f" },
   retard: { bar: "#c0362c", soft: "#fbe6e4", text: "#a12a21" },
 };
-const StateIcon = ({ s, className = "size-3.5" }: { s: ShownState; className?: string }) => (s === "termine" ? <Check className={className} /> : s === "retard" ? <CircleAlert className={className} /> : s === "en-cours" ? <CircleDot className={className} /> : <CircleDashed className={className} />);
+const StateIcon = ({ s, className = "size-3.5" }: { s: ShownState; className?: string }) => (s === "termine" ? <Check className={className} /> : s === "bloque" ? <Ban className={className} /> : s === "retard" ? <CircleAlert className={className} /> : s === "en-cours" ? <CircleDot className={className} /> : <CircleDashed className={className} />);
 const fmt = (d: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", o);
 const initials = (n?: string) => (n ?? "").split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join("");
 
 /** Planning de l'événement + sauvegarde automatique ; le planning de départ est enregistré dès l'ouverture. */
 export function usePlanning(ev: EventModel, save: Save) {
-  useEffect(() => { if (!normalizePlanning(ev.planning)) save((e) => (normalizePlanning(e.planning) ? e : { ...e, planning: { ...defaultPlanning(e), updatedAt: Date.now() } })); }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [report, setReport] = useState<MigrationReport | null>(null);
+  useEffect(() => {
+    const raw = ev.planning as { v?: number } | undefined;
+    if (!normalizePlanning(raw)) { save((e) => (normalizePlanning(e.planning) ? e : { ...e, planning: { ...defaultPlanning(e), updatedAt: Date.now() } })); return; }
+    // migration de schéma : copie intégrale de l'original d'abord (réversible), puis enregistrement au nouveau format
+    if ((raw?.v ?? 1) < PLANNING_SCHEMA) {
+      const key = backupKey(ev.id), from = raw?.v ?? 1;
+      if (!readStore(key, null)) writeStore(key, { savedAt: new Date().toISOString(), event: { id: ev.id, name: ev.name }, schema: from, planning: raw });
+      const m = normalizePlanning(raw)!; setReport(migrationReport(raw, m));
+      save((e) => ({ ...e, planning: { ...normalizePlanning(e.planning)!, updatedAt: Date.now() } }));
+    }
+  }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const p = useMemo(() => planningOf(ev), [ev]);
   const set = useCallback((fn: (p: PlanningModel) => PlanningModel) => save((e) => ({ ...e, planning: { ...fn(planningOf(e)), updatedAt: Date.now() } })), [save]);
-  return { p, set };
+  return { p, set, report, clearReport: () => setReport(null) };
 }
+/** Clé de la sauvegarde d'origine prise avant la migration de schéma. */
+export const backupKey = (eventId: string) => `planning-backup:${eventId}`;
 
 export function PlanningPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
@@ -43,7 +60,8 @@ const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: 
 
 function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const save: Save = useCallback((fn) => { const cur = eventsRepo.get(ev.id) ?? ev; eventsRepo.upsert(fn(cur)); }, [ev]);
-  const { p, set: rawSet } = usePlanning(ev, save);
+  const { p, set: rawSet, report, clearReport } = usePlanning(ev, save);
+  const backup = readStore<{ savedAt: string; schema: number; planning: unknown } | null>(backupKey(ev.id), null);
   const past = useRef<PlanningModel[]>([]), future = useRef<PlanningModel[]>([]); const [, bump] = useState(0);
   const pRef = useRef(p); pRef.current = p;
   const set = useCallback((fn: (p: PlanningModel) => PlanningModel) => { past.current = [...past.current.slice(-79), pRef.current]; future.current = []; rawSet(fn); bump((x) => x + 1); }, [rawSet]);
@@ -78,6 +96,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         </div>
       </header>
 
+      {report && <MigrationNotice r={report} onClose={clearReport} onDownload={() => backup && download(`${safeName(ev.name)}-planning-original-v${backup.schema}.json`, JSON.stringify(backup, null, 2), "application/json")} />}
       {/* Avancement */}
       <section aria-label="Avancement" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-planning-kpis>
         <div className="col-span-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100 md:col-span-1 xl:col-span-2">
@@ -114,6 +133,20 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
 
       {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} />}
+    </div>
+  );
+}
+
+function MigrationNotice({ r, onClose, onDownload }: { r: MigrationReport; onClose: () => void; onDownload: () => void }) {
+  const ok = r.tasksBefore === r.tasksAfter && r.groupsBefore === r.groupsAfter && r.deps === r.depsBefore;
+  return (
+    <div role="status" className={clsx("mt-4 rounded-2xl px-4 py-3 text-sm ring-1", ok ? "bg-pine-50 ring-pine-600/20" : "bg-warn/10 ring-warn/30")} data-migration>
+      <div className="flex items-start gap-2"><Info className="mt-0.5 size-4 shrink-0" /><div className="min-w-0 flex-1">
+        <p className="font-semibold">Planning mis au nouveau format (version {r.from} → {r.to}).</p>
+        <p className="mt-0.5 text-ink-700">{r.tasksAfter}/{r.tasksBefore} tâches, {r.groupsAfter}/{r.groupsBefore} groupes, {r.deps}/{r.depsBefore} dépendances conservés · {r.descriptionsToComments} description(s) reprise(s) en premier commentaire (texte d&apos;origine gardé).
+          {r.unknownStates.length ? ` États non reconnus conservés : ${r.unknownStates.join(", ")}.` : ""}{r.extraFields.length ? ` Champs supplémentaires conservés : ${r.extraFields.join(", ")}.` : ""}{r.rejected.length ? ` Tâches illisibles (dates absentes) : ${r.rejected.join(", ")}.` : ""}</p>
+        <p className="mt-1 text-xs text-ink-600">Une copie intégrale du planning d&apos;origine est gardée dans ce navigateur. <button type="button" onClick={onDownload} className="font-semibold text-pine-700 underline" data-action="sauvegarde-origine">Télécharger la sauvegarde d&apos;origine</button></p>
+      </div><button type="button" aria-label="Masquer" onClick={onClose} className="grid size-7 place-items-center rounded-full hover:bg-black/5"><X className="size-4" /></button></div>
     </div>
   );
 }
@@ -249,7 +282,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
 // ───────────────────────── Liste détaillée ─────────────────────────
 function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: PlanTask[]; set: (fn: (p: PlanningModel) => PlanningModel) => void; onOpen: (id: string) => void; today: string }) {
   const [sort, setSort] = useState<"end" | "start" | "priority" | "state" | "owner">("end");
-  const order: Record<ShownState, number> = { retard: 0, "en-cours": 1, "a-faire": 2, termine: 3 };
+  const order: Record<ShownState, number> = { bloque: 0, retard: 1, "en-cours": 2, "a-faire": 3, termine: 4 };
   const sorted = [...tasks].sort((a, b) => sort === "priority" ? PRIORITY[a.priority].rank - PRIORITY[b.priority].rank || a.end.localeCompare(b.end) : sort === "state" ? order[shownState(a, today)] - order[shownState(b, today)] || a.end.localeCompare(b.end) : sort === "owner" ? (a.owner ?? "~").localeCompare(b.owner ?? "~", "fr") : sort === "start" ? a.start.localeCompare(b.start) : a.end.localeCompare(b.end));
   const th = "whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-white";
   return (
