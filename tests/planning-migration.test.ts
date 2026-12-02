@@ -101,3 +101,21 @@ describe("indicateurs", () => {
     expect(overallProgress(m)).toBe(Math.round((50 * 10 + 20 * 60 + 100 * 2 + 0 * 3 + 0 * 1) / (10 + 60 + 2 + 3 + 1)));
   });
 });
+
+import { addComment, removeComment, commentInitials, resolveInitials, patchComment } from "../src/lib/planning";
+describe("fil de commentaires", () => {
+  const m = normalizePlanning({ tasks: [{ id: "a", title: "A", start: "2027-01-01", end: "2027-01-02", description: "MB : appeler la mairie" }], groups: [] })!;
+  it("description migrée en premier commentaire, ajout daté, suppression", () => {
+    let x = addComment(m, "a", { text: "Rappel fait", author: "Paul Vidal", date: "2027-01-03T10:00" });
+    expect(x.tasks[0].comments!.map((c) => `${c.author ?? "?"}|${c.date ?? "-"}|${c.text}`)).toEqual(["?|-|MB : appeler la mairie", "Paul Vidal|2027-01-03T10:00|Rappel fait"]);
+    expect(addComment(m, "a", { text: "  " })).toBe(m);
+    x = removeComment(x, "a", "a-desc"); expect(x.tasks[0].description).toBeUndefined(); expect(normalizePlanning(x)!.tasks[0].comments).toHaveLength(1);
+  });
+  it("initiales associées à un auteur seulement si une seule personne correspond", () => {
+    const c = m.tasks[0].comments![0]; expect(commentInitials(c)).toBe("MB");
+    expect(resolveInitials("MB", ["Marie Bernard", "Paul Vidal"])).toBe("Marie Bernard");
+    expect(resolveInitials("MB", ["Marie Bernard", "Michel Blanc"])).toBeNull();
+    expect(resolveInitials("PV", ["Marie Bernard"])).toBeNull();
+    expect(patchComment(m, "a", "a-desc", { author: "Marie Bernard" }).tasks[0].comments![0]).toMatchObject({ author: "Marie Bernard", migrated: true });
+  });
+});

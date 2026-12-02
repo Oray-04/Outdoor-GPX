@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
@@ -13,7 +13,7 @@ import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
@@ -80,7 +80,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const known = useMemo(() => ownerSuggestions(ev), [ev]);
   const owners = useMemo(() => directory(p, known), [p, known]);
   const [polesOpen, setPolesOpen] = useState(false);
-  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.pole || (t.pole ?? "") === (f.pole === "—" ? "" : f.pole)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
+  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.pole || (t.pole ?? "") === (f.pole === "—" ? "" : f.pole)) && (!f.q.trim() || `${t.title} ${(t.comments ?? []).map((c) => `${c.text} ${c.author ?? ""}`).join(" ")} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
   const incoherent = coherenceIssues(p);
   const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
   const toggleState = (s: ShownState) => setF((x) => ({ ...x, states: x.states.includes(s) ? x.states.filter((y) => y !== s) : [...x.states, s] }));
@@ -376,7 +376,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
               <div className="flex gap-2"><select value={t.group ?? ""} onChange={(e) => { const v = e.target.value; const pl = v.startsWith("pole:") ? p.poles?.find((x) => x.id === v.slice(5)) : undefined; if (pl) set((x) => patchTask(addGroup(x, pl.name), t.id, { group: pl.name, pole: pl.id })); else upd({ group: v || undefined }); }} className={inp} data-field="groupe"><option value="">Sans groupe</option><optgroup label="Groupes">{p.groups.map((g) => <option key={g} value={g}>{g}</option>)}</optgroup>{(p.poles ?? []).some((x) => !p.groups.includes(x.name)) && <optgroup label="Pôles (crée le groupe)">{(p.poles ?? []).filter((x) => !p.groups.includes(x.name)).map((x) => <option key={x.id} value={`pole:${x.id}`}>{x.name}</option>)}</optgroup>}</select>
                 <input value={newGroup} onChange={(e) => setNewGroup(e.target.value)} placeholder="Nouveau groupe" aria-label="Nouveau groupe" className={clsx(inp, "max-w-[8rem]")} /><button type="button" disabled={!newGroup.trim()} onClick={() => { const g = newGroup.trim(); set((x) => patchTask(addGroup(x, g), t.id, { group: g })); setNewGroup(""); }} className="grid size-10 shrink-0 place-items-center rounded-lg bg-ink-100 disabled:opacity-40" aria-label="Créer le groupe"><Plus className="size-4" /></button></div></label>
           </div>
-          <label className={lab}>Description<textarea value={t.description ?? ""} onChange={(e) => upd({ description: e.target.value || undefined })} rows={4} placeholder="Ce qu'il faut faire, contacts, liens…" className="rounded-lg border border-ink-200 px-3 py-2 text-sm font-normal" data-field="description" /></label>
+          <Comments t={t} set={set} people={owners} />
 
           <section aria-label="Sous-tâches">
             <div className="mb-1.5 flex items-center justify-between"><p className="text-xs font-semibold text-ink-600">Sous-tâches {t.subtasks.length ? `· ${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}` : ""}</p>{!t.subtasks.length && <span className="text-[11px] text-ink-400">sinon, avancement manuel ci-dessous</span>}</div>
@@ -403,6 +403,37 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
         </div>
       </div>
     </div>
+  );
+}
+
+// ───────────────────────── Fil de commentaires ─────────────────────────
+const fmtDate = (d?: string) => (!d ? "date inconnue" : d.length > 10 ? new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : fmt(d, { day: "numeric", month: "short", year: "numeric" }));
+function Comments({ t, set, people }: { t: PlanTask; set: (fn: (p: PlanningModel) => PlanningModel) => void; people: string[] }) {
+  const [text, setText] = useState(""); const [author, setAuthor] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("crete:planning-author") ?? "" : ""));
+  const [editing, setEditing] = useState<string | null>(null);
+  const list = t.comments ?? [];
+  return (
+    <section aria-label="Commentaires" data-comments>
+      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink-600"><MessageSquare className="size-3.5" />Commentaires {list.length ? `· ${list.length}` : ""}</p>
+      <ol className="grid gap-2">{list.map((c) => { const ini = !c.author ? commentInitials(c) : null, who = ini ? resolveInitials(ini, people) : null; return (
+        <li key={c.id} className="rounded-xl bg-ink-50 px-3 py-2 text-sm" data-comment={c.id}>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-500">
+            <span className="grid size-6 place-items-center rounded-full bg-ink-900 text-[10px] font-bold text-white">{c.author ? initials(c.author) : ini ?? "?"}</span>
+            <b className="text-ink-800">{c.author ?? (ini ? `${ini} (identité non vérifiée)` : "Auteur inconnu")}</b><span>{fmtDate(c.date)}</span>{c.migrated && <span className="rounded bg-white px-1.5 text-[10px] font-semibold">ancienne description</span>}
+            <span className="ml-auto flex gap-1"><button type="button" onClick={() => setEditing(editing === c.id ? null : c.id)} className="font-semibold hover:text-ink-900">{editing === c.id ? "Fermer" : "Modifier"}</button>·<button type="button" onClick={() => confirm("Supprimer ce commentaire ?") && set((x) => removeComment(x, t.id, c.id))} className="font-semibold hover:text-danger">Supprimer</button></span>
+          </div>
+          {editing === c.id ? <textarea defaultValue={c.text} rows={3} onChange={(e) => e.target.value.trim() && set((x) => patchComment(x, t.id, c.id, { text: e.target.value }))} className="mt-1 w-full rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-sm" aria-label="Texte du commentaire" />
+            : <p className="mt-1 whitespace-pre-wrap break-words text-ink-900">{c.text}</p>}
+          {ini && who && <button type="button" onClick={() => set((x) => patchComment(x, t.id, c.id, { author: who, initials: ini }))} className="mt-1 text-xs font-semibold text-pine-700 underline" data-action="attribuer-initiales">« {ini} » = {who} (seule personne connue avec ces initiales) : attribuer</button>}
+          {ini && !who && <p className="mt-1 text-[11px] text-ink-500">Initiales « {ini} » : aucune ou plusieurs personnes correspondent, l&apos;auteur n&apos;est pas attribué.</p>}
+        </li>); })}</ol>
+      {!list.length && <p className="text-xs text-ink-500">Aucun commentaire.</p>}
+      <form className="mt-2 grid gap-1.5" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; set((x) => addComment(x, t.id, { text, author })); setText(""); if (author.trim()) localStorage.setItem("crete:planning-author", author.trim()); }}>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Ajouter un commentaire…" aria-label="Nouveau commentaire" className="rounded-lg border border-ink-200 px-3 py-2 text-sm" data-field="commentaire" />
+        <div className="flex gap-2"><input list="owners" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Votre nom (facultatif)" aria-label="Auteur du commentaire" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm" data-field="auteur" />
+          <button disabled={!text.trim()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink-950 px-3 text-sm font-semibold text-white disabled:opacity-40" data-action="commenter"><Send className="size-4" />Publier</button></div>
+      </form>
+    </section>
   );
 }
 

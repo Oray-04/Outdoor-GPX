@@ -220,7 +220,8 @@ export function defaultPlanning(ev: Pick<EventModel, "date" | "prep">): Planning
     if (!s.due) continue; const id = pid("t"); idOf.set(s.id, id);
     const end = s.due, start = s.id === "jour" ? end : addDays(end, -((LEAD[s.id] ?? 3) - 1)), d = toDay(end) - day;
     const group = d > 0 ? DEFAULT_GROUPS[3] : d === 0 ? DEFAULT_GROUPS[2] : d >= -30 ? DEFAULT_GROUPS[1] : DEFAULT_GROUPS[0];
-    tasks.push({ id, title: s.label, description: [s.when, s.detail, s.indicative ? "Date indicative : seul l'ordre des étapes est donné par le guide." : ""].filter(Boolean).join("\n"), start, end, state: "a-faire", priority: s.id === "dossier" || s.id === "secours" || s.id === "jour" ? "critique" : s.id === "autorisations" || s.id === "balisage" ? "haute" : "normale", progress: 0, group, milestone: s.id === "jour", deps: [], subtasks: [] });
+    const note = [s.when, s.detail, s.indicative ? "Date indicative : seul l'ordre des étapes est donné par le guide." : ""].filter(Boolean).join("\n");
+    tasks.push({ id, title: s.label, ...(note ? { comments: [{ id: `${id}-note`, text: note }] } : {}), start, end, state: "a-faire", priority: s.id === "dossier" || s.id === "secours" || s.id === "jour" ? "critique" : s.id === "autorisations" || s.id === "balisage" ? "haute" : "normale", progress: 0, group, milestone: s.id === "jour", deps: [], subtasks: [] });
   }
   for (const [t, dep] of LINKS) { const a = tasks.find((x) => x.id === idOf.get(t)), b = idOf.get(dep); if (a && b) a.deps.push(b); }
   // le jour J est déjà un jalon : on ne crée pas de doublon
@@ -315,3 +316,30 @@ export function migrationReport(raw: unknown, m: PlanningModel) {
 export const planningOf = (ev: Pick<EventModel, "date" | "prep" | "planning">): PlanningModel => normalizePlanning(ev.planning) ?? defaultPlanning(ev);
 /** Personnes proposées comme responsables : équipe d'organisation puis bénévoles. */
 export const ownerSuggestions = (ev: Pick<EventModel, "team" | "volunteers">) => [...new Set([...ev.team.map((m) => m.name), ...ev.volunteers.map((v) => v.name)].filter(Boolean))];
+
+// ── Fil de commentaires ──
+export function addComment(m: PlanningModel, id: string, c: { text: string; author?: string; date?: string }): PlanningModel {
+  const text = c.text.trim(); if (!text) return m;
+  return patchTaskRaw(m, id, (t) => ({ ...t, comments: [...(t.comments ?? []), { id: pid("c"), text: text.slice(0, 8000), ...(c.author?.trim() ? { author: c.author.trim().slice(0, 80) } : {}), date: c.date ?? new Date().toISOString().slice(0, 16) }] }));
+}
+export const patchComment = (m: PlanningModel, id: string, cid: string, p: Partial<TaskComment>): PlanningModel => patchTaskRaw(m, id, (t) => ({ ...t, comments: (t.comments ?? []).map((c) => (c.id === cid ? { ...c, ...p } : c)) }));
+/** Supprime un commentaire. Supprimer le commentaire issu de l'ancienne description efface aussi celle-ci (sinon il réapparaîtrait). */
+export const removeComment = (m: PlanningModel, id: string, cid: string): PlanningModel => patchTaskRaw(m, id, (t) => {
+  const c = (t.comments ?? []).find((x) => x.id === cid), comments = (t.comments ?? []).filter((x) => x.id !== cid);
+  const { description: _d, ...rest } = t; void _d;
+  return { ...(c?.migrated ? rest : t), comments };
+});
+/** Initiales en tête de commentaire (« MB : … », « PV - … »), ou déjà notées sur le commentaire. */
+export function commentInitials(c: TaskComment): string | null {
+  if (c.initials) return c.initials.toUpperCase();
+  const m = c.text.match(/^\s*\[?([A-ZÀ-Ý]{2,3})\]?\s*[:\-–—]\s/); return m ? m[1] : null;
+}
+/**
+ * Personne correspondant à des initiales, seulement si l'identité est sûre : une et une seule personne connue
+ * (pôles, équipe, responsables) a ces initiales. Sinon null : les initiales restent affichées telles quelles.
+ */
+export function resolveInitials(ini: string, people: string[]): string | null {
+  const norm = (n: string) => n.replace(/\s+/g, " ").trim().split(" ").filter((w) => /^\p{L}/u.test(w)).map((w) => w[0]!.toUpperCase()).join("");
+  const cands = [...new Set(people.map((p) => p.replace(/\s+/g, " ").trim()).filter((p) => p.includes(" ") && norm(p) === ini.toUpperCase()))];
+  return cands.length === 1 ? cands[0] : null;
+}
