@@ -2,10 +2,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
+import { directory, peopleOfPole } from "@/lib/planning-people";
+import { PolesPanel } from "./planning-poles";
 import { manageHref } from "@/lib/url";
 import type { EventModel } from "@/lib/events";
 import {
@@ -55,7 +57,7 @@ export function PlanningPage({ id }: { id: string }) {
   return <PlanningWorkspace ev={ev} />;
 }
 
-interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; q: string; issues?: boolean; milestones?: boolean }
+interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; pole?: string; q: string; issues?: boolean; milestones?: boolean }
 const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: "" };
 
 function PlanningWorkspace({ ev }: { ev: EventModel }) {
@@ -75,8 +77,10 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const [open, setOpen] = useState<string | null>(null);
   const dc = detailedCounts(p, today), prog = overallProgress(p), ratio = completionRatio(p), conflicts = depConflicts(p);
   const [progView, setProgView] = useState<"duree" | "ratio">("duree");
-  const owners = useMemo(() => [...new Set([...ownerSuggestions(ev), ...p.tasks.map((t) => t.owner).filter(Boolean) as string[]])], [ev, p.tasks]);
-  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
+  const known = useMemo(() => ownerSuggestions(ev), [ev]);
+  const owners = useMemo(() => directory(p, known), [p, known]);
+  const [polesOpen, setPolesOpen] = useState(false);
+  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.pole || (t.pole ?? "") === (f.pole === "—" ? "" : f.pole)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
   const incoherent = coherenceIssues(p);
   const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
   const toggleState = (s: ShownState) => setF((x) => ({ ...x, states: x.states.includes(s) ? x.states.filter((y) => y !== s) : [...x.states, s] }));
@@ -94,6 +98,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         <div className="flex flex-wrap items-center gap-2">
           <Round label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></Round>
           <Round label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></Round>
+          <button type="button" onClick={() => setPolesOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="poles"><Users className="size-4" />Pôles et responsables</button>
           <button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800" data-action="nouvelle-tache"><Plus className="size-4" />Nouvelle tâche</button>
         </div>
       </header>
@@ -135,6 +140,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         <label className="flex h-9 min-w-[11rem] flex-1 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-ink-200 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher une tâche</span><input value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Rechercher une tâche…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
         <Sel label="Priorité" value={f.priority} onChange={(v) => setF({ ...f, priority: v as Priority | "" })} options={[["", "Toutes priorités"], ...(Object.keys(PRIORITY) as Priority[]).map((k) => [k, PRIORITY[k].label] as [string, string])]} />
         <Sel label="Responsable" value={f.owner} onChange={(v) => setF({ ...f, owner: v })} options={[["", "Tous responsables"], ["—", "Sans responsable"], ...owners.map((o) => [o, o] as [string, string])]} />
+        <Sel label="Pôle" value={f.pole ?? ""} onChange={(v) => setF({ ...f, pole: v || undefined })} options={[["", "Tous pôles"], ...(p.poles ?? []).map((x, i) => [x.id, `${i + 1}. ${x.name}`] as [string, string]), ["—", "Sans pôle"]]} />
         <Sel label="Groupe" value={f.group} onChange={(v) => setF({ ...f, group: v })} options={[["", "Tous groupes"], ...p.groups.map((g) => [g, g] as [string, string]), ["—", "Sans groupe"]]} />
         {filtered && <button type="button" onClick={() => setF(NO_FILTER)} className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-600 hover:bg-ink-100"><X className="size-4" />Effacer les filtres</button>}
         <span className="ml-auto text-xs text-ink-500">{visible.length}/{p.tasks.length} tâche(s)</span>
@@ -147,6 +153,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
 
       {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} />}
+      {polesOpen && <PolesPanel p={p} set={set} known={known} onClose={() => setPolesOpen(false)} onFilter={(id) => { setF({ ...NO_FILTER, pole: id }); setPolesOpen(false); }} />}
     </div>
   );
 }
@@ -306,14 +313,14 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
       <div className="flex items-center gap-2 border-b border-ink-100 px-3 py-2 text-xs"><span className="font-semibold text-ink-500">Trier par</span>
         <Sel label="Tri" value={sort} onChange={(v) => setSort(v as typeof sort)} options={[["end", "Échéance"], ["start", "Début"], ["priority", "Priorité"], ["state", "État"], ["owner", "Responsable"]]} /></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[56rem] border-separate border-spacing-0 text-sm">
-        <thead><tr className="bg-ink-950"><th className={th}>État</th><th className={clsx(th, "min-w-[16rem]")}>Tâche</th><th className={th}>Groupe</th><th className={th}>Responsable</th><th className={th}>Priorité</th><th className={th}>Début</th><th className={th}>Échéance</th><th className={clsx(th, "text-right")}>Durée</th><th className={clsx(th, "w-40")}>Avancement</th></tr></thead>
+        <thead><tr className="bg-ink-950"><th className={th}>État</th><th className={clsx(th, "min-w-[16rem]")}>Tâche</th><th className={th}>Pôle / groupe</th><th className={th}>Responsable</th><th className={th}>Priorité</th><th className={th}>Début</th><th className={th}>Échéance</th><th className={clsx(th, "text-right")}>Durée</th><th className={clsx(th, "w-40")}>Avancement</th></tr></thead>
         <tbody>{sorted.map((t) => { const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t); return (
           <tr key={t.id} onClick={() => onOpen(t.id)} className="cursor-pointer hover:bg-ink-50" data-row={t.id}>
             <td className="border-b border-ink-50 px-3 py-2" onClick={(e) => e.stopPropagation()}>
               <label className="relative inline-flex items-center"><span className="sr-only">État de {t.title}</span><span className="pointer-events-none absolute left-2" style={{ color: c.text }}><StateIcon s={st} /></span>
                 <select value={t.state} onChange={(e) => { const v = e.target.value as TaskState; if (v === "bloque") { const r = prompt(`Motif du blocage de « ${t.title} » (obligatoire)`, t.blockedReason ?? ""); if (r?.trim()) set((x) => setState(x, t.id, "bloque", r)); return; } set((x) => setState(x, t.id, v)); }} className="h-8 cursor-pointer appearance-none rounded-full pl-7 pr-3 text-xs font-semibold" style={{ background: c.soft, color: c.text }} data-state-select>{TASK_STATES.map((s) => <option key={s} value={s}>{st === "retard" && s === t.state ? `${STATE_LABEL[s]} (en retard)` : STATE_LABEL[s]}</option>)}</select></label></td>
             <td className="border-b border-ink-50 px-3 py-2"><p className="font-semibold">{t.milestone && <Diamond className="mr-1 inline size-3.5 text-ink-500" />}{t.title || "Sans titre"}</p>{t.state === "bloque" && <p className="text-xs font-semibold" style={{ color: STATE_COLOR.bloque.text }} data-blocked-reason><Ban className="mr-1 inline size-3" />{t.blockedReason || "Motif à indiquer"}</p>}{(t.subtasks.length > 0 || t.deps.length > 0) && <p className="text-xs text-ink-500">{t.subtasks.length ? `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length} sous-tâches` : ""}{t.subtasks.length && t.deps.length ? " · " : ""}{t.deps.length ? `dépend de ${t.deps.length} tâche(s)` : ""}</p>}</td>
-            <td className="border-b border-ink-50 px-3 py-2 text-ink-600">{t.group ?? "—"}</td>
+            <td className="border-b border-ink-50 px-3 py-2 text-ink-600">{t.pole && <span className="block text-xs font-semibold text-ink-800" data-pole-cell>{p.poles?.find((x) => x.id === t.pole)?.name ?? t.pole}</span>}{t.group ?? (t.pole ? "" : "—")}</td>
             <td className="border-b border-ink-50 px-3 py-2">{t.owner ? <span className="inline-flex items-center gap-1.5"><span className="grid size-6 place-items-center rounded-full bg-ink-900 text-[10px] font-bold text-white">{initials(t.owner)}</span>{t.owner}</span> : <span className="text-ink-400">—</span>}</td>
             <td className="border-b border-ink-50 px-3 py-2"><span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: t.priority === "critique" ? "#a12a21" : t.priority === "haute" ? "#8a5a12" : "#55655e" }}><Flag className="size-3.5" />{PRIORITY[t.priority].label}</span></td>
             <td className="border-b border-ink-50 px-3 py-2 tabular-nums">{fmt(t.start)}</td>
@@ -332,6 +339,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
   const [sub, setSub] = useState(""); const [newGroup, setNewGroup] = useState(""); const [blocking, setBlocking] = useState<string | null>(null); const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   const upd = (patch: Partial<PlanTask>) => set((x) => patchTask(x, t.id, patch));
+  const pole = p.poles?.find((x) => x.id === t.pole);
   const candidates = p.tasks.filter((x) => x.id !== t.id && !t.deps.includes(x.id) && !wouldCycle(p, t.id, x.id));
   const deps = t.deps.map((d) => p.tasks.find((x) => x.id === d)).filter((x): x is PlanTask => !!x), late = deps.filter((d) => toDay(t.start) <= toDay(d.end));
   const dependents = p.tasks.filter((x) => x.deps.includes(t.id));
@@ -361,9 +369,11 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
             <label className={lab}>Échéance<input type="date" value={t.end} onChange={(e) => e.target.value && set((x) => (t.milestone ? shiftTask(x, t.id, toDay(e.target.value) - toDay(t.end)) : resizeTask(x, t.id, "end", e.target.value)))} className={inp} data-field="echeance" /></label>
             <p className="col-span-2 -mt-1 flex items-center gap-1.5 text-xs text-ink-500"><Clock className="size-3.5" />{t.milestone ? "Jalon (un jour)" : `Durée : ${duration(t)} jour(s)`} · <label className="inline-flex items-center gap-1"><input type="checkbox" checked={!!t.milestone} onChange={(e) => upd({ milestone: e.target.checked })} className="size-3.5 accent-[var(--color-pine-600)]" />jalon</label></p>
             <label className={lab}>Priorité<select value={t.priority} onChange={(e) => upd({ priority: e.target.value as Priority })} className={inp} data-field="priorite">{(Object.keys(PRIORITY) as Priority[]).map((k) => <option key={k} value={k}>{PRIORITY[k].label}</option>)}</select></label>
-            <label className={lab}><span className="inline-flex items-center gap-1"><User className="size-3.5" />Responsable</span><input list="owners" value={t.owner ?? ""} onChange={(e) => upd({ owner: e.target.value || undefined })} placeholder="Nom" className={inp} data-field="responsable" /><datalist id="owners">{owners.map((o) => <option key={o} value={o} />)}</datalist></label>
+            <label className={lab}><span className="inline-flex items-center gap-1"><User className="size-3.5" />Responsable</span><input list="owners" value={t.owner ?? ""} onChange={(e) => upd({ owner: e.target.value || undefined })} onBlur={(e) => { const c = e.target.value.replace(/\s+/g, " ").trim(); if (c !== (t.owner ?? "")) upd({ owner: c || undefined }); }} placeholder="Nom" className={inp} data-field="responsable" /><datalist id="owners">{[...new Set([...peopleOfPole(pole), ...owners])].map((o) => <option key={o} value={o} />)}</datalist></label>
+            <label className={clsx(lab, "col-span-2")}>Pôle<select value={t.pole ?? ""} onChange={(e) => upd({ pole: e.target.value || undefined })} className={inp} data-field="pole"><option value="">Aucun pôle</option>{(p.poles ?? []).map((x, i) => <option key={x.id} value={x.id}>{i + 1}. {x.name}</option>)}</select>
+              {pole?.lead && t.owner !== pole.lead && <button type="button" onClick={() => upd({ owner: pole.lead })} className="justify-self-start text-xs font-semibold text-pine-700 underline" data-action="owner-from-pole">Confier au responsable du pôle : {pole.lead}</button>}</label>
             <label className={clsx(lab, "col-span-2")}>Groupe
-              <div className="flex gap-2"><select value={t.group ?? ""} onChange={(e) => upd({ group: e.target.value || undefined })} className={inp} data-field="groupe"><option value="">Sans groupe</option>{p.groups.map((g) => <option key={g} value={g}>{g}</option>)}</select>
+              <div className="flex gap-2"><select value={t.group ?? ""} onChange={(e) => { const v = e.target.value; const pl = v.startsWith("pole:") ? p.poles?.find((x) => x.id === v.slice(5)) : undefined; if (pl) set((x) => patchTask(addGroup(x, pl.name), t.id, { group: pl.name, pole: pl.id })); else upd({ group: v || undefined }); }} className={inp} data-field="groupe"><option value="">Sans groupe</option><optgroup label="Groupes">{p.groups.map((g) => <option key={g} value={g}>{g}</option>)}</optgroup>{(p.poles ?? []).some((x) => !p.groups.includes(x.name)) && <optgroup label="Pôles (crée le groupe)">{(p.poles ?? []).filter((x) => !p.groups.includes(x.name)).map((x) => <option key={x.id} value={`pole:${x.id}`}>{x.name}</option>)}</optgroup>}</select>
                 <input value={newGroup} onChange={(e) => setNewGroup(e.target.value)} placeholder="Nouveau groupe" aria-label="Nouveau groupe" className={clsx(inp, "max-w-[8rem]")} /><button type="button" disabled={!newGroup.trim()} onClick={() => { const g = newGroup.trim(); set((x) => patchTask(addGroup(x, g), t.id, { group: g })); setNewGroup(""); }} className="grid size-10 shrink-0 place-items-center rounded-lg bg-ink-100 disabled:opacity-40" aria-label="Créer le groupe"><Plus className="size-4" /></button></div></label>
           </div>
           <label className={lab}>Description<textarea value={t.description ?? ""} onChange={(e) => upd({ description: e.target.value || undefined })} rows={4} placeholder="Ce qu'il faut faire, contacts, liens…" className="rounded-lg border border-ink-200 px-3 py-2 text-sm font-normal" data-field="description" /></label>
