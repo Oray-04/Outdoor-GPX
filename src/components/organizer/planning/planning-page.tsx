@@ -11,7 +11,7 @@ import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
@@ -55,7 +55,7 @@ export function PlanningPage({ id }: { id: string }) {
   return <PlanningWorkspace ev={ev} />;
 }
 
-interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; q: string }
+interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; q: string; issues?: boolean }
 const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: "" };
 
 function PlanningWorkspace({ ev }: { ev: EventModel }) {
@@ -75,7 +75,8 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const [open, setOpen] = useState<string | null>(null);
   const counts = stateCounts(p, today), prog = overallProgress(p), conflicts = depConflicts(p);
   const owners = useMemo(() => [...new Set([...ownerSuggestions(ev), ...p.tasks.map((t) => t.owner).filter(Boolean) as string[]])], [ev, p.tasks]);
-  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.length || f.states.includes(shownState(t, today))) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase()))), [p.tasks, f, today]);
+  const visible = useMemo(() => p.tasks.filter((t) => (!f.states.length || f.states.includes(shownState(t, today))) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.q.trim() || `${t.title} ${t.description ?? ""} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
+  const incoherent = coherenceIssues(p);
   const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
   const toggleState = (s: ShownState) => setF((x) => ({ ...x, states: x.states.includes(s) ? x.states.filter((y) => y !== s) : [...x.states, s] }));
   const daysLeft = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? toDay(ev.date) - toDay(today) : null;
@@ -112,6 +113,8 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
           </button>))}
       </section>
       {blockedWithoutReason(p).length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#fdf0dc] px-3 py-2 text-sm text-ink-800" data-blocked-noreason><Ban className="size-4" style={{ color: STATE_COLOR.bloque.text }} />{blockedWithoutReason(p).length} tâche(s) bloquée(s) sans motif : {blockedWithoutReason(p).slice(0, 3).map((t) => t.title).join(", ")}{blockedWithoutReason(p).length > 3 ? "…" : ""}. Ouvrez-les pour indiquer la raison du blocage.</p>}
+      {incoherent.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-ink-100 px-3 py-2 text-sm text-ink-800" data-coherence><CircleAlert className="size-4 text-warn" />{incoherent.length} incohérence(s) entre statut et avancement (ex. « {incoherent[0].task.title} » : {incoherent[0].issue.message.toLowerCase()}). Rien n&apos;est corrigé sans votre accord.
+        <button type="button" aria-pressed={!!f.issues} className="font-semibold text-pine-700 underline" onClick={() => setF((x) => ({ ...x, issues: !x.issues }))} data-action="voir-incoherences">{f.issues ? "Voir toutes les tâches" : "Afficher ces tâches"}</button></p>}
       {conflicts.length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-warn/10 px-3 py-2 text-sm text-ink-800"><Link2 className="size-4 text-warn" />{conflicts.length} dépendance(s) non respectée(s) : une tâche commence avant la fin d&apos;une tâche dont elle dépend.<button type="button" className="font-semibold text-pine-700 underline" onClick={() => set(fixConflicts)} data-action="recaler">Recaler automatiquement</button></p>}
 
       {/* Barre d'outils */}
@@ -253,6 +256,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
                   <button type="button" onClick={() => onOpen(t.id)} className="sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r border-ink-100 bg-white px-3 text-left hover:bg-ink-50" style={{ width: leftW }} title={t.title}>
                     <span style={{ color: c.text }} aria-label={STATE_LABEL[st]}><StateIcon s={st} /></span>
                     <span className="min-w-0 flex-1 truncate text-sm">{t.title || "Sans titre"}</span>
+                    {coherence(t) && <span title={coherence(t)!.message} aria-label={coherence(t)!.message}><CircleAlert className="size-3.5 shrink-0 text-warn" /></span>}
                     {t.priority === "critique" || t.priority === "haute" ? <Flag className="size-3.5 shrink-0" style={{ color: t.priority === "critique" ? "#c0362c" : "#b7791f" }} aria-label={`Priorité ${PRIORITY[t.priority].label}`} /> : null}
                     {t.owner && leftW > 160 && <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[10px] font-bold text-white" title={t.owner}>{initials(t.owner)}</span>}
                   </button>
@@ -305,7 +309,7 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
             <td className="border-b border-ink-50 px-3 py-2 tabular-nums">{fmt(t.start)}</td>
             <td className={clsx("border-b border-ink-50 px-3 py-2 tabular-nums", st === "retard" && "font-semibold")} style={st === "retard" ? { color: c.text } : undefined}>{fmt(t.end, { day: "numeric", month: "short", year: "numeric" })}</td>
             <td className="border-b border-ink-50 px-3 py-2 text-right tabular-nums">{duration(t)} j</td>
-            <td className="border-b border-ink-50 px-3 py-2"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full" style={{ width: `${pr}%`, background: c.bar }} /></div><span className="w-9 text-right text-xs tabular-nums text-ink-600">{pr} %</span></div></td>
+            <td className="border-b border-ink-50 px-3 py-2"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full" style={{ width: `${pr}%`, background: c.bar }} /></div><span className="w-9 text-right text-xs tabular-nums text-ink-600">{pr} %</span>{coherence(t) && <span title={coherence(t)!.message} aria-label={coherence(t)!.message} data-incoherent><CircleAlert className="size-3.5 text-warn" /></span>}</div></td>
           </tr>); })}</tbody>
       </table></div>
       {!sorted.length && <p className="p-6 text-center text-sm text-ink-500">Aucune tâche ne correspond aux filtres.</p>}
@@ -340,6 +344,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
           {t.state === "bloque" && <label className="grid gap-1 rounded-xl p-3 text-xs font-semibold" style={{ background: STATE_COLOR.bloque.soft, color: STATE_COLOR.bloque.text }}>Motif du blocage (obligatoire)
             <textarea rows={2} defaultValue={t.blockedReason ?? ""} onChange={(e) => { if (e.target.value.trim()) upd({ blockedReason: e.target.value }); }} className={clsx("rounded-lg border bg-white px-3 py-2 text-sm font-normal text-ink-900", t.blockedReason?.trim() ? "border-ink-200" : "border-danger")} data-field="motif-edit" />
             {!t.blockedReason?.trim() && <span className="text-danger">Indiquez pourquoi la tâche est bloquée.</span>}</label>}
+          {coherence(t) && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-warn/10 px-3 py-2 text-sm" data-coherence-hint><CircleAlert className="size-4 text-warn" /><span className="min-w-0 flex-1">{coherence(t)!.message}.</span><button type="button" onClick={() => set((x) => applyCoherenceFix(x, t.id))} className="rounded-full bg-white px-3 py-1 text-xs font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="corriger-coherence">{coherence(t)!.action}</button></div>}
           {st === "retard" && <p className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm" style={{ background: c.soft, color: c.text }}><CircleAlert className="size-4" />Échéance dépassée de {toDay(today) - toDay(t.end)} jour(s).</p>}
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
             <label className={lab}>Début<input type="date" value={t.start} onChange={(e) => e.target.value && set((x) => resizeTask(x, t.id, "start", e.target.value))} className={inp} disabled={t.milestone} data-field="debut" /></label>
@@ -355,7 +360,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today }: { t: PlanTask; p: Pla
 
           <section aria-label="Sous-tâches">
             <div className="mb-1.5 flex items-center justify-between"><p className="text-xs font-semibold text-ink-600">Sous-tâches {t.subtasks.length ? `· ${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}` : ""}</p>{!t.subtasks.length && <span className="text-[11px] text-ink-400">sinon, avancement manuel ci-dessous</span>}</div>
-            {!t.subtasks.length && <label className="mb-2 flex items-center gap-2 text-xs text-ink-600">Avancement<input type="range" min={0} max={100} step={5} value={pr} disabled={t.state === "termine"} onChange={(e) => upd({ progress: +e.target.value, state: +e.target.value > 0 && t.state === "a-faire" ? "en-cours" : t.state })} className="flex-1 accent-[var(--color-pine-600)]" aria-label="Avancement" data-field="avancement" /><b className="w-9 text-right tabular-nums">{pr} %</b></label>}
+            {!t.subtasks.length && <label className="mb-2 flex items-center gap-2 text-xs text-ink-600">Avancement<input type="range" min={0} max={100} step={5} value={pr} disabled={t.state === "termine"} onChange={(e) => upd({ progress: +e.target.value })} className="flex-1 accent-[var(--color-pine-600)]" aria-label="Avancement" data-field="avancement" /><b className="w-9 text-right tabular-nums">{pr} %</b></label>}
             <ul className="grid gap-1" data-subtasks>{t.subtasks.map((s) => <li key={s.id} className="group/sub flex items-center gap-2 rounded-lg px-1 hover:bg-ink-50">
               <input type="checkbox" checked={s.done} onChange={(e) => set((x) => patchSubtask(x, t.id, s.id, { done: e.target.checked }))} className="size-4 accent-[var(--color-pine-600)]" aria-label={`Terminer : ${s.label}`} />
               <input value={s.label} onChange={(e) => set((x) => patchSubtask(x, t.id, s.id, { label: e.target.value }))} aria-label="Sous-tâche" className={clsx("h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-sm outline-none focus:border-ink-200", s.done && "text-ink-400 line-through")} />

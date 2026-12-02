@@ -59,3 +59,25 @@ describe("état « bloquée »", () => {
     expect(blockedWithoutReason(m).map((t) => t.id)).toEqual(["b"]);
   });
 });
+
+import { coherence, coherenceIssues, applyCoherenceFix } from "../src/lib/planning";
+describe("cohérence statut / avancement", () => {
+  const m = normalizePlanning({ tasks: [
+    { id: "a", title: "A", start: "2027-01-01", end: "2027-01-02", state: "termine", progress: 40 },
+    { id: "b", title: "B", start: "2027-01-01", end: "2027-01-02", state: "en-cours", progress: 100 },
+    { id: "c", title: "C", start: "2027-01-01", end: "2027-01-02", state: "a-faire", progress: 75 },
+    { id: "d", title: "D", start: "2027-01-01", end: "2027-01-02", state: "en-cours", progress: 30 },
+    { id: "e", title: "E", start: "2027-01-01", end: "2027-01-02", state: "a-faire", progress: 0, subtasks: [{ id: "s", label: "x", done: true }] },
+  ], groups: [] })!;
+  it("signale sans modifier, propose la bonne correction", () => {
+    expect(coherenceIssues(m).map((x) => `${x.task.id}:${x.issue.kind}`)).toEqual(["a:termine-incomplet", "b:complete-non-terminee", "c:commencee-a-faire", "e:complete-non-terminee"]);
+    expect(coherence(m.tasks[3])).toBeNull();
+    expect(m.tasks[2].state).toBe("a-faire"); // rien n'est modifié par l'analyse
+  });
+  it("corrections appliquées seulement à la demande", () => {
+    expect(applyCoherenceFix(m, "a").tasks[0].progress).toBe(100);
+    expect(applyCoherenceFix(m, "b").tasks[1]).toMatchObject({ state: "termine", progress: 100 });
+    expect(applyCoherenceFix(m, "c").tasks[2]).toMatchObject({ state: "en-cours", progress: 75 });
+    expect(applyCoherenceFix(m, "d")).toBe(m);
+  });
+});

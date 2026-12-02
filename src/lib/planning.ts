@@ -65,6 +65,29 @@ export const duration = (t: Pick<PlanTask, "start" | "end">) => toDay(t.end) - t
 // ── États et avancement ──
 export const progressOf = (t: PlanTask) => (t.state === "termine" ? 100 : t.subtasks.length ? Math.round((100 * t.subtasks.filter((s) => s.done).length) / t.subtasks.length) : Math.max(0, Math.min(100, Math.round(t.progress))));
 export const isLate = (t: PlanTask, today = todayISO()) => t.state !== "termine" && t.end < today;
+/** Avancement tel que saisi (sous-tâches cochées ou curseur), sans l'arrondi à 100 % des tâches terminées. */
+export const rawProgress = (t: PlanTask) => (t.subtasks.length ? Math.round((100 * t.subtasks.filter((s) => s.done).length) / t.subtasks.length) : Math.max(0, Math.min(100, Math.round(t.progress))));
+export type CoherenceIssue =
+  | { kind: "termine-incomplet"; progress: number; message: string; fix: Partial<PlanTask>; action: string }
+  | { kind: "complete-non-terminee"; progress: number; message: string; fix: { state: TaskState }; action: string }
+  | { kind: "commencee-a-faire"; progress: number; message: string; fix: { state: TaskState }; action: string };
+/**
+ * Incohérences entre état et avancement, avec la correction proposée. Rien n'est appliqué automatiquement.
+ * Règles : terminée = 100 % ; à 100 % → proposer « terminée » ; au-delà de 0 % sur « à faire » → proposer « en cours ».
+ */
+export function coherence(t: PlanTask): CoherenceIssue | null {
+  const pr = rawProgress(t);
+  if (t.state === "termine" && pr < 100) return { kind: "termine-incomplet", progress: pr, message: `Terminée mais avancement saisi à ${pr} %`, fix: t.subtasks.length ? { subtasks: t.subtasks.map((s) => ({ ...s, done: true })) } : { progress: 100 }, action: t.subtasks.length ? "Cocher toutes les sous-tâches" : "Mettre l'avancement à 100 %" };
+  if (t.state !== "termine" && t.state !== "bloque" && pr >= 100) return { kind: "complete-non-terminee", progress: pr, message: "Avancement à 100 % mais tâche non terminée", fix: { state: "termine" }, action: "Passer à « Terminée »" };
+  if (t.state === "a-faire" && pr > 0) return { kind: "commencee-a-faire", progress: pr, message: `« À faire » mais avancement à ${pr} %`, fix: { state: "en-cours" }, action: "Passer à « En cours »" };
+  return null;
+}
+export const coherenceIssues = (m: PlanningModel) => m.tasks.map((t) => ({ task: t, issue: coherence(t) })).filter((x): x is { task: PlanTask; issue: CoherenceIssue } => !!x.issue);
+/** Applique la correction proposée pour une tâche (action explicite de l'utilisateur). */
+export function applyCoherenceFix(m: PlanningModel, id: string): PlanningModel {
+  const t = m.tasks.find((x) => x.id === id), issue = t && coherence(t); if (!issue) return m;
+  return "state" in issue.fix && issue.fix.state ? setState(m, id, issue.fix.state as TaskState) : patchTaskRaw(m, id, (x) => ({ ...x, ...issue.fix }));
+}
 export const shownState = (t: PlanTask, today = todayISO()): ShownState => (t.state === "bloque" || t.state === "termine" ? t.state : isLate(t, today) ? "retard" : t.state);
 /** Avancement global : moyenne des avancements pondérée par la durée des tâches (les jalons comptent pour un jour). */
 export function overallProgress(m: PlanningModel) {
@@ -143,11 +166,8 @@ export const moveTaskTo = (m: PlanningModel, id: string, targetId: string): Plan
 };
 // sous-tâches
 export const addSubtask = (m: PlanningModel, id: string, label: string): PlanningModel => patchTaskRaw(m, id, (t) => ({ ...t, subtasks: [...t.subtasks, { id: pid("s"), label, done: false }] }));
-export const patchSubtask = (m: PlanningModel, id: string, sid: string, p: Partial<SubTask>): PlanningModel => patchTaskRaw(m, id, (t) => {
-  const subtasks = t.subtasks.map((s) => (s.id === sid ? { ...s, ...p } : s)), all = subtasks.length > 0 && subtasks.every((s) => s.done);
-  // cocher la dernière sous-tâche termine la tâche ; en décocher une la remet en cours
-  return { ...t, subtasks, state: all ? "termine" : t.state === "termine" ? "en-cours" : subtasks.some((s) => s.done) && t.state === "a-faire" ? "en-cours" : t.state };
-});
+/** Coche / modifie une sous-tâche. L'état de la tâche n'est jamais changé automatiquement (voir `coherence`). */
+export const patchSubtask = (m: PlanningModel, id: string, sid: string, p: Partial<SubTask>): PlanningModel => patchTaskRaw(m, id, (t) => ({ ...t, subtasks: t.subtasks.map((s) => (s.id === sid ? { ...s, ...p } : s)) }));
 export const removeSubtask = (m: PlanningModel, id: string, sid: string): PlanningModel => patchTaskRaw(m, id, (t) => ({ ...t, subtasks: t.subtasks.filter((s) => s.id !== sid) }));
 const patchTaskRaw = (m: PlanningModel, id: string, fn: (t: PlanTask) => PlanTask): PlanningModel => ({ ...m, tasks: m.tasks.map((t) => (t.id === id ? fn(t) : t)) });
 /**

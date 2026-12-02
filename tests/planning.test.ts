@@ -33,8 +33,9 @@ describe("états et avancement", () => {
     expect(overallProgress(m)).toBe(Math.round((100 * 10 + 50 * 2 + 0 * 1 + 50 * 4) / 17)); expect(duration(m.tasks[2])).toBe(1);
   });
   it("cocher la dernière sous-tâche termine la tâche ; en décocher une la remet en cours ; changer l'état", () => {
-    let x = patchSubtask(m, "d", "s2", { done: true }); expect(x.tasks[3].state).toBe("termine");
-    x = patchSubtask(x, "d", "s1", { done: false }); expect(x.tasks[3].state).toBe("en-cours");
+    // l'état n'est plus changé automatiquement : la cohérence est proposée (voir planning-migration.test.ts)
+    let x = patchSubtask(m, "d", "s2", { done: true }); expect(x.tasks[3].state).toBe("a-faire"); expect(progressOf(x.tasks[3])).toBe(100);
+    x = patchSubtask(x, "d", "s1", { done: false }); expect(x.tasks[3].state).toBe("a-faire");
     x = addSubtask(x, "c", "Commander les gobelets"); expect(x.tasks[2].subtasks[0].label).toBe("Commander les gobelets");
     expect(setState(m, "c", "termine").tasks[2].progress).toBe(100);
   });
