@@ -2,19 +2,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
 import { directory, peopleOfPole } from "@/lib/planning-people";
 import { PolesPanel } from "./planning-poles";
 import { DepsPanel } from "./planning-deps";
+import { PlanMenu, PlanningImportDialog } from "./planning-import";
+import { planningBackup, planningCsv, planningSheets, readPlanningBackup } from "@/lib/planning-io";
+import { xlsxBlob } from "@/lib/xlsx";
 import { manageHref } from "@/lib/url";
 import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, raceDayMismatches, alignToRaceDay, inRaceWeek, isRaceDayTask, depIssues, suggestDeps, type DepIssue, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, raceDayMismatches, alignToRaceDay, inRaceWeek, isRaceDayTask, depIssues, suggestDeps, plausibleYears, dateAnomalies, type DepIssue, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
@@ -83,7 +86,15 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const known = useMemo(() => ownerSuggestions(ev), [ev]);
   const owners = useMemo(() => directory(p, known), [p, known]);
   const [polesOpen, setPolesOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false); const [notice, setNotice] = useState<string | null>(null); const jsonRef = useRef<HTMLInputElement>(null);
+  const fileBase = `${safeName(ev.name)}-planning`;
+  const exportXlsx = async () => { const blob = await xlsxBlob(planningSheets(p)); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${fileBase}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const restoreJson = async (file: File) => {
+    try { const r = readPlanningBackup(await file.text()); if (!confirm(`Remplacer le planning actuel (${p.tasks.length} tâches) par la sauvegarde${r.event?.name ? ` « ${r.event.name} »` : ""} (${r.planning.tasks.length} tâches) ? Annulable avec Ctrl+Z.`)) return; set(() => r.planning); setNotice(`Sauvegarde restaurée : ${r.planning.tasks.length} tâches, ${r.planning.groups.length} groupes. Ctrl+Z pour revenir en arrière.`); }
+    catch (e) { setNotice((e as Error).message); }
+  };
   const visible = useMemo(() => p.tasks.filter((t) => (!f.states.some((x) => x !== "retard") || f.states.includes(t.state)) && (!f.states.includes("retard") || isLate(t, today)) && (!f.milestones || !!t.milestone) && (!f.raceWeek || inRaceWeek(t, ev.date)) && (!f.priority || t.priority === f.priority) && (!f.owner || (f.owner === "—" ? !t.owner : t.owner === f.owner)) && (!f.group || (t.group ?? "") === (f.group === "—" ? "" : f.group)) && (!f.pole || (t.pole ?? "") === (f.pole === "—" ? "" : f.pole)) && (!f.q.trim() || `${t.title} ${(t.comments ?? []).map((c) => `${c.text} ${c.author ?? ""}`).join(" ")} ${t.owner ?? ""}`.toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.issues || !!coherence(t))), [p.tasks, f, today]);
+  const anomalies = useMemo(() => dateAnomalies(p, ev.date), [p, ev.date]);
   const incoherent = coherenceIssues(p), offDay = raceDayMismatches(p, ev.date);
   const dayLabel = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? fmt(ev.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
   const filtered = JSON.stringify(f) !== JSON.stringify(NO_FILTER);
@@ -102,11 +113,22 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         <div className="flex flex-wrap items-center gap-2">
           <Round label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></Round>
           <Round label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></Round>
+          <PlanMenu label="Importer" icon={<Upload className="size-4" />} id="importer" items={[
+            { label: "Planning Excel / CSV…", icon: <FileSpreadsheet className="size-4" />, onClick: () => setImportOpen(true), id: "import-tableur" },
+            { label: "Restaurer une sauvegarde JSON…", icon: <FileJson className="size-4" />, onClick: () => jsonRef.current?.click(), id: "import-json" },
+          ]} />
+          <PlanMenu label="Exporter" icon={<Download className="size-4" />} id="exporter" items={[
+            { label: "Classeur Excel (.xlsx)", icon: <FileSpreadsheet className="size-4" />, onClick: () => void exportXlsx(), id: "export-xlsx" },
+            { label: "Tableau CSV", icon: <Download className="size-4" />, onClick: () => download(`${fileBase}.csv`, planningCsv(p), "text/csv;charset=utf-8"), id: "export-csv" },
+            { label: "Sauvegarde complète (JSON)", icon: <FileJson className="size-4" />, onClick: () => download(`${fileBase}-sauvegarde.json`, planningBackup({ id: ev.id, name: ev.name, date: ev.date }, p), "application/json"), id: "export-json" },
+          ]} />
+          <input ref={jsonRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { const fl = e.target.files?.[0]; if (fl) void restoreJson(fl); e.target.value = ""; }} data-json-file />
           <button type="button" onClick={() => setPolesOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="poles"><Users className="size-4" />Pôles et responsables</button>
           <button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800" data-action="nouvelle-tache"><Plus className="size-4" />Nouvelle tâche</button>
         </div>
       </header>
 
+      {notice && <div role="status" className="mt-4 flex items-start gap-2 rounded-xl bg-pine-50 px-3 py-2 text-sm" data-planning-notice><Info className="mt-0.5 size-4 shrink-0" /><p className="min-w-0 flex-1">{notice}</p><button type="button" aria-label="Masquer" onClick={() => setNotice(null)} className="grid size-6 place-items-center rounded-full hover:bg-black/5"><X className="size-3.5" /></button></div>}
       {report && <MigrationNotice r={report} onClose={clearReport} onDownload={() => backup && download(`${safeName(ev.name)}-planning-original-v${backup.schema}.json`, JSON.stringify(backup, null, 2), "application/json")} />}
       {/* Avancement */}
       <section aria-label="Avancement" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8" data-planning-kpis>
@@ -132,6 +154,8 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
       </section>
       {f.states.length > 0 && <p className="mt-2 text-xs text-ink-500">Filtre : {f.states.filter((x) => x !== "retard").map((x) => STATE_LABEL[x]).join(" ou ") || "tous statuts"}{f.states.includes("retard") ? ", en retard uniquement" : ""}.</p>}
       {blockedWithoutReason(p).length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#fdf0dc] px-3 py-2 text-sm text-ink-800" data-blocked-noreason><Ban className="size-4" style={{ color: STATE_COLOR.bloque.text }} />{blockedWithoutReason(p).length} tâche(s) bloquée(s) sans motif : {blockedWithoutReason(p).slice(0, 3).map((t) => t.title).join(", ")}{blockedWithoutReason(p).length > 3 ? "…" : ""}. Ouvrez-les pour indiquer la raison du blocage.</p>}
+      {anomalies.length > 0 && <div role="alert" className="mt-3 rounded-xl bg-danger/5 px-3 py-2 text-sm text-ink-800 ring-1 ring-danger/20" data-date-anomalies><p className="flex items-center gap-2 font-semibold"><CircleAlert className="size-4 text-danger" />{anomalies.length} date(s) à vérifier</p>
+        <ul className="mt-1 grid gap-0.5">{anomalies.slice(0, 5).map((a, k) => <li key={k}><button type="button" onClick={() => setOpen(a.task.id)} className="text-left hover:underline">{a.message}</button></li>)}</ul>{anomalies.length > 5 && <p className="text-xs text-ink-500">et {anomalies.length - 5} autre(s).</p>}</div>}
       {offDay.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-pine-50 px-3 py-2 text-sm text-ink-800" data-raceday><Flag className="size-4 text-pine-700" />{offDay.length} tâche(s) « Jour J » ne tombent pas le jour de l&apos;épreuve ({dayLabel}) : {offDay.slice(0, 3).map((t) => `${t.title} (${fmt(t.end)})`).join(", ")}{offDay.length > 3 ? ` et ${offDay.length - 3} autre(s).` : "."}
         <button type="button" className="font-semibold text-pine-700 underline" onClick={() => { if (confirm(`Placer ${offDay.length} tâche(s) « Jour J » au ${dayLabel} ? Leur durée est conservée ; annulable avec Ctrl+Z.`)) set((x) => alignToRaceDay(x, offDay.map((t) => t.id), ev.date)); }} data-action="aligner-jour-j">Aligner sur la date de l&apos;épreuve</button></p>}
       {incoherent.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-ink-100 px-3 py-2 text-sm text-ink-800" data-coherence><CircleAlert className="size-4 text-warn" />{incoherent.length} incohérence(s) entre statut et avancement (ex. « {incoherent[0].task.title} » : {incoherent[0].issue.message.toLowerCase()}). Rien n&apos;est corrigé sans votre accord.
@@ -161,6 +185,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
 
       {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} eventDate={ev.date} />}
+      {importOpen && <PlanningImportDialog p={p} eventDate={ev.date} known={known} onApply={(fn, summary) => { set(fn); setImportOpen(false); setNotice(summary); }} onClose={() => setImportOpen(false)} />}
       {depsOpen && <DepsPanel p={p} issues={issues} suggestions={suggestions} set={set} onOpen={(id) => { setDepsOpen(false); setOpen(id); }} onClose={() => setDepsOpen(false)} />}
       {polesOpen && <PolesPanel p={p} set={set} known={known} onClose={() => setPolesOpen(false)} onFilter={(id) => { setF({ ...NO_FILTER, pole: id }); setPolesOpen(false); }} />}
     </div>
@@ -202,7 +227,9 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   useEffect(() => { const r = () => setLeftW(window.innerWidth < 640 ? 150 : window.innerWidth < 1024 ? 220 : 300); r(); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
   const px = ZOOMS[zoom].px, evDay = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? toDay(ev.date) : null;
   const all = p.tasks.length ? p.tasks : tasks;
-  const d0 = Math.min(...all.map((t) => toDay(t.start)), toDay(today), evDay ?? Infinity) - 7, d1 = Math.max(...all.map((t) => toDay(t.end)), toDay(today), evDay ?? -Infinity) + 14;
+  // période affichée bornée aux années plausibles : une date aberrante (ex. 2207) ne fait pas exploser le diagramme
+  const [y0, y1] = plausibleYears(ev.date), lo = toDay(`${y0}-01-01`), hi = toDay(`${y1}-12-31`);
+  const d0 = Math.max(lo, Math.min(...all.map((t) => toDay(t.start)), toDay(today), evDay ?? Infinity) - 7), d1 = Math.min(hi, Math.max(...all.map((t) => toDay(t.end)), toDay(today), evDay ?? -Infinity) + 14);
   const W = (d1 - d0 + 1) * px, X = (d: string | number) => ((typeof d === "string" ? toDay(d) : d) - d0) * px;
   // lignes : groupes dans leur ordre, puis tâches sans groupe
   const rows: Row[] = useMemo(() => {
@@ -214,7 +241,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   const yOf = new Map<string, number>(); rows.forEach((r, i) => { if (r.kind === "task") yOf.set(r.t.id, i * ROW + ROW / 2); });
   const H = rows.length * ROW;
   // aperçu pendant un glisser
-  const geom = (t: PlanTask) => { let s = toDay(t.start), e = toDay(t.end); if (drag?.id === t.id) { if (drag.mode === "move") { s += drag.delta; e += drag.delta; } else if (drag.mode === "start") s = Math.min(e, s + drag.delta); else e = Math.max(s, e + drag.delta); } return { s, e }; };
+  const geom = (t: PlanTask) => { let s = Math.max(d0, Math.min(d1, toDay(t.start))), e = Math.max(d0, Math.min(d1, toDay(t.end))); if (drag?.id === t.id) { if (drag.mode === "move") { s += drag.delta; e += drag.delta; } else if (drag.mode === "start") s = Math.min(e, s + drag.delta); else e = Math.max(s, e + drag.delta); } return { s, e }; };
   useEffect(() => { const el = scroller.current; if (el) el.scrollLeft = Math.max(0, X(today) - el.clientWidth / 3); }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
   const startDrag = (e: React.PointerEvent, t: PlanTask, mode: "move" | "start" | "end") => {
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); const x0 = e.clientX; let delta = 0, moved = false;
@@ -274,7 +301,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
                     <button type="button" aria-label={`Supprimer le groupe ${r.name}`} onClick={() => { if (confirm(`Supprimer le groupe « ${r.name} » ? Ses tâches sont conservées, sans groupe.`)) set((x) => removeGroup(x, r.name)); }} className="grid size-6 place-items-center rounded text-ink-500 hover:bg-danger/10 hover:text-danger"><Trash2 className="size-3.5" /></button></>}
                   <button type="button" aria-label={`Ajouter une tâche dans ${r.name || "Sans groupe"}`} onClick={() => onAdd(r.name || undefined)} className="grid size-6 place-items-center rounded text-pine-700 hover:bg-pine-100"><Plus className="size-4" /></button>
                 </div>
-                <div className="relative shrink-0" style={{ width: W }}>{r.tasks.length > 0 && (() => { const s = Math.min(...r.tasks.map((t) => toDay(t.start))), e = Math.max(...r.tasks.map((t) => toDay(t.end))); return <div className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink-300" style={{ left: X(s), width: (e - s + 1) * px }} />; })()}</div>
+                <div className="relative shrink-0" style={{ width: W }}>{r.tasks.length > 0 && (() => { const s = Math.max(d0, Math.min(...r.tasks.map((t) => toDay(t.start)))), e = Math.min(d1, Math.max(...r.tasks.map((t) => toDay(t.end)))); return <div className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink-300" style={{ left: X(s), width: (e - s + 1) * px }} />; })()}</div>
               </div>) : (() => {
               const t = r.t, st = shownState(t, today), c = STATE_COLOR[st], g = geom(t), left = (g.s - d0) * px, w = (g.e - g.s + 1) * px, pr = progressOf(t), label = t.title;
               return (

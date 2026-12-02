@@ -33,6 +33,8 @@ export interface PlanTask {
   deps: string[]; subtasks: SubTask[];
   /** valeur d'état d'origine non reconnue (import), conservée */
   stateRaw?: string;
+  /** échéance d'origine antérieure au début (conservée ; la tâche est affichée sur un jour) */
+  endRaw?: string;
   /** champs inconnus conservés tels quels (données importées par script, versions futures) */
   [extra: string]: unknown;
 }
@@ -229,7 +231,7 @@ export function defaultPlanning(ev: Pick<EventModel, "date" | "prep">): Planning
 }
 
 // ── Nettoyage et migration (données synchronisées, importées par script, anciennes versions) ──
-const KNOWN_TASK_KEYS = new Set(["id", "title", "description", "comments", "blockedReason", "pole", "start", "end", "state", "priority", "progress", "owner", "group", "milestone", "deps", "subtasks", "stateRaw"]);
+const KNOWN_TASK_KEYS = new Set(["id", "title", "description", "comments", "blockedReason", "pole", "start", "end", "state", "priority", "progress", "owner", "group", "milestone", "deps", "subtasks", "stateRaw", "endRaw"]);
 const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 /** État à partir d'un code ou d'un libellé (« Terminé », « en cours », « Bloquée »…). */
 export function parseState(v: unknown): TaskState | null {
@@ -261,6 +263,8 @@ function normalizeOne(t: PlanTask): PlanTask {
   const parsed = TASK_STATES.includes(t.state) ? t.state : parseState(t.state);
   const stateRaw = !parsed && typeof t.state === "string" && t.state ? t.state.slice(0, 40) : typeof t.stateRaw === "string" ? t.stateRaw : undefined;
   const description = typeof t.description === "string" && t.description ? t.description.slice(0, 8000) : undefined;
+  // échéance antérieure au début (données importées) : affichée sur un jour, valeur d'origine conservée
+  const endRaw = typeof t.endRaw === "string" ? t.endRaw : t.end < t.start ? t.end : undefined;
   let comments = (Array.isArray(t.comments) ? t.comments : []).map(normalizeComment).filter((c): c is TaskComment => !!c);
   // schéma 1 → 2 : l'ancienne description devient le premier commentaire (elle reste aussi stockée telle quelle)
   if (description && !comments.some((c) => c.migrated)) comments = [{ id: `${t.id}-desc`, text: description, migrated: true }, ...comments];
@@ -268,7 +272,7 @@ function normalizeOne(t: PlanTask): PlanTask {
     ...extra,
     id: t.id, title: String(t.title ?? "").slice(0, 160), ...(description ? { description } : {}), ...(comments.length ? { comments } : {}),
     start: t.start, end: t.end,
-    state: parsed ?? "a-faire", ...(stateRaw ? { stateRaw } : {}),
+    state: parsed ?? "a-faire", ...(stateRaw ? { stateRaw } : {}), ...(endRaw ? { endRaw } : {}),
     ...(typeof t.blockedReason === "string" && t.blockedReason ? { blockedReason: t.blockedReason.slice(0, 500) } : {}),
     priority: t.priority in PRIORITY ? t.priority : parsePriority(t.priority) ?? "normale",
     progress: Number.isFinite(Number(t.progress)) ? Math.max(0, Math.min(100, Number(t.progress))) : 0,
@@ -422,6 +426,21 @@ export function depIssues(m: PlanningModel): DepIssue[] {
     else if (toDay(t.start) <= toDay(a.end)) out.push({ task: t.id, dep: d, kind: "chevauchement", severity: "impossible", message: `« ${t.title} » commence le ${t.start.split("-").reverse().join("/")}, avant la fin de « ${a.title} » (${a.end.split("-").reverse().join("/")})` });
     if (t.state === "termine" && a.state !== "termine") out.push({ task: t.id, dep: d, kind: "terminee-avant-prealable", severity: "incoherent", message: `« ${t.title} » est terminée alors que « ${a.title} », qui doit la précéder, ne l'est pas` });
     if (a.state === "bloque" && t.state !== "termine") out.push({ task: t.id, dep: d, kind: "prealable-bloque", severity: "incoherent", message: `« ${t.title} » attend « ${a.title} », bloquée${a.blockedReason ? ` (${a.blockedReason})` : ""}` });
+  }
+  return out;
+}
+
+// ── Anomalies de dates ──
+/** Années plausibles autour de l'épreuve : de 3 ans avant à 2 ans après (à défaut, autour de l'année en cours). */
+export function plausibleYears(eventDate: string, now = new Date()): [number, number] { const y = ISO.test(eventDate) ? Number(eventDate.slice(0, 4)) : now.getFullYear(); return [y - 3, y + 2]; }
+export interface DateAnomaly { task: PlanTask; message: string }
+/** Dates aberrantes (année hors de la période plausible) et échéances antérieures au début. */
+export function dateAnomalies(m: PlanningModel, eventDate: string): DateAnomaly[] {
+  const [y0, y1] = plausibleYears(eventDate), out: DateAnomaly[] = [], fr = (d: string) => d.split("-").reverse().join("/");
+  for (const t of m.tasks) {
+    const bad = [t.start, t.end].filter((d) => { const y = Number(d.slice(0, 4)); return y < y0 || y > y1; });
+    if (bad.length) out.push({ task: t, message: `« ${t.title} » : ${[...new Set(bad)].map(fr).join(" et ")}, année inhabituelle (attendu ${y0}–${y1})` });
+    if (t.endRaw) out.push({ task: t, message: `« ${t.title} » : échéance d'origine ${fr(t.endRaw)} antérieure au début ${fr(t.start)}` });
   }
   return out;
 }
