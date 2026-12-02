@@ -8,12 +8,13 @@ import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
 import { directory, peopleOfPole } from "@/lib/planning-people";
 import { PolesPanel } from "./planning-poles";
+import { DepsPanel } from "./planning-deps";
 import { manageHref } from "@/lib/url";
 import type { EventModel } from "@/lib/events";
 import {
   PRIORITY, STATE_LABEL, addDays, addDep, addGroup, addSubtask, addTask, depConflicts, duplicateTask, duration, fixConflicts, fromDay, normalizePlanning, defaultPlanning,
   overallProgress, ownerSuggestions, patchSubtask, patchTask, planningOf, progressOf, removeDep, removeGroup, removeSubtask, removeTask, renameGroup, resizeTask, setState, shiftTask,
-  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, raceDayMismatches, alignToRaceDay, inRaceWeek, isRaceDayTask, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
+  shownState, stateCounts, toDay, todayISO, upcoming, wouldCycle, migrationReport, PLANNING_SCHEMA, TASK_STATES, blockedWithoutReason, coherence, coherenceIssues, applyCoherenceFix, detailedCounts, completionRatio, isLate, addComment, patchComment, removeComment, commentInitials, resolveInitials, raceDayMismatches, alignToRaceDay, inRaceWeek, isRaceDayTask, depIssues, suggestDeps, type DepIssue, type PlanTask, type PlanningModel, type Priority, type ShownState, type TaskState,
 } from "@/lib/planning";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
@@ -75,7 +76,9 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const [view, setView] = useState<"gantt" | "liste">("gantt");
   const [f, setF] = useState<Filters>(NO_FILTER);
   const [open, setOpen] = useState<string | null>(null);
-  const dc = detailedCounts(p, today), prog = overallProgress(p), ratio = completionRatio(p), conflicts = depConflicts(p);
+  const dc = detailedCounts(p, today), prog = overallProgress(p), ratio = completionRatio(p);
+  const issues = useMemo(() => depIssues(p), [p]), suggestions = useMemo(() => suggestDeps(p), [p]);
+  const [depsOpen, setDepsOpen] = useState(false);
   const [progView, setProgView] = useState<"duree" | "ratio">("duree");
   const known = useMemo(() => ownerSuggestions(ev), [ev]);
   const owners = useMemo(() => directory(p, known), [p, known]);
@@ -133,7 +136,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         <button type="button" className="font-semibold text-pine-700 underline" onClick={() => { if (confirm(`Placer ${offDay.length} tâche(s) « Jour J » au ${dayLabel} ? Leur durée est conservée ; annulable avec Ctrl+Z.`)) set((x) => alignToRaceDay(x, offDay.map((t) => t.id), ev.date)); }} data-action="aligner-jour-j">Aligner sur la date de l&apos;épreuve</button></p>}
       {incoherent.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-ink-100 px-3 py-2 text-sm text-ink-800" data-coherence><CircleAlert className="size-4 text-warn" />{incoherent.length} incohérence(s) entre statut et avancement (ex. « {incoherent[0].task.title} » : {incoherent[0].issue.message.toLowerCase()}). Rien n&apos;est corrigé sans votre accord.
         <button type="button" aria-pressed={!!f.issues} className="font-semibold text-pine-700 underline" onClick={() => setF((x) => ({ ...x, issues: !x.issues }))} data-action="voir-incoherences">{f.issues ? "Voir toutes les tâches" : "Afficher ces tâches"}</button></p>}
-      {conflicts.length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-warn/10 px-3 py-2 text-sm text-ink-800"><Link2 className="size-4 text-warn" />{conflicts.length} dépendance(s) non respectée(s) : une tâche commence avant la fin d&apos;une tâche dont elle dépend.<button type="button" className="font-semibold text-pine-700 underline" onClick={() => set(fixConflicts)} data-action="recaler">Recaler automatiquement</button></p>}
+      {issues.length > 0 && <p role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-warn/10 px-3 py-2 text-sm text-ink-800" data-dep-banner><Link2 className="size-4 text-warn" />{issues.filter((i) => i.severity === "impossible").length} dépendance(s) impossible(s), {issues.filter((i) => i.severity === "incoherent").length} incohérente(s) : {issues[0].message}{issues.length > 1 ? "…" : "."}<button type="button" className="font-semibold text-pine-700 underline" onClick={() => setDepsOpen(true)} data-action="voir-dependances">Voir le détail</button></p>}
 
       {/* Barre d'outils */}
       <div className="mt-4 flex flex-wrap items-center gap-2" data-planning-toolbar>
@@ -146,6 +149,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         <Sel label="Pôle" value={f.pole ?? ""} onChange={(v) => setF({ ...f, pole: v || undefined })} options={[["", "Tous pôles"], ...(p.poles ?? []).map((x, i) => [x.id, `${i + 1}. ${x.name}`] as [string, string]), ["—", "Sans pôle"]]} />
         <Sel label="Groupe" value={f.group} onChange={(v) => setF({ ...f, group: v })} options={[["", "Tous groupes"], ...p.groups.map((g) => [g, g] as [string, string]), ["—", "Sans groupe"]]} />
         {/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <button type="button" aria-pressed={!!f.raceWeek} onClick={() => setF((x) => ({ ...x, raceWeek: !x.raceWeek || undefined }))} className={clsx("inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold ring-1", f.raceWeek ? "bg-pine-600 text-white ring-pine-600" : "bg-white ring-ink-200 hover:bg-ink-50")} title={`Du ${fmt(addDays(ev.date, -7))} au ${fmt(ev.date)}`} data-action="semaine-course"><Flag className="size-4" />Semaine de course</button>}
+        <button type="button" onClick={() => setDepsOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="dependances"><Link2 className="size-4" />Dépendances{issues.length || suggestions.length ? <span className="text-xs font-normal text-ink-500">{issues.length ? `${issues.length} à vérifier` : ""}{issues.length && suggestions.length ? " · " : ""}{suggestions.length ? `${suggestions.length} proposée(s)` : ""}</span> : null}</button>
         {filtered && <button type="button" onClick={() => setF(NO_FILTER)} className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-600 hover:bg-ink-100"><X className="size-4" />Effacer les filtres</button>}
         <span className="ml-auto text-xs text-ink-500">{visible.length}/{p.tasks.length} tâche(s)</span>
       </div>
@@ -157,6 +161,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
 
       {task && <TaskDrawer key={task.id} t={task} p={p} set={set} owners={owners} onClose={() => setOpen(null)} today={today} eventDate={ev.date} />}
+      {depsOpen && <DepsPanel p={p} issues={issues} suggestions={suggestions} set={set} onOpen={(id) => { setDepsOpen(false); setOpen(id); }} onClose={() => setDepsOpen(false)} />}
       {polesOpen && <PolesPanel p={p} set={set} known={known} onClose={() => setPolesOpen(false)} onFilter={(id) => { setF({ ...NO_FILTER, pole: id }); setPolesOpen(false); }} />}
     </div>
   );
@@ -223,7 +228,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   const months: { x: number; w: number; label: string }[] = []; for (let d = d0; d <= d1;) { const dt = new Date(d * 86400000), m0 = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1) / 86400000, end = Math.min(d1 + 1, m0); months.push({ x: (d - d0) * px, w: (end - d) * px, label: dt.toLocaleDateString("fr-FR", { month: zoom === "mois" ? "short" : "long", year: "numeric", timeZone: "UTC" }) }); d = end; }
   const ticks: { x: number; label: string; weekend?: boolean }[] = [];
   for (let d = d0; d <= d1; d++) { const dt = new Date(d * 86400000), wd = dt.getUTCDay(); if (zoom === "jour") ticks.push({ x: (d - d0) * px, label: String(dt.getUTCDate()), weekend: wd === 0 || wd === 6 }); else if (zoom === "semaine" && wd === 1) ticks.push({ x: (d - d0) * px, label: String(dt.getUTCDate()) }); }
-  const conflicts = new Set(depConflicts(p).map((c) => `${c.task}|${c.dep}`));
+  const issueOf = new Map<string, DepIssue>(); for (const i of depIssues(p)) { const k = `${i.task}|${i.dep}`; const cur = issueOf.get(k); if (!cur || (cur.severity !== "impossible" && i.severity === "impossible")) issueOf.set(k, i); }
 
   return (
     <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-100" data-gantt>
@@ -231,7 +236,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
         <div role="group" aria-label="Échelle" className="flex rounded-full bg-ink-100 p-0.5 text-xs font-semibold">{(Object.keys(ZOOMS) as Zoom[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("rounded-full px-2.5 py-1", zoom === z ? "bg-white text-ink-900 shadow-sm" : "text-ink-500")} data-zoom={z}>{ZOOMS[z].label}</button>)}</div>
         <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(today) - el.clientWidth / 3), behavior: "smooth" }); }} className="rounded-full px-2.5 py-1 text-xs font-semibold text-ember-600 ring-1 ring-ember-500/40 hover:bg-ember-50">Aujourd&apos;hui</button>
         {evDay != null && <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(evDay) - el.clientWidth / 2), behavior: "smooth" }); }} className="rounded-full px-2.5 py-1 text-xs font-semibold text-pine-700 ring-1 ring-pine-600/40 hover:bg-pine-50">Jour J</button>}
-        <ul className="ml-auto flex flex-wrap gap-3 text-[11px] text-ink-600" aria-label="Légende">{(Object.keys(STATE_COLOR) as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1"><i className="h-2.5 w-4 rounded-sm" style={{ background: STATE_COLOR[s].bar }} />{STATE_LABEL[s]}</li>)}<li className="inline-flex items-center gap-1"><Diamond className="size-3" />Jalon</li><li className="inline-flex items-center gap-1"><Link2 className="size-3" />Dépendance</li></ul>
+        <ul className="ml-auto flex flex-wrap gap-3 text-[11px] text-ink-600" aria-label="Légende">{(Object.keys(STATE_COLOR) as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1"><i className="h-2.5 w-4 rounded-sm" style={{ background: STATE_COLOR[s].bar }} />{STATE_LABEL[s]}</li>)}<li className="inline-flex items-center gap-1"><Diamond className="size-3" />Jalon</li><li className="inline-flex items-center gap-1"><Link2 className="size-3" />Dépendance</li><li className="inline-flex items-center gap-1"><i className="h-0 w-4 border-t-2 border-dashed border-[#c0362c]" />impossible</li><li className="inline-flex items-center gap-1"><i className="h-0 w-4 border-t-2 border-[#c26a00]" />incohérente</li></ul>
       </div>
       <div ref={scroller} className="relative max-h-[70vh] overflow-auto overscroll-contain" data-gantt-scroll>
         <div className="relative" style={{ width: leftW + W, height: HEAD + H }}>
@@ -252,10 +257,10 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
           </div>
           {/* dépendances */}
           <svg className="pointer-events-none absolute z-[7]" style={{ left: leftW, top: HEAD }} width={W} height={H} aria-hidden="true">
-            <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#55655e" /></marker><marker id="arr-bad" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c0362c" /></marker></defs>
+            <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#55655e" /></marker><marker id="arr-bad" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c0362c" /></marker><marker id="arr-warn" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c26a00" /></marker></defs>
             {tasks.flatMap((t) => t.deps.map((d) => { const dep = p.tasks.find((x) => x.id === d); const y1 = yOf.get(d), y2 = yOf.get(t.id); if (!dep || y1 == null || y2 == null) return null;
-              const a = geom(dep), b = geom(t), x1 = (a.e + 1 - d0) * px, x2 = (b.s - d0) * px, bad = conflicts.has(`${t.id}|${d}`), mid = Math.max(x1 + 8, Math.min(x2 - 8, x1 + 8));
-              return <path key={`${t.id}-${d}`} d={`M${x1},${y1} H${mid} V${y2} H${x2 - 2}`} fill="none" stroke={bad ? "#c0362c" : "#8a9a93"} strokeWidth={1.4} strokeDasharray={bad ? "4 3" : undefined} markerEnd={`url(#${bad ? "arr-bad" : "arr"})`} />; }))}
+              const a = geom(dep), b = geom(t), x1 = (a.e + 1 - d0) * px, x2 = (b.s - d0) * px, iss = issueOf.get(`${t.id}|${d}`), bad = iss?.severity === "impossible", warn = iss?.severity === "incoherent", mid = Math.max(x1 + 8, Math.min(x2 - 8, x1 + 8));
+              return <path key={`${t.id}-${d}`} d={`M${x1},${y1} H${mid} V${y2} H${x2 - 2}`} fill="none" stroke={bad ? "#c0362c" : warn ? "#c26a00" : "#8a9a93"} strokeWidth={bad || warn ? 1.8 : 1.4} strokeDasharray={bad ? "4 3" : undefined} markerEnd={`url(#${bad ? "arr-bad" : warn ? "arr-warn" : "arr"})`} data-dep-arrow={iss?.kind ?? "ok"}><title>{iss?.message ?? "Dépendance respectée"}</title></path>; }))}
           </svg>
           {/* lignes */}
           <div className="absolute left-0" style={{ top: HEAD, width: leftW + W }}>
@@ -399,6 +404,8 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
             {late.length > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-danger">Cette tâche commence avant la fin de {late.length} tâche(s) préalable(s).<button type="button" className="font-semibold underline" onClick={() => { const min = Math.max(...late.map((d) => toDay(d.end))) + 1; set((x) => shiftTask(x, t.id, min - toDay(t.start))); }}>La décaler</button></p>}
             {candidates.length > 0 && <select value="" onChange={(e) => e.target.value && set((x) => addDep(x, t.id, e.target.value))} className={clsx(inp, "mt-1.5")} aria-label="Ajouter une dépendance" data-field="dependance"><option value="">Ajouter une tâche préalable…</option>{candidates.map((x) => <option key={x.id} value={x.id}>{x.title} (fin {fmt(x.end)})</option>)}</select>}
             {dependents.length > 0 && <p className="mt-2 text-xs text-ink-500">Bloque : {dependents.map((x) => x.title).join(", ")}.</p>}
+            {depIssues(p).filter((i) => (i.task === t.id || i.dep === t.id) && i.kind !== "chevauchement").map((i, k) => <p key={k} className="mt-1.5 text-xs" style={{ color: i.severity === "impossible" ? "#a12a21" : "#8a4b00" }} data-dep-issue-hint>{i.message}.</p>)}
+            {suggestDeps(p).filter((x) => x.task === t.id).map((x) => <p key={x.dep} className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink-600" data-dep-suggestion-hint>Proposée : après « {p.tasks.find((y) => y.id === x.dep)?.title} » ({x.reason}).<button type="button" onClick={() => set((y) => addDep(y, t.id, x.dep))} className="font-semibold text-pine-700 underline">Ajouter</button></p>)}
           </section>
         </div>
         <div className="flex flex-wrap gap-2 border-t border-ink-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

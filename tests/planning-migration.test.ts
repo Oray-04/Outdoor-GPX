@@ -140,3 +140,27 @@ describe("date de l'épreuve", () => {
     expect(m.tasks.filter((t) => inRaceWeek(t, "2027-06-20")).map((t) => t.id)).toEqual(["a", "b"]);
   });
 });
+
+import { suggestDeps, depIssues, addDep } from "../src/lib/planning";
+describe("dépendances", () => {
+  const T = (id: string, title: string, start: string, end: string, x: Record<string, unknown> = {}) => ({ id, title, start, end, pole: "p5", ...x });
+  const m = normalizePlanning({ tasks: [
+    T("devis", "Demander les devis t-shirts", "2027-02-01", "2027-02-10"), T("cmd", "Commander les t-shirts", "2027-02-15", "2027-02-16"), T("liv", "Réception des t-shirts", "2027-04-01", "2027-04-01"),
+    T("autre", "Point trésorerie", "2027-02-12", "2027-02-12", { pole: "p1" }),
+  ], groups: [] })!;
+  it("propositions dans un même pôle, compatibles avec les dates, jamais créées d'office", () => {
+    const s = suggestDeps(m);
+    expect(s.map((x) => `${x.dep}→${x.task} (${x.reason})`)).toEqual(["devis→cmd (devis avant commande)", "cmd→liv (commande avant livraison)"]);
+    expect(m.tasks.every((t) => t.deps.length === 0)).toBe(true);
+    expect(suggestDeps(addDep(m, "cmd", "devis")).some((x) => x.task === "cmd" && x.dep === "devis")).toBe(false);
+  });
+  it("dépendances impossibles et incohérentes signalées", () => {
+    const x = normalizePlanning({ tasks: [
+      { id: "a", title: "A", start: "2027-01-01", end: "2027-01-10", state: "en-cours" }, { id: "b", title: "B", start: "2027-01-05", end: "2027-01-12", state: "termine", deps: ["a"] },
+      { id: "c", title: "C", start: "2027-02-01", end: "2027-02-02", deps: ["d"] }, { id: "d", title: "D", start: "2027-02-05", end: "2027-02-06", deps: ["c"] },
+      { id: "e", title: "E", start: "2027-03-01", end: "2027-03-02", state: "bloque", blockedReason: "météo" }, { id: "f", title: "F", start: "2027-03-05", end: "2027-03-06", deps: ["e"] },
+    ], groups: [] })!;
+    expect(depIssues(x).map((i) => `${i.task}<${i.dep}:${i.kind}`)).toEqual(["b<a:chevauchement", "b<a:terminee-avant-prealable", "c<d:boucle", "d<c:boucle", "f<e:prealable-bloque"]);
+    expect(depIssues(x)[0].message).toContain("commence le 05/01/2027, avant la fin de « A » (10/01/2027)");
+  });
+});

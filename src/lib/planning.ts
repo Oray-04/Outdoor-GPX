@@ -364,3 +364,64 @@ export function inRaceWeek(t: PlanTask, eventDate: string): boolean {
   if (!ISO.test(eventDate)) return false; const j = toDay(eventDate);
   return toDay(t.start) <= j && toDay(t.end) >= j - 7;
 }
+
+// ── Dépendances : propositions et contrôles ──
+const foldT = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+/** Enchaînements types (avant → après), reconnus dans les titres. */
+const LOGICAL_PAIRS: [RegExp, RegExp, string][] = [
+  [/\bdevis\b/, /\b(commande|commander|achat|acheter|bon de commande)\b/, "devis avant commande"],
+  [/\b(commande|commander)\b/, /\b(livraison|reception|recuperer|recuperation|retrait)\b/, "commande avant livraison"],
+  [/\b(demande|dossier|deposer|depot)\b/, /\b(autorisation|arrete|accord|recepisse|avis)\b/, "demande avant autorisation"],
+  [/\bbalisage\b/, /\bdebalisage\b/, "balisage avant débalisage"],
+  [/\b(recrut|appel aux benevoles|recherche de benevoles)/, /\b(affectation|planning des benevoles|briefing|brief)\b/, "recrutement avant affectation des bénévoles"],
+  [/\b(convention|contrat|partenariat)\b/, /\b(signature|versement|paiement|facture)\b/, "convention avant paiement"],
+  [/\bouverture des inscriptions\b/, /\bcloture des inscriptions\b/, "ouverture avant clôture des inscriptions"],
+  [/\breconnaissance\b/, /\b(balisage|trace definitif)\b/, "reconnaissance avant balisage"],
+];
+/** Vrai si `taskId` dépend déjà, directement ou non, de `depId`. */
+function dependsOn(m: PlanningModel, taskId: string, depId: string): boolean {
+  const by = new Map(m.tasks.map((t) => [t.id, t])), seen = new Set<string>(), stack = [...(by.get(taskId)?.deps ?? [])];
+  while (stack.length) { const id = stack.pop()!; if (id === depId) return true; if (seen.has(id)) continue; seen.add(id); stack.push(...(by.get(id)?.deps ?? [])); }
+  return false;
+}
+export interface DepSuggestion { task: string; dep: string; reason: string; scope: string }
+/**
+ * Dépendances proposées — jamais créées automatiquement : enchaînements types reconnus dans les titres entre tâches
+ * d'un même pôle (à défaut, d'un même groupe), puis, au sein d'un pôle, enchaînement chronologique (la tâche précédente
+ * se termine avant le début de la suivante). Seules les propositions compatibles avec les dates sont faites.
+ */
+export function suggestDeps(m: PlanningModel): DepSuggestion[] {
+  const scopeOf = (t: PlanTask) => (t.pole ? `pole:${t.pole}` : t.group ? `groupe:${t.group}` : "");
+  const scopes = new Map<string, PlanTask[]>();
+  for (const t of m.tasks) { const k = scopeOf(t); if (k) scopes.set(k, [...(scopes.get(k) ?? []), t]); }
+  const out: DepSuggestion[] = [], seen = new Set<string>();
+  const push = (a: PlanTask, b: PlanTask, reason: string, scope: string) => {
+    const key = `${b.id}|${a.id}`; if (seen.has(key) || a.id === b.id || toDay(a.end) >= toDay(b.start) || dependsOn(m, b.id, a.id) || wouldCycle(m, b.id, a.id)) return;
+    seen.add(key); out.push({ task: b.id, dep: a.id, reason, scope });
+  };
+  for (const [scope, ts] of scopes) {
+    for (const a of ts) for (const b of ts) for (const [ra, rb, why] of LOGICAL_PAIRS) if (ra.test(foldT(a.title)) && rb.test(foldT(b.title)) && !(rb.test(foldT(a.title)) && ra.test(foldT(b.title)))) push(a, b, why, scope);
+    // enchaînement chronologique : seulement au sein d'un pôle (les groupes libres sont trop hétérogènes)
+    if (!scope.startsWith("pole:")) continue;
+    const sorted = [...ts].filter((t) => !t.milestone).sort((x, y) => x.start.localeCompare(y.start) || x.end.localeCompare(y.end));
+    for (let i = 1; i < sorted.length; i++) { const b = sorted[i]; if (b.deps.length) continue; const prev = sorted.slice(0, i).filter((a) => toDay(a.end) < toDay(b.start)).at(-1); if (prev) push(prev, b, "tâche précédente du même pôle (se termine avant le début)", scope); }
+  }
+  return out;
+}
+export type DepIssueKind = "chevauchement" | "boucle" | "terminee-avant-prealable" | "prealable-bloque";
+export interface DepIssue { task: string; dep: string; kind: DepIssueKind; message: string; severity: "impossible" | "incoherent" }
+/**
+ * Dépendances impossibles (la tâche commence avant la fin de sa tâche préalable, ou boucle) ou incohérentes
+ * (tâche terminée alors que sa tâche préalable ne l'est pas ; tâche préalable bloquée).
+ */
+export function depIssues(m: PlanningModel): DepIssue[] {
+  const by = new Map(m.tasks.map((t) => [t.id, t])), out: DepIssue[] = [];
+  for (const t of m.tasks) for (const d of t.deps) {
+    const a = by.get(d); if (!a) continue;
+    if (dependsOn(m, d, t.id)) out.push({ task: t.id, dep: d, kind: "boucle", severity: "impossible", message: `« ${t.title} » et « ${a.title} » dépendent l'une de l'autre (boucle)` });
+    else if (toDay(t.start) <= toDay(a.end)) out.push({ task: t.id, dep: d, kind: "chevauchement", severity: "impossible", message: `« ${t.title} » commence le ${t.start.split("-").reverse().join("/")}, avant la fin de « ${a.title} » (${a.end.split("-").reverse().join("/")})` });
+    if (t.state === "termine" && a.state !== "termine") out.push({ task: t.id, dep: d, kind: "terminee-avant-prealable", severity: "incoherent", message: `« ${t.title} » est terminée alors que « ${a.title} », qui doit la précéder, ne l'est pas` });
+    if (a.state === "bloque" && t.state !== "termine") out.push({ task: t.id, dep: d, kind: "prealable-bloque", severity: "incoherent", message: `« ${t.title} » attend « ${a.title} », bloquée${a.blockedReason ? ` (${a.blockedReason})` : ""}` });
+  }
+  return out;
+}
