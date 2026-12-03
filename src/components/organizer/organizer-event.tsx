@@ -1,7 +1,7 @@
 "use client";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { LocationFields } from "@/components/ui/location-fields";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Trash2, Eye, ChevronDown, Flag, Settings2, Route as RouteIcon, Users, MapPinned, ScanSearch, FileText, ClipboardCheck, Lock, Palette, Wallet, CalendarRange } from "lucide-react";
 import clsx from "clsx";
@@ -17,6 +17,7 @@ import { publicPoints } from "@/lib/public-map";
 import { Consistency, LogisticsSummary } from "./logistics";
 import { StepParcours, FinalCheck, useFlow } from "./flow";
 import { SectionCard, StepChecklist, StepValidations, GenerationPanel } from "./cards";
+import { Dashboard, type RubriqueId } from "./dashboard";
 import { adminFile } from "@/lib/race-prep";
 import type { StepId } from "@/lib/trail-flow";
 import { Button } from "@/components/ui/button";
@@ -54,11 +55,15 @@ function Workspace({ ev }: { ev: EventModel }) {
   const stepOf = (id: StepId) => flow.steps.find((s) => s.id === id)!;
   // mosaïque : tuiles réduites au chargement, sauf la rubrique demandée par l'adresse (ex. #rubrique-logistique) ; la rubrique du moment est signalée
   const [open, setOpen] = useState<Set<string>>(() => new Set(typeof window !== "undefined" && /^#rubrique-/.test(location.hash) ? [location.hash.slice(10)] : []));
+  // une rubrique à la fois depuis le tableau de bord, affichée sous les étapes
+  const openOnly = (id: RubriqueId) => { setOpen(new Set([id])); requestAnimationFrame(() => document.getElementById(`rubrique-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  useEffect(() => { if (/^#rubrique-/.test(location.hash)) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" })); }, []);
   const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const goTo = (id: string) => { setOpen((s) => new Set(s).add(id)); requestAnimationFrame(() => document.getElementById(`rubrique-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const prep = ev.prep ?? {}, st = staffing(ev), linkedRoutes = [...new Set(ev.races.map((r) => r.routeId).filter(Boolean))];
   const fileOk = adminFile(ev, prep).filter((f) => f.ok).length, fileN = adminFile(ev, prep).length;
   const card = (id: StepId, children: React.ReactNode, facts?: (string | null | false | undefined)[], summary?: string, wide?: boolean) => {
+    if (!open.has(id)) return null;
     const s = stepOf(id), counted = s.items.filter((x) => x.state !== "optional");
     return <SectionCard key={id} id={id} n={s.n} title={s.title} icon={CARD_ICON[id]} status={s.status} lockedWhy={s.lockedWhy} summary={summary ?? s.goal} facts={facts} progress={id === "verification" ? { done: flow.done.length, total: flow.done.length + flow.todo.length + flow.toValidate.length } : counted.length ? { done: counted.filter((x) => x.state === "done").length, total: counted.length } : null} open={open.has(id)} onToggle={() => toggle(id)} wide={wide} current={id === flow.current && s.status !== "done"}>
       {s.status === "locked" ? <p className="flex items-center gap-2 rounded-2xl border border-dashed border-ink-300 bg-white p-5 text-sm text-ink-700"><Lock className="size-4 shrink-0 text-ink-400" />Pour ouvrir cette rubrique : {s.lockedWhy}</p> : (<>
@@ -69,35 +74,28 @@ function Workspace({ ev }: { ev: EventModel }) {
     </SectionCard>;
   };
   const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? new Date(`${ev.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
-  const counts = { done: flow.steps.filter((s) => s.status === "done").length, todo: flow.steps.filter((s) => s.status === "todo" || s.status === "progress").length, optional: flow.steps.filter((s) => s.status === "optional").length };
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <Link href="/organisateurs" className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />Organisation Trail</Link>
-      <header className="mt-3 grid gap-4 rounded-3xl bg-ink-950 p-5 text-white shadow-lift sm:p-7 md:grid-cols-[minmax(0,1fr)_16rem] md:items-end">
-        <div className="min-w-0"><p className="eyebrow !text-brass-400">Mon trail</p><h1 className="mt-1 text-3xl sm:text-4xl">{ev.name}</h1><p className="mt-1 text-sm text-white/70">{eventDate ?? "Date à préciser"} · {ev.place || "Lieu à préciser"} · {ev.races.length} course(s)</p>
-          <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold" aria-label="Résumé"><li className="rounded-full bg-pine-600 px-3 py-1">{counts.done} rubrique(s) terminée(s)</li><li className="rounded-full bg-ember-500 px-3 py-1">{counts.todo} à faire</li>{counts.optional > 0 && <li className="rounded-full bg-white/15 px-3 py-1">{counts.optional} facultative(s)</li>}</ul></div>
-        <div className="grid gap-3">
-          <div role="img" aria-label={`Préparation : ${flow.percent} %`}><p className="flex items-baseline justify-between text-sm font-semibold text-white/80"><span>Préparation</span><span className="font-display text-3xl text-white">{flow.percent} %</span></p><div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gradient-to-r from-pine-500 to-brass-400 transition-all" style={{ width: `${flow.percent}%` }} /></div></div>
-          <div className="flex flex-wrap gap-2"><Link href={eventHref(ev.id)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20"><Eye className="size-4" />Page publique</Link>
-            <button type="button" className="inline-flex h-9 items-center rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20" onClick={() => setOpen((s) => (s.size > 2 ? new Set() : new Set([...flow.steps.map((x) => x.id), "gerer", "page", "budget", "planning"])))}>{open.size > 2 ? "Tout réduire" : "Tout développer"}</button></div>
-        </div>
-      </header>
+      <div className="mt-3"><Dashboard ev={ev} flow={flow} routes={routes} onOpen={openOnly} /></div>
       <Consistency ev={ev} save={save} />
-      <div className="mt-6 grid grid-flow-row-dense grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* rubrique ouverte depuis le tableau de bord : détail complet en dessous */}
+      {open.size > 0 && <div className="mt-6 flex items-center justify-between gap-3"><p className="eyebrow">Rubrique ouverte</p><button type="button" onClick={() => setOpen(new Set())} className="text-sm font-semibold text-ink-600 hover:text-ink-900" data-action="fermer-rubriques">Fermer</button></div>}
+      <div className="mt-3 grid grid-cols-1 gap-4" data-rubriques>
         {card("evenement", <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5"><Infos ev={ev} save={save} /></div>, [eventDate, ev.place, ev.organizer, ev.visibility === "public" ? "Public" : "Privé"], "Nom, date, lieu, organisateur et présentation : ce que verront les coureurs.")}
-        <SectionCard id="gerer" title="Gérer mon trail" icon={Settings2} status="optional" summary="Publication de l'événement, collection de parcours et équipe d'organisation." facts={[ev.visibility === "public" ? "Événement public" : "Événement privé", ev.collectionId ? "Collection créée" : "Pas de collection", `${ev.team.length} membre(s) d'équipe`]} open={open.has("gerer")} onToggle={() => toggle("gerer")}>
+        {open.has("gerer") && <SectionCard id="gerer" title="Gérer mon trail" icon={Settings2} status="optional" summary="Publication de l'événement, collection de parcours et équipe d'organisation." facts={[ev.visibility === "public" ? "Événement public" : "Événement privé", ev.collectionId ? "Collection créée" : "Pas de collection", `${ev.team.length} membre(s) d'équipe`]} open={open.has("gerer")} onToggle={() => toggle("gerer")}>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5"><Publication ev={ev} save={save} /></div>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5"><h3 className="mb-3 text-base font-bold">Équipe et rôles</h3><Team ev={ev} save={save} /></div>
-        </SectionCard>
-        <SectionCard id="planning" title="Planning" icon={CalendarRange} status="optional" wide summary="Diagramme de Gantt : tâches, échéances, dépendances, responsables et avancement." facts={planningFacts(ev)} open={open.has("planning")} onToggle={() => toggle("planning")}>
+        </SectionCard>}
+        {open.has("planning") && <SectionCard id="planning" title="Planning" icon={CalendarRange} status="optional" wide summary="Diagramme de Gantt : tâches, échéances, dépendances, responsables et avancement." facts={planningFacts(ev)} open={open.has("planning")} onToggle={() => toggle("planning")}>
           <PlanningSummary ev={ev} href={planningHref(ev.id)} />
-        </SectionCard>
-        <SectionCard id="budget" title="Budget" icon={Wallet} status="optional" wide summary="Dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques." facts={budgetFacts(ev)} open={open.has("budget")} onToggle={() => toggle("budget")}>
+        </SectionCard>}
+        {open.has("budget") && <SectionCard id="budget" title="Budget" icon={Wallet} status="optional" wide summary="Dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques." facts={budgetFacts(ev)} open={open.has("budget")} onToggle={() => toggle("budget")}>
           <BudgetSummary ev={ev} href={budgetHref(ev.id)} />
-        </SectionCard>
-        <SectionCard id="page" title="Page de l'événement" icon={Palette} status="optional" summary="Bandeau, couleurs et blocs de votre page publique : une page à l'image de votre trail." facts={ev.page ? ["Page personnalisée", `${ev.page.blocks.filter((b) => !b.hidden).length} bloc(s) affiché(s)`] : ["Page standard"]} open={open.has("page")} onToggle={() => toggle("page")}>
+        </SectionCard>}
+        {open.has("page") && <SectionCard id="page" title="Page de l'événement" icon={Palette} status="optional" summary="Bandeau, couleurs et blocs de votre page publique : une page à l'image de votre trail." facts={ev.page ? ["Page personnalisée", `${ev.page.blocks.filter((b) => !b.hidden).length} bloc(s) affiché(s)`] : ["Page standard"]} open={open.has("page")} onToggle={() => toggle("page")}>
           <PageDesigner ev={ev} save={save} />
-        </SectionCard>
+        </SectionCard>}
         {card("parcours", <StepParcours ev={ev} />, [`${routes.length} parcours enregistré(s)`, `${linkedRoutes.length} utilisé(s) par vos courses`])}
         {card("trail", <><div><h3 className="mb-3 text-base font-bold">Les courses</h3><Races ev={ev} save={save} /></div><PrepTab ev={ev} save={save} part="params" /></>, [...ev.races.map((r) => `${r.label} · ${String(r.distanceKm).replace(".", ",")} km${r.participants ? ` · ${r.participants} part.` : ""}`), totalParticipants(ev) ? `${totalParticipants(ev)} participants au total` : "Participants à indiquer"], "Une course par parcours : distance, dénivelé et altitudes sont repris du parcours choisi.")}
         {card("logistique", <LogisticsSummary ev={ev} />, [`${st.posts} poste(s)`, `Bénévoles ${st.covered}/${st.need}`, st.common ? `${st.common} poste(s) commun(s)` : null, ev.posts.some((p) => p.auto) ? `${ev.posts.filter((p) => p.auto).length} proposé(s) à vérifier` : null, `Carte des coureurs : ${publicPoints(ev, (rid) => routes.find((r) => r.id === rid)?.pois ?? []).length} point(s)${ev.publicMap?.image ? " + carte importée" : ""}`], "Départ, arrivée, ravitaillements, secours, parkings et bénévoles : placés et ajustés par vous sur la carte.", true)}
