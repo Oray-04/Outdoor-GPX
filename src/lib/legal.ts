@@ -13,7 +13,7 @@ export const LEGAL = {
   /** Hébergeur du site (pages) */
   host: { name: "OVH SAS", address: "2 rue Kellermann, 59100 Roubaix, France", phone: "1007 (depuis la France) — +33 9 72 10 10 07", url: "https://www.ovhcloud.com" },
   /** Hébergeur des comptes et des données synchronisées */
-  dataHost: { name: "Supabase, Inc.", address: "[À VÉRIFIER : adresse postale de Supabase, Inc.]", region: "France (Paris) — région de la base à confirmer lors de la création du projet", url: "https://supabase.com" },
+  dataHost: { name: "Supabase, Inc.", address: "[À VÉRIFIER : adresse postale de Supabase, Inc.]", region: "France (Paris, région eu-west-3)", url: "https://supabase.com" },
   /** Date de dernière mise à jour des textes */
   updated: "24 novembre 2026",
 } as const;

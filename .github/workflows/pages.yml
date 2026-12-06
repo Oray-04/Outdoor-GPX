@@ -29,9 +29,11 @@ jobs:
         env:
           # Le site est servi sous https://<compte>.github.io/<nom-du-dépôt>/
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
-          # Optionnels : activent les comptes (voir docs/supabase.md). Valeurs publiques, à définir dans Settings > Variables.
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # Comptes et synchronisation (voir docs/supabase.md) : projet Supabase « crete », région Paris (eu-west-3).
+          # Valeurs publiques par conception (la clé « publishable » est visible dans le site ; la sécurité repose sur les règles RLS).
+          # Une variable de dépôt (Settings > Secrets and variables > Actions > Variables) du même nom remplace ces valeurs.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://eleyyduvfpohhoouoeql.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_8iQwO652kfwVFrkPDpO6cg_9LnWUeHc' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

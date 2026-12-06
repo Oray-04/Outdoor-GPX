@@ -1,5 +1,10 @@
 # Activer les comptes et la synchronisation (Supabase)
 
+> **État au 06/12/2026 : projet connecté.** Projet `crete` (réf. `eleyyduvfpohhoouoeql`), région **Paris (eu-west-3)**, offre gratuite.
+> Les 7 migrations sont appliquées (dont `20261206000000_security_hardening.sql`), l'adresse du projet et la clé publique
+> (`sb_publishable_…`) sont inscrites dans `.github/workflows/pages.yml` (une variable de dépôt du même nom les remplace).
+> Restent à faire dans le tableau de bord Supabase : **étape 3** (adresses de connexion) et le choix des e-mails de confirmation.
+
 Sans cette étape, le site fonctionne **en local** : tout est enregistré dans le navigateur. Avec Supabase, vous obtenez : comptes, synchronisation entre appareils (ordinateur, téléphone), publication de parcours visibles de tous, calque « Communauté ».
 
 Supabase a une offre gratuite suffisante pour un usage personnel. (Un projet gratuit inactif peut être mis en pause : il se réactive depuis le tableau de bord.)
@@ -14,7 +19,7 @@ Supabase a une offre gratuite suffisante pour un usage personnel. (Un projet gra
 1. Dans le menu de gauche, ouvrez **SQL Editor** > **New query**.
 2. Ouvrez le fichier `supabase/migrations/20261103000000_init.sql` de ce dépôt, copiez **tout** son contenu, collez-le dans l'éditeur et cliquez sur **Run** (message attendu : « Success. No rows returned »).
 3. Faites de même, **dans cet ordre**, avec `supabase/migrations/20261104000000_public_content.sql` (nouvelle requête, coller, Run).
-   Puis, toujours dans l'ordre : `20261112000000_profiles_columns.sql`, `20261123000000_event_page.sql`, `20261124000000_runner_map.sql`, `20261125000000_privacy_account_deletion.sql`.
+   Puis, toujours dans l'ordre : `20261112000000_profiles_columns.sql`, `20261123000000_event_page.sql`, `20261124000000_runner_map.sql`, `20261125000000_privacy_account_deletion.sql`, `20261206000000_security_hardening.sql`.
    **Région** : à la création du projet, choisissez une région européenne (Paris, `eu-west-3`), conformément à la politique de confidentialité.
 
 Ces scripts créent : les profils, les documents privés synchronisés, les parcours publiés (avec PostGIS), les événements et collections publics, et toutes les règles d'accès (RLS) : chaque utilisateur ne voit que ses données ; seuls les contenus explicitement publiés sont lisibles par tous.
@@ -26,12 +31,13 @@ Dans **Authentication > URL Configuration** :
 - **Redirect URLs** : ajoutez `https://oray-04.github.io/Outdoor-GPX/**` (et `http://localhost:3000/**` si vous développez en local).
 
 Dans **Authentication > Providers > Email** : laissez l'e-mail activé. « Confirm email » activé est le plus sûr ; désactivé, l'inscription est immédiate (pratique pour un usage perso).
+Le service d'envoi d'e-mails fourni par défaut par Supabase est limité (peu d'envois, destinataires restreints) : pour ouvrir les inscriptions au public, branchez votre propre service d'envoi dans **Authentication > Emails > SMTP Settings** (par exemple un fournisseur d'e-mails transactionnels avec offre gratuite).
 
 ## 4. Récupérer les deux valeurs du site
 
 Dans **Project Settings > API** (ou « Data API ») :
 - **Project URL** : `https://xxxxxxxx.supabase.co`
-- **anon public** key (longue clé commençant par `eyJ…`)
+- clé **publishable** (`sb_publishable_…`, recommandée) ou, dans l'onglet des anciennes clés, **anon public** (`eyJ…`) : les deux fonctionnent
 
 > La clé **anon** est faite pour être publique : elle est visible dans le site. La sécurité vient des règles d'accès de la base. **Ne copiez jamais la clé `service_role`**, qui donne tous les pouvoirs.
 
@@ -70,7 +76,7 @@ Règle de conflit : la modification la plus récente gagne (horloge de l'apparei
 - `bash supabase/tests/rls.sh` : applique la migration sur une base PostgreSQL + PostGIS locale jetable et vérifie 45 règles d'accès (isolation entre utilisateurs, protection de `is_admin`, lecture publique, recherche par emprise, événements et collections publics, modération…).
 - `npm test` : logique de synchronisation (conflits, suppressions, deux appareils) et requêtes du client contre une API simulée.
 
-Limite connue : le code n'a pas encore été essayé contre un vrai projet Supabase (création de compte, e-mails de confirmation, requêtes réelles). Les premières connexions sont donc à vérifier ; en cas d'erreur, le message s'affiche dans **Mon espace > Compte et synchronisation**.
+Essais sur le vrai projet (06/12/2026) : lecture publique des événements, collections et parcours, refus d'accès aux documents privés, à la colonne `is_admin` et à `is_admin()` sans compte, site construit et connecté sans erreur. **Pas encore essayé** : création de compte, e-mails, synchronisation réelle entre deux appareils (à vérifier lors de la première inscription ; en cas d'erreur, le message s'affiche dans **Mon espace > Compte et synchronisation**).
 
 
 ## Migration du 12/11 (audit)
@@ -79,3 +85,6 @@ Limite connue : le code n'a pas encore été essayé contre un vrai projet Supab
 
 
 `20261125000000_privacy_account_deletion.sql` (conformité RGPD) : le profil public ne reprend plus la partie de l'adresse e-mail avant « @ » (nom affiché vide par défaut, vidé pour les profils qui l'avaient reçu automatiquement) ; fonction `delete_my_account()` appelée par le bouton « Supprimer mon compte » de Mon espace : supprime l'utilisateur, et en cascade son profil, ses documents synchronisés et ses contenus publiés. Exécutable uniquement par un utilisateur connecté, pour son propre compte.
+
+
+`20261206000000_security_hardening.sql` (analyseur de sécurité Supabase) : chemin de recherche figé pour `clamp_updated_at`, `handle_new_user` non appelable par l'API, `is_admin()` réservé aux utilisateurs connectés. Aucune donnée modifiée.

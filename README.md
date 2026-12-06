@@ -36,10 +36,10 @@ Particularités de l'hébergement statique :
 
 ## Comptes et base de données (étape 2)
 
-Le code est prêt, mais **inactif tant que vous n'avez pas connecté un projet Supabase** (voir [docs/supabase.md](docs/supabase.md), pas à pas). Sans cela, le site reste en mode local.
+**Connecté** au projet Supabase `crete` (région Paris) depuis le 06/12/2026 : voir [docs/supabase.md](docs/supabase.md) pour l'état et les derniers réglages du tableau de bord.
 Une fois activé : comptes (e-mail + mot de passe, lien magique), synchronisation entre appareils (la modification la plus récente gagne), publication des parcours « Public » visibles de tous, calque « Communauté », modération par un administrateur.
 - Schéma et règles d'accès : `supabase/migrations/` (PostgreSQL + PostGIS, RLS). Vérifiés par `bash supabase/tests/rls.sh` (30 contrôles sur une base locale).
-- Logique de synchronisation testée (`npm test`) ; requêtes du client testées contre une API **simulée**. **Pas encore essayé contre un vrai projet Supabase** : à valider lors de la première connexion.
+- Logique de synchronisation testée (`npm test`) ; requêtes du client testées contre une API **simulée**. Lecture publique et règles d'accès vérifiées sur le vrai projet ; création de compte et synchronisation à valider lors de la première inscription.
 
 ## Où sont les données ?
 
@@ -57,7 +57,7 @@ Les paiements et abonnements sont volontairement hors périmètre ; `/tarifs` d�
 | # | Étape | Statut |
 |---|-------|--------|
 | 1 | Identité visuelle, design system, accueil | Livrée |
-| 2 | Comptes et base de données | **Préparée** : à activer avec [docs/supabase.md](docs/supabase.md) (sinon mode local) |
+| 2 | Comptes et base de données | **Connectée** (Supabase, Paris) : derniers réglages dans [docs/supabase.md](docs/supabase.md) |
 | 3 | Cartographie (`/explorer`) | Livrée |
 | 4 | Éditeur de parcours (`/creer`) | Livrée |
 | 5 | Import/export GPS (`/fichiers`) | Livrée |
