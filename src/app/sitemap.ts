@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { LEGAL } from "@/lib/legal";
+import { PRIVATE_SITE } from "@/lib/access";
 
 export const dynamic = "force-static";
 
@@ -11,6 +12,7 @@ const PAGES: [string, number][] = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (PRIVATE_SITE) return [];
   const now = new Date();
   return PAGES.map(([p, priority]) => ({ url: `${LEGAL.siteUrl}${p}`, lastModified: now, changeFrequency: "monthly", priority }));
 }

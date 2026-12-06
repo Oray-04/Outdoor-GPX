@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CloudCard } from "./cloud-card";
 import { useAuth } from "@/lib/auth";
+import { SIGNUP_OPEN } from "@/lib/access";
 
 type Mode = "signin" | "signup" | "magic" | "reset";
 const TITLES: Record<Mode, string> = { signin: "Connexion", signup: "Créer un compte", magic: "Lien de connexion par e-mail", reset: "Mot de passe oublié" };
@@ -23,6 +24,7 @@ export function AuthForm() {
     e.preventDefault(); setBusy(true); setMsg(null);
     let err: string | null = null, ok = "";
     if (mode === "signin") err = await auth.signIn(email.trim(), pw);
+    else if (mode === "signup" && !SIGNUP_OPEN) err = "Les inscriptions sont fermées : l'accès se fait sur invitation.";
     else if (mode === "signup") { err = !cgu ? "Acceptez les conditions d'utilisation pour créer un compte." : pw.length < 8 ? "Mot de passe trop court (8 caractères minimum)." : await auth.signUp(email.trim(), pw); ok = "Compte créé. Si la confirmation par e-mail est activée, ouvrez le lien reçu pour finaliser."; }
     else if (mode === "magic") { err = await auth.magicLink(email.trim()); ok = "Lien envoyé : consultez votre boîte mail."; }
     else { err = await auth.resetPassword(email.trim()); ok = "Si un compte existe, un e-mail de réinitialisation a été envoyé."; }
@@ -41,12 +43,13 @@ export function AuthForm() {
             <input type="checkbox" required checked={cgu} onChange={(e) => setCgu(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--color-pine-600)]" aria-describedby="cgu-note" />
             <span>J&apos;ai lu et j&apos;accepte les <Link href="/cgu" target="_blank" className="font-semibold text-pine-700 underline">conditions d&apos;utilisation</Link>. <span className="text-ink-500">(obligatoire)</span></span>
           </label>}
-          {mode === "magic" && <p className="text-xs text-ink-500">Réservé aux comptes déjà créés : pour un nouveau compte, utilisez « Créer un compte ».</p>}
+          {mode === "magic" && <p className="text-xs text-ink-500">Réservé aux comptes déjà créés{SIGNUP_OPEN ? " : pour un nouveau compte, utilisez « Créer un compte »" : ""}.</p>}
           <Button type="submit" size="lg" disabled={busy || !auth.ready || (mode === "signup" && !cgu)}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "signin" ? "Se connecter" : mode === "signup" ? "Créer mon compte" : "Envoyer"}</Button>
           {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm text-pine-700" : "text-sm text-danger"}>{msg.text}</p>}
+          {!SIGNUP_OPEN && <p className="rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-600" data-invite-only>Accès sur invitation : les comptes sont créés par l&apos;administrateur. Vous avez reçu une invitation ? Ouvrez le lien de l&apos;e-mail pour choisir votre mot de passe.</p>}
           <div className="grid gap-1 text-sm">
             {mode !== "signin" && <button type="button" className="text-left font-semibold text-pine-700 underline" onClick={() => { setMode("signin"); setMsg(null); }}>J'ai déjà un compte</button>}
-            {mode !== "signup" && <button type="button" className="text-left font-semibold text-pine-700 underline" onClick={() => { setMode("signup"); setMsg(null); }}>Créer un compte</button>}
+            {SIGNUP_OPEN && mode !== "signup" && <button type="button" className="text-left font-semibold text-pine-700 underline" onClick={() => { setMode("signup"); setMsg(null); }}>Créer un compte</button>}
             {mode !== "magic" && <button type="button" className="text-left font-semibold text-pine-700 underline" onClick={() => { setMode("magic"); setMsg(null); }}>Recevoir un lien de connexion</button>}
             {mode !== "reset" && <button type="button" className="text-left font-semibold text-pine-700 underline" onClick={() => { setMode("reset"); setMsg(null); }}>Mot de passe oublié</button>}
           </div>

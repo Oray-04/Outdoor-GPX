@@ -1,3 +1,4 @@
+import { PRIVATE_SITE } from "@/lib/access";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
   description: "Créez, explorez et partagez vos parcours de trail, running, randonnée et vélo. Outils de cartographie et de gestion d'événements.",
   metadataBase: new URL(`${LEGAL.siteUrl}/`),
   applicationName: "Crête",
+  // phase de test privée : pas d'indexation par les moteurs de recherche
+  ...(PRIVATE_SITE ? { robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } } } : {}),
   openGraph: { type: "website", siteName: "Crête", locale: "fr_FR", title: "Crête — parcours GPS, trail, randonnée, vélo", description: "Créez, explorez et partagez vos parcours ; préparez votre nutrition ; organisez votre trail. Gratuit, sans publicité." },
   twitter: { card: "summary", title: "Crête — parcours GPS, trail, randonnée, vélo", description: "Créez, explorez et partagez vos parcours ; organisez votre trail. Gratuit, sans publicité." },
 };

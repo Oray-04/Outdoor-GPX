@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { User } from "@supabase/supabase-js";
 import { cloud, cloudEnabled } from "./cloud";
 import { BASE } from "./url";
+import { PASSWORD_FLAG } from "./access";
 
 interface AuthCtx {
   enabled: boolean;
@@ -33,9 +34,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setAdmin] = useState(false);
 
   useEffect(() => {
+    // lien d'invitation ou de réinitialisation : à lire avant que le client n'efface l'adresse
+    if (typeof location !== "undefined" && /type=(invite|recovery)/.test(location.hash + location.search)) sessionStorage.setItem(PASSWORD_FLAG, "1");
     const c = cloud(); if (!c) return;
     c.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setReady(true); });
-    const { data: sub } = c.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
+    const { data: sub } = c.auth.onAuthStateChange((e, session) => {
+      setUser(session?.user ?? null);
+      if (e === "PASSWORD_RECOVERY") sessionStorage.setItem(PASSWORD_FLAG, "1");
+      // invité ou mot de passe oublié : direction « Mon espace » pour choisir le mot de passe
+      if (session?.user && sessionStorage.getItem(PASSWORD_FLAG) && !location.pathname.startsWith(`${BASE}/compte`)) location.assign(`${BASE}/compte/#mot-de-passe`);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 

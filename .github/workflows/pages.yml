@@ -34,6 +34,10 @@ jobs:
           # Une variable de dépôt (Settings > Secrets and variables > Actions > Variables) du même nom remplace ces valeurs.
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://eleyyduvfpohhoouoeql.supabase.co' }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_8iQwO652kfwVFrkPDpO6cg_9LnWUeHc' }}
+          # Phase de test privée : accès sur invitation (pas d'inscription libre) et site non indexé par les moteurs de recherche.
+          # Pour ouvrir le site au public : NEXT_PUBLIC_PRIVATE "0" et NEXT_PUBLIC_SIGNUP_OPEN "1" (et réactiver l'inscription dans Supabase).
+          NEXT_PUBLIC_PRIVATE: ${{ vars.NEXT_PUBLIC_PRIVATE || '1' }}
+          NEXT_PUBLIC_SIGNUP_OPEN: ${{ vars.NEXT_PUBLIC_SIGNUP_OPEN || '0' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

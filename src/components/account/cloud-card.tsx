@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { CloudOff, RefreshCw, LogOut, Check, AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { CloudOff, RefreshCw, LogOut, Check, AlertTriangle, Loader2, Trash2, KeyRound } from "lucide-react";
+import { PASSWORD_FLAG } from "@/lib/access";
 import { cloud } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -25,6 +26,7 @@ export function CloudCard() {
   return (
     <div className="grid gap-3 text-sm">
       <p>Connecté : <b>{auth.user.email}</b>{auth.isAdmin && " · administrateur"}</p>
+      <PasswordForm />
       <p className="flex flex-wrap items-center gap-2" aria-live="polite">
         {sync.status === "syncing" && <><Loader2 className="size-4 animate-spin" />Synchronisation…</>}
         {sync.status === "ok" && <><Check className="size-4 text-pine-600" />Synchronisé{sync.lastSync ? ` à ${new Date(sync.lastSync).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : ""} ({sync.pulled} reçu(s), {sync.pushed} envoyé(s))</>}
@@ -69,5 +71,31 @@ function DeleteAccount() {
           <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!bg-danger !text-white disabled:!opacity-50" disabled={busy || word.trim().toUpperCase() !== "SUPPRIMER"} onClick={run} data-action="supprimer-compte">{busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}Supprimer mon compte</Button><Button size="sm" variant="ghost" onClick={() => { setOpen(false); setWord(""); setErr(null); }}>Annuler</Button></div>
         </div>)}
     </div>
+  );
+}
+
+/** Choisir ou changer son mot de passe (indispensable après une invitation ou un « mot de passe oublié »). */
+function PasswordForm() {
+  const [needed] = useState(() => typeof window !== "undefined" && !!sessionStorage.getItem(PASSWORD_FLAG));
+  const [open, setOpen] = useState(needed), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); setMsg(null);
+    if (pw.length < 8) return setMsg({ ok: false, text: "Mot de passe trop court (8 caractères minimum)." });
+    if (pw !== pw2) return setMsg({ ok: false, text: "Les deux mots de passe sont différents." });
+    setBusy(true); const { error } = await cloud()!.auth.updateUser({ password: pw }); setBusy(false);
+    if (error) return setMsg({ ok: false, text: error.message });
+    sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setMsg({ ok: true, text: "Mot de passe enregistré : vous pourrez vous connecter avec votre e-mail et ce mot de passe." });
+  }
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-1.5 font-semibold text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
+  return (
+    <form id="mot-de-passe" onSubmit={save} className="grid scroll-mt-24 gap-2 rounded-xl bg-ink-50 p-3" data-password-form>
+      <p className="font-semibold">{needed ? "Bienvenue ! Choisissez votre mot de passe" : "Changer mon mot de passe"}</p>
+      <input type="password" autoComplete="new-password" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (8 caractères minimum)" value={pw} onChange={(e) => setPw(e.target.value)} className={inp} />
+      <input type="password" autoComplete="new-password" aria-label="Confirmer le mot de passe" placeholder="Confirmer le mot de passe" value={pw2} onChange={(e) => setPw2(e.target.value)} className={inp} />
+      <div className="flex gap-2"><Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Enregistrer</Button>{!needed && <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>}</div>
+      {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-pine-700" : "text-danger"}>{msg.text}</p>}
+    </form>
   );
 }
