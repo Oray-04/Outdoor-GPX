@@ -18,10 +18,15 @@ export function AuthForm() {
   const [busy, setBusy] = useState(false);
   const [cgu, setCgu] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // soumissions répétées : après 5 échecs, formulaire bloqué 60 s ; e-mails (lien, réinitialisation) : un envoi par minute
+  const [fails, setFails] = useState(0), [lockUntil, setLockUntil] = useState(0), [, tick] = useState(0);
+  const locked = lockUntil > Date.now();
   const inp = "h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMsg(null);
+    e.preventDefault();
+    if (lockUntil > Date.now()) return;
+    setBusy(true); setMsg(null);
     let err: string | null = null, ok = "";
     if (mode === "signin") err = await auth.signIn(email.trim(), pw);
     else if (mode === "signup" && !SIGNUP_OPEN) err = "Les inscriptions sont fermées : l'accès se fait sur invitation.";
@@ -30,6 +35,9 @@ export function AuthForm() {
     else { err = await auth.resetPassword(email.trim()); ok = "Si un compte existe, un e-mail de réinitialisation a été envoyé."; }
     setBusy(false);
     setMsg(err ? { ok: false, text: err } : ok ? { ok: true, text: ok } : null);
+    const sentMail = !err && (mode === "magic" || mode === "reset"), n = err ? fails + 1 : 0;
+    setFails(n);
+    if (n >= 5 || sentMail) { const until = Date.now() + 60_000; setLockUntil(until); const iv = setInterval(() => { tick((x) => x + 1); if (Date.now() >= until) clearInterval(iv); }, 1000); if (n >= 5) setFails(0); }
   }
 
   return (
@@ -44,7 +52,8 @@ export function AuthForm() {
             <span>J&apos;ai lu et j&apos;accepte les <Link href="/cgu" target="_blank" className="font-semibold text-pine-700 underline">conditions d&apos;utilisation</Link>. <span className="text-ink-500">(obligatoire)</span></span>
           </label>}
           {mode === "magic" && <p className="text-xs text-ink-500">Réservé aux comptes déjà créés{SIGNUP_OPEN ? " : pour un nouveau compte, utilisez « Créer un compte »" : ""}.</p>}
-          <Button type="submit" size="lg" disabled={busy || !auth.ready || (mode === "signup" && !cgu)}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "signin" ? "Se connecter" : mode === "signup" ? "Créer mon compte" : "Envoyer"}</Button>
+          <Button type="submit" size="lg" disabled={busy || locked || !auth.ready || (mode === "signup" && !cgu)}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "signin" ? "Se connecter" : mode === "signup" ? "Créer mon compte" : "Envoyer"}</Button>
+          {locked && <p className="text-xs text-ink-500" data-auth-cooldown>Nouvel essai possible dans {Math.ceil((lockUntil - Date.now()) / 1000)} s.</p>}
           {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm text-pine-700" : "text-sm text-danger"}>{msg.text}</p>}
           {!SIGNUP_OPEN && <p className="rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-600" data-invite-only>Accès sur invitation : les comptes sont créés par l&apos;administrateur. Vous avez reçu une invitation ? Ouvrez le lien de l&apos;e-mail pour choisir votre mot de passe.</p>}
           <div className="grid gap-1 text-sm">

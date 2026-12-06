@@ -93,3 +93,37 @@ select chk('dana supprime son propre compte', public.t_try($$select public.delet
 reset role;
 select chk('compte de dana effacé, avec son profil et ses documents', not exists (select 1 from auth.users where id = 'dddddddd-0000-0000-0000-000000000004') and not exists (select 1 from public.profiles where id = 'dddddddd-0000-0000-0000-000000000004') and not exists (select 1 from public.documents where owner_id = 'dddddddd-0000-0000-0000-000000000004'));
 select chk('les autres comptes ne sont pas touchés', exists (select 1 from auth.users where id = 'bbbbbbbb-0000-0000-0000-000000000002'));
+
+-- ───── Maîtrise des coûts : débit d'écriture, blocage temporaire, quotas, mode économie ─────
+reset role;
+update public.app_limits set value = 5 where key = 'writes_stmts_per_min';
+update public.app_limits set value = 10 where key = 'docs_per_user';
+delete from public.documents where owner_id = 'bbbbbbbb-0000-0000-0000-000000000002'; delete from public.write_counters; delete from public.rate_blocks; delete from public.abuse_log;
+set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('visiteur connecté : réglages des limites illisibles', public.t_try($$select * from public.app_limits$$) = '42501');
+select chk('non-administrateur : tableau de consommation refusé', public.t_try($$select public.admin_usage()$$) = '42501');
+select chk('bob : 5 écritures dans la minute acceptées', (select bool_and(public.t_try(format($q$insert into public.documents (owner_id, kind, id, data) values (auth.uid(), 'routes', 'q%s', '{}')$q$, i)) = 'ok') from generate_series(1, 5) i));
+select chk('bob : la 6e passe mais déclenche le blocage', public.t_try($$insert into public.documents (owner_id, kind, id, data) values (auth.uid(), 'routes', 'q6', '{}')$$) = 'ok');
+select chk('bob : écritures suivantes refusées (HTTP 429)', public.t_try($$insert into public.documents (owner_id, kind, id, data) values (auth.uid(), 'routes', 'q7', '{}')$$) = 'PT429');
+select chk('bob : la lecture de ses données reste possible pendant le blocage', public.t_scalar($$select count(*) from public.documents$$) = '6');
+reset role;
+select chk('blocage enregistré pour 15 minutes et incident journalisé', exists (select 1 from public.rate_blocks where user_id = 'bbbbbbbb-0000-0000-0000-000000000002' and until > now() + interval '14 minutes') and exists (select 1 from public.abuse_log where kind = 'blocage'));
+set role authenticated; select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select chk('administrateur : tableau de consommation', public.t_scalar($$select (public.admin_usage()->>'blocks_active')$$) = '1');
+select chk('administrateur : levée des blocages', public.t_scalar($$select public.admin_unblock_all()$$) = '1');
+reset role; delete from public.write_counters; update public.app_limits set value = 120 where key = 'writes_stmts_per_min';
+set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('quota de documents : un envoi qui dépasse est refusé en entier', public.t_try($$insert into public.documents (owner_id, kind, id, data) select auth.uid(), 'routes', 'z' || i, '{}' from generate_series(1, 5) i$$) = 'PT429' and public.t_scalar($$select count(*) from public.documents$$) = '6');
+reset role; update public.app_limits set value = 0 where key = 'db_pct_degrade'; update public.guard_state set checked_at = 'epoch';
+set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('mode économie : publication suspendue', public.t_try($$insert into public.public_collections (id, owner_id, title) values ('col-eco', auth.uid(), 'Test')$$) = 'PT429');
+select chk('mode économie : données personnelles toujours synchronisées', public.t_try($$insert into public.documents (owner_id, kind, id, data) values (auth.uid(), 'routes', 'eco', '{}')$$) = 'ok');
+reset role; update public.app_limits set value = 0 where key = 'db_pct_readonly';
+set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('base pleine : plus aucun nouvel enregistrement', public.t_try($$insert into public.documents (owner_id, kind, id, data) values (auth.uid(), 'routes', 'full', '{}')$$) = 'PT429');
+select chk('base pleine : suppression toujours possible', public.t_rows($$delete from public.documents where id = 'eco'$$) = 1);
+reset role; update public.app_limits set value = 80 where key = 'db_pct_degrade'; update public.app_limits set value = 95 where key = 'db_pct_readonly'; update public.app_limits set value = 5000 where key = 'docs_per_user';
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select chk('visiteur : aucune écriture possible', public.t_try($$insert into public.documents (owner_id, kind, id, data) values ('bbbbbbbb-0000-0000-0000-000000000002', 'routes', 'x', '{}')$$) = '42501');
+select chk('visiteur : tableau de consommation refusé', public.t_try($$select public.admin_usage()$$) = '42501');
+reset role;

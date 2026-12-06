@@ -6,7 +6,7 @@ import { PASSWORD_FLAG } from "@/lib/access";
 import { cloud } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
-import { useSync } from "@/lib/sync";
+import { clearSyncPause, useSync } from "@/lib/sync";
 
 const DOC = "https://github.com/Oray-04/Outdoor-GPX/blob/claude/etape-1-interface/docs/supabase.md";
 
@@ -33,7 +33,7 @@ export function CloudCard() {
         {sync.status === "error" && <span className="inline-flex items-start gap-1.5 text-danger"><AlertTriangle className="mt-0.5 size-4 shrink-0" />Échec : {sync.error}</span>}
         {sync.status === "idle" && "En attente de synchronisation…"}
       </p>
-      <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => sync.syncNow()} disabled={sync.status === "syncing"}><RefreshCw className="size-4" />Synchroniser maintenant</Button><Button size="sm" variant="ghost" onClick={() => auth.signOut()}><LogOut className="size-4" />Se déconnecter</Button></div>
+      <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => { clearSyncPause(); void sync.syncNow(); }} disabled={sync.status === "syncing"}><RefreshCw className="size-4" />Synchroniser maintenant</Button><Button size="sm" variant="ghost" onClick={() => auth.signOut()}><LogOut className="size-4" />Se déconnecter</Button></div>
       <DeleteAccount />
       <p className="text-xs text-ink-500">Synchronisés : parcours, activités, collections, événements, favoris, profil, calques. Photos : sur cet appareil uniquement. Un parcours « Public » est visible de tous.</p>
     </div>

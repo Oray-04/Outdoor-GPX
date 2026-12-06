@@ -107,20 +107,33 @@ export function toPublicCollection(uid: string, c: Collection) {
 }
 
 const PUBLISHED = "sync:published";
+/** Empreinte d'une ligne publiée (sans l'horodatage) : on ne renvoie que ce qui a changé. */
+export function rowHash(row: object): string {
+  const { updated_at: _u, ...rest } = row as Record<string, unknown>; void _u;
+  const str = JSON.stringify(rest); let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return `${(h >>> 0).toString(36)}:${str.length}`;
+}
+/** Lignes nouvelles ou modifiées depuis la dernière publication. */
+export function changedRows<T extends { id: string }>(rows: T[], memo: Record<string, string>): T[] { return rows.filter((r) => memo[r.id] !== rowHash(r)); }
 /** Publie les parcours « public » et retire ceux qui ne le sont plus (ou ont été supprimés). */
 export async function syncPublic(uid: string) {
   const c = cloud()!;
   const routes = readStore<SavedRoute[]>("routes", []);
   const want = routes.filter((r) => r.visibility === "public" && r.coords.length > 1);
   const had = new Set(readStore<string[]>(PUBLISHED, []));
-  const rows = want.map((r) => toPublicRow(uid, r));
-  for (let i = 0; i < rows.length; i += 5) {
-    const { error } = await c.from("public_routes").upsert(rows.slice(i, i + 5), { onConflict: "id" });
+  const rows = want.map((r) => toPublicRow(uid, r)), hashKey = `${PUBLISHED}:hash`, memo = readStore<Record<string, string>>(hashKey, {});
+  const todo = changedRows(rows, memo);
+  for (let i = 0; i < todo.length; i += 25) {
+    const chunk = todo.slice(i, i + 25);
+    const { error } = await c.from("public_routes").upsert(chunk, { onConflict: "id" });
     if (error) throw new Error(error.message);
+    for (const r of chunk) memo[r.id] = rowHash(r);
+    writeStore(hashKey, memo);
   }
   const keep = new Set(want.map((r) => r.id));
   const drop = [...had].filter((id) => !keep.has(id));
-  if (drop.length) { const { error } = await c.from("public_routes").delete().in("id", drop).eq("owner_id", uid); if (error) throw new Error(error.message); }
+  if (drop.length) { const { error } = await c.from("public_routes").delete().in("id", drop).eq("owner_id", uid); if (error) throw new Error(error.message); for (const id of drop) delete memo[id]; writeStore(hashKey, memo); }
   writeStore(PUBLISHED, [...keep]);
   await publishSimple(uid, "public_events", "sync:published:events", readStore<EventModel[]>("events", []).filter((e) => e.visibility === "public" && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e) => toPublicEvent(uid, e)));
   await publishSimple(uid, "public_collections", "sync:published:collections", readStore<Collection[]>("collections", []).filter((c) => c.visibility === "public").map((c) => toPublicCollection(uid, c)));
@@ -128,11 +141,12 @@ export async function syncPublic(uid: string) {
 
 /** Publie les lignes données et retire celles qui ne sont plus publiques. */
 async function publishSimple(uid: string, table: "public_events" | "public_collections", memoKey: string, rows: { id: string }[]) {
-  const c = cloud()!;
-  if (rows.length) { const { error } = await c.from(table).upsert(rows, { onConflict: "id" }); if (error) throw new Error(error.message); }
+  const c = cloud()!, hashKey = `${memoKey}:hash`, memo = readStore<Record<string, string>>(hashKey, {});
+  const todo = changedRows(rows, memo);
+  if (todo.length) { const { error } = await c.from(table).upsert(todo, { onConflict: "id" }); if (error) throw new Error(error.message); for (const r of todo) memo[r.id] = rowHash(r); writeStore(hashKey, memo); }
   const keep = new Set(rows.map((r) => r.id));
   const drop = readStore<string[]>(memoKey, []).filter((id) => !keep.has(id));
-  if (drop.length) { const { error } = await c.from(table).delete().in("id", drop).eq("owner_id", uid); if (error) throw new Error(error.message); }
+  if (drop.length) { const { error } = await c.from(table).delete().in("id", drop).eq("owner_id", uid); if (error) throw new Error(error.message); for (const id of drop) delete memo[id]; writeStore(hashKey, memo); }
   writeStore(memoKey, [...keep]);
 }
 
@@ -140,6 +154,10 @@ export interface SyncState { status: "off" | "idle" | "syncing" | "ok" | "error"
 interface Ctx extends SyncState { syncNow: () => Promise<void> }
 const SyncCtx = createContext<Ctx>({ status: "off", lastSync: null, error: null, pulled: 0, pushed: 0, syncNow: async () => {} });
 export const useSync = () => useContext(SyncCtx);
+
+const PAUSE_KEY = "sync:pause-until", FAILS_KEY = "sync:fails";
+/** Lève la pause (bouton « Synchroniser maintenant ») : l'utilisateur relance volontairement. */
+export const clearSyncPause = () => { writeStore(PAUSE_KEY, 0); };
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -149,6 +167,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const syncNow = useCallback(async () => {
     if (!uid) return;
+    // pause après une limite atteinte ou des erreurs répétées : aucune requête avant la date prévue
+    const pause = readStore<number>(PAUSE_KEY, 0);
+    if (pause > Date.now()) { setState((s) => ({ ...s, status: "error", error: s.error ?? `Synchronisation en pause jusqu'à ${new Date(pause).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.` })); return; }
     if (running.current) { again.current = true; return; }
     running.current = true; setState((s) => ({ ...s, status: "syncing", error: null }));
     try {
@@ -157,8 +178,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       await syncPublic(uid);
       writeStore(lastKey, r.lastSync);
       setState({ status: "ok", lastSync: r.lastSync, error: null, pulled: r.pulled, pushed: r.pushed });
+      writeStore(FAILS_KEY, 0);
     } catch (e) {
-      setState((s) => ({ ...s, status: "error", error: (e as Error).message || "Synchronisation impossible." }));
+      const msg = (e as Error).message || "Synchronisation impossible.";
+      // limite du serveur (HTTP 429, « LIMITE : … ») : pause de 15 min ; autre erreur : attente croissante (1, 2, 4… jusqu'à 30 min)
+      const fails = readStore<number>(FAILS_KEY, 0) + 1; writeStore(FAILS_KEY, fails);
+      const wait = /LIMITE|429|too many|rate limit/i.test(msg) ? 15 * 60_000 : Math.min(30, 2 ** (fails - 1)) * 60_000;
+      if (fails > 1 || /LIMITE|429/i.test(msg)) writeStore(PAUSE_KEY, Date.now() + wait);
+      setState((s) => ({ ...s, status: "error", error: msg }));
     } finally {
       running.current = false;
       if (again.current) { again.current = false; setTimeout(syncNow, 500); }
@@ -171,9 +198,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     syncNow();
     let t: ReturnType<typeof setTimeout> | undefined;
     const off = onLocalChange(() => { clearTimeout(t); t = setTimeout(syncNow, 3000); });
-    const onFocus = () => syncNow();
+    // au retour sur l'onglet, au plus une fois par minute ; synchronisation périodique seulement si l'onglet est visible
+    let lastFocus = 0;
+    const onFocus = () => { if (Date.now() - lastFocus > 60_000) { lastFocus = Date.now(); syncNow(); } };
     window.addEventListener("focus", onFocus);
-    const iv = setInterval(syncNow, 120_000);
+    const iv = setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 300_000);
     return () => { off(); clearTimeout(t); window.removeEventListener("focus", onFocus); clearInterval(iv); };
   }, [uid, syncNow]);
 

@@ -13,10 +13,11 @@ import { fmtKm } from "@/lib/geo";
 import { fromSaved } from "@/lib/route-model";
 import { useAuth } from "@/lib/auth";
 import { cloud } from "@/lib/cloud";
+import { UsagePanel } from "./usage-panel";
 import { routeHref, manageHref } from "@/lib/url";
 
-type Tab = "apercu" | "parcours" | "moderation" | "evenements" | "categories" | "editorial" | "donnees" | "membres";
-const TABS: [Tab, string][] = [["apercu", "Aperçu"], ["parcours", "Parcours"], ["moderation", "Modération"], ["evenements", "Événements"], ["categories", "Catégories"], ["editorial", "Contenus"], ["donnees", "Données"], ["membres", "Parcours publics"]];
+type Tab = "consommation" | "apercu" | "parcours" | "moderation" | "evenements" | "categories" | "editorial" | "donnees" | "membres";
+const TABS: [Tab, string][] = [["apercu", "Aperçu"], ["consommation", "Consommation"], ["parcours", "Parcours"], ["moderation", "Modération"], ["evenements", "Événements"], ["categories", "Catégories"], ["editorial", "Contenus"], ["donnees", "Données"], ["membres", "Parcours publics"]];
 const PREFIX = "crete:";
 
 function storageBytes() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(PREFIX)) n += k.length + (localStorage.getItem(k)?.length ?? 0); } } catch { /* indisponible */ } return n * 2; }
@@ -28,7 +29,7 @@ export function Admin() {
       <h1 className="text-3xl font-extrabold sm:text-4xl">Administration</h1>
       <div className="mt-3 flex items-start gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-warn" /><p>Cette console agit sur les données de <b>cet appareil</b>. Elle n'est protégée par aucun compte (étape 2 reportée) : ne la déployez pas publiquement en l'état.</p></div>
       <div className="mt-4 flex overflow-x-auto border-b border-ink-100" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-2.5 text-sm font-semibold", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}</button>)}</div>
-      <div className="mt-6">{{ apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, membres: <Members /> }[tab]}</div>
+      <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, membres: <Members /> }[tab]}</div>
     </div>
   );
 }
@@ -127,8 +128,12 @@ function Members() {
   const [err, setErr] = useState<string | null>(null);
   const load = async () => {
     const c = cloud(); if (!c) return;
-    const [r, p] = await Promise.all([c.from("public_routes").select("id,name,owner_id,distance_m,updated_at").order("updated_at", { ascending: false }).limit(200), c.from("profiles").select("id,display_name")]);
-    if (r.error || p.error) { setErr((r.error ?? p.error)!.message); return; }
+    const r = await c.from("public_routes").select("id,name,owner_id,distance_m,updated_at").order("updated_at", { ascending: false }).limit(200);
+    if (r.error) { setErr(r.error.message); return; }
+    // seulement les profils des auteurs affichés (pas toute la table)
+    const owners = [...new Set((r.data ?? []).map((x) => x.owner_id))];
+    const p = owners.length ? await c.from("profiles").select("id,display_name").in("id", owners) : { data: [], error: null };
+    if (p.error) { setErr(p.error.message); return; }
     setRoutes(r.data); setNames(Object.fromEntries((p.data ?? []).map((x) => [x.id, x.display_name])));
   };
   useEffect(() => { if (auth.isAdmin) load(); }, [auth.isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -18,7 +18,7 @@ run() { as_pg "$PSQL -d crete -f $1"; }
 # Simulation minimale de l'environnement Supabase (auth.users, auth.uid(), rôles)
 cat > "$DIR/stub.sql" <<'SQL'
 create schema auth; create schema if not exists extensions;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, last_sign_in_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 do $$ begin
   create role anon nologin; create role authenticated nologin;

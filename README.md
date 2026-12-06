@@ -36,7 +36,7 @@ Particularités de l'hébergement statique :
 
 ## Comptes et base de données (étape 2)
 
-**Connecté** au projet Supabase `crete` (région Paris) depuis le 06/12/2026 : voir [docs/supabase.md](docs/supabase.md) pour l'état et les derniers réglages du tableau de bord.
+**Connecté** au projet Supabase `crete` (région Paris) depuis le 06/12/2026 ; maîtrise des coûts et protections contre les abus : [docs/couts.md](docs/couts.md) : voir [docs/supabase.md](docs/supabase.md) pour l'état et les derniers réglages du tableau de bord.
 Une fois activé : comptes (e-mail + mot de passe, lien magique), synchronisation entre appareils (la modification la plus récente gagne), publication des parcours « Public » visibles de tous, calque « Communauté », modération par un administrateur.
 - Schéma et règles d'accès : `supabase/migrations/` (PostgreSQL + PostGIS, RLS). Vérifiés par `bash supabase/tests/rls.sh` (30 contrôles sur une base locale).
 - Logique de synchronisation testée (`npm test`) ; requêtes du client testées contre une API **simulée**. Lecture publique et règles d'accès vérifiées sur le vrai projet ; création de compte et synchronisation à valider lors de la première inscription.
