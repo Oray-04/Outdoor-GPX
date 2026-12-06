@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CloudCard } from "./cloud-card";
 import { useAuth } from "@/lib/auth";
-import { SIGNUP_OPEN } from "@/lib/access";
+import { PRIVATE_SITE, SIGNUP_OPEN } from "@/lib/access";
 
 type Mode = "signin" | "signup" | "magic" | "reset";
 const TITLES: Record<Mode, string> = { signin: "Connexion", signup: "Créer un compte", magic: "Lien de connexion par e-mail", reset: "Mot de passe oublié" };
@@ -56,7 +56,7 @@ export function AuthForm() {
         </form>
       )}
       {auth.enabled && !auth.user && <p id="cgu-note" className="mt-4 text-xs leading-relaxed text-ink-500">Votre adresse e-mail et votre mot de passe servent uniquement à créer et sécuriser votre compte et à vous envoyer les e-mails indispensables (confirmation, connexion, réinitialisation). Ils sont hébergés par Supabase, en France. Vous pouvez supprimer votre compte à tout moment. Détails : <Link href="/confidentialite" className="font-semibold text-pine-700 underline">politique de confidentialité</Link>.</p>}
-      <p className="mt-6 text-sm text-ink-500">Sans compte, tout fonctionne en local. <Link href="/compte" className="font-semibold text-pine-700 underline">Retour à mon espace</Link></p>
+      {!PRIVATE_SITE && <p className="mt-6 text-sm text-ink-500">Sans compte, tout fonctionne en local. <Link href="/compte" className="font-semibold text-pine-700 underline">Retour à mon espace</Link></p>}
     </div>
   );
 }

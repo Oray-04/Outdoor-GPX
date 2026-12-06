@@ -92,11 +92,13 @@ Essais sur le vrai projet (06/12/2026) : lecture publique des événements, coll
 
 ## Phase de test privée (accès sur invitation)
 
-Réglages actuels du site (`.github/workflows/pages.yml`) : `NEXT_PUBLIC_PRIVATE=1` (robots.txt « Disallow: / », balise `noindex`, plan du site vide) et `NEXT_PUBLIC_SIGNUP_OPEN=0` (bouton « Créer un compte » retiré, mention « Accès sur invitation »).
+Réglages actuels du site (`.github/workflows/pages.yml`) : `NEXT_PUBLIC_PRIVATE=1` (tout le site réservé aux comptes : sans session, chaque page affiche la connexion, sauf la connexion elle-même et les pages légales ; robots.txt « Disallow: / », balise `noindex`, plan du site vide) et `NEXT_PUBLIC_SIGNUP_OPEN=0` (bouton « Créer un compte » retiré, mention « Accès sur invitation »).
 La fermeture réelle se règle dans Supabase : **Authentication > Sign In / Providers > « Allow new users to sign up »** désactivé.
 
 Ajouter un testeur : **Authentication > Users > Add user**
 - **Create new user** : e-mail + mot de passe provisoire, cocher **Auto Confirm User** ; transmettez le lien du site et ces identifiants ; le testeur change son mot de passe dans **Mon espace** (« Changer mon mot de passe »).
 - ou **Send invitation** (nécessite un service d'envoi d'e-mails fonctionnel) : le lien de l'e-mail connecte le testeur et l'amène dans **Mon espace** pour choisir son mot de passe.
+
+Limite : le mur de connexion est dans le navigateur ; le code des pages (sans données) reste téléchargeable par qui connaît l'adresse. Les données, elles, sont protégées par les règles d'accès de Supabase. Pour bloquer jusqu'au code, il faut un hébergement à accès contrôlé (ex. Cloudflare Access).
 
 Ouvrir le site au public plus tard : `NEXT_PUBLIC_PRIVATE` à `0`, `NEXT_PUBLIC_SIGNUP_OPEN` à `1`, réactiver l'inscription dans Supabase.

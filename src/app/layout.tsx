@@ -9,6 +9,7 @@ import { OfflineBoot } from "@/components/offline/offline-boot";
 import { CSP } from "@/lib/csp";
 import { GeoProvider } from "@/components/home/geo-context";
 import { AuthProvider } from "@/lib/auth";
+import { AccessGate } from "@/components/account/access-gate";
 import { SyncProvider } from "@/lib/sync";
 import { LEGAL } from "@/lib/legal";
 
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <OfflineBoot />
           <Announcement />
           <Header />
-          <main id="contenu">{children}</main>
+          <main id="contenu"><AccessGate>{children}</AccessGate></main>
           <Footer />
           <MobileNav />
         </GeoProvider>
