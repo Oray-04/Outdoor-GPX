@@ -1,5 +1,5 @@
 "use client";
-import { undoable, ask } from "@/components/ui/feedback";
+import { undoable, ask, notify } from "@/components/ui/feedback";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -51,7 +51,7 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
     let unresolved: string[] = [];
     onApply((x) => { const r = applyPlanningImport(x, rows, mode); unresolved = r.unresolved; return merges.reduce((m, d) => mergeOwners(m, d.variants, d.canonical), r.planning); },
       `${kept.length} tâche(s) importée(s)${mode === "remplacer" ? " en remplacement" : ""}${merges.length ? `, ${merges.length} responsable(s) fusionné(s)` : ""}. Ctrl+Z pour annuler.`);
-    if (unresolved.length) setTimeout(() => alert(`Dépendances non retrouvées (intitulé inconnu) :\n${unresolved.join("\n")}`), 0);
+    if (unresolved.length) notify(`Dépendances non retrouvées (intitulé inconnu) : ${unresolved.join(", ")}`);
   };
   const report = () => {
     const lines = ["Ligne;Tâche;Résultat;Détail", ...rows.flatMap((r) => [...r.errors.map((e) => [r.row, r.task.title, "Erreur (non importée)", e]), ...r.warnings.map((w) => [r.row, r.task.title, "À vérifier", w])]).map((c) => c.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"))];
