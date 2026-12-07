@@ -573,7 +573,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             <span className="glass flex rounded-lg p-1 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
               {([[true, "Suivre les chemins", RouteIcon], [false, "Tracé libre (ligne droite)", MousePointer2]] as const).map(([v, l, I]) => (
                 <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-lg transition-[color,background-color,border-color,opacity,transform] lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
-                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
+                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-xs font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             </span>
             <ToolBubble id="annuler" label="Annuler (Ctrl+Z)" onClick={undo} disabled={hi === 0 || busy}><Undo2 className="size-4" /></ToolBubble>
             <ToolBubble id="retablir" label="Rétablir (Ctrl+Y)" onClick={redo} disabled={hi >= hist.length - 1 || busy}><Redo2 className="size-4" /></ToolBubble>
@@ -611,7 +611,7 @@ export function Editor({ routeId }: { routeId?: string }) {
       </div>
       <div className="hidden border-t border-ink-900/8 bg-white px-3 pb-2 pt-2 lg:col-start-1 lg:row-start-2 lg:block" data-editor-profile>
         <div className="mb-1 flex items-center justify-between text-xs text-ink-500">
-          <span className="flex items-center gap-3"><span className="font-medium text-ink-700">Profil altimétrique</span>{chartMarkers.length > 0 && <span className="text-[11px]">Ravitaillements et points d&apos;eau</span>}</span>
+          <span className="flex items-center gap-3"><span className="font-medium text-ink-700">Profil altimétrique</span>{chartMarkers.length > 0 && <span className="text-xs">Ravitaillements et points d&apos;eau</span>}</span>
           <span aria-live="polite">{elev === "loading" ? "Altitudes en cours de calcul…" : elev === "error" ? "Altitudes IGN indisponibles : profil à plat" : "Altitudes IGN (RGE ALTI)"}</span>
         </div>
         <ElevationChart ref={chartRef} points={profile} markers={chartMarkers} onHover={chartHover} activeIndex={hoverIdx} height={150} coords={coords} selection={zone} onSelect={onZone} selectionActions={zoneActions} />
@@ -632,7 +632,7 @@ export function Editor({ routeId }: { routeId?: string }) {
           <div className="flex items-center gap-2 px-3 pt-2" role="group" aria-label="Type de sport">
             {([["velo", "Vélo de route", Bike], ["vtt", "VTT", MountainSnow], ["trail", "Trail", Zap], ["rando", "Randonnée", Footprints]] as const).map(([k, l, I]) => (
               <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-lg ring-1 transition-[color,background-color,border-color,opacity,transform]", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button>
-                <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
+                <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-xs font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             <span className="min-w-0 truncate text-xs text-ink-500" title={`Le tracé privilégie les ${PROFILE_HINT[routeProfile]}`}>{SPORTS[meta.sport].label}</span>
           </div>
           <div className="mx-3 mb-2 mt-2 flex rounded-lg bg-ink-100 p-1 text-xs font-medium" role="tablist">
@@ -669,7 +669,7 @@ export function Editor({ routeId }: { routeId?: string }) {
                 <label className="grid gap-1 text-sm font-medium"><span className="flex justify-between">Points à supprimer<b className="font-display">{simpPct} %</b></span>
                   <input type="range" min={0} max={90} step={5} value={simpPct} disabled={busy || total < 3} onChange={(e) => setSimpPct(+e.target.value)} list="simp-ticks" aria-label="Pourcentage de points à supprimer" aria-valuetext={`${simpPct} % : ${kept} points conservés sur ${total}`} className="h-8 w-full" />
                   <datalist id="simp-ticks">{[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => <option key={v} value={v} />)}</datalist>
-                  <span className="flex justify-between text-[10px] font-normal text-ink-400" aria-hidden="true">{[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => <span key={v}>{v}</span>)}</span></label>
+                  <span className="flex justify-between text-xs font-normal text-ink-400" aria-hidden="true">{[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => <span key={v}>{v}</span>)}</span></label>
                 <dl className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">{[["Points d'origine", total], ["Conservés", kept], ["Supprimés", removed]].map(([l, v]) => <div key={l as string} className="rounded-lg bg-ink-50 p-2"><dt className="text-ink-500">{l}</dt><dd className="font-display text-base font-medium">{v}</dd></div>)}</dl>
                 {r && simpPct > 0 && <p className="mt-2 text-xs text-ink-500">Écart maximal avec le tracé d'origine : <b>{r.maxDevM.toFixed(1)} m</b>. L'aperçu est en pointillés sur la carte ; départ, arrivée, virages marqués, ruptures de pente et POI sont conservés en priorité.</p>}
                 {r?.exceeded && <div role="alert" className="mt-2 rounded-lg bg-warn/10 p-3 text-xs text-ink-700"><p className="flex gap-2"><AlertTriangle className="mt-1 size-4 shrink-0 text-warn" />À {simpPct} %, le tracé s'écarte de plus de {r.limitM} m de l'original : des virages sont coupés. {r.safePct > 0 ? `Réglage conseillé : ${r.safePct} % au plus.` : "Ce tracé ne peut pas être allégé sans le déformer."}</p>{r.safePct > 0 && <Button size="sm" variant="secondary" className="mt-2" onClick={() => setSimpPct(Math.floor(r.safePct / 5) * 5 || r.safePct)}>Régler sur {Math.floor(r.safePct / 5) * 5 || r.safePct} %</Button>}</div>}
@@ -737,7 +737,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             <ul className="grid gap-2">{st.pois.map((p) => (
               <li key={p.id} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                 <PoiIcon type={p.type} size={28} />
-                {p.common && <span className="shrink-0 rounded-md bg-glacier-100 px-2 py-1 text-[10px] font-medium text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
+                {p.common && <span className="shrink-0 rounded-md bg-glacier-100 px-2 py-1 text-xs font-medium text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
                 <input aria-label="Nom du point" className="min-w-0 flex-1 rounded border border-transparent px-1 py-1 text-sm hover:border-ink-200" value={p.name} onChange={(e) => commit({ ...st, pois: st.pois.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)) })} />
                 <button aria-label="Supprimer le point" className="grid size-7 place-items-center rounded hover:bg-ink-100" onClick={() => commit({ ...st, pois: st.pois.filter((x) => x.id !== p.id) })}><Trash2 className="size-4" /></button>
               </li>))}

@@ -24,7 +24,7 @@ const CREDITS = credits as Record<string, Credit>;
 function Photo({ id, className, sizes, priority }: { id: string; className?: string; sizes: string; priority?: boolean }) {
   return <img src={photo(id)} srcSet={`${photo(id, 800)} 800w, ${photo(id, 1600)} 1600w`} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} decoding="async" className={clsx("size-full object-cover", className)} />;
 }
-const Credit = ({ id, light }: { id: string; light?: boolean }) => { const c = CREDITS[id]; return c ? <a href={c.source} target="_blank" rel="noreferrer" className={clsx("text-[11px] underline-offset-2 hover:underline", light ? "text-white/70" : "text-ink-500")}>Photo : {c.auteur} · {c.licence}</a> : null; };
+const Credit = ({ id, light }: { id: string; light?: boolean }) => { const c = CREDITS[id]; return c ? <a href={c.source} target="_blank" rel="noreferrer" className={clsx("text-xs underline-offset-2 hover:underline", light ? "text-white/70" : "text-ink-500")}>Photo : {c.auteur} · {c.licence}</a> : null; };
 
 /** Atlas outdoor : grande carte des régions, panneau de région, contenus réels du site rattachés par leur position. */
 export function Atlas() {
@@ -127,10 +127,10 @@ export function Atlas() {
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-14 lg:pb-24 lg:pt-20">
         <div className="grid gap-3 sm:gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="text-[13px] font-medium text-[#A94A28]">Atlas outdoor</p>
+            <p className="text-[0.8125rem] font-medium text-[#A94A28]">Atlas outdoor</p>
             <h2 id="atlas-titre" className="atlas-title mt-3 font-[family-name:var(--font-serif)] text-[2rem] font-normal leading-[1.02] tracking-[-0.02em] text-ink-950 sm:text-6xl">La France, <span className="text-[#A94A28]">territoire par territoire</span>.</h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-ink-600 sm:text-[15px] lg:col-span-5 lg:justify-self-end">Survolez une région pour la découvrir, sélectionnez-la pour voir les parcours, itinéraires et événements réellement présents sur Crête.</p>
+          <p className="max-w-md text-sm leading-relaxed text-ink-600 sm:text-[0.9375rem] lg:col-span-5 lg:justify-self-end">Survolez une région pour la découvrir, sélectionnez-la pour voir les parcours, itinéraires et événements réellement présents sur Crête.</p>
         </div>
 
         <div role="tablist" aria-label="Catégories" className="-mx-4 mt-5 flex gap-1 overflow-x-auto border-b border-ink-900/10 px-4 sm:mx-0 sm:mt-10 sm:px-0">
@@ -162,7 +162,7 @@ export function Atlas() {
                 <p className="mt-6 text-sm text-ink-500">Cirque de Gavarnie, Hautes-Pyrénées</p>
                 <h3 className="mt-2 font-[family-name:var(--font-serif)] text-3xl font-normal leading-tight text-ink-950">Choisissez un territoire</h3>
                 <ul className="mt-5 hidden divide-y divide-ink-900/8 border-y border-ink-900/8 lg:block">
-                  {ATLAS_REGIONS.map((r) => <li key={r.id}><button onClick={() => setSel(r.id)} onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(r.id)} onBlur={() => setHover(null)} className="group flex w-full items-center justify-between gap-3 py-3 text-left text-[15px] text-ink-800 transition-colors hover:text-[#A94A28]"><span>{r.name}</span><span className="flex items-center gap-3 text-xs text-ink-500 tabular-nums">{count(r.id)}<ArrowRight className="size-4 text-ink-400 transition-colors group-hover:text-[#A94A28]" /></span></button></li>)}
+                  {ATLAS_REGIONS.map((r) => <li key={r.id}><button onClick={() => setSel(r.id)} onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(r.id)} onBlur={() => setHover(null)} className="group flex w-full items-center justify-between gap-3 py-3 text-left text-[0.9375rem] text-ink-800 transition-colors hover:text-[#A94A28]"><span>{r.name}</span><span className="flex items-center gap-3 text-xs text-ink-500 tabular-nums">{count(r.id)}<ArrowRight className="size-4 text-ink-400 transition-colors group-hover:text-[#A94A28]" /></span></button></li>)}
                 </ul>
               </div>
             ) : (

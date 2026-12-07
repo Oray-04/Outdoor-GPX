@@ -36,7 +36,7 @@ export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow
             <button type="button" onClick={() => onPick(s.id)} aria-current={on ? "step" : undefined} title={locked ? s.lockedWhy : undefined} data-step={s.id} data-status={s.status}
               className={clsx("relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-ink-950 text-white shadow-lift" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
               <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-medium", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-4" /> : s.n}</span>
-              <span className="min-w-0"><span className="block truncate text-sm font-medium">{s.title}</span><span className={clsx("block text-[11px] font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span></span>
+              <span className="min-w-0"><span className="block truncate text-sm font-medium">{s.title}</span><span className={clsx("block text-xs font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span></span>
             </button>
           </li>); })}
       </ol>
@@ -53,7 +53,7 @@ export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow
                 <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-medium", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-4" /> : s.n}</span>
                 <span className="truncate text-sm font-medium">{s.short}</span>
               </span>
-              <span className={clsx("text-[11px] font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span>
+              <span className={clsx("text-xs font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span>
               <span className={clsx("h-1 overflow-hidden rounded-full", on ? "bg-white/15" : "bg-ink-100")}><span className={clsx("block h-full rounded-full", s.status === "done" ? "bg-pine-500" : "bg-ember-600")} style={{ width: `${s.total ? (100 * s.done) / s.total : 0}%` }} /></span>
             </button>
           </li>); })}

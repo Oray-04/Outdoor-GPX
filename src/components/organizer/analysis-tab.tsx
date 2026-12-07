@@ -128,7 +128,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
           <button type="button" onClick={() => setView("synthese")} className={clsx("rounded-lg px-3 py-2 text-sm font-medium", view === "synthese" ? "bg-ink-900 text-white" : "bg-ink-100 text-ink-700")} data-action="cadastre-voir-synthese">Synthèse de l&apos;événement</button>
           <span className="text-xs text-ink-500">{synth.routes.length}/{entries.length} parcours analysé(s){synth.routes.length ? ` · ${synth.totals.parcels} parcelles uniques, dont ${synth.totals.shared} communes à plusieurs parcours` : ""}</span>
           <span className="hidden flex-1 sm:block" />
-          <span className="basis-full text-[11px] text-ink-400 sm:order-last">Synthèse PDF : parcelles uniques, communes et zonages de l&apos;événement, puis le détail de chaque parcours en annexe.</span>
+          <span className="basis-full text-xs text-ink-400 sm:order-last">Synthèse PDF : parcelles uniques, communes et zonages de l&apos;événement, puis le détail de chaque parcours en annexe.</span>
           <Button size="sm" variant="secondary" disabled={!synth.routes.length} onClick={() => exportSynth("csv")} data-action="synthese-csv"><Download className="size-4" />Synthèse CSV</Button>
           <Button size="sm" variant="secondary" disabled={!synth.routes.length} onClick={() => exportSynth("pdf")} data-action="synthese-pdf"><FileDown className="size-4" />Synthèse PDF</Button>
         </div>}
@@ -195,11 +195,11 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
       <MapFrame className="h-[26rem] overflow-hidden rounded-2xl ring-1 ring-ink-900/8 lg:h-[36rem]" banner={banner}>
         <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte de l'analyse" /></div>
         <LayerControl map={map} ready={ready} />
-        {a && <ul className="absolute bottom-9 left-2 z-10 rounded-lg bg-white/95 p-2 text-[11px] shadow" aria-label="Légende">
+        {a && <ul className="absolute bottom-9 left-2 z-10 rounded-lg bg-white/95 p-2 text-xs shadow" aria-label="Légende">
           {([["Privé selon la source", COLOR.prive], ["Non signalé privé", COLOR.ok], ["À vérifier / hors réseau", COLOR.inconnu]] as const).map(([l, c]) => <li key={l} className="flex items-center gap-2"><i className="inline-block h-1 w-4 rounded" style={{ background: c }} />{l}</li>)}
           <li className="flex items-center gap-2"><i className="inline-block size-3 border border-orange-700 bg-orange-100" />Parcelle traversée</li>
           {(["reglementaire", "procedure", "vigilance"] as ZoneStatus[]).map((k) => <li key={k} className="flex items-center gap-2"><i className="inline-block size-3 border border-dashed" style={{ borderColor: ZONE_STATUS[k].color, background: `${ZONE_STATUS[k].color}22` }} />{ZONE_STATUS[k].short}</li>)}</ul>}
-        {a && !hasGeom && <p className="absolute left-2 top-2 z-10 max-w-[16rem] rounded-lg bg-white/95 px-2 py-2 text-[11px] text-ink-600 shadow">Contours des parcelles et zones : relancez l&apos;analyse pour les afficher (les tableaux et exports sont à jour).</p>}
+        {a && !hasGeom && <p className="absolute left-2 top-2 z-10 max-w-[16rem] rounded-lg bg-white/95 px-2 py-2 text-xs text-ink-600 shadow">Contours des parcelles et zones : relancez l&apos;analyse pour les afficher (les tableaux et exports sont à jour).</p>}
       </MapFrame>
 
       <div className="min-w-0 rounded-2xl bg-white ring-1 ring-ink-900/8">
@@ -214,7 +214,7 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
             {msg && <p className="mb-2 text-xs text-pine-700">{msg}</p>}
             <p className="mb-2 text-xs text-ink-500">{shown.length} parcelle(s), dans l&apos;ordre du parcours. Sur parcelles : {km(a.routeM - a.nonCadastralM, 2)} km · hors parcelles (voirie, cours d&apos;eau non cadastrés…) : {km(a.nonCadastralM, 2)} km.</p>
             <table className="w-full text-left text-xs" data-cadastre-table="parcelles"><thead><tr className="border-b border-ink-900/8 text-ink-500"><th className="py-1">Commune</th><th>Référence</th><th className="text-right">Entrée</th><th className="text-right">Sur parcelle</th></tr></thead>
-              <tbody>{shown.slice(0, 400).map((p) => <tr key={p.id} className="border-b border-ink-50 align-top last:border-0"><td className="py-1 pr-1">{p.commune}{p.comAbs && <span className="text-ink-400"> (anc. {p.comAbs})</span>}</td><td><span className="font-mono">{p.ref}</span>{p.areaM2 > 0 && <span className="block text-[10px] text-ink-400">{p.areaM2.toLocaleString("fr-FR")} m²{(p.passages ?? 1) > 1 ? ` · ${p.passages} passages` : ""}</span>}{(p.zoneIds ?? []).map((id) => a.zones.find((z) => z.id === id)).filter(Boolean).map((z) => <span key={z!.id} className="mr-1 mt-1 inline-block rounded px-1 text-[10px] font-medium text-white" style={{ background: zoneColor(z!) }} title={z!.name}>{ZONE_STATUS[zoneStatus(z!)].short} · {ZONE_KINDS[z!.kind]?.label.split(" — ")[0]}</span>)}</td><td className="text-right">{p.fromM != null ? `${km(p.fromM, 1)} km` : "—"}</td><td className="text-right font-medium">{km(p.lengthM, 3)} km</td></tr>)}</tbody></table>
+              <tbody>{shown.slice(0, 400).map((p) => <tr key={p.id} className="border-b border-ink-50 align-top last:border-0"><td className="py-1 pr-1">{p.commune}{p.comAbs && <span className="text-ink-400"> (anc. {p.comAbs})</span>}</td><td><span className="font-mono">{p.ref}</span>{p.areaM2 > 0 && <span className="block text-xs text-ink-400">{p.areaM2.toLocaleString("fr-FR")} m²{(p.passages ?? 1) > 1 ? ` · ${p.passages} passages` : ""}</span>}{(p.zoneIds ?? []).map((id) => a.zones.find((z) => z.id === id)).filter(Boolean).map((z) => <span key={z!.id} className="mr-1 mt-1 inline-block rounded px-1 text-xs font-medium text-white" style={{ background: zoneColor(z!) }} title={z!.name}>{ZONE_STATUS[zoneStatus(z!)].short} · {ZONE_KINDS[z!.kind]?.label.split(" — ")[0]}</span>)}</td><td className="text-right">{p.fromM != null ? `${km(p.fromM, 1)} km` : "—"}</td><td className="text-right font-medium">{km(p.lengthM, 3)} km</td></tr>)}</tbody></table>
             {shown.length > 400 && <p className="mt-2 text-xs text-ink-500">Affichage limité à 400 lignes : le CSV et le PDF contiennent toutes les parcelles.</p>}
             {touched.length > 0 && <p className="mt-3 text-xs text-ink-500"><b>{touched.length} parcelle(s) en limite</b> (le tracé touche la limite sans la traverser) : {touched.slice(0, 12).map((p) => p.ref).join(", ")}{touched.length > 12 ? "…" : ""}</p>}
           </>) : tab === "communes" ? (
@@ -246,7 +246,7 @@ function ZoneList({ zones }: { zones: (StoredZone & { byRoute?: { label: string;
             <p className="font-medium">{z.name}</p>
             <p className="text-xs text-ink-600">{ZONE_KINDS[z.kind]?.label ?? z.nature} · {z.byRoute ? z.byRoute.map((b) => `${b.label} : ${km(b.lengthM, 2)} km`).join(" · ") : `${km(z.lengthM, 2)} km de parcours dans la zone`}</p>
             <p className="mt-1 text-xs text-ink-500">{ZONE_KINDS[z.kind]?.note}</p>
-            <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-ink-400">{z.manager && <span>Gestion : {z.manager}</span>}{z.source && <span>Source : {z.source}</span>}{z.url && <a href={z.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-pine-700 underline">Fiche officielle<ExternalLink className="size-4" /></a>}</p>
+            <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-ink-400">{z.manager && <span>Gestion : {z.manager}</span>}{z.source && <span>Source : {z.source}</span>}{z.url && <a href={z.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-pine-700 underline">Fiche officielle<ExternalLink className="size-4" /></a>}</p>
           </li>)}</ul></div>); })}
     </div>
   );
@@ -275,7 +275,7 @@ function SynthesisView({ entries, synth }: { entries: Entry[]; synth: ReturnType
       <MapFrame className="h-[26rem] overflow-hidden rounded-2xl ring-1 ring-ink-900/8 lg:h-[36rem]" banner={banner}>
         <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte de la synthèse" /></div>
         <LayerControl map={map} ready={ready} />
-        <ul className="absolute bottom-9 left-2 z-10 rounded-lg bg-white/95 p-2 text-[11px] shadow" aria-label="Légende">
+        <ul className="absolute bottom-9 left-2 z-10 rounded-lg bg-white/95 p-2 text-xs shadow" aria-label="Légende">
           {entries.map((e) => <li key={e.routeId} className="flex items-center gap-2"><i className="inline-block h-1 w-4 rounded" style={{ background: e.color }} />{e.label}</li>)}
           <li className="flex items-center gap-2"><i className="inline-block size-3 border border-purple-800 bg-purple-200" />Parcelle commune à plusieurs parcours</li></ul>
       </MapFrame>

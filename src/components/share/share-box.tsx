@@ -16,7 +16,7 @@ export function ShareBox({ route }: { route: SavedRoute }) {
   const link = pub ? shareUrl(origin, BASE, code) : "", html = pub ? embedHtml(embedUrl(origin, BASE, code, o), `Parcours ${route.name}`, o.height) : "";
   const copy = async (t: string, what: string) => { try { await navigator.clipboard.writeText(t); setNote(`${what} copié.`); } catch { setNote("Copie impossible : sélectionnez le texte à la main."); } };
   const setVis = (v: "prive" | "public") => { routesRepo.upsert({ ...route, visibility: v, updatedAt: Date.now() }); setNote(v === "public" ? "Parcours public : vous pouvez maintenant le partager et l'intégrer." : "Parcours repassé en privé. Les liens déjà copiés contiennent une copie du tracé et restent lisibles par ceux qui les ont : ne partagez que ce que vous acceptez de diffuser."); };
-  const ta = "w-full rounded-lg border border-ink-200 bg-ink-50 p-2 font-mono text-[11px] leading-snug text-ink-700";
+  const ta = "w-full rounded-lg border border-ink-200 bg-ink-50 p-2 font-mono text-xs leading-snug text-ink-700";
   return (
     <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8" aria-label="Partage et intégration">
       <h2 className="text-lg font-medium">Partager et intégrer</h2>

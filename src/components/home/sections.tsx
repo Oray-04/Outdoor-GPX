@@ -35,7 +35,7 @@ export function Features() {
           <span className="grid size-11 place-items-center rounded-xl bg-pine-700 text-white"><I className="size-4" /></span>
           <span>
             <h3 className="text-lg font-semibold text-ink-900 transition-colors group-hover:text-pine-700">{title}</h3>
-            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-ink-500">{text}</p>
+            <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-ink-500">{text}</p>
             <Badge tone="pine" className="mt-3">Disponible</Badge>
           </span>
         </Link>
@@ -51,7 +51,7 @@ export function Destinations() {
         <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className={clsx("group relative min-h-56 overflow-hidden rounded-[var(--radius-card)] text-white outline-offset-4", i === 0 && "sm:col-span-2 lg:row-span-2 lg:min-h-0", i === 1 && "lg:col-span-2")} style={{ background: `hsl(${d.hue} 40% 20%)` }}>
           <TopoPattern />
           <div className="absolute inset-x-0 bottom-0 p-6">
-            <p className="text-[13px] text-white/70">{d.country}</p>
+            <p className="text-[0.8125rem] text-white/70">{d.country}</p>
             <h3 className={clsx("mt-1 font-[family-name:var(--font-serif)] font-normal leading-tight", i === 0 ? "text-4xl" : "text-2xl")}>{d.name}</h3>
             <p className={clsx("mt-2 max-w-sm text-sm text-white/80 transition-colors group-hover:text-white", i > 1 && "line-clamp-2")}>{d.blurb}</p>
           </div>

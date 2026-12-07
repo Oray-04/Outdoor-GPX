@@ -249,7 +249,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
       <h1 className="sr-only">Explorer la carte des parcours</h1>
       <Sheet floating state={sheet} onState={setSheet} label="Parcours, calques et points d'intérêt" className={FLOAT_RIGHT} header={<>
         <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3"><p className="text-sm font-medium text-ink-900">Explorer</p><p className="text-xs text-ink-500">{visibleRoutes.length} parcours</p></div>
-        <div className="mx-3 mb-2 mt-2 grid grid-cols-4 gap-1 rounded-lg bg-ink-100 p-1 text-[11px] font-medium" role="tablist">
+        <div className="mx-3 mb-2 mt-2 grid grid-cols-4 gap-1 rounded-lg bg-ink-100 p-1 text-xs font-medium" role="tablist">
           {([["routes", "Parcours", Filter], ["itineraires", "Itinéraires", Mountain], ["calques", "Calques", Layers3], ["layers", "POI", Layers]] as const).map(([id, l, I]) => (
             <button key={id} role="tab" aria-selected={panel === id} onClick={() => { setPanel(id); if (id === "itineraires") setRefOn(true); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex items-center justify-center gap-1 rounded-lg px-1 py-2 transition-[color,background-color,border-color,opacity,transform]", panel === id ? "bg-white text-pine-700 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-3.5" />{l}</button>
           ))}
@@ -344,7 +344,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
                     <ElevationSpark values={sparkOf(r.coords)} stroke={COMPARE_COLORS[i]} className="mt-1 h-6 w-24" /></td>
                   <td>{fmtKm(r.stats.distanceM)}</td><td>{fmtM(r.stats.gainM)}</td><td>{fmtM(r.stats.lossM)}</td><td>{fmtM(r.stats.minEle)} / {fmtM(r.stats.maxEle)}</td><td>{fmtDuration(r.durationMin)}</td><td>{DIFFICULTY_LABEL[r.difficulty]}</td>
                 </tr>))}</tbody></table></div>
-            <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-400"><MapPin className="size-4" />D = départ, A = arrivée, D/A = boucle.</p>
+            <p className="mt-2 flex items-center gap-1 text-xs text-ink-400"><MapPin className="size-4" />D = départ, A = arrivée, D/A = boucle.</p>
           </div>
         )}
       </MapFrame>

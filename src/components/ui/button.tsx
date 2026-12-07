@@ -11,7 +11,7 @@ const variants = {
   ghost: "text-ink-700 hover:bg-ink-900/[0.06] active:bg-ink-900/[0.12]",
   onDark: "bg-white/10 text-white border border-white/20 hover:bg-white/15 hover:border-white/35 active:bg-white/25",
 } as const;
-const sizes = { sm: "h-10 px-4 text-sm lg:h-9", md: "h-11 px-5 text-[15px]", lg: "h-13 px-7 text-base" } as const;
+const sizes = { sm: "h-10 px-4 text-sm lg:h-9", md: "h-11 px-5 text-[0.9375rem]", lg: "h-13 px-7 text-base" } as const;
 
 /** Classes d'un bouton, pour les éléments qui ne peuvent pas utiliser le composant (ex. bouton d'un formulaire existant). */
 export const buttonClass = (variant: keyof typeof variants = "primary", size: keyof typeof sizes = "md", extra?: string) => clsx(base, variants[variant], sizes[size], extra);

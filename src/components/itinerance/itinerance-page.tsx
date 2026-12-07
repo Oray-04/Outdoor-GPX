@@ -199,7 +199,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
           {places && places.length > 0 && (<section className="mt-5" aria-label="Résultats">
             <h2 className="eyebrow mb-2">Autonomie sur le parcours</h2>
             <div className="grid grid-cols-3 gap-2 md:max-lg:grid-cols-1">{gapCard("water", gapWater, 15)}{gapCard("food", gapFood, 40)}{gapCard("meal", places ? gaps(places, total, "meal")[0] : undefined, 9999)}</div>
-            {searched("water") && <p className="mt-2 text-[11px] text-ink-500">Eau : seules les fontaines et points d'eau comptent ; les sources naturelles (eau non contrôlée) sont affichées mais pas comptées.</p>}
+            {searched("water") && <p className="mt-2 text-xs text-ink-500">Eau : seules les fontaines et points d'eau comptent ; les sources naturelles (eau non contrôlée) sont affichées mais pas comptées.</p>}
 
             <h2 className="eyebrow mb-2 mt-5">Affichage</h2>
             <div role="group" aria-label="Afficher les catégories" className="flex flex-wrap gap-2">{RESUPPLY_KINDS.filter((k) => counts[k]).map((k) => <button key={k} type="button" aria-pressed={shown.includes(k)} onClick={() => setShown(toggle(shown, k))} className={clsx("inline-flex items-center gap-2 rounded-md border py-1 pl-1 pr-3 text-xs font-medium", shown.includes(k) ? "border-ink-300 bg-white text-ink-900" : "border-ink-200 text-ink-400 opacity-60")}><KindIcon kind={k} size={20} />{RESUPPLY[k].label} ({counts[k]})</button>)}</div>
@@ -225,7 +225,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
                   <li key={p.id} id={`pl-${p.id}`} className={clsx("rounded-lg border p-3 text-sm", sel === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                     <div className="flex items-start gap-3"><KindIcon kind={p.kind} size={28} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-start gap-2"><button type="button" className="min-w-0 flex-1 text-left font-medium leading-snug hover:underline" onClick={() => choose(p, true)}>{p.name || <span className="text-ink-600">{RESUPPLY[p.kind].one} (sans nom)</span>}</button><span className="shrink-0 rounded-md bg-ink-900 px-2 py-1 font-display text-[11px] font-medium text-white">km {km1(p.atM)}</span></div>
+                        <div className="flex items-start gap-2"><button type="button" className="min-w-0 flex-1 text-left font-medium leading-snug hover:underline" onClick={() => choose(p, true)}>{p.name || <span className="text-ink-600">{RESUPPLY[p.kind].one} (sans nom)</span>}</button><span className="shrink-0 rounded-md bg-ink-900 px-2 py-1 font-display text-xs font-medium text-white">km {km1(p.atM)}</span></div>
                         <p className="mt-1 text-xs">{p.detour ? <b className="text-warn">Détour : à {fmtOff(p.offM)} du parcours, ≈ {fmtOff(p.detourM)} aller-retour à vol d'oiseau</b> : <span className="font-medium text-pine-700">Sur le parcours ({fmtOff(p.offM)})</span>}</p>
                         {p.address && <p className="mt-1 flex items-start gap-1 text-xs text-ink-600"><MapPin className="mt-1 size-4 shrink-0" />{p.address}</p>}
                         {p.hours ? <p className="mt-1 flex items-start gap-1 text-xs text-ink-600"><Clock className="mt-1 size-4 shrink-0" />Horaires déclarés : {p.hours}</p> : familyOf(p.kind) !== "water" && <p className="mt-1 text-xs text-ink-400">Horaires non renseignés</p>}

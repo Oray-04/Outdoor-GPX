@@ -122,7 +122,7 @@ export function RoutePage({ id }: { id: string }) {
           <Button variant="secondary" onClick={() => exp("gpx")}><Download className="size-4" />GPX</Button>
           <Button variant="secondary" onClick={share}><Share2 className="size-4" />Partager</Button>
           <Button variant="secondary" onClick={() => { setIti(true); setTimeout(() => document.getElementById("itinerance")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }), 60); }}><Store className="size-4" />Itinérance</Button>
-          {mine && <Link href={editorHref(route.id)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-600 px-5 text-[15px] font-medium text-white hover:bg-pine-700"><Pencil className="size-4" />Modifier</Link>}
+          {mine && <Link href={editorHref(route.id)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-600 px-5 text-[0.9375rem] font-medium text-white hover:bg-pine-700"><Pencil className="size-4" />Modifier</Link>}
         </div>
       </header>
       {msg && <p role="status" className="mt-4 rounded-lg bg-pine-50 px-3 py-2 text-sm text-pine-700">{msg}</p>}

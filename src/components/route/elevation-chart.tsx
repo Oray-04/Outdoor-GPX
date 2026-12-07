@@ -137,8 +137,8 @@ export const ElevationChart = forwardRef<SVGSVGElement, Props>(function Elevatio
           {selectionActions}
           <button type="button" onClick={() => commit(null)} className="ml-auto rounded-lg px-2 py-1 text-xs font-medium text-ink-600 underline hover:bg-white/60">Effacer la zone</button>
         </div>
-      ) : <p className="mt-1 text-[11px] text-ink-400">Astuce : cliquez-glissez sur le profil pour mesurer une zone (distance, D+, D−){onSelect ? " et la voir sur la carte" : ""}.</p>}
-      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-500" aria-hidden="true">
+      ) : <p className="mt-1 text-xs text-ink-400">Astuce : cliquez-glissez sur le profil pour mesurer une zone (distance, D+, D−){onSelect ? " et la voir sur la carte" : ""}.</p>}
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500" aria-hidden="true">
         {[["#4fb08f", "< 3 %"], ["#d9b300", "3–8 %"], ["#f0612b", "8–15 %"], ["#c8372d", "> 15 %"], ["#3ba6c9", "Descente"]].map(([c, l]) => <span key={l} className="inline-flex items-center gap-1"><i className="inline-block h-1.5 w-3 rounded" style={{ background: c }} />{l}</span>)}
       </div>
     </div>

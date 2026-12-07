@@ -59,7 +59,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
             <div className="mt-2 flex flex-wrap items-center gap-2"><Button size="sm" variant="secondary" onClick={() => file.current?.click()}><ImagePlus className="size-4" />{t.bannerImage ? "Changer l'image" : "Choisir une image"}</Button>{t.bannerImage && <Button size="sm" variant="ghost" onClick={() => theme({ bannerImage: undefined, banner: t.banner === "image" ? "degrade" : t.banner })}><Trash2 className="size-4" />Retirer</Button>}</div>
             {t.banner === "image" && t.bannerImage && <label className="mt-2 grid gap-1 text-xs font-medium text-ink-600">Cadrage vertical<input type="range" min={0} max={100} value={t.bannerFocus ?? 50} onChange={(e) => theme({ bannerFocus: Number(e.target.value) })} /></label>}
             {err && <p role="alert" className="mt-2 text-xs text-danger">{err}</p>}</div>
-          <p className="text-[11px] text-ink-500">Le texte reste lisible : sa couleur s&apos;adapte automatiquement aux couleurs choisies.</p>
+          <p className="text-xs text-ink-500">Le texte reste lisible : sa couleur s&apos;adapte automatiquement aux couleurs choisies.</p>
         </section>
 
         {/* Blocs */}
@@ -79,10 +79,10 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
                 <input aria-label="Titre du bloc" value={b.title ?? ""} placeholder={BLOCKS[b.kind].label} onChange={(e) => set((d) => patchBlock(d, b.id, { title: e.target.value }))} className="h-9 rounded-lg border border-ink-200 px-2 text-sm" />
                 <textarea aria-label="Texte du bloc" value={b.text ?? ""} rows={b.kind === "texte" ? 4 : 2} placeholder={b.kind === "texte" ? "Programme, partenaires, accès…" : "Message (facultatif)"} onChange={(e) => set((d) => patchBlock(d, b.id, { text: e.target.value }))} className="rounded-lg border border-ink-200 px-2 py-2 text-sm" />
               </div>}
-              {["presentation", "pratique", "reglement"].includes(b.kind) && <p className="mt-1 pl-7 text-[11px] text-ink-500">Contenu repris de « Mon événement » et des documents.</p>}
+              {["presentation", "pratique", "reglement"].includes(b.kind) && <p className="mt-1 pl-7 text-xs text-ink-500">Contenu repris de « Mon événement » et des documents.</p>}
             </li>))}</ol>
           {addable(design).length > 0 && <div className="mt-1 flex gap-2"><select aria-label="Bloc à ajouter" value={adding} onChange={(e) => setAdding(e.target.value as BlockKind)} className="h-10 w-0 min-w-0 flex-1 rounded-lg border border-ink-200 bg-white px-2 text-sm"><option value="">Ajouter un bloc…</option>{addable(design).map((k) => <option key={k} value={k} title={BLOCKS[k].hint}>{BLOCKS[k].label}</option>)}</select><Button variant="secondary" disabled={!adding} onClick={() => { if (adding) { set((d) => addBlock(d, adding)); setAdding(""); } }} data-action="ajouter-bloc"><Plus className="size-4" />Ajouter</Button></div>}
-          {adding && <p className="text-[11px] text-ink-500">{BLOCKS[adding].hint}</p>}
+          {adding && <p className="text-xs text-ink-500">{BLOCKS[adding].hint}</p>}
         </section>
         {/* Réglages par défaut : modèle réutilisable pour vos autres événements */}
         <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-page-defaults>

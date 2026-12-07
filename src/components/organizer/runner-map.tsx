@@ -43,7 +43,7 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
               <PostIcon kind={k} size={22} /><span className="min-w-0 flex-1 text-sm font-medium">{POST_KINDS[k].label}</span>
               {internal && <span className="text-xs text-ink-500">interne</span>}
               <span className="text-xs text-ink-500">{n}</span></label></li>); })}</ul>
-          <p className="text-[11px] text-ink-500">Départ et arrivée sont toujours indiqués par les drapeaux du tracé. Effectifs, bénévoles et consignes ne sont jamais publiés.</p>
+          <p className="text-xs text-ink-500">Départ et arrivée sont toujours indiqués par les drapeaux du tracé. Effectifs, bénévoles et consignes ne sont jamais publiés.</p>
           {internalShown > 0 && <p role="status" className="rounded-lg bg-warn/10 px-2 py-2 text-xs text-ink-700">{internalShown} point(s) interne(s) seront visibles des coureurs.</p>}
         </section>
 

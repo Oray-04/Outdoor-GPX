@@ -99,7 +99,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
             <div><p className="font-display text-xl font-medium leading-none">{s.clock.replace(/ \(.*\)/, "")}</p><p className="mt-1 text-xs text-ink-500">{s.kind === "avant" ? `${-s.tMin} min avant` : `${fmtDur(s.tMin)}`}{s.km != null ? ` · km ${String(s.km).replace(".", ",")}` : ""}</p></div>
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2">{eat && <span className="inline-flex items-center gap-1 rounded-md bg-[#d05f2a]/10 px-2 py-1 text-xs font-medium text-[#a8471c]"><Wheat className="size-4" />Manger</span>}{(s.drinkMl || s.plainWaterMl) ? <span className="inline-flex items-center gap-1 rounded-md bg-[#1f7594]/10 px-2 py-1 text-xs font-medium text-[#1f7594]"><Droplets className="size-4" />Boire</span> : null}{(s.target.caffeineMg > 0) && <span className="inline-flex items-center gap-1 rounded-md bg-brass-100 px-2 py-1 text-xs font-medium text-[#5f4a1f]"><Coffee className="size-4" />Caféine</span>}{s.aid && <span className="rounded-md bg-brass-400/30 px-2 py-1 text-xs font-medium text-[#5f4a1f]">{s.aid}</span>}</p>
-              <p className="mt-1 text-[15px] font-medium text-ink-900">{t.join(" · ") || "Rien à prendre"}</p>
+              <p className="mt-1 text-[0.9375rem] font-medium text-ink-900">{t.join(" · ") || "Rien à prendre"}</p>
               {behind && <p className="mt-1 text-xs font-medium text-danger">En retard sur l&apos;objectif à ce moment (voir « Objectifs non atteints »).</p>}
             </div>
           </li>); })}</ol>

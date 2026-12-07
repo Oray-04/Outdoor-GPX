@@ -164,7 +164,7 @@ export function RouteMap({ coords, pois = [], activeIndex, className = "h-80", o
           <label className="flex items-center gap-2 px-2 text-xs font-medium text-ink-600">Relief<input type="range" min={1} max={2.5} step={0.1} value={exag} onChange={(e) => setExag(+e.target.value)} aria-label="Exagération du relief" className="w-20" /><span className="w-7 font-display">×{exag.toFixed(1)}</span></label>
         </>}
       </div>
-      {three && <p className="pointer-events-none absolute bottom-9 left-3 z-10 max-w-[18rem] rounded-lg bg-ink-950/80 px-3 py-2 text-[11px] text-white">Clic droit + glisser (ou deux doigts) pour pivoter et incliner · molette pour zoomer.</p>}
+      {three && <p className="pointer-events-none absolute bottom-9 left-3 z-10 max-w-[18rem] rounded-lg bg-ink-950/80 px-3 py-2 text-xs text-white">Clic droit + glisser (ou deux doigts) pour pivoter et incliner · molette pour zoomer.</p>}
     </MapFrame>
   );
 }

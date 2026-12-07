@@ -71,7 +71,7 @@ function AskView() {
     <div className="fixed inset-0 z-[130] grid place-items-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="ask-texte">
       <div className={clsx("absolute inset-0 bg-ink-950/45 transition-opacity duration-200", on ? "opacity-100" : "opacity-0")} onClick={() => answer(false)} aria-hidden="true" />
       <div className={clsx("relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-lift transition-[opacity,translate] duration-200 ease-out", on ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>
-        <p id="ask-texte" className="whitespace-pre-line text-[15px] leading-relaxed text-ink-900">{cur.message}</p>
+        <p id="ask-texte" className="whitespace-pre-line text-[0.9375rem] leading-relaxed text-ink-900">{cur.message}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button ref={cancelBtn} type="button" onClick={() => answer(false)} className="press h-10 rounded-lg border border-ink-900/15 px-4 text-sm font-medium text-ink-900 transition-colors hover:bg-ink-50 active:bg-ink-100">Annuler</button>
           <button type="button" onClick={() => answer(true)} className={clsx("press h-10 rounded-lg px-4 text-sm font-medium text-white transition-colors", cur.danger ? "bg-danger hover:bg-[#a52e25] active:bg-[#8a261f]" : "bg-pine-700 hover:bg-pine-800 active:bg-pine-900")}>{cur.confirm}</button>

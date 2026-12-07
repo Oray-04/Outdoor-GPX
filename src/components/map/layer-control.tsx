@@ -64,7 +64,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
           <div className="flex items-center justify-between px-2 pb-1"><p className="text-xs font-medium text-ink-400">Fond de carte</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-6 place-items-center rounded hover:bg-ink-100"><X className="size-4" /></button></div>
           {groups.map(({ g, items }) => (
             <div key={g} className="mb-1">
-              <p className="px-2 pt-1 text-[11px] font-medium text-ink-500">{GROUP_LABEL[g]}</p>
+              <p className="px-2 pt-1 text-xs font-medium text-ink-500">{GROUP_LABEL[g]}</p>
               {items.map((b) => {
                 const locked = !!b.keyed && needsKey;
                 return (
@@ -80,7 +80,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
                   <div className="flex gap-2"><input aria-label="Clé Thunderforest" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Votre clé" className="h-8 min-w-0 flex-1 rounded border border-ink-200 px-2" /><button className="h-8 rounded bg-pine-600 px-3 font-medium text-white">OK</button></div>
                 </form>
               )}
-              {g === "outdoor" && !needsKey && !thunderforestFromEnv && <button type="button" className="px-2 text-[11px] text-ink-500 underline" onClick={() => setThunderforestKey("")}>Retirer ma clé</button>}
+              {g === "outdoor" && !needsKey && !thunderforestFromEnv && <button type="button" className="px-2 text-xs text-ink-500 underline" onClick={() => setThunderforestKey("")}>Retirer ma clé</button>}
             </div>
           ))}
           <div className="mt-1 border-t border-ink-900/8 pt-1">
@@ -119,7 +119,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
     </div>
     {legend.length > 0 && (
       <div className="relative z-[9] flex flex-col items-end">
-        <button type="button" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-controls="map-legend" className="flex h-[29px] items-center gap-1 rounded bg-white px-2 text-[11px] font-medium text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><ListTree className="size-4" />Légende</button>
+        <button type="button" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-controls="map-legend" className="flex h-[29px] items-center gap-1 rounded bg-white px-2 text-xs font-medium text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><ListTree className="size-4" />Légende</button>
         {legendOpen && (
           <div id="map-legend" role="region" aria-label="Légende des surcouches" className="mt-1 max-h-[min(20rem,calc(100dvh-18rem))] w-[min(16rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white/95 p-3 text-xs shadow-lift ring-1 ring-black/10 backdrop-blur">
             {legend.map((l) => (

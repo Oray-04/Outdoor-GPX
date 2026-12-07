@@ -68,7 +68,7 @@ export function Hero() {
             {msg && <span className="line-clamp-1 text-white/70">{msg}</span>}
           </div>
         </div>
-        <p className="mt-10 text-right text-[11px] text-white/60">Cirque de Gavarnie · photo Eusebius, CC BY 3.0</p>
+        <p className="mt-10 text-right text-xs text-white/75">Cirque de Gavarnie · photo Eusebius, CC BY 3.0</p>
       </div>
     </section>
   );
