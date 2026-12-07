@@ -2,7 +2,7 @@ export const metadata = { title: "Données et licences" };
 export default function Page() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <h1 className="text-4xl font-medium">Données et licences</h1>
+      <h1 className="page-title">Données et licences</h1>
       <div className="mt-8 grid gap-6 text-ink-700 leading-relaxed">
         <section><h2 className="text-xl font-semibold">Fonds de carte</h2><p className="mt-2">Plan, photographies aériennes et pentes : © IGN – Géoplateforme (data.geopf.fr). Les conditions de licence de chaque couche doivent être vérifiées avant la mise en ligne. Hors de France, le fond OpenStreetMap (© contributeurs OpenStreetMap, ODbL) est utilisé ; ses serveurs publics ne sont pas destinés à la production et seront remplacés avant l'étape 10.</p></section>
         <section><h2 className="text-xl font-semibold">Recherche de lieux</h2><p className="mt-2">La recherche utilise le géocodage de la Géoplateforme, avec repli sur Nominatim (OpenStreetMap) hors France, sur requête explicite de l'utilisateur uniquement.</p></section>

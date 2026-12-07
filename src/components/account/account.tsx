@@ -40,7 +40,7 @@ export function Account() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-medium sm:text-4xl">{profile.name ? `Bonjour ${profile.name}` : "Mon espace"}</h1>
+      <h1 className="page-title">{profile.name ? `Bonjour ${profile.name}` : "Mon espace"}</h1>
       <p className="mt-2 text-ink-600">Vos données sont enregistrées sur cet appareil (navigateur). Pensez à exporter vos parcours importants.</p>
       <nav aria-label="Sections" className="surface sticky top-[4.5rem] z-20 mt-4 flex gap-1 overflow-x-auto !rounded-lg px-2 py-2">{nav.map(([id, l]) => <a key={id} href={`#${id}`} className="shrink-0 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm font-medium hover:border-pine-400">{l}</a>)}</nav>
       <div className="mt-4 grid gap-6">

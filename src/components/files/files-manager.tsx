@@ -84,7 +84,7 @@ export function FilesManager() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-medium sm:text-4xl">Mes fichiers GPS</h1>
+      <h1 className="page-title">Mes fichiers GPS</h1>
       <p className="mt-2 max-w-2xl text-ink-600">Importez, vérifiez, convertissez et exportez vos traces (GPX, KML, GeoJSON, TCX). Tout est stocké sur cet appareil.</p>
 
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); handle(e.dataTransfer.files); }}

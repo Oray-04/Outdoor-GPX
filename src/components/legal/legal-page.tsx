@@ -7,7 +7,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: R
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <p className="eyebrow">Informations légales</p>
-      <h1 className="mt-1 text-3xl font-medium sm:text-4xl">{title}</h1>
+      <h1 className="page-title mt-1">{title}</h1>
       <p className="mt-2 text-sm text-ink-500">Dernière mise à jour : {LEGAL.updated}</p>
       {intro && <div className="mt-4 text-ink-700">{intro}</div>}
       <nav aria-label="Pages légales" className="mt-6 flex flex-wrap gap-2 text-sm">

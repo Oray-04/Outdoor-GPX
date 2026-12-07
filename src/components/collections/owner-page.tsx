@@ -23,12 +23,12 @@ export function OwnerPageView({ id }: { id: string }) {
     return cloud ?? null;
   }, [id, profile, myCols, myEvents, cloud]);
 
-  if (!data) return <div className="mx-auto max-w-xl px-4 py-24 text-center">{cloudEnabled && id !== "me" && cloud === undefined ? <p className="text-ink-500">Chargement…</p> : <><h1 className="text-3xl font-medium">Page introuvable</h1><p className="mt-2 text-ink-600">Cet organisateur n'existe pas ou n'a rien publié.</p></>}</div>;
+  if (!data) return <div className="mx-auto max-w-xl px-4 py-24 text-center">{cloudEnabled && id !== "me" && cloud === undefined ? <p className="text-ink-500">Chargement…</p> : <><h1 className="page-title">Page introuvable</h1><p className="mt-2 text-ink-600">Cet organisateur n'existe pas ou n'a rien publié.</p></>}</div>;
   const preview = id === "me";
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <Link href={preview ? "/organisateurs" : "/evenements"} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{preview ? "Espace organisateurs" : "Calendrier"}</Link>
-      <header className="mt-3"><div className="flex items-center gap-3"><span className="grid size-14 place-items-center rounded-full bg-pine-100 text-pine-700"><User className="size-7" /></span><div><h1 className="text-3xl font-medium">{data.name}</h1>{preview && <Badge tone="ember">Aperçu : {cloudEnabled ? "visible de tous une fois synchronisé" : "visible de tous quand les comptes seront activés"}</Badge>}</div></div>
+      <header className="mt-3"><div className="flex items-center gap-3"><span className="grid size-14 place-items-center rounded-full bg-pine-100 text-pine-700"><User className="size-7" /></span><div><h1 className="page-title">{data.name}</h1>{preview && <Badge tone="ember">Aperçu : {cloudEnabled ? "visible de tous une fois synchronisé" : "visible de tous quand les comptes seront activés"}</Badge>}</div></div>
         {data.bio && <p className="mt-3 whitespace-pre-line text-ink-700">{data.bio}</p>}</header>
       <section className="mt-8"><h2 className="flex items-center gap-2 text-xl font-medium"><FolderOpen className="size-4 text-pine-600" />Collections de parcours</h2>
         {data.collections.length ? <ul className="mt-3 grid gap-3 sm:grid-cols-2">{data.collections.map((c) => <li key={c.id}><Link href={collectionHref(c.id)} className="block rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 transition-[color,background-color,border-color,opacity,transform] hover:ring-ink-900/20"><p className="font-medium">{c.title}</p><p className="mt-1 line-clamp-2 text-sm text-ink-500">{c.description || "—"}</p><p className="mt-2 text-xs font-medium text-pine-700">{c.count} parcours</p></Link></li>)}</ul> : <p className="mt-2 text-sm text-ink-500">Aucune collection publique.</p>}</section>

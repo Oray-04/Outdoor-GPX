@@ -83,9 +83,9 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 [&>*]:min-w-0" data-dashboard>
       {/* ── Où j'en suis ── */}
-      <header className="relative overflow-hidden rounded-3xl bg-ink-950 p-5 text-white shadow-lift sm:p-7" data-dash-hero>
+      <header className="relative overflow-hidden rounded-3xl bg-ink-950 p-5 text-white sm:p-8" data-dash-hero>
         <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
-          <div className="min-w-0"><p className="eyebrow !text-brass-400">Mon trail</p><h1 className="mt-1 text-3xl sm:text-4xl">{ev.name}</h1>
+          <div className="min-w-0"><p className="eyebrow !text-brass-400">Mon trail</p><h1 className="page-title mt-1">{ev.name}</h1>
             <p className="mt-1 text-sm text-white/70">{eventDate ? eventDate.charAt(0).toUpperCase() + eventDate.slice(1) : "Date à préciser"} · {ev.place || "Lieu à préciser"}{ev.races.length ? ` · ${ev.races.map((r) => r.label).join(" et ")}` : ""}{participants ? ` · ${participants} coureurs` : ""}</p>
             <Link href={eventHref(ev.id)} className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg bg-white/10 px-3 text-sm font-medium hover:bg-white/20"><Eye className="size-4" />Page publique</Link></div>
           <div className="flex items-center gap-5 sm:gap-6">
@@ -115,8 +115,8 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       </header>
 
       {/* ── Ce qui demande mon attention ── */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] [&>*]:min-w-0">
-        <section aria-labelledby="dash-prio" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-priorities>
+      <div className="grid grid-cols-1 divide-y divide-ink-900/8 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:divide-x lg:divide-y-0 [&>*]:min-w-0" data-dash-attention>
+        <section aria-labelledby="dash-prio" className="p-5 sm:p-6" data-dash-priorities>
           <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><div><h2 id="dash-prio" className="font-display text-base font-medium">À faire maintenant</h2><p className="text-xs text-ink-500">{hasPlan ? `${prio.length} priorité(s)${blocked ? ` · ${blocked} bloquée(s)` : ""}` : `${flow.todo.length} point(s) à compléter`}</p></div></div>
             <Link href={planningHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Planning<ArrowRight className="size-4" /></Link></div>
           <ul className="mt-2">{hasPlan && prio.length ? prio.map((x) => { const late = isLate(x, today), crit = x.priority === "critique" || late; return (
@@ -134,8 +134,8 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
           </ul>
         </section>
 
-        <div className="grid grid-cols-1 content-start gap-4 [&>*]:min-w-0">
-          <section aria-labelledby="dash-budget" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-budget>
+        <div className="grid grid-cols-1 content-start divide-y divide-ink-900/8 [&>*]:min-w-0">
+          <section aria-labelledby="dash-budget" className="p-5 sm:p-6" data-dash-budget>
             <div className="flex items-center justify-between gap-3"><Link href={budgetHref(ev.id)} className="flex items-center gap-3"><h2 id="dash-budget" className="font-display text-base font-medium">Budget</h2></Link>
               {hasBudget ? <span className={clsx("font-display text-xl font-medium", t.solde.forecast < 0 ? "text-danger" : "text-pine-700")}>{t.solde.forecast >= 0 ? "+" : ""}{eur(t.solde.forecast)}</span> : <Link href={budgetHref(ev.id)} className="text-sm font-medium text-pine-700">Établir<ArrowRight className="ml-1 inline size-4" /></Link>}</div>
             {hasBudget ? <>
@@ -143,7 +143,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
               <p className="mt-2 text-xs text-ink-500">{eur(t.depenses.forecast)} de dépenses{t.depenses.actual ? ` (dont ${eur(t.depenses.actual)} réglés)` : ""} pour {eur(t.recettes.forecast)} de recettes{syn.breakEven != null ? ` · équilibre à ${syn.breakEven} coureurs` : ""}</p>
             </> : <p className="mt-2 text-xs text-ink-500">Dépenses, recettes et seuil d&apos;équilibre de l&apos;épreuve.</p>}
           </section>
-          <section aria-labelledby="dash-terrain" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-terrain>
+          <section aria-labelledby="dash-terrain" className="p-5 sm:p-6" data-dash-terrain>
             <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><h2 id="dash-terrain" className="font-display text-base font-medium">Terrain</h2></div>
               <Link href={logisticsHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Carte<ArrowRight className="size-4" /></Link></div>
             {ev.races.length ? <ul className="mt-3 grid grid-cols-2 gap-3">{ev.races.slice(0, 4).map((r, i) => { const rt = routes.find((x) => x.id === r.routeId); return (
@@ -155,9 +155,9 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       </div>
 
       {/* ── Toutes les rubriques en 3 étapes ── */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 [&>*]:min-w-0" data-dash-steps>
+      <div className="grid grid-cols-1 divide-y divide-ink-900/8 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8 md:grid-cols-3 md:divide-x md:divide-y-0 [&>*]:min-w-0" data-dash-steps>
         {groups.map((g, gi) => (
-          <section key={g.title} aria-labelledby={`etape-${g.n}`} className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-step-group={g.n}>
+          <section key={g.title} aria-labelledby={`etape-${g.n}`} className="flex flex-col p-5 sm:p-6" data-step-group={g.n}>
             <div className="flex items-center gap-3"><span className={clsx("grid size-7 place-items-center rounded-full font-display text-sm font-medium text-white", g.color)}>{g.n}</span><h2 id={`etape-${g.n}`} className="flex-1 font-display text-lg font-medium">{g.title}</h2><span className="font-display text-sm font-medium text-ink-500">{pcts[gi]} %</span></div>
             <span className="mb-1 mt-3 block"><Bar pct={pcts[gi]} className={pcts[gi] >= 100 ? "bg-pine-600" : "bg-pine-500"} /></span>
             <ul>{g.rows.map((r) => { const isNext = r.id === flow.current; return (

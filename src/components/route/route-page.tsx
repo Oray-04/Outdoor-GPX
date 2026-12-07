@@ -68,7 +68,7 @@ export function RoutePage({ id }: { id: string }) {
 
   if (!route && loadingCloud) return <div className="grid min-h-[40vh] place-items-center text-ink-500">Chargement du parcours…</div>;
   if (!route) return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-3xl font-medium">Parcours introuvable</h1><p className="mt-3 text-ink-600">Ce parcours n'existe pas sur cet appareil. Les parcours enregistrés sont locaux à votre navigateur.</p><Link href="/parcours" className="mt-6 inline-block font-medium text-pine-700 underline">Retour à la bibliothèque</Link></div>
+    <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Parcours introuvable</h1><p className="mt-3 text-ink-600">Ce parcours n'existe pas sur cet appareil. Les parcours enregistrés sont locaux à votre navigateur.</p><Link href="/parcours" className="mt-6 inline-block font-medium text-pine-700 underline">Retour à la bibliothèque</Link></div>
   );
 
   const mine = route.origin === "mine";
@@ -109,7 +109,7 @@ export function RoutePage({ id }: { id: string }) {
       <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap gap-2"><Badge tone="pine">{SPORTS[route.sport].label}</Badge>{verified.includes(route.id) && <Badge tone="glacier"><BadgeCheck className="size-4" />Officiel vérifié</Badge>}{mine && <Badge>{route.visibility === "prive" ? "Privé" : "Public (local)"}</Badge>}{route.loop && <Badge>Boucle</Badge>}{layerName && route.layer !== "mine" && <Badge tone="glacier">{layerName}</Badge>}</div>
-          <h1 className="mt-2 text-3xl font-medium sm:text-4xl">{route.name}</h1>
+          <h1 className="page-title mt-2">{route.name}</h1>
           <p className="mt-1 flex items-center gap-2 text-ink-600"><MapPin className="size-4" />{[route.region, route.country].filter(Boolean).join(", ") || "Lieu non renseigné"}{reviews.length > 0 && <span className="ml-3 inline-flex items-center gap-1"><Star className="size-4 fill-ember-400 text-ember-400" />{avg.toFixed(1).replace(".", ",")} ({reviews.length})</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">

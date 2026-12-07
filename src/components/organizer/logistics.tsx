@@ -520,13 +520,13 @@ export function LogisticsSummary({ ev }: { ev: EventModel }) {
 export function LogisticsPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
   const [sub, setSub] = useState<"postes" | "benevoles" | "passages" | "coureurs">(() => (typeof window !== "undefined" && location.hash === "#carte-coureurs" ? "coureurs" : "postes"));
-  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-3xl font-medium">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
+  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
   const save = (fn: (e: EventModel) => EventModel) => { eventsRepo.upsert(fn(eventsRepo.get(ev.id) ?? ev)); };
   return (
     <div className="mx-auto max-w-[96rem] px-3 py-5 sm:px-6">
       <Consistency ev={ev} save={save} />
       <Link href={`${manageHref(ev.id)}#rubrique-logistique`} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
-      <header className="mt-2 flex flex-wrap items-end justify-between gap-3"><div className="min-w-0"><p className="eyebrow">Organisation Trail · Logistique</p><h1 className="text-3xl sm:text-4xl">Préparation logistique</h1>
+      <header className="mt-2 flex flex-wrap items-end justify-between gap-3"><div className="min-w-0"><p className="eyebrow">Organisation Trail · Logistique</p><h1 className="page-title">Préparation logistique</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink-600">Départ et arrivée : extrémités des parcours. Les POI des parcours sont repris ; toute modification ici met le parcours à jour.</p></div>
         <Tabs label="Logistique" value={sub} onChange={setSub} items={[["postes", `Carte et postes (${ev.posts.length})`], ["benevoles", `Bénévoles (${ev.volunteers.length})`], ["passages", "Temps de passage"], ["coureurs", "Carte des coureurs"]]} /></header>
       <div className="mt-4">

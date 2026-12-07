@@ -67,9 +67,9 @@ export function SharedView({ embed }: { embed: boolean }) {
   );
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      {bad ? <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-ink-900/8"><h1 className="text-2xl">Lien de partage invalide</h1><p className="mt-2 text-ink-600">Ce lien est incomplet ou a été modifié. Demandez à son auteur de le copier à nouveau.</p><Link href="/parcours" className="mt-4 inline-block font-medium text-pine-700 underline">Aller à la bibliothèque</Link></div> : (<>
+      {bad ? <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-ink-900/8"><h1 className="page-title">Lien de partage invalide</h1><p className="mt-2 text-ink-600">Ce lien est incomplet ou a été modifié. Demandez à son auteur de le copier à nouveau.</p><Link href="/parcours" className="mt-4 inline-block font-medium text-pine-700 underline">Aller à la bibliothèque</Link></div> : (<>
         <p className="eyebrow">Parcours partagé</p>
-        <h1 className="mt-2 text-3xl sm:text-4xl">{r?.name ?? "Chargement…"}</h1>
+        <h1 className="page-title mt-2">{r?.name ?? "Chargement…"}</h1>
         {r && <p className="mt-1 text-ink-600">{SPORTS[r.sport].label}{r.region ? ` · ${r.region}` : ""}</p>}
         {r?.description && <p className="mt-3 max-w-3xl whitespace-pre-line text-ink-700">{r.description}</p>}
         <dl className="mt-5 grid grid-cols-3 gap-3 sm:max-w-md">{items.map(([l, v]) => <div key={l} className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="font-display text-lg font-medium">{v}</dd></div>)}</dl>

@@ -39,7 +39,7 @@ const n = (s: string) => { const v = Number(s.replace(/\s/g, "").replace(",", ".
 
 export function BudgetPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
-  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-3xl font-medium">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
+  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
   return <BudgetWorkspace ev={ev} />;
 }
 
@@ -88,7 +88,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
     <div className="mx-auto max-w-[96rem] px-3 py-5 sm:px-6" data-budget>
       <Link href={`${manageHref(ev.id)}#rubrique-budget`} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><p className="eyebrow">Organisation Trail · Budget</p><h1 className="text-3xl sm:text-4xl">Budget de l&apos;événement</h1>
+        <div className="min-w-0"><p className="eyebrow">Organisation Trail · Budget</p><h1 className="page-title">Budget de l&apos;événement</h1>
           <p className="mt-1 text-sm text-ink-600">Prévisionnel et réel, dépenses et recettes : tout se calcule au fil de la saisie. Enregistrement automatique{savedAt ? <span className="text-ink-400"> · {new Date(savedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span> : null}.</p></div>
         <div className="flex flex-wrap gap-2">
           <IconBtn label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></IconBtn>

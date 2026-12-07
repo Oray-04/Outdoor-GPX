@@ -5,7 +5,7 @@ export const metadata = { title: "Feuille de route" };
 export default function Page() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <h1 className="text-4xl font-medium">Feuille de route</h1>
+      <h1 className="page-title">Feuille de route</h1>
       <p className="mt-3 text-ink-600">Chaque étape livre une fonctionnalité testable, documentée et connectée au reste de l'application.</p>
       <ol className="mt-10 grid gap-3">
         {ROADMAP.map((s) => (

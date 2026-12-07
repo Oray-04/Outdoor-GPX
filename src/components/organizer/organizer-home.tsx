@@ -41,7 +41,7 @@ export function OrganizerHome() {
       <section className="bg-ink-950 text-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <p className="eyebrow !text-brass-400">Organisation Trail</p>
-          <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl">Organisez votre trail, <em className="text-brass-400">étape par étape</em>.</h1>
+          <h1 className="page-title mt-2 max-w-3xl">Organisez votre trail, <em className="text-brass-400">étape par étape</em>.</h1>
           <p className="mt-4 max-w-2xl text-white/70">Même pour une première édition : vous tracez, le site prépare analyse, documents et logistique. Vous gardez la main.</p>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">{STEP_META.map((s, i) => { const I = ICONS[i]; return (
             <li key={s.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"><span className="flex items-center gap-2"><span className="grid size-7 place-items-center rounded-full bg-brass-400 font-display text-xs font-medium text-ink-950">{i + 1}</span><I className="size-4 text-brass-400" /></span><span className="mt-2 block text-sm font-medium">{s.title}</span><span className="mt-1 block text-xs text-white/60">{AUTO[i]}</span></li>); })}</ol>

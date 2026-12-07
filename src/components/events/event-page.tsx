@@ -46,7 +46,7 @@ export function EventPage({ id }: { id: string }) {
   const url = useMemo(() => (ev ? safeUrl(ev.registrationUrl) : null), [ev]);
   const collection = ev?.collectionId ? collectionsRepo.getAll().find((c) => c.id === ev.collectionId) : undefined;
 
-  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center">{cloudEnabled && !local && cloudEv === undefined && id ? <p className="text-ink-500">Chargement de l'événement…</p> : <><h1 className="text-3xl font-medium">Événement introuvable</h1><p className="mt-2 text-ink-600">Il n'existe pas sur cet appareil et n'a pas été publié.</p><Link href="/evenements" className="mt-6 inline-block font-medium text-pine-700 underline">Retour au calendrier</Link></>}</div>;
+  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center">{cloudEnabled && !local && cloudEv === undefined && id ? <p className="text-ink-500">Chargement de l'événement…</p> : <><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Il n'existe pas sur cet appareil et n'a pas été publié.</p><Link href="/evenements" className="mt-6 inline-block font-medium text-pine-700 underline">Retour au calendrier</Link></>}</div>;
 
   const mine = ev.origin === "mine";
   const dl = (v: RouteVM, f: GpsFormat) => download(`${safeName(v.name)}.${FORMATS[f].ext}`, serialize(f, { name: v.name, description: v.description, coords: v.coords, pois: v.pois }), FORMATS[f].mime);
@@ -60,7 +60,7 @@ export function EventPage({ id }: { id: string }) {
       <Link href="/evenements" className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />Calendrier</Link>
       <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>{ev.origin === "community" && <Badge tone="glacier">Publié par un organisateur</Badge>}
-          <h1 className="mt-1 text-3xl font-medium sm:text-4xl">{ev.name}</h1>
+          <h1 className="page-title mt-1">{ev.name}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-600"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4" />{new Date(ev.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><span className="inline-flex items-center gap-2"><MapPin className="size-4" />{[ev.place, ev.region].filter(Boolean).join(", ")}</span></p>
           <p className="mt-1 text-sm text-ink-500">Organisé par {ev.ownerId ? <Link className="font-medium text-pine-700 underline" href={ownerHref(ev.ownerId)}>{ev.organizer}</Link> : ev.organizer}</p></div>
         <div className="flex flex-wrap gap-2">

@@ -30,7 +30,7 @@ export function EventsList({ initialSport }: { initialSport?: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-3xl font-medium sm:text-4xl">Calendrier des événements</h1><p className="mt-2 text-ink-600">Courses et sorties organisées. Vous organisez un événement ? <Link href="/organisateurs" className="font-medium text-pine-700 underline">Espace organisateurs</Link></p></div>
+        <div><h1 className="page-title">Calendrier des événements</h1><p className="mt-2 text-ink-600">Courses et sorties organisées. Vous organisez un événement ? <Link href="/organisateurs" className="font-medium text-pine-700 underline">Espace organisateurs</Link></p></div>
       </div>
       <div className="mt-6 grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:grid-cols-2 lg:grid-cols-4">
         <label className="grid gap-1 text-sm font-medium">Recherche<input className={sel} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Nom, lieu, organisateur" /></label>

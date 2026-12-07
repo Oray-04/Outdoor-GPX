@@ -44,7 +44,7 @@ export function Community() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-medium sm:text-4xl">Collections et profil sportif</h1>
+      <h1 className="page-title">Collections et profil sportif</h1>
       <p className="mt-2 max-w-2xl text-ink-600">Votre profil sportif, vos collections, vos défis et vos records personnels.</p>
       <div className="mt-6 grid gap-6">
         <Card title="Profil sportif" icon={<Users className="size-4 text-pine-600" />}><ProfileForm /></Card>

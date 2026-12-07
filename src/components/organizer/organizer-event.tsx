@@ -39,7 +39,7 @@ function Fold({ title, hint, children, open }: { title: string; hint?: string; c
 
 export function OrganizerEvent({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
-  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-3xl font-medium">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
+  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
   return <Workspace ev={ev} />;
 }
 

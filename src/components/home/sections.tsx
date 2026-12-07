@@ -1,4 +1,5 @@
-import { Route as RouteIcon, FileUp, LineChart, Users } from "lucide-react";
+import { Route as RouteIcon, FileUp, LineChart, Users, ArrowUpRight } from "lucide-react";
+import clsx from "clsx";
 import { DESTINATIONS } from "@/lib/destinations";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { TopoPattern } from "@/components/ui/route-card";
@@ -10,9 +11,9 @@ const SPORT_LIST: Sport[] = ["trail", "course", "rando", "marche", "vtt", "velo"
 export function SportChips() {
   return (
     <div className="border-b border-ink-900/8 bg-white">
-      <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-4 sm:px-6" role="list" aria-label="Disciplines">
+      <div className="mx-auto flex max-w-7xl overflow-x-auto px-4 sm:px-6" role="list" aria-label="Disciplines">
         {SPORT_LIST.map((s) => (
-          <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="inline-flex h-10 shrink-0 items-center rounded-lg border border-ink-200 px-4 text-sm font-medium text-ink-700 transition-colors hover:border-pine-500 hover:bg-pine-50 hover:text-pine-700">{SPORTS[s].label}</Link>
+          <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="inline-flex h-14 shrink-0 items-center border-r border-ink-900/8 px-5 text-sm font-medium text-ink-700 transition-colors first:border-l hover:bg-ink-50 hover:text-ink-900 lg:flex-1 lg:justify-center">{SPORTS[s].label}</Link>
         ))}
       </div>
     </div>
@@ -28,13 +29,15 @@ const features = [
 
 export function Features() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-x-12 sm:grid-cols-2">
       {features.map(({ icon: I, title, text, href }) => (
-        <Link key={title} href={href} className="surface group flex flex-col rounded-[var(--radius-card)] p-6 transition-[color,background-color,border-color,opacity,transform] hover:border-pine-400">
-          <span className="grid size-11 place-items-center rounded-xl bg-pine-100 text-pine-700 transition-[color,background-color,border-color,opacity,transform] group-hover:bg-pine-600 group-hover:text-white"><I className="size-5" /></span>
-          <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink-500">{text}</p>
-          <Badge tone="pine" className="mt-auto pt-4">Disponible</Badge>
+        <Link key={title} href={href} className="group grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 border-t border-ink-900/10 py-7 transition-colors hover:border-pine-600">
+          <span className="grid size-11 place-items-center rounded-xl bg-pine-700 text-white"><I className="size-4" /></span>
+          <span>
+            <h3 className="text-lg font-semibold text-ink-900 transition-colors group-hover:text-pine-700">{title}</h3>
+            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-ink-500">{text}</p>
+            <Badge tone="pine" className="mt-3">Disponible</Badge>
+          </span>
         </Link>
       ))}
     </div>
@@ -43,18 +46,18 @@ export function Features() {
 
 export function Destinations() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {DESTINATIONS.map((d) => (
-        <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className="group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] text-white" style={{ background: `hsl(${d.hue} 45% 22%)` }}>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[15rem_15rem]">
+      {DESTINATIONS.map((d, i) => (
+        <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className={clsx("group relative min-h-56 overflow-hidden rounded-[var(--radius-card)] text-white outline-offset-4", i === 0 && "sm:col-span-2 lg:row-span-2 lg:min-h-0", i === 1 && "lg:col-span-2")} style={{ background: `hsl(${d.hue} 40% 20%)` }}>
           <TopoPattern />
-          <div className="absolute inset-x-0 bottom-0 p-5">
-            <p className="text-xs font-medium text-white/70">{d.country}</p>
-            <h3 className="mt-1 text-xl font-semibold">{d.name}</h3>
-            <p className="mt-1 line-clamp-2 min-h-10 text-sm text-white/80">{d.blurb}</p>
+          <div className="absolute inset-x-0 bottom-0 p-6">
+            <p className="text-[13px] text-white/70">{d.country}</p>
+            <h3 className={clsx("mt-1 font-[family-name:var(--font-serif)] font-normal leading-tight", i === 0 ? "text-4xl" : "text-2xl")}>{d.name}</h3>
+            <p className={clsx("mt-2 max-w-sm text-sm text-white/80 transition-colors group-hover:text-white", i > 1 && "line-clamp-2")}>{d.blurb}</p>
           </div>
+          <ArrowUpRight className="absolute right-5 top-5 size-4 text-white/60 transition-colors group-hover:text-white" />
         </Link>
       ))}
     </div>
   );
 }
-

@@ -57,7 +57,7 @@ export const backupKey = (eventId: string) => `planning-backup:${eventId}`;
 
 export function PlanningPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
-  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-3xl font-medium">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
+  if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
   return <PlanningWorkspace ev={ev} />;
 }
 
@@ -108,7 +108,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
     <div className="mx-auto max-w-[110rem] px-3 py-5 sm:px-6" data-planning>
       <Link href={`${manageHref(ev.id)}#rubrique-planning`} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><p className="eyebrow">Organisation Trail · Planning</p><h1 className="text-3xl sm:text-4xl">Planning de l&apos;organisation</h1>
+        <div className="min-w-0"><p className="eyebrow">Organisation Trail · Planning</p><h1 className="page-title">Planning de l&apos;organisation</h1>
           <p className="mt-1 text-sm text-ink-600">Tâches, échéances, dépendances et responsables. Enregistrement automatique{p.updatedAt ? <span className="text-ink-400"> · {new Date(p.updatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span> : null}.</p></div>
         <div className="flex flex-wrap items-center gap-2">
           <Round label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></Round>

@@ -105,7 +105,7 @@ export function OfflinePage() {
   const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-medium sm:text-4xl">Hors ligne</h1>
+      <h1 className="page-title">Hors ligne</h1>
       <p className="mt-2 max-w-3xl text-ink-600">Téléchargez une zone de carte et vos parcours pour les suivre sans réseau.</p>
 
       <section className={clsx(card, "mt-6")} aria-label="État">

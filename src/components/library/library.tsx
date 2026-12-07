@@ -79,7 +79,7 @@ export function Library({ initialSport }: { initialSport?: string }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-medium sm:text-4xl">Bibliothèque de parcours</h1>
+      <h1 className="page-title">Bibliothèque de parcours</h1>
       <p className="mt-2 text-ink-600">Vos parcours enregistrés sur cet appareil. « Officiels vérifiés » : parcours validés par l'administrateur.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr]">
         <aside className="lg:sticky lg:top-20 lg:self-start">

@@ -42,7 +42,7 @@ export function AuthForm({ gate = false }: { gate?: boolean } = {}) {
 
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-semibold">{auth.user ? "Mon compte" : TITLES[mode]}</h1>
+      <h1 className="page-title font-semibold">{auth.user ? "Mon compte" : TITLES[mode]}</h1>
       {auth.enabled && !auth.user && (gate || !SIGNUP_OPEN) && <div className="mt-6 flex items-start gap-3 rounded-xl bg-ink-50 px-4 py-3 text-sm text-ink-700 ring-1 ring-ink-900/8" data-invite-only>
         <Lock className="mt-1 size-4 shrink-0 text-ink-500" strokeWidth={1.5} aria-hidden="true" />
         <p>{gate && <><span className="font-medium text-ink-900">Site en test privé.</span> </>}Accès sur invitation : les comptes sont créés par l&apos;administrateur. Vous avez reçu une invitation ? Ouvrez le lien de l&apos;e-mail pour choisir votre mot de passe.</p>

@@ -58,7 +58,7 @@ export function NutritionPlanner() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow">Nutrition</p><h1 className="text-3xl sm:text-4xl">Planificateur nutritionnel</h1><p className="mt-1 max-w-2xl text-ink-600">Quoi manger et boire pendant la course, et quand : un plan prise par prise, avec vos produits.</p></div>
+        <div><p className="eyebrow">Nutrition</p><h1 className="page-title">Planificateur nutritionnel</h1><p className="mt-1 max-w-2xl text-ink-600">Quoi manger et boire pendant la course, et quand : un plan prise par prise, avec vos produits.</p></div>
         <Button variant="secondary" onClick={refresh} data-action="actualiser" title="Recharger vos produits, vos plans et les données du parcours lié, puis recalculer"><RefreshCw className="size-4" />Actualiser</Button>
       </header>
       {note && <p role="status" className="mt-3 rounded-xl bg-pine-50 px-3 py-2 text-sm text-pine-800">{note}</p>}
