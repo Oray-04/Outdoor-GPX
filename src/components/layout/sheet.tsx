@@ -85,6 +85,38 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
     addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   };
 
+  // le contenu peut aussi tirer le panneau : vers le bas quand la liste est déjà en haut, vers le haut tant que le panneau n'est pas plein
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const c = body.current; if (!c || !mobile) return;
+    let t0: { x: number; y: number; from: number; on: boolean | null; hist: { t: number; v: number }[] } | null = null;
+    const start = (e: TouchEvent) => { if (e.touches.length !== 1) { t0 = null; return; } const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, from: cur.current ?? offsetOf(state), on: null, hist: [] }; };
+    const move = (e: TouchEvent) => {
+      const d = t0; if (!d) return; const p = e.touches[0], dx = p.clientX - d.x, dy = p.clientY - d.y;
+      if (d.on === null) {
+        if (Math.abs(dy) < 10 && Math.abs(dx) < 10) return;
+        const atTop = c.scrollTop <= 0;
+        d.on = Math.abs(dy) > Math.abs(dx) && ((dy > 0 && atTop) || (dy < 0 && state !== "full"));
+        if (!d.on) { t0 = null; return; }
+        stop.current(); d.from = cur.current ?? d.from; d.y = p.clientY;
+      }
+      e.preventDefault();
+      const max = offsetOf("peek"), raw = d.from + (p.clientY - d.y);
+      apply(raw < 0 ? -rubberband(-raw, box) : raw > max ? max + rubberband(raw - max, box) : raw);
+      d.hist.push({ t: e.timeStamp, v: p.clientY }); if (d.hist.length > 8) d.hist.shift();
+    };
+    const end = (e: TouchEvent) => {
+      const d = t0; t0 = null; if (!d?.on) return;
+      const v = e.type === "touchcancel" ? 0 : velocityOf(d.hist), landing = (cur.current ?? 0) + project(v);
+      const next = ORDER.reduce((a, b) => (Math.abs(offsetOf(b) - landing) < Math.abs(offsetOf(a) - landing) ? b : a));
+      settle(offsetOf(next), v, Math.abs(v) > 300 ? 0.8 : 1);
+      if (next !== state) onState(next);
+    };
+    c.addEventListener("touchstart", start, { passive: true }); c.addEventListener("touchmove", move, { passive: false });
+    c.addEventListener("touchend", end); c.addEventListener("touchcancel", end);
+    return () => { c.removeEventListener("touchstart", start); c.removeEventListener("touchmove", move); c.removeEventListener("touchend", end); c.removeEventListener("touchcancel", end); };
+  }, [mobile, state, box, offsetOf, settle, onState]);
+
   return (
     <aside ref={el} data-s={state} aria-label={label}
       className={clsx("absolute inset-x-0 bottom-0 z-30 flex h-[calc(100%-0.75rem)] flex-col rounded-t-2xl bg-white shadow-[0_-2px_8px_rgb(16_24_20/0.10)] will-change-transform lg:will-change-auto",
@@ -96,7 +128,7 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
           className="relative mx-auto flex h-6 w-full cursor-grab items-center justify-center after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] active:cursor-grabbing lg:hidden"><span className="h-1.5 w-10 rounded-full bg-ink-200" /></button>
         {header}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" style={mobile && box ? { paddingBottom: offsetOf(state) } : undefined}>{children}</div>
+      <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" style={mobile && box ? { paddingBottom: offsetOf(state) } : undefined}>{children}</div>
     </aside>
   );
 }
