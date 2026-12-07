@@ -1,6 +1,6 @@
 "use client";
 import { undoable, ask } from "@/components/ui/feedback";
-import { useAnimatedClose, scrimCls, drawerCls, dialogCls, useSwipeClose } from "@/lib/presence";
+import { useAnimatedClose, scrimCls, drawerCls, dialogCls, useSwipeClose, useDialogFocus, useMergedRef } from "@/lib/presence";
 import { prefersReducedMotion, spring, scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -391,7 +391,7 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
 // ───────────────────────── Détail d'une tâche ─────────────────────────
 function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanTask; p: PlanningModel; set: (fn: (p: PlanningModel) => PlanningModel) => void; owners: string[]; onClose: () => void; today: string; eventDate: string }) {
   const { shown, close } = useAnimatedClose(onClose);
-  const swipe = useSwipeClose(close);
+  const swipe = useSwipeClose(close), focusRef = useDialogFocus(), panelRef = useMergedRef(swipe, focusRef);
   const [sub, setSub] = useState(""); const [newGroup, setNewGroup] = useState(""); const [blocking, setBlocking] = useState<string | null>(null); const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [close]);
   const upd = (patch: Partial<PlanTask>) => set((x) => patchTask(x, t.id, patch));
@@ -404,7 +404,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
   return (
     <div className="fixed inset-0 z-[90] flex justify-end" onClick={close} data-drawer>
         <div aria-hidden="true" data-scrim className={`absolute inset-0 bg-ink-950/30 ${scrimCls(shown)}`} />
-      <div ref={swipe} role="dialog" aria-modal="true" aria-label={`Tâche : ${t.title}`} onClick={(e) => e.stopPropagation()} className={`relative flex h-full w-full max-w-[30rem] flex-col bg-white shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl ${drawerCls(shown)}`}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Tâche : ${t.title}`} onClick={(e) => e.stopPropagation()} className={`relative flex h-full w-full max-w-[30rem] flex-col bg-white shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl ${drawerCls(shown)}`}>
         <div className="flex items-start gap-2 border-b border-ink-900/8 p-4">
           <div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-xs font-medium" style={{ color: c.text }}><StateIcon s={st} />{STATE_LABEL[st]} · {pr} %</p>
             <input aria-label="Titre de la tâche" value={t.title} onChange={(e) => upd({ title: e.target.value })} className="mt-1 w-full rounded-lg border border-transparent px-1 text-xl font-medium outline-none hover:border-ink-200 focus:border-pine-600" autoFocus={t.title === "Nouvelle tâche"} onFocus={(e) => t.title === "Nouvelle tâche" && e.target.select()} data-field="titre" /></div>

@@ -1,6 +1,6 @@
 "use client";
 import { undoable, ask, notify } from "@/components/ui/feedback";
-import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
+import { useAnimatedClose, scrimCls, drawerCls, dialogCls, useDialogFocus } from "@/lib/presence";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { ChevronDown, FileSpreadsheet, TriangleAlert, Upload, X, CircleX } from "lucide-react";
@@ -24,6 +24,7 @@ export function PlanMenu({ label, icon, items, id, dark }: { label: string; icon
 /** Import CSV / XLSX : correspondance des colonnes, aperçu, rapport d'erreurs par ligne, fusion des responsables en double. */
 export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: { p: PlanningModel; eventDate: string; known: string[]; onApply: (fn: (x: PlanningModel) => PlanningModel, summary: string) => void; onClose: () => void }) {
   const { shown, close } = useAnimatedClose(onClose);
+  const focusRef = useDialogFocus();
   const [grid, setGrid] = useState<Grid | null>(null), [file, setFile] = useState(""), [err, setErr] = useState<string | null>(null);
   const [headerRow, setHeaderRow] = useState(0), [map, setMap] = useState<PMap>({}), [mode, setMode] = useState<"ajouter" | "remplacer">("ajouter");
   const [excluded, setExcluded] = useState<Record<number, boolean>>({}), [merge, setMerge] = useState<Record<string, boolean>>({});
@@ -60,7 +61,7 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center p-2 sm:p-6" onMouseDown={(e) => (e.target === e.currentTarget || (e.target as HTMLElement).hasAttribute("data-scrim")) && close()}>
         <div aria-hidden="true" data-scrim className={`absolute inset-0 bg-ink-950/40 ${scrimCls(shown)}`} />
-      <div role="dialog" aria-modal="true" aria-labelledby="pimport-titre" className={`relative flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift ${dialogCls(shown)}`} data-planning-import>
+      <div ref={focusRef} role="dialog" aria-modal="true" aria-labelledby="pimport-titre" className={`relative flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift ${dialogCls(shown)}`} data-planning-import>
         <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-4 text-pine-700" /><h2 id="pimport-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un planning (Excel / CSV)</h2><button type="button" aria-label="Fermer" onClick={close} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600"><Upload className="size-4 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx (première feuille) ou .csv. Dates JJ/MM/AAAA, avancement « 0,75 », « 75 % » ou « 0 % », statuts et priorités en toutes lettres. Rien n&apos;est modifié avant votre confirmation.</span></span>

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { PRESENCE_MS, scrimCls } from "@/lib/presence";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PRESENCE_MS, scrimCls, useDialogFocus, useMergedRef } from "@/lib/presence";
 import { prefersReducedMotion, project, rubberband, velocityOf } from "@/lib/spring";
 import { Compass, PenLine, Sparkles, Route as RouteIcon, Menu, X, CalendarDays, FileUp, WifiOff, User, Briefcase, Apple, FolderHeart } from "lucide-react";
 import clsx from "clsx";
@@ -42,7 +42,9 @@ export function MobileNav() {
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
   // présence animée : le menu monte depuis la barre et redescend par le même chemin ; il se ferme aussi en le faisant glisser
   const [mounted, setMounted] = useState(false), [shown, setShown] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
+  const setPanel = useCallback((n: HTMLDivElement | null) => { panel.current = n; }, []);
+  const plusRef = useMergedRef(setPanel, useDialogFocus());
   useEffect(() => {
     if (open) { setMounted(true); const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true))); return () => cancelAnimationFrame(r); }
     setShown(false); const t = setTimeout(() => setMounted(false), prefersReducedMotion() ? 0 : PRESENCE_MS); return () => clearTimeout(t);
@@ -74,7 +76,7 @@ export function MobileNav() {
       {mounted && (
         <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="Plus de pages">
           <button type="button" aria-label="Fermer le menu" className={clsx("absolute inset-0 bg-ink-950/55", scrimCls(shown))} onClick={() => setOpen(false)} />
-          <div ref={panel} onPointerDown={dragDown} className={clsx("absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lift transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]", shown ? "translate-y-0" : "translate-y-full")}>
+          <div ref={plusRef} onPointerDown={dragDown} className={clsx("absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lift transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]", shown ? "translate-y-0" : "translate-y-full")}>
             <span className="-mx-4 -mt-4 mb-1 block touch-none py-3" aria-hidden="true"><span className="mx-auto block h-1.5 w-10 rounded-full bg-ink-200" /></span>
             <div className="mb-3 flex touch-none items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
             <div className="grid max-h-[60vh] gap-4 overflow-y-auto" data-scroll>

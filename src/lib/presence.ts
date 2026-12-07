@@ -57,3 +57,37 @@ export function useSwipeClose(close: () => void) {
     cleanup.current = () => { el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move); el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end); };
   }, [close]);
 }
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/**
+ * Focus d'un panneau ou d'une fenêtre : il entre dans le panneau à l'ouverture (sauf si un champ l'a déjà),
+ * reste à l'intérieur avec Tab quand le panneau est modal, et revient au bouton d'origine à la fermeture.
+ */
+export function useDialogFocus(trap = true) {
+  const cleanup = useRef<() => void>(() => {});
+  return useCallback((el: HTMLElement | null) => {
+    cleanup.current(); cleanup.current = () => {};
+    if (!el) return;
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+    const items = () => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((n) => n.getClientRects().length > 0);
+    const r = requestAnimationFrame(() => { if (!el.contains(document.activeElement)) (el.querySelector<HTMLElement>("[data-autofocus]") ?? items()[0] ?? el).focus({ preventScroll: true }); });
+    const key = (e: KeyboardEvent) => {
+      if (!trap || e.key !== "Tab") return; const f = items(); if (!f.length) { e.preventDefault(); return; }
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || document.activeElement === el)) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    };
+    el.addEventListener("keydown", key);
+    cleanup.current = () => {
+      cancelAnimationFrame(r); el.removeEventListener("keydown", key);
+      const now = document.activeElement;
+      if (opener?.isConnected && (!now || now === document.body || el.contains(now))) setTimeout(() => opener.focus({ preventScroll: true }), 0);
+    };
+  }, [trap]);
+}
+
+/** Réunit plusieurs références de rappel en une seule, stable. */
+export function useMergedRef<T>(...refs: ((n: T | null) => void)[]) {
+  return useCallback((n: T | null) => { for (const r of refs) r(n); }, refs); // eslint-disable-line react-hooks/exhaustive-deps
+}

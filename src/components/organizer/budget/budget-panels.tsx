@@ -1,5 +1,5 @@
 "use client";
-import { useAnimatedClose, drawerCls, useSwipeClose } from "@/lib/presence";
+import { useAnimatedClose, drawerCls, useSwipeClose, useDialogFocus, useMergedRef } from "@/lib/presence";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Calculator, Check, CloudOff, Cloud, Plus, RefreshCw, Trash2, TriangleAlert, X } from "lucide-react";
@@ -28,14 +28,14 @@ export function DecIn({ label, value, onChange, suffix, className, min = 0, id }
 // ───────────────────────── Détail d'une ligne ─────────────────────────
 export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; line: BudgetLine; r: ResolvedLine; set: SetB; onClose: () => void; ctx: BudgetContext }) {
   const { shown, close } = useAnimatedClose(onClose);
-  const swipe = useSwipeClose(close);
+  const swipe = useSwipeClose(close), focusRef = useDialogFocus(false), panelRef = useMergedRef(swipe, focusRef);
   const flow = flowOf(b, line), mode: "valeur" | "qty" | FormulaType = line.formula?.type ?? (line.qty != null && line.unitPrice != null ? "qty" : "valeur");
   const p = (x: Partial<BudgetLine>) => set((y) => patchLine(y, line.id, x));
   const [pay, setPay] = useState<{ amount?: number; date: string; label: string }>({ date: "", label: "" });
   const cats = b.categories.filter((c) => c.flow === flow);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [close]);
   return (
-    <div ref={swipe} role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className={`fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-lift ring-1 ring-black/10 ${drawerCls(shown)}`} data-line-drawer>
+    <div ref={panelRef} role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className={`fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-lift ring-1 ring-black/10 ${drawerCls(shown)}`} data-line-drawer>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-medium">{line.label || "Poste sans nom"}</p>
         <button type="button" aria-label="Fermer le détail" onClick={close} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 py-4 text-sm">
