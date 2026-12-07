@@ -101,7 +101,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
     if (open) location.assign(withBase(editorHref(r.id))); else setMsg({ kind: "ok", text: "Ajouté à « Mes parcours » : vous pouvez l'ouvrir, le modifier, l'exporter, voir la météo ou le préparer hors ligne." });
   };
 
-  const chip = (on: boolean) => clsx("rounded-full border px-3 py-2 text-sm font-medium transition", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
+  const chip = (on: boolean) => clsx("rounded-full border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
 
   return (
     <div>
@@ -121,7 +121,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
         {!entries && !error && <p className="mt-4 flex items-center gap-2 text-sm text-ink-500"><Loader2 className="size-4 animate-spin" />Chargement…</p>}
         <ul className="mt-3 grid gap-2">
           {list.map((e) => (
-            <li key={e.id}><button type="button" aria-pressed={e.id === sel} onClick={() => { setSel(e.id); if (!visible) setVisible(true); }} className={clsx("w-full rounded-xl border p-3 text-left transition", e.id === sel ? "border-pine-600 bg-pine-50" : "border-ink-900/8 hover:border-ink-200")}>
+            <li key={e.id}><button type="button" aria-pressed={e.id === sel} onClick={() => { setSel(e.id); if (!visible) setVisible(true); }} className={clsx("w-full rounded-xl border p-3 text-left transition-[color,background-color,border-color,opacity,transform]", e.id === sel ? "border-pine-600 bg-pine-50" : "border-ink-900/8 hover:border-ink-200")}>
               <span className="block font-semibold leading-snug">{e.name}</span>
               <span className="mt-1 block text-xs text-ink-500">{PRACTICE_LABEL[e.practice] ?? e.practice} · {e.region}</span>
               <span className="mt-2 flex gap-4 text-sm"><span><b className="font-display">{fmtKm(e.distanceM)}</b></span><span><b className="font-display">{fmtM(e.gainM)}</b> D+</span><span><b className="font-display">{fmtM(e.lossM)}</b> D−</span></span>

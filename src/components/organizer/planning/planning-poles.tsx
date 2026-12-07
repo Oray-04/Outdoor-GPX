@@ -29,7 +29,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
   const up = (id: string, patch: Partial<Pole>) => set((x) => patchPole(x, id, patch));
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="poles-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-3xl flex-col bg-[#ffffff] shadow-2xl sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-poles-panel>
+      <div role="dialog" aria-modal="true" aria-labelledby="poles-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-3xl flex-col bg-[#ffffff] shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-poles-panel>
         <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Users className="size-5 text-pine-700" /><h2 id="poles-titre" className="min-w-0 flex-1 text-xl font-bold">Pôles et responsables</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <datalist id="people">{people.map((n) => <option key={n} value={n} />)}</datalist>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">

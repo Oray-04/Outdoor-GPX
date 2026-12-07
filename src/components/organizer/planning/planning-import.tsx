@@ -56,7 +56,7 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
   };
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="pimport-titre" className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-2xl" data-planning-import>
+      <div role="dialog" aria-modal="true" aria-labelledby="pimport-titre" className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift" data-planning-import>
         <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="pimport-titre" className="min-w-0 flex-1 text-lg font-bold">Importer un planning (Excel / CSV)</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600"><Upload className="size-5 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx (première feuille) ou .csv. Dates JJ/MM/AAAA, avancement « 0,75 », « 75 % » ou « 0 % », statuts et priorités en toutes lettres. Rien n&apos;est modifié avant votre confirmation.</span></span>

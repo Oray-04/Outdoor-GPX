@@ -37,7 +37,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
   );
 
   const t = design.theme;
-  const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
+  const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition-[color,background-color,border-color,opacity,transform]", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
   const routeOf = (rid?: string) => (rid ? routes.find((r) => r.id === rid) ?? null : null);
   const upload = async (f: File | undefined) => { if (!f) return; setErr(null); try { const data = await imageToDataUrl(f, { maxChars: MAX_IMAGE_CHARS }); theme({ bannerImage: data, banner: "image" }); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
 

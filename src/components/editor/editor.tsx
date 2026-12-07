@@ -283,7 +283,7 @@ export function Editor({ routeId }: { routeId?: string }) {
     const move = (e: { lngLat: { lng: number; lat: number }; point: { x: number; y: number } }) => {
       const d = dragRef.current; if (!d) return;
       if (!d.moved) { if (Math.hypot(e.point.x - d.sx, e.point.y - d.sy) < 5) return; d.moved = true;
-        const el = document.createElement("div"); el.className = "size-6 rounded-full border-2 border-white bg-ember-600 shadow-lg ring-4 ring-ember-500/30"; el.setAttribute("aria-hidden", "true");
+        const el = document.createElement("div"); el.className = "size-6 rounded-full border-2 border-white bg-ember-600 shadow-lift ring-4 ring-ember-500/30"; el.setAttribute("aria-hidden", "true");
         d.ghost = new lib.Marker({ element: el }).setLngLat([e.lngLat.lng, e.lngLat.lat]).addTo(m); m.getCanvas().style.cursor = "grabbing"; }
       d.pos = [e.lngLat.lng, e.lngLat.lat]; d.ghost?.setLngLat(d.pos);
       const st0 = stRef.current, a = st0.waypoints[d.seg], b = st0.waypoints[d.seg + 1]; if (!a || !b) return;
@@ -492,7 +492,7 @@ export function Editor({ routeId }: { routeId?: string }) {
     for (const [label, d] of [["A", sect.a], ["B", sect.b]] as const) {
       if (d == null || coords.length < 2 || d > total + 1) continue;
       const p = E.sliceTrack(coords, cum, Math.max(0, d - 0.5), Math.min(total, d + 0.5))[0] ?? coords[0];
-      const e = document.createElement("div"); e.className = "grid size-7 place-items-center rounded-full border-2 border-white bg-pine-700 text-xs font-bold text-white shadow-lg"; e.textContent = label; e.title = `Point ${label} de la section`;
+      const e = document.createElement("div"); e.className = "grid size-7 place-items-center rounded-full border-2 border-white bg-pine-700 text-xs font-bold text-white shadow-lift"; e.textContent = label; e.title = `Point ${label} de la section`;
       sectMarks.current.push(new lib.Marker({ element: e }).setLngLat([p[0], p[1]]).addTo(m));
     }
   }, [sect, sectCoords, coords, cum, ready, map, ml]);
@@ -555,7 +555,7 @@ export function Editor({ routeId }: { routeId?: string }) {
   const card = "rounded-2xl bg-ink-50/70 p-3 ring-1 ring-ink-900/8";
   const fold = "group/fold rounded-2xl bg-ink-50/70 ring-1 ring-ink-900/8 [&_summary::-webkit-details-marker]:hidden";
   const summary = "flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-semibold";
-  const chev = <ChevronDown className="ml-auto size-4 text-ink-400 transition group-open/fold:rotate-180" />;
+  const chev = <ChevronDown className="ml-auto size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open/fold:rotate-180" />;
   const openSection = () => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
 
   return (
@@ -570,8 +570,8 @@ export function Editor({ routeId }: { routeId?: string }) {
           <div role="toolbar" aria-label="Outils du tracé" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-2 lg:max-w-[calc(100%-26rem)]" data-editor-toolbar>
             <span className="glass flex rounded-full p-1 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
               {([[true, "Suivre les chemins", RouteIcon], [false, "Tracé libre (ligne droite)", MousePointer2]] as const).map(([v, l, I]) => (
-                <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-full transition lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
-                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
+                <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-full transition-[color,background-color,border-color,opacity,transform] lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
+                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             </span>
             <ToolBubble id="annuler" label="Annuler (Ctrl+Z)" onClick={undo} disabled={hi === 0 || busy}><Undo2 className="size-4" /></ToolBubble>
             <ToolBubble id="retablir" label="Rétablir (Ctrl+Y)" onClick={redo} disabled={hi >= hist.length - 1 || busy}><Redo2 className="size-4" /></ToolBubble>
@@ -629,13 +629,13 @@ export function Editor({ routeId }: { routeId?: string }) {
           {/* Sport : bulles d'icônes, libellé au survol */}
           <div className="flex items-center gap-2 px-3 pt-2" role="group" aria-label="Type de sport">
             {([["velo", "Vélo de route", Bike], ["vtt", "VTT", MountainSnow], ["trail", "Trail", Zap], ["rando", "Randonnée", Footprints]] as const).map(([k, l, I]) => (
-              <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button>
-                <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
+              <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition-[color,background-color,border-color,opacity,transform]", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button>
+                <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             <span className="min-w-0 truncate text-xs text-ink-500" title={`Le tracé privilégie les ${PROFILE_HINT[routeProfile]}`}>{SPORTS[meta.sport].label}</span>
           </div>
           <div className="mx-3 mb-2 mt-2 flex rounded-full bg-ink-100 p-1 text-xs font-semibold" role="tablist">
             {([["trace", "Tracé"], ["props", "Infos"], ["poi", "POI"], ["fichiers", "Fichiers"]] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-full py-2 transition", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-full py-2 transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
             ))}
           </div>
         </div>}>

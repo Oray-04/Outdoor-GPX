@@ -20,7 +20,7 @@ export function ReferenceHighlights() {
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {(items ?? Array.from({ length: 4 }, () => null)).map((e, i) => e ? (
         <Link key={e.id} href={`/explorer/?itineraire=${e.id}`} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-ink-900/8">
-          <div className="relative h-28 overflow-hidden bg-pine-700 text-white"><TopoPattern className="transition duration-700 group-hover:scale-110" /><Badge tone="dark" className="absolute left-3 top-3">{PRACTICE_LABEL[e.practice] ?? e.practice}</Badge><Mountain className="absolute bottom-3 right-3 size-6 text-brass-400" /></div>
+          <div className="relative h-28 overflow-hidden bg-pine-700 text-white"><TopoPattern className="transition-[color,background-color,border-color,opacity,transform]" /><Badge tone="dark" className="absolute left-3 top-3">{PRACTICE_LABEL[e.practice] ?? e.practice}</Badge><Mountain className="absolute bottom-3 right-3 size-6 text-brass-400" /></div>
           <div className="p-4"><h3 className="font-semibold leading-snug">{e.name}</h3><p className="mt-1 text-sm text-ink-500">{e.region}</p>
             <p className="mt-3 flex gap-4 text-sm"><span><b className="font-display">{fmtKm(e.distanceM)}</b></span><span><b className="font-display">{fmtM(e.gainM)}</b> D+</span></p></div>
         </Link>

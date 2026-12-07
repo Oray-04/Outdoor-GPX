@@ -88,7 +88,7 @@ export function FilesManager() {
       <p className="mt-2 max-w-2xl text-ink-600">Importez, vérifiez, convertissez et exportez vos traces (GPX, KML, GeoJSON, TCX). Tout est stocké sur cet appareil.</p>
 
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); handle(e.dataTransfer.files); }}
-        className={clsx("mt-6 grid place-items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition", drag ? "border-pine-500 bg-pine-50" : "border-ink-200 bg-white")}>
+        className={clsx("mt-6 grid place-items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition-[color,background-color,border-color,opacity,transform]", drag ? "border-pine-500 bg-pine-50" : "border-ink-200 bg-white")}>
         <FileUp className="size-8 text-pine-600" />
         <p className="font-medium">Glissez vos fichiers ici</p>
         <input ref={input} type="file" multiple accept=".gpx,.kml,.geojson,.json,.tcx" hidden onChange={(e) => { if (e.target.files) handle(e.target.files); e.target.value = ""; }} />

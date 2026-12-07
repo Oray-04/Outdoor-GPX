@@ -14,7 +14,7 @@ export function DepsPanel({ p, issues, suggestions, set, onOpen, onClose }: { p:
   const overlaps = issues.filter((i) => i.kind === "chevauchement").length;
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="deps-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-2xl flex-col bg-[#ffffff] shadow-2xl sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-deps-panel>
+      <div role="dialog" aria-modal="true" aria-labelledby="deps-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-2xl flex-col bg-[#ffffff] shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-deps-panel>
         <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Link2 className="size-5 text-pine-700" /><h2 id="deps-titre" className="min-w-0 flex-1 text-xl font-bold">Dépendances</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <section aria-labelledby="deps-issues">

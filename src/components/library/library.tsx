@@ -44,7 +44,7 @@ export function Library({ initialSport }: { initialSport?: string }) {
     return r.map((x) => ({ key: x.key, label: x.label, hint: x.hint, value: { label: x.communes.length > 1 ? `Code postal ${q.trim()} (${x.communes.length} communes)` : x.label, centers: x.communes.map((c) => [c.lng, c.lat] as [number, number]) } }));
   };
   const dirty = JSON.stringify(f) !== JSON.stringify(DEFAULT_FILTERS);
-  const chip = (on: boolean) => clsx("rounded-full border px-3 py-2 text-sm font-medium transition", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
+  const chip = (on: boolean) => clsx("rounded-full border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
   const sel = "h-10 w-full rounded-lg border border-ink-200 bg-white px-2 text-sm";
 
   const panel = (

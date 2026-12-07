@@ -115,7 +115,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <Kpi label="Recettes" main={eur(t.recettes.forecast)} sub={`Réel ${eur(t.recettes.actual)}`} rate={t.recettes.rate} tone="neutral" />
         <Kpi label="Solde prévisionnel" main={eur(t.solde.forecast)} sub="recettes − dépenses prévues" tone={t.solde.forecast < 0 ? "over" : "ok"} icon />
         <Kpi label="Solde réel" main={eur(t.solde.actual)} sub="à ce jour" tone={t.solde.actual < 0 ? "over" : "ok"} icon />
-        <button type="button" onClick={() => setFilter(filter === "alertes" ? "tout" : "alertes")} aria-pressed={filter === "alertes"} className={clsx("col-span-2 rounded-2xl p-4 text-left ring-1 transition lg:col-span-1", t.alerts.length ? "bg-danger/5 ring-danger/30 hover:bg-danger/10" : "bg-white ring-ink-900/8")} data-budget-alerts>
+        <button type="button" onClick={() => setFilter(filter === "alertes" ? "tout" : "alertes")} aria-pressed={filter === "alertes"} className={clsx("col-span-2 rounded-2xl p-4 text-left ring-1 transition-[color,background-color,border-color,opacity,transform] lg:col-span-1", t.alerts.length ? "bg-danger/5 ring-danger/30 hover:bg-danger/10" : "bg-white ring-ink-900/8")} data-budget-alerts>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Alertes</p>
           <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold">{t.alerts.length ? <TriangleAlert className="size-5" style={{ color: STATUS.over }} /> : <Check className="size-5" style={{ color: STATUS.ok }} />}{t.alerts.length}</p>
           <p className="text-xs text-ink-500">{t.alerts.length ? `${t.alerts.filter((a) => a.kind === "depassement").length} dépassement(s), ${t.alerts.filter((a) => a.kind === "manque").length} manque(s) · ${filter === "alertes" ? "voir tout" : "les afficher"}` : "aucun dépassement"}</p>
@@ -127,7 +127,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
       <div>
       <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-16 items-center gap-2 rounded-2xl bg-paper py-2">
         <div role="group" aria-label="Filtrer" className="flex rounded-full bg-ink-100 p-1 text-sm font-semibold">
-          {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-full px-3 py-2 transition", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
+          {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-full px-3 py-2 transition-[color,background-color,border-color,opacity,transform]", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
         </div>
         <label className="flex h-9 min-w-[12rem] flex-1 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-ink-900/8 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher un poste</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un poste, un fournisseur…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
         <span className="flex-1" />
@@ -160,8 +160,8 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
 }
 
 const IconBtn = ({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) => (
-  <span className="group/tool relative"><button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-full bg-white text-ink-700 ring-1 ring-ink-900/8 transition hover:bg-ink-50 disabled:text-ink-300">{children}</button>
-    <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span></span>
+  <span className="group/tool relative"><button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-full bg-white text-ink-700 ring-1 ring-ink-900/8 transition-[color,background-color,border-color,opacity,transform] hover:bg-ink-50 disabled:text-ink-300">{children}</button>
+    <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span></span>
 );
 
 function Menu({ label, icon, items, id, dark }: { label: string; icon: React.ReactNode; id: string; dark?: boolean; items: { label: string; icon: React.ReactNode; onClick: () => void; id: string }[] }) {
@@ -208,7 +208,7 @@ function ColumnsMenu({ b, set, onClose }: { b: BudgetModel; set: (fn: (b: Budget
 
 // ───────────────────────── Tableau ─────────────────────────
 const th = "sticky top-0 z-10 whitespace-nowrap bg-ink-950 px-2 py-3 text-left text-xs font-semibold uppercase tracking-wide text-white first:rounded-tl-2xl last:rounded-tr-2xl";
-const cellIn = "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm outline-none transition hover:border-ink-200 focus:border-pine-600 focus:bg-white focus:ring-2 focus:ring-pine-600/20";
+const cellIn = "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm outline-none transition-[color,background-color,border-color,opacity,transform] hover:border-ink-200 focus:border-pine-600 focus:bg-white focus:ring-2 focus:ring-pine-600/20";
 const money = "text-right tabular-nums";
 
 function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set: (fn: (b: BudgetModel) => BudgetModel) => void; filter: "tout" | Flow | "alertes"; q: string; ctx: BudgetContext; onDetail: (id: string) => void }) {
@@ -300,7 +300,7 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                     {b.columns.map((k) => <td key={k.id} className="border-b border-ink-50 px-1">{k.kind === "nombre"
                       ? <NumIn label={k.name} value={typeof l.extra?.[k.id] === "number" ? (l.extra[k.id] as number) : 0} onChange={(v) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: v } }))} col={k.id} plain />
                       : <input aria-label={k.name} value={String(l.extra?.[k.id] ?? "")} onChange={(e) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: e.target.value } }))} className={cellIn} data-col={k.id} />}</td>)}
-                    <td className="border-b border-ink-50 px-1"><div className="flex justify-end opacity-60 transition group-hover/row:opacity-100 group-focus-within/row:opacity-100" data-row-actions>
+                    <td className="border-b border-ink-50 px-1"><div className="flex justify-end opacity-60 transition-[color,background-color,border-color,opacity,transform] group-hover/row:opacity-100 group-focus-within/row:opacity-100" data-row-actions>
                       <Act label="Détail, calcul et versements" onClick={() => onDetail(l.id)}><SlidersHorizontal className="size-3.5" /></Act>
                       <Act label="Monter" onClick={() => set((x) => moveLine(x, l.id, -1))} disabled={li === 0}><ArrowUp className="size-3.5" /></Act>
                       <Act label="Descendre" onClick={() => set((x) => moveLine(x, l.id, 1))} disabled={li === lines.length - 1}><ArrowDown className="size-3.5" /></Act>
@@ -350,7 +350,7 @@ function Diff({ v, flow, alert, kind }: { v: number | null; flow: Flow; alert?: 
   return <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap font-semibold tabular-nums" style={{ color }} title={bad ? (kind === "manque" || (flow === "recette") ? "Recette inférieure au prévu" : "Dépassement du prévisionnel") : undefined}>{bad && <TriangleAlert className="size-3.5" aria-hidden="true" />}{v > 0 ? "+" : ""}{eur(v)}{bad && <span className="sr-only">{kind === "manque" || flow === "recette" ? " (manque)" : " (dépassement)"}</span>}</span>;
 }
 const Act = ({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: React.ReactNode }) => (
-  <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={clsx("grid size-7 place-items-center rounded-md transition disabled:opacity-25", danger ? "text-danger hover:bg-danger/10" : "text-ink-500 hover:bg-ink-100 hover:text-ink-900")}>{children}</button>
+  <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={clsx("grid size-7 place-items-center rounded-md transition-[color,background-color,border-color,opacity,transform] disabled:opacity-25", danger ? "text-danger hover:bg-danger/10" : "text-ink-500 hover:bg-ink-100 hover:text-ink-900")}>{children}</button>
 );
 
 // ───────────────────────── Résumé (tuile Organisation Trail) ─────────────────────────

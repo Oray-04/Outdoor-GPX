@@ -116,7 +116,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       {/* détails : un nutriment à la fois, grand graphique */}
       <section className="surface p-4 sm:p-5" aria-labelledby="res-details" data-section="details">
         <h3 id="res-details" className="text-xl font-bold">Comprendre le détail</h3>
-        <div role="tablist" aria-label="Nutriment" className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
+        <div role="tablist" aria-label="Nutriment" className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
         <div className="mt-4 grid gap-3">
           {tab === "carbsG" && <>
             <p className="text-sm text-ink-700">Les glucides (sucres des gels, barres, boissons) sont le carburant de l&apos;effort. Objectif <b>{r.carbs.gph} g/h</b>, soit <b>{r.carbs.totalG} g</b> sur la course{r.carbs.totalG !== r.carbs.flatTotalG ? ` (démarrage progressif ; ${r.carbs.flatTotalG} g sans lui)` : ""}. <Badge ok={r.carbs.source === "calcul"}>{r.carbs.source === "calcul" ? "Calculé" : "Valeur saisie"}</Badge></p>
@@ -161,7 +161,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       </div>
 
       <details className="surface group p-5" data-section="tableau">
-        <summary className="flex cursor-pointer list-none items-center gap-2 font-bold"><ChevronDown className="size-4 text-ink-400 transition group-open:rotate-180" />Tableau détaillé (grammes, millilitres, milligrammes)</summary>
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-bold"><ChevronDown className="size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" />Tableau détaillé (grammes, millilitres, milligrammes)</summary>
         <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[46rem] text-sm">
           <thead><tr className="border-b border-ink-200 text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">Heure</th><th className="pr-2">Km</th><th className="pr-2">Glucides</th><th className="pr-2">Eau</th><th className="pr-2">Sodium</th><th className="pr-2">Caféine</th><th>À prendre</th></tr></thead>
           <tbody>{run.map((s) => (

@@ -31,7 +31,7 @@ export function Progress({ label, value, goal, unit }: { label: string; value: n
   const pct = goal > 0 ? Math.min(100, (value / goal) * 100) : 0;
   return (
     <div><div className="flex justify-between text-sm"><span className="font-medium">{label}</span><span className="text-ink-500">{Math.round(value).toLocaleString("fr-FR")} / {goal.toLocaleString("fr-FR")} {unit}{pct >= 100 && " ✓"}</span></div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}><div className="h-full rounded-full bg-pine-500 transition-all" style={{ width: `${pct}%` }} /></div></div>
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${pct}%` }} /></div></div>
   );
 }
 

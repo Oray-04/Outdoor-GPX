@@ -33,7 +33,7 @@ export function DesignedEventPage({ ev, design, routeOf, url, collectionId, canE
     : t.banner === "uni" ? { background: t.primary, color: v.onPrimary } : { background: `linear-gradient(130deg, ${t.primary} 0%, ${t.primary} 35%, ${t.accent} 100%)`, color: "#ffffff", textShadow: "0 1px 12px rgba(0,0,0,.35)" };
   const date = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? new Date(ev.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Date à préciser";
   const A = ({ href, children, className, ext, style: st }: LinkProps) => preview ? <span className={className} style={st}>{children}</span> : ext ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={className} style={st}>{children}</a> : <Link href={href} className={className} style={st}>{children}</Link>;
-  const cta = "inline-flex h-11 items-center gap-2 rounded-xl px-5 font-semibold shadow-sm transition hover:brightness-110";
+  const cta = "inline-flex h-11 items-center gap-2 rounded-xl px-5 font-semibold shadow-sm transition-[color,background-color,border-color,opacity,transform] hover:brightness-110";
   // la carte importée s'affiche d'elle-même avant les cartes des parcours si la page n'a pas de bloc « Carte des coureurs »
   const all = runner.image && !design.blocks.some((b) => b.kind === "plan") ? design.blocks.flatMap((b) => (b.kind === "cartes" ? [{ id: "auto-plan", kind: "plan" as const }, b] : [b])) : design.blocks;
   const blocks = all.filter((b) => !b.hidden);

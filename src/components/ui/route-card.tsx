@@ -12,7 +12,7 @@ const diffTone = { facile: "pine", modere: "glacier", difficile: "ember", expert
 export function RouteCard({ route, note, verified }: { route: RouteVM; note?: string; verified?: boolean }) {
   const s = route.stats, hue = hueOf(route.id);
   return (
-    <Link href={routeHref(route.id)} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-card ring-1 ring-ink-900/8 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+    <Link href={routeHref(route.id)} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-card ring-1 ring-ink-900/8 transition-[color,background-color,border-color,opacity,transform] hover:ring-ink-900/20">
       <article>
         <div className="relative h-36 overflow-hidden" style={{ background: `hsl(${hue} 40% 28%)` }}>
           <TopoPattern />

@@ -5,14 +5,14 @@ import { Loader2, Search } from "lucide-react";
 
 /** Infobulle d'une bulle d'outil : visible au survol ou au focus clavier. */
 export function ToolTip({ label }: { label: string }) {
-  return <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span>;
+  return <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span>;
 }
 
 /** Bulle d'outil : icône seule, libellé au survol. */
 export function ToolBubble({ label, onClick, disabled, on, children, tone = "default", id }: { label: string; onClick: () => void; disabled?: boolean; on?: boolean; children: ReactNode; tone?: "default" | "brand"; id?: string }) {
   return (
     <span className="group/tool relative">
-      <button type="button" data-tool={id} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className={clsx("grid size-10 place-items-center rounded-full shadow-md ring-1 transition disabled:cursor-not-allowed disabled:text-ink-300 lg:size-9", on ? (tone === "brand" ? "bg-pine-700 text-white ring-pine-800" : "bg-ink-900 text-white ring-ink-900") : "glass text-ink-800 ring-black/10 hover:bg-white enabled:hover:-translate-y-px")}>{children}</button>
+      <button type="button" data-tool={id} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className={clsx("grid size-10 place-items-center rounded-full shadow-md ring-1 transition-[color,background-color,border-color,opacity,transform] disabled:cursor-not-allowed disabled:text-ink-300 lg:size-9", on ? (tone === "brand" ? "bg-pine-700 text-white ring-pine-800" : "bg-ink-900 text-white ring-ink-900") : "glass text-ink-800 ring-black/10 hover:bg-white")}>{children}</button>
       <ToolTip label={label} />
     </span>
   );

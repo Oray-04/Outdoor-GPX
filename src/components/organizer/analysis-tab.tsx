@@ -139,7 +139,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
         </label>}
       </section>
 
-      {busy && <div role="status" aria-live="polite" data-cadastre-progress><div className="flex justify-between gap-3 text-sm text-ink-600"><span className="inline-flex min-w-0 items-center gap-2"><Loader2 className="size-4 shrink-0 animate-spin" /><span className="truncate">{busy.of > 1 ? `Parcours ${busy.n}/${busy.of} · ` : ""}{busy.label} — {busy.s}…</span></span><span>{busy.d}/{busy.t}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-all" style={{ width: `${(((busy.n - 1) + busy.d / Math.max(1, busy.t)) / busy.of) * 100}%` }} /></div></div>}
+      {busy && <div role="status" aria-live="polite" data-cadastre-progress><div className="flex justify-between gap-3 text-sm text-ink-600"><span className="inline-flex min-w-0 items-center gap-2"><Loader2 className="size-4 shrink-0 animate-spin" /><span className="truncate">{busy.of > 1 ? `Parcours ${busy.n}/${busy.of} · ` : ""}{busy.label} — {busy.s}…</span></span><span>{busy.d}/{busy.t}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${(((busy.n - 1) + busy.d / Math.max(1, busy.t)) / busy.of) * 100}%` }} /></div></div>}
       {err && <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
       {note && <p role="status" className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-ink-700">{note}</p>}
 

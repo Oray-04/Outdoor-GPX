@@ -39,15 +39,15 @@ export function Hero() {
       
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
         <div>
-          <Badge tone="dark" className="rise"><Compass className="size-3.5" />Plateforme outdoor indépendante</Badge>
-          <h1 className="rise rise-2 mt-6 text-[2.6rem] font-medium leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
+          <Badge tone="dark" className=""><Compass className="size-3.5" />Plateforme outdoor indépendante</Badge>
+          <h1 className="mt-6 text-[2.6rem] font-medium leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
             Chaque sortie commence par <em className="font-normal italic text-brass-400">une trace</em>.
           </h1>
-          <p className="rise rise-3 mt-5 max-w-xl text-lg leading-relaxed text-ink-200">
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-200">
             Créez vos itinéraires, explorez des parcours de trail, de randonnée et de vélo, préparez vos événements.
           </p>
 
-          <form onSubmit={search} role="search" className="rise rise-3 mt-8 flex max-w-xl flex-col gap-2 sm:flex-row">
+          <form onSubmit={search} role="search" className="mt-8 flex max-w-xl flex-col gap-2 sm:flex-row">
             <label className="relative flex-1">
               <span className="sr-only">Rechercher un lieu</span>
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
@@ -64,13 +64,13 @@ export function Hero() {
             {msg && <span className="line-clamp-1 text-ink-300">{msg}</span>}
           </div>
 
-          <div className="rise rise-3 mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/creer" size="lg"><RouteIcon className="size-5" />Créer un parcours</ButtonLink>
             <ButtonLink href="/explorer" size="lg" variant="onDark">Explorer les itinéraires</ButtonLink>
           </div>
         </div>
 
-        <div className="rise rise-2 relative h-[22rem] overflow-hidden rounded-[1.75rem] ring-1 ring-brass-400/40 shadow-lift sm:h-[28rem] lg:h-[32rem]">
+        <div className="relative h-[22rem] overflow-hidden rounded-[1.75rem] ring-1 ring-brass-400/40 shadow-lift sm:h-[28rem] lg:h-[32rem]">
           <HeroMap ref={map} />
         </div>
       </div>

@@ -38,7 +38,7 @@ export function Num({ label, value, onChange, unit, required, error, hint, step,
 export function Choice<T extends string>({ label, value, options, onChange, hint }: { label: string; value: T; options: Record<T, string>; onChange: (v: T) => void; hint?: string }) {
   return (
     <fieldset className="grid gap-2"><legend className="mb-1 text-sm font-medium">{label}</legend>
-      <div className="flex flex-wrap gap-2">{(Object.keys(options) as T[]).map((k) => <label key={k} className={clsx("cursor-pointer rounded-full border px-3 py-2 text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brass-500", value === k ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white/80 text-ink-700 hover:border-pine-400")}><input type="radio" className="sr-only" checked={value === k} onChange={() => onChange(k)} />{options[k]}</label>)}</div>
+      <div className="flex flex-wrap gap-2">{(Object.keys(options) as T[]).map((k) => <label key={k} className={clsx("cursor-pointer rounded-full border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brass-500", value === k ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white/80 text-ink-700 hover:border-pine-400")}><input type="radio" className="sr-only" checked={value === k} onChange={() => onChange(k)} />{options[k]}</label>)}</div>
       {hint && <span className="text-xs text-ink-500">{hint}</span>}
     </fieldset>
   );
@@ -170,7 +170,7 @@ export function StepPrefs({ v, set, errors, result }: { v: V; set: SetV; errors:
       </>)}
     </Card>
     <details className="surface group p-5" open={p.carbOverrideGph != null || p.intakeOverrideMlH != null || p.sodiumOverrideMgH != null || p.carryMl != null || errors.length > 0}>
-      <summary className="flex cursor-pointer list-none items-center gap-2"><ChevronDown className="size-4 text-ink-400 transition group-open:rotate-180" /><span><span className="block font-bold">Réglages avancés (facultatif)</span><span className="block text-sm text-ink-500">Si vous connaissez déjà vos besoins. Sinon, laissez vide : tout est calculé.</span></span></summary>
+      <summary className="flex cursor-pointer list-none items-center gap-2"><ChevronDown className="size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" /><span><span className="block font-bold">Réglages avancés (facultatif)</span><span className="block text-sm text-ink-500">Si vous connaissez déjà vos besoins. Sinon, laissez vide : tout est calculé.</span></span></summary>
       <div className="mt-4 grid gap-4">
         <div className="grid gap-4 sm:grid-cols-3"><Num label="Objectif glucidique" unit="g/h" value={p.carbOverrideGph} onChange={(n) => up({ carbOverrideGph: n })} hint="Calculé si vide" error={err(errors, "carbOverrideGph")} /><Num label="Eau" unit="ml/h" value={p.intakeOverrideMlH} onChange={(n) => up({ intakeOverrideMlH: n })} hint="Calculée si vide" /><Num label="Sodium" unit="mg/h" value={p.sodiumOverrideMgH} onChange={(n) => up({ sodiumOverrideMgH: n })} hint="Calculé si vide" /></div>
         <div className="grid gap-4 sm:grid-cols-2"><Num label="Liquide transporté" unit="ml" value={p.carryMl} onChange={(n) => up({ carryMl: n })} hint="Flasques et poche à eau" error={err(errors, "carryMl")} />
@@ -178,7 +178,7 @@ export function StepPrefs({ v, set, errors, result }: { v: V; set: SetV; errors:
       </div>
     </details>
     <details className="surface group p-5" open={!!test || !!p.sweatSodium?.value}>
-      <summary className="flex cursor-pointer list-none items-center gap-2"><ChevronDown className="size-4 text-ink-400 transition group-open:rotate-180" /><span><span className="block font-bold">Mesures personnelles (facultatif)</span><span className="block text-sm text-ink-500">Un test de sudation remplace les estimations et rend le plan bien plus fiable.</span></span></summary>
+      <summary className="flex cursor-pointer list-none items-center gap-2"><ChevronDown className="size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" /><span><span className="block font-bold">Mesures personnelles (facultatif)</span><span className="block text-sm text-ink-500">Un test de sudation remplace les estimations et rend le plan bien plus fiable.</span></span></summary>
       <div className="mt-4 grid gap-4">
         <p className="text-xs text-ink-500">Sortie d&apos;au moins 30 min proche des conditions de course ; pesez-vous nu avant et après. Débit = (poids avant − poids après + liquide bu − urines) / durée.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">

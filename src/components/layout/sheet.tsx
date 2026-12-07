@@ -18,7 +18,7 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
   const step = (dir: 1 | -1) => onState(ORDER[Math.min(2, Math.max(0, ORDER.indexOf(state) + dir))]);
   return (
     <aside data-s={state} aria-label={label}
-      className={clsx("absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-2xl bg-white shadow-[0_-2px_8px_rgb(16_24_20/0.10)] transition-[height] duration-300 ease-out",
+      className={clsx("absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-2xl bg-white shadow-[0_-2px_8px_rgb(16_24_20/0.10)]",
         "h-[8rem] data-[s=half]:h-[52%] data-[s=full]:h-[calc(100%-0.75rem)]",
         floating ? "lg:z-20 lg:!h-auto lg:min-h-0 lg:overflow-hidden lg:rounded-3xl lg:bg-white lg:shadow-[0_4px_12px_rgb(16_24_20/0.12)] lg:ring-1 lg:ring-ink-900/8"
           : clsx("lg:static lg:z-auto lg:!h-auto lg:min-h-0 lg:shrink-0 lg:rounded-none lg:border-ink-900/8 lg:shadow-none", side === "left" ? "lg:w-[23rem] lg:border-r" : "lg:w-[22rem] lg:border-l"), className)}>

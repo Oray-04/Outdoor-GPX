@@ -30,7 +30,7 @@ export function WeatherPanel({ route, onOverlay }: { route: RouteVM; onOverlay: 
         <label className="inline-flex cursor-pointer items-center gap-3 rounded-full border border-ink-200 bg-white/70 py-2 pl-3 pr-2 text-sm font-semibold">
           <span>{on ? "Activée" : "Désactivée"}</span>
           <input type="checkbox" role="switch" aria-label="Afficher la météo du parcours" checked={on} onChange={(e) => toggle(e.target.checked)} className="peer sr-only" />
-          <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-ink-200 transition peer-checked:bg-pine-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brass-500 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
+          <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-ink-200 transition-[color,background-color,border-color,opacity,transform] peer-checked:bg-pine-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brass-500 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
         </label>
       </div>
       {on && <WeatherBody route={route} onOverlay={onOverlay} />}

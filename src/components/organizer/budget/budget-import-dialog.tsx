@@ -28,7 +28,7 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
   const headerText = (i: number) => grid?.[headerRow]?.[i]?.text || "";
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="import-titre" className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-2xl" data-import-dialog>
+      <div role="dialog" aria-modal="true" aria-labelledby="import-titre" className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift" data-import-dialog>
         <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="import-titre" className="min-w-0 flex-1 text-lg font-bold">Importer un budget Excel / CSV</h2>
           <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">

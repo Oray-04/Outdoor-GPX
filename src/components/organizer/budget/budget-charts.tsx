@@ -25,7 +25,7 @@ function useWidth() {
   return { ref, w };
 }
 const Seg = <T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: [T, string][]; label: string }) => (
-  <div role="group" aria-label={label} className="flex rounded-full bg-ink-100 p-1 text-xs font-semibold">{items.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={clsx("rounded-full px-3 py-1 transition", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}</div>
+  <div role="group" aria-label={label} className="flex rounded-full bg-ink-100 p-1 text-xs font-semibold">{items.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={clsx("rounded-full px-3 py-1 transition-[color,background-color,border-color,opacity,transform]", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}</div>
 );
 const Panel = ({ title, sub, controls, children, id }: { title: string; sub?: string; controls?: React.ReactNode; children: React.ReactNode; id: string }) => (
   <section aria-labelledby={id} className="min-w-0 rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-budget-chart={id}>
@@ -34,7 +34,7 @@ const Panel = ({ title, sub, controls, children, id }: { title: string; sub?: st
   </section>
 );
 const Tip = ({ x, y, children, w }: { x: number; y: number; w: number; children: React.ReactNode }) => (
-  <div role="tooltip" className="pointer-events-none absolute z-10 rounded-lg bg-ink-950/95 px-3 py-2 text-xs text-white shadow-lg" style={{ left: Math.min(Math.max(8, x), w - 180), top: Math.max(0, y - 8), transform: "translateY(-100%)", width: "max-content", maxWidth: 220 }}>{children}</div>
+  <div role="tooltip" className="pointer-events-none absolute z-10 rounded-lg bg-ink-950/95 px-3 py-2 text-xs text-white shadow-lift" style={{ left: Math.min(Math.max(8, x), w - 180), top: Math.max(0, y - 8), transform: "translateY(-100%)", width: "max-content", maxWidth: 220 }}>{children}</div>
 );
 
 /** Répartition par catégorie (anneau), dépenses ou recettes, prévu ou réel. */

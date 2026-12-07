@@ -55,7 +55,7 @@ export function Autocomplete<T>({ label, value, onInput, onSelect, fetchOptions,
       </div>
       {help && <p className="text-xs text-ink-500">{help}</p>}
       {open && (
-        <ul id={listId} role="listbox" aria-label={`Suggestions : ${label}`} className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl border border-ink-200 bg-white p-1 shadow-lg">
+        <ul id={listId} role="listbox" aria-label={`Suggestions : ${label}`} className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl border border-ink-200 bg-white p-1 shadow-lift">
           {err && <li role="alert" className="px-3 py-2 text-sm text-danger">{err}</li>}
           {empty && !err && <li className="px-3 py-2 text-sm text-ink-500">Aucune suggestion.</li>}
           {opts.map((o, i) => (

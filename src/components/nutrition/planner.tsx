@@ -63,7 +63,7 @@ export function NutritionPlanner() {
       </header>
       {note && <p role="status" className="mt-3 rounded-xl bg-pine-50 px-3 py-2 text-sm text-pine-800">{note}</p>}
       <div role="tablist" aria-label="Sections du planificateur" className="mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100/80 p-1">
-        {([["plan", "Planifier", Sparkles], ["produits", `Mes produits (${products.length})`, Package], ["plans", `Mes plans (${plans.length})`, FolderOpen], ["methode", "Méthode", BookOpen]] as const).map(([k, l, I]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-4" />{l}</button>)}
+        {([["plan", "Planifier", Sparkles], ["produits", `Mes produits (${products.length})`, Package], ["plans", `Mes plans (${plans.length})`, FolderOpen], ["methode", "Méthode", BookOpen]] as const).map(([k, l, I]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-4" />{l}</button>)}
       </div>
 
       {tab === "plan" && (
@@ -72,7 +72,7 @@ export function NutritionPlanner() {
             <ol className="surface flex gap-1 overflow-x-auto p-2 lg:grid lg:overflow-visible">
               {STEPS.map(({ n, title, I }) => { const st = state(n), on = step === n, locked = n === 5 && !result; return (
                 <li key={n} className="min-w-[7.5rem] flex-1 lg:min-w-0"><button type="button" onClick={() => { if (!locked) go(n); else { setShown({ 1: true, 2: true, 3: true, 4: true }); if (firstBad) go(firstBad); } }} aria-current={on ? "step" : undefined} data-step={n}
-                  className={clsx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition", on ? "bg-ink-950 text-white shadow-lift" : "hover:bg-white/70")}>
+                  className={clsx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-ink-950 text-white shadow-lift" : "hover:bg-white/70")}>
                   <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold", st === "ok" && !on ? "bg-pine-600 text-white" : st === "bad" ? "bg-danger text-white" : on ? "bg-brass-400 text-ink-950" : "bg-ink-100 text-ink-600")}>{locked ? <Lock className="size-3.5" /> : st === "ok" && !on && n < 5 ? <Check className="size-4" /> : <I className="size-3.5" />}</span>
                   <span className="min-w-0"><span className="block text-sm font-semibold">{n}. {title}</span><span className={clsx("block text-[11px]", on ? "text-white/70" : "text-ink-500")}>{n === 5 ? (result ? "Prêt" : "Compléter les étapes") : st === "bad" ? "À corriger" : st === "ok" ? "Complet" : "À remplir"}</span></span>
                 </button></li>); })}

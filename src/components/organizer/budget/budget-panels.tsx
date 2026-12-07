@@ -32,7 +32,7 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
   const cats = b.categories.filter((c) => c.flow === flow);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   return (
-    <div role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className="fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-2xl ring-1 ring-black/10" data-line-drawer>
+    <div role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className="fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-lift ring-1 ring-black/10" data-line-drawer>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-bold">{line.label || "Poste sans nom"}</p>
         <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 py-4 text-sm">

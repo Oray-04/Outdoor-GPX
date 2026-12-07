@@ -88,7 +88,7 @@ export function GeneratorPage() {
     const m = map.current, lib = ml.current; if (!m || !lib || !ready) return;
     if (!start) { startMarker.current?.remove(); startMarker.current = null; return; }
     if (!startMarker.current) {
-      const d = document.createElement("div"); d.className = "grid size-8 place-items-center rounded-full border-2 border-white bg-pine-600 text-xs font-bold text-white shadow-lg"; d.textContent = "D"; d.title = "Départ : glissez pour déplacer";
+      const d = document.createElement("div"); d.className = "grid size-8 place-items-center rounded-full border-2 border-white bg-pine-600 text-xs font-bold text-white shadow-lift"; d.textContent = "D"; d.title = "Départ : glissez pour déplacer";
       const mk = new lib.Marker({ element: d, draggable: true }).setLngLat(start).addTo(m);
       mk.on("dragend", () => { const p = mk.getLngLat(); setStart([p.lng, p.lat]); setProps([]); setSel(null); });
       startMarker.current = mk;
@@ -171,7 +171,7 @@ export function GeneratorPage() {
         </div>}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3">
         <section className="grid gap-3" aria-label="Critères">
-          <div role="group" aria-label="Pratique" className="flex items-center gap-2">{PRACTICES.map((x) => { const I = PRACTICE_ICON[x.id] ?? Footprints; return <span key={x.id} className="group/tool relative"><button type="button" data-practice={x.id} aria-pressed={practice === x.id} aria-label={x.label} onClick={() => { setPractice(x.id); setKm(x.defKm); setProps([]); setSel(null); }} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition", practice === x.id ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button><ToolTip label={x.label} /></span>; })}<span className="min-w-0 truncate text-xs text-ink-500">{prac.label}</span></div>
+          <div role="group" aria-label="Pratique" className="flex items-center gap-2">{PRACTICES.map((x) => { const I = PRACTICE_ICON[x.id] ?? Footprints; return <span key={x.id} className="group/tool relative"><button type="button" data-practice={x.id} aria-pressed={practice === x.id} aria-label={x.label} onClick={() => { setPractice(x.id); setKm(x.defKm); setProps([]); setSel(null); }} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition-[color,background-color,border-color,opacity,transform]", practice === x.id ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button><ToolTip label={x.label} /></span>; })}<span className="min-w-0 truncate text-xs text-ink-500">{prac.label}</span></div>
           <p className="-mt-1 text-xs text-ink-500">Le moteur privilégie les <b>{PROFILE_HINT[profileForSport(prac.sport)]}</b>.</p>
           <label className="grid gap-1 text-sm font-medium"><span className="flex justify-between"><span className="flex items-center gap-2"><RouteIcon className="size-4" />Distance</span><b className="font-display">{km} km</b></span>
             <input type="range" min={prac.id === "velo" ? 10 : 3} max={prac.maxKm} step={prac.stepKm} value={km} onChange={(e) => setKm(+e.target.value)} className="h-8 w-full accent-[var(--color-pine-600)]" aria-label="Distance cible en kilomètres" /></label>
@@ -180,7 +180,7 @@ export function GeneratorPage() {
             <span><span className="flex items-center gap-2 text-sm font-semibold"><Mountain className="size-4" />Maximiser le dénivelé</span>
               <span id="maxgain-note" className="mt-1 block text-xs text-ink-500">Les boucles qui montent le plus pour cette distance (relief sondé dans 24 directions, allers-retours déclassés). Distance : −15 % à +10 %.</span></span>
           </label>
-          {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-2"><Loader2 className="size-3.5 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-all" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
+          {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-2"><Loader2 className="size-3.5 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
           {msg && <p role={msg.kind === "err" ? "alert" : "status"} className={clsx("rounded-lg px-3 py-2 text-sm", msg.kind === "err" ? "bg-danger/10 text-danger" : msg.kind === "warn" ? "bg-warn/10 text-ink-700" : "bg-pine-50 text-pine-700")}>{msg.text}</p>}
         </section>
 
@@ -190,7 +190,7 @@ export function GeneratorPage() {
             <ul className="grid gap-2">{props.map((p, i) => {
               const dk = p.distanceM / 1000 - km; const on = p.id === sel;
               return (
-                <li key={p.id}><button type="button" aria-pressed={on} onClick={() => setSel(p.id)} className={clsx("w-full rounded-2xl p-3 text-left ring-1 transition", on ? "bg-white ring-ink-300 shadow-sm" : "bg-ink-50/70 ring-ink-900/8 hover:ring-ink-900/8")} style={on ? { borderLeft: `4px solid ${COLORS[i % COLORS.length]}` } : undefined}>
+                <li key={p.id}><button type="button" aria-pressed={on} onClick={() => setSel(p.id)} className={clsx("w-full rounded-2xl p-3 text-left ring-1 transition-[color,background-color,border-color,opacity,transform]", on ? "bg-white ring-ink-300 shadow-sm" : "bg-ink-50/70 ring-ink-900/8 hover:ring-ink-900/8")} style={on ? { borderLeft: `4px solid ${COLORS[i % COLORS.length]}` } : undefined}>
                   <span className="flex items-center gap-2 font-semibold"><span className="size-3 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />Proposition {i + 1}</span>
                   <span className="mt-1 grid grid-cols-3 gap-2 text-sm"><span><b className="font-display">{fmtKm(p.distanceM)}</b><br /><small className="text-ink-400">{dk >= 0 ? "+" : ""}{dk.toFixed(1).replace(".", ",")} km</small></span>
                     <span><b className="font-display">{fmtM(p.gainM)}</b> D+<br /><small className="text-ink-400">{Math.round(p.gainM / Math.max(0.1, p.distanceM / 1000))} m/km</small></span>

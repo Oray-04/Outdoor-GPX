@@ -28,11 +28,11 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
 }) {
   const st = CARD_STATUS[status], pct = progress && progress.total ? Math.round((100 * progress.done) / progress.total) : status === "done" ? 100 : 0;
   const shown = (facts ?? []).filter(Boolean) as string[];
-  const toggle = <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`contenu-${id}`} data-action="developper" className={clsx("inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition", open ? "bg-ink-100 text-ink-900 hover:bg-ink-200" : "bg-ink-950 text-white hover:bg-ink-800")}>{open ? "Réduire" : "Développer"}<ChevronDown className={clsx("size-4 transition", open && "rotate-180")} /></button>;
-  const bar = progress && progress.total > 0 ? <div className="grid gap-1"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${title} : ${progress.done} sur ${progress.total}`}><div className={clsx("h-full rounded-full transition-all", st.bar)} style={{ width: `${pct}%` }} /></div><span className="text-[11px] text-ink-500">{progress.done}/{progress.total} point(s) traité(s)</span></div> : null;
+  const toggle = <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`contenu-${id}`} data-action="developper" className={clsx("inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-[color,background-color,border-color,opacity,transform]", open ? "bg-ink-100 text-ink-900 hover:bg-ink-200" : "bg-ink-950 text-white hover:bg-ink-800")}>{open ? "Réduire" : "Développer"}<ChevronDown className={clsx("size-4 transition-[color,background-color,border-color,opacity,transform]", open && "rotate-180")} /></button>;
+  const bar = progress && progress.total > 0 ? <div className="grid gap-1"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${title} : ${progress.done} sur ${progress.total}`}><div className={clsx("h-full rounded-full transition-colors", st.bar)} style={{ width: `${pct}%` }} /></div><span className="text-[11px] text-ink-500">{progress.done}/{progress.total} point(s) traité(s)</span></div> : null;
   return (
     <section id={`rubrique-${id}`} aria-labelledby={`titre-${id}`} data-card={id} data-status={status}
-      className={clsx("group/tile relative flex scroll-mt-24 flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 transition", open ? "col-span-full ring-2 ring-ink-900/80" : clsx(current ? "ring-2 ring-ember-500/70" : "ring-ink-900/8", "hover:-translate-y-0.5 hover:shadow-lift", wide && "sm:col-span-2"))} data-current={current ? "1" : undefined}>
+      className={clsx("group/tile relative flex scroll-mt-24 flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 transition-[color,background-color,border-color,opacity,transform]", open ? "col-span-full ring-2 ring-ink-900/80" : clsx(current ? "ring-2 ring-ember-500/70" : "ring-ink-900/8", " hover:ring-ink-900/20", wide && "sm:col-span-2"))} data-current={current ? "1" : undefined}>
       {/* liseré d'état en haut de la tuile */}
       <span aria-hidden="true" className={clsx("absolute inset-x-0 top-0 h-1", st.bar)} />
       {open ? (
@@ -101,7 +101,7 @@ export function GenerationPanel({ ev, save, flow, onOpen, afterRunners }: { ev: 
   ];
   const pdf = async () => download(`${safeName(ev.name)}-preparation.pdf`, await prepPdf(ev.name, `${ev.organizer || "Organisateur à préciser"} · ${ev.date || "date à préciser"} · ${ev.place || "lieu à préciser"}`, PREP_NOTICE, prepReport(ev, prep)), "application/pdf");
   const choice = (m: "site" | "propres", t: string, d: string, I: typeof Check) => (
-    <label className={clsx("flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 transition", mode === m ? "bg-white ring-ink-900" : "bg-white/70 ring-ink-900/8 hover:ring-ink-300")}>
+    <label className={clsx("flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 transition-[color,background-color,border-color,opacity,transform]", mode === m ? "bg-white ring-ink-900" : "bg-white/70 ring-ink-900/8 hover:ring-ink-300")}>
       <input type="radio" name={`docmode-${ev.id}`} className="mt-1 size-4 accent-[var(--color-pine-600)]" checked={mode === m} onChange={() => setMode(m)} data-docmode={m} />
       <span><span className="flex items-center gap-2 font-bold"><I className="size-4 text-pine-600" />{t}</span><span className="mt-1 block text-sm text-ink-600">{d}</span></span>
     </label>);
