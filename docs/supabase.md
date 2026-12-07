@@ -92,7 +92,7 @@ Essais sur le vrai projet (06/12/2026) : lecture publique des événements, coll
 
 ## Phase de test privée (accès sur invitation)
 
-Réglages actuels du site (`.github/workflows/pages.yml`) : `NEXT_PUBLIC_PRIVATE=1` (robots.txt « Disallow: / », balise `noindex`, plan du site vide) et `NEXT_PUBLIC_LOCK` (mur de connexion : sans session, chaque page affiche la connexion, sauf la connexion et les pages légales ; **désactivé le 07/12/2026**, `'0'` ; remettre `'1'` dans `.github/workflows/pages.yml` pour le réactiver) et `NEXT_PUBLIC_SIGNUP_OPEN=0` (bouton « Créer un compte » retiré, mention « Accès sur invitation »).
+Réglages actuels du site (`.github/workflows/pages.yml`) : `NEXT_PUBLIC_PRIVATE=1` (robots.txt « Disallow: / », balise `noindex`, plan du site vide) et `NEXT_PUBLIC_LOCK` (mur de connexion : sans session, chaque page affiche la connexion, sauf la connexion et les pages légales ; **réactivé le 07/12/2026**, `'1'` ; mettre `'0'` dans `.github/workflows/pages.yml` pour le désactiver) et `NEXT_PUBLIC_SIGNUP_OPEN=0` (bouton « Créer un compte » retiré, mention « Accès sur invitation »).
 La fermeture réelle se règle dans Supabase : **Authentication > Sign In / Providers > « Allow new users to sign up »** désactivé.
 
 Ajouter un testeur : **Authentication > Users > Add user**
