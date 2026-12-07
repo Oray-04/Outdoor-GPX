@@ -9,7 +9,7 @@ export function liftFollow(el: HTMLElement | null, startClientY: number) {
   const startPageY = startClientY + scrollY;
   if (el) {
     el.style.position = el.style.position || "relative"; el.style.zIndex = "30"; el.style.pointerEvents = "none";
-    el.style.boxShadow = "0 8px 24px rgb(16 24 20 / 0.16)"; el.style.transition = "box-shadow 150ms ease-out";
+    el.style.boxShadow = "var(--shadow-lift)"; el.style.transition = "box-shadow 150ms ease-out";
   }
   let dy = 0;
   const reset = () => { if (!el) return; el.style.zIndex = ""; el.style.pointerEvents = ""; el.style.boxShadow = ""; el.style.transform = ""; el.style.transition = ""; };

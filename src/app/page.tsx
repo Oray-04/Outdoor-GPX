@@ -1,7 +1,7 @@
 import { Hero } from "@/components/home/hero";
 import { Atlas } from "@/components/home/atlas";
 import { NearYou } from "@/components/home/near-you";
-import { Features, Destinations } from "@/components/home/sections";
+import { Features, Destinations, SportChips } from "@/components/home/sections";
 import { ReferenceHighlights, UpcomingEvents } from "@/components/home/live-sections";
 import { Section } from "@/components/ui/section";
 import type { Metadata } from "next";
@@ -28,6 +28,7 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <Hero />
+      <SportChips />
       <Atlas />
       <Section rule eyebrow="Grands itinéraires" title="Des traversées qui font rêver" action={{ href: "/explorer/?itineraire=", label: "Tous les itinéraires" }}><ReferenceHighlights /></Section>
       <Section tone="white" eyebrow="Près de chez vous" title="Vos parcours selon votre position"><NearYou /></Section>

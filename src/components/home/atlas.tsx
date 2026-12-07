@@ -141,7 +141,7 @@ export function Atlas() {
 
         {/* mobile : régions en boutons horizontaux */}
         <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden" aria-label="Régions">
-          {ATLAS_REGIONS.map((r) => <button key={r.id} onClick={() => setSel(r.id)} aria-pressed={sel === r.id} className={clsx("h-10 shrink-0 rounded-lg border px-3 text-sm font-medium transition-colors", sel === r.id ? "border-[#C35933] bg-[#C35933] text-white" : "border-ink-900/12 bg-white text-ink-700")}>{r.name}</button>)}
+          {ATLAS_REGIONS.map((r) => <button key={r.id} onClick={() => setSel(r.id)} aria-pressed={sel === r.id} className={clsx("h-10 shrink-0 rounded-lg border px-3 text-sm font-medium transition-colors", sel === r.id ? "border-[#A94A28] bg-[#A94A28] text-white" : "border-ink-900/12 bg-white text-ink-700")}>{r.name}</button>)}
         </div>
 
         <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8">
@@ -157,7 +157,7 @@ export function Atlas() {
 
           <aside className="min-w-0" aria-live="polite">
             {!region ? (
-              <div className="atlas-panel">
+              <div>
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]"><Photo id="hero" sizes="(min-width:1024px) 40vw, 100vw" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4"><Credit id="hero" light /></div></div>
                 <p className="mt-6 text-sm text-ink-500">Cirque de Gavarnie, Hautes-Pyrénées</p>
                 <h3 className="mt-2 font-[family-name:var(--font-serif)] text-3xl font-normal leading-tight text-ink-950">Choisissez un territoire</h3>
@@ -166,7 +166,7 @@ export function Atlas() {
                 </ul>
               </div>
             ) : (
-              <div className="atlas-panel">
+              <div>
                 <button onClick={() => setSel(null)} className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink-700 transition-colors hover:text-[#A94A28]"><ArrowLeft className="size-4" />Retour à la carte</button>
                 <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-ink-100"><div key={region.photo} className="atlas-fade absolute inset-0"><Photo id={region.photo} sizes="(min-width:1024px) 40vw, 100vw" priority /></div><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-5 pt-16"><p className="text-sm text-white/85">{region.caption}</p><Credit id={region.photo} light /></div></div>
                 <h3 className="mt-6 font-[family-name:var(--font-serif)] text-4xl font-normal leading-tight text-ink-950">{region.name}</h3>
@@ -183,7 +183,7 @@ export function Atlas() {
                       <span className="min-w-0">
                         <span className="text-xs text-ink-500">{i.kind === "evenement" ? `Événement${i.date ? ` · ${new Date(`${i.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : ""}` : i.kind === "itineraire" ? "Itinéraire de référence" : "Parcours"}</span>
                         <span className="mt-1 block font-medium leading-snug text-ink-950 transition-colors group-hover:text-[#A94A28]">{i.name}</span>
-                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500"><span className="inline-flex items-center gap-1"><MapPin className="size-3" />{i.place}</span>{i.distanceM ? <span className="inline-flex items-center gap-1 tabular-nums"><TrendingUp className="size-3" />{fmtKm(i.distanceM)}{i.gainM ? ` · ${fmtM(i.gainM)} D+` : ""}</span> : null}</span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500"><span className="inline-flex items-center gap-1"><MapPin className="size-4" />{i.place}</span>{i.distanceM ? <span className="inline-flex items-center gap-1 tabular-nums"><TrendingUp className="size-4" />{fmtKm(i.distanceM)}{i.gainM ? ` · ${fmtM(i.gainM)} D+` : ""}</span> : null}</span>
                         {i.text && <span className="mt-1 line-clamp-2 block text-sm text-ink-600">{i.text}</span>}
                       </span>
                     </Link></li>

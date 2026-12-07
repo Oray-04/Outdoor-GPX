@@ -1,6 +1,6 @@
 "use client";
 import { scrollBehavior } from "@/lib/spring";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Search, LocateFixed, Loader2, Route as RouteIcon, Compass, ArrowRight } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
@@ -13,12 +13,6 @@ export function Hero() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const geo = useGeo();
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = document.querySelector<HTMLElement>(".hero-parallax"); let raf = 0;
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (el) el.style.transform = `translate3d(0, ${Math.min(scrollY, 800) * 0.18}px, 0)`; }); };
-    addEventListener("scroll", on, { passive: true }); return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); };
-  }, []);
 
   async function search(e: FormEvent) {
     e.preventDefault();
@@ -40,20 +34,20 @@ export function Hero() {
 
   return (
     <section className="hero-photo relative isolate flex min-h-[34rem] items-end overflow-hidden bg-ink-950 text-white sm:min-h-[40rem] lg:min-h-[44rem]" data-hero>
-      <div className="hero-parallax absolute inset-0 -z-10">
-        <img src={`${BASE}/atlas/hero-1600.webp`} srcSet={`${BASE}/atlas/hero-800.webp 800w, ${BASE}/atlas/hero-1600.webp 1600w`} sizes="100vw" alt="" fetchPriority="high" className="size-full scale-105 object-cover" />
+      <div className="absolute inset-0 -z-10">
+        <img src={`${BASE}/atlas/hero-1600.webp`} srcSet={`${BASE}/atlas/hero-800.webp 800w, ${BASE}/atlas/hero-1600.webp 1600w`} sizes="100vw" alt="" fetchPriority="high" className="size-full object-cover" />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 lg:pb-20">
         <div className="max-w-3xl">
-          <p className="hero-line flex items-center gap-2 text-sm text-white/80"><Compass className="size-4" strokeWidth={1.5} />Plateforme outdoor indépendante</p>
-          <h1 className="hero-line mt-5 font-[family-name:var(--font-serif)] text-[2.9rem] font-normal leading-[0.98] tracking-[-0.012em] sm:text-7xl lg:text-[5.5rem]" style={{ animationDelay: "80ms" }}>
+          <p className="flex items-center gap-2 text-sm text-white/80"><Compass className="size-4" strokeWidth={1.5} />Plateforme outdoor indépendante</p>
+          <h1 className="mt-5 font-[family-name:var(--font-serif)] text-[2.9rem] font-normal leading-[0.98] tracking-[-0.012em] sm:text-7xl lg:text-[5.5rem]">
             Chaque sortie commence par <span className="text-[#F0B79C]">une trace</span>.
           </h1>
-          <p className="hero-line mt-6 max-w-xl text-lg leading-relaxed text-white/85" style={{ animationDelay: "160ms" }}>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
             Créez vos itinéraires, explorez des parcours de trail, de randonnée et de vélo, préparez vos événements.
           </p>
-          <form onSubmit={search} role="search" className="hero-line mt-8 flex max-w-xl flex-col gap-2 rounded-xl bg-white p-2 shadow-lift sm:flex-row sm:items-center" style={{ animationDelay: "240ms" }}>
+          <form onSubmit={search} role="search" className="mt-8 flex max-w-xl flex-col gap-2 rounded-xl bg-white p-2 shadow-lift sm:flex-row sm:items-center">
             <label className="relative flex-1">
               <span className="sr-only">Rechercher un lieu</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-500" />

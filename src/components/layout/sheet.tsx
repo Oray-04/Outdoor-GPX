@@ -93,7 +93,7 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
       <div className="shrink-0 touch-pan-x lg:touch-auto" onPointerDown={onPointerDown}
         onClickCapture={(e) => { if (swallowClick.current) { e.stopPropagation(); e.preventDefault(); } }}>
         <button type="button" onClick={() => step(state === "full" ? -1 : 1)} aria-label={state === "full" ? "Réduire le panneau" : "Agrandir le panneau"} aria-expanded={state !== "peek"}
-          className="mx-auto flex h-6 w-full cursor-grab items-center justify-center active:cursor-grabbing lg:hidden"><span className="h-1.5 w-10 rounded-full bg-ink-200" /></button>
+          className="relative mx-auto flex h-6 w-full cursor-grab items-center justify-center after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] active:cursor-grabbing lg:hidden"><span className="h-1.5 w-10 rounded-full bg-ink-200" /></button>
         {header}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" style={mobile && box ? { paddingBottom: offsetOf(state) } : undefined}>{children}</div>
