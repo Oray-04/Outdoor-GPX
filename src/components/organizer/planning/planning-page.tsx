@@ -1,7 +1,7 @@
 "use client";
 import { undoable, ask } from "@/components/ui/feedback";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls, useSwipeClose, useDialogFocus, useMergedRef } from "@/lib/presence";
-import { prefersReducedMotion, spring, scrollBehavior } from "@/lib/spring";
+import { prefersReducedMotion, rubberband, spring, scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -255,15 +255,26 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   // aperçu pendant un glisser
   const geom = (t: PlanTask) => { let s = Math.max(d0, Math.min(d1, toDay(t.start))), e = Math.max(d0, Math.min(d1, toDay(t.end))); if (drag?.id === t.id) { if (drag.mode === "move") { s += drag.delta; e += drag.delta; } else if (drag.mode === "start") s = Math.min(e, s + drag.delta); else e = Math.max(s, e + drag.delta); } return { s, e }; };
   useEffect(() => { const el = scroller.current; if (el) el.scrollLeft = Math.max(0, X(today) - el.clientWidth / 3); }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
-  // glisser une barre : elle suit le pointeur au pixel près, puis se cale sur le jour le plus proche par un ressort
+  // glisser une barre : elle suit le pointeur au pixel près (défilement compris), le diagramme défile près des bords,
+  // l'axe résiste au-delà de ses extrémités, puis la barre se cale sur le jour le plus proche par un ressort
   const startDrag = (e: React.PointerEvent, t: PlanTask, mode: "move" | "start" | "end") => {
-    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); const x0 = e.clientX, id = e.pointerId; let delta = 0, moved = false;
-    const mv = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; if (Math.abs(ev2.clientX - x0) > 3) moved = true; if (!moved) return; delta = (ev2.clientX - x0) / px; setDrag({ id: t.id, mode, delta }); };
-    const end = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); };
+    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+    const sc = scroller.current, x0 = e.clientX, sl0 = sc?.scrollLeft ?? 0, id = e.pointerId; let delta = 0, moved = false, lastX = e.clientX, raf = 0;
+    const s0 = toDay(t.start), e0 = toDay(t.end);
+    const lo = mode === "end" ? s0 - e0 : d0 - s0, hi = mode === "start" ? e0 - s0 : d1 - e0; // bornes du décalage, en jours
+    const soft = (dd: number) => { const W = (d1 - d0 + 1) * px; if (dd < lo) return lo - rubberband((lo - dd) * px, W) / px; if (dd > hi) return hi + rubberband((dd - hi) * px, W) / px; return dd; };
+    const update = () => { delta = soft((lastX - x0 + ((sc?.scrollLeft ?? 0) - sl0)) / px); setDrag({ id: t.id, mode, delta }); };
+    const edge = () => {
+      if (sc && moved) { const r = sc.getBoundingClientRect(), z = 56, v = lastX < r.left + leftW + z ? -(r.left + leftW + z - lastX) / 4 : lastX > r.right - z ? (lastX - (r.right - z)) / 4 : 0; if (v) { sc.scrollLeft += v; update(); } }
+      raf = requestAnimationFrame(edge);
+    };
+    raf = requestAnimationFrame(edge);
+    const mv = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; lastX = ev2.clientX; if (Math.abs(ev2.clientX - x0) > 3) moved = true; if (moved) update(); };
+    const end = () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); };
     const up = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; end();
       if (!moved) { setDrag(null); if (mode === "move") onOpen(t.id); return; }
-      const days = Math.round(delta);
-      const commit = () => { setDrag(null); if (days) set((x) => (mode === "move" ? shiftTask(x, t.id, days) : resizeTask(x, t.id, mode, fromDay((mode === "start" ? toDay(t.start) : toDay(t.end)) + days)))); };
+      const days = Math.round(Math.max(lo, Math.min(hi, delta)));
+      const commit = () => { setDrag(null); if (days) set((x) => (mode === "move" ? shiftTask(x, t.id, days) : resizeTask(x, t.id, mode, fromDay((mode === "start" ? s0 : e0) + days)))); };
       if (prefersReducedMotion()) return commit();
       spring({ from: delta, to: days, damping: 1, response: 0.2, onUpdate: (v) => setDrag({ id: t.id, mode, delta: v }), onComplete: commit }); };
     const cancel = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; end(); if (!moved) return setDrag(null); spring({ from: delta, to: 0, response: 0.25, onUpdate: (v) => setDrag({ id: t.id, mode, delta: v }), onComplete: () => setDrag(null) }); };
