@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PRESENCE_MS, scrimCls, useDialogFocus, useMergedRef } from "@/lib/presence";
-import { prefersReducedMotion, project, rubberband, velocityOf } from "@/lib/spring";
+import { prefersReducedMotion, project, rubberband, spring, velocityOf } from "@/lib/spring";
 import { Compass, PenLine, Sparkles, Route as RouteIcon, Menu, X, CalendarDays, FileUp, WifiOff, User, Briefcase, Apple, FolderHeart } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/lib/auth";
@@ -46,7 +46,7 @@ export function MobileNav() {
   const setPanel = useCallback((n: HTMLDivElement | null) => { panel.current = n; }, []);
   const plusRef = useMergedRef(setPanel, useDialogFocus());
   useEffect(() => {
-    if (open) { setMounted(true); const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true))); return () => cancelAnimationFrame(r); }
+    if (open) { if (panel.current) { panel.current.style.transform = ""; panel.current.style.transition = ""; } setMounted(true); const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true))); return () => cancelAnimationFrame(r); }
     setShown(false); const t = setTimeout(() => setMounted(false), prefersReducedMotion() ? 0 : PRESENCE_MS); return () => clearTimeout(t);
   }, [open]);
   const dragDown = (e: React.PointerEvent) => {
@@ -60,9 +60,13 @@ export function MobileNav() {
     };
     const up = (ev: PointerEvent) => {
       end(); if (!on) return;
-      const dy = ev.clientY - y0, v = velocityOf(hist);
-      el.style.transition = ""; el.style.transform = "";
-      if (dy + project(v, 0.995) > el.offsetHeight / 4) setOpen(false); // l'élan décide : un petit geste rapide suffit
+      const dy = ev.clientY - y0, v = velocityOf(hist), from = dy > 0 ? dy : -rubberband(-dy, el.offsetHeight);
+      const shut = dy + project(v, 0.995) > el.offsetHeight / 4; // l'élan décide : un petit geste rapide suffit
+      const done = () => { el.style.transition = ""; el.style.transform = ""; };
+      if (prefersReducedMotion()) { done(); if (shut) setOpen(false); return; }
+      // le ressort repart de la position et de la vitesse du doigt
+      spring({ from, to: shut ? el.offsetHeight : 0, velocity: v, damping: 1, response: 0.3, onUpdate: (y) => { el.style.transform = `translate3d(0, ${y}px, 0)`; },
+        onComplete: () => { if (shut) setOpen(false); else done(); } });
     };
     const end = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
     addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
