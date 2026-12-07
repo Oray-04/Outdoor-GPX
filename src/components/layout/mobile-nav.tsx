@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PRESENCE_MS, scrimCls } from "@/lib/presence";
+import { prefersReducedMotion, project, rubberband, velocityOf } from "@/lib/spring";
 import { Compass, PenLine, Sparkles, Route as RouteIcon, Menu, X, CalendarDays, FileUp, WifiOff, User, Briefcase, Apple, FolderHeart } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/lib/auth";
@@ -38,18 +40,44 @@ export function MobileNav() {
   // Safari iOS n'applique l'état :active au toucher qu'en présence d'un écouteur touchstart
   useEffect(() => { const f = () => {}; document.addEventListener("touchstart", f, { passive: true }); return () => document.removeEventListener("touchstart", f); }, []);
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
+  // présence animée : le menu monte depuis la barre et redescend par le même chemin ; il se ferme aussi en le faisant glisser
+  const [mounted, setMounted] = useState(false), [shown, setShown] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) { setMounted(true); const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true))); return () => cancelAnimationFrame(r); }
+    setShown(false); const t = setTimeout(() => setMounted(false), prefersReducedMotion() ? 0 : PRESENCE_MS); return () => clearTimeout(t);
+  }, [open]);
+  const dragDown = (e: React.PointerEvent) => {
+    const el = panel.current; if (!el || e.button !== 0 || (e.target as HTMLElement).closest("a, input, [data-scroll]")) return;
+    const y0 = e.clientY, x0 = e.clientX, hist: { t: number; v: number }[] = []; let on = false;
+    const move = (ev: PointerEvent) => {
+      const dy = ev.clientY - y0;
+      if (!on) { if (Math.abs(dy) < 10) return; if (Math.abs(ev.clientX - x0) > Math.abs(dy)) return end(); on = true; el.style.transition = "none"; }
+      el.style.transform = `translate3d(0, ${dy > 0 ? dy : -rubberband(-dy, el.offsetHeight)}px, 0)`;
+      hist.push({ t: ev.timeStamp, v: ev.clientY }); if (hist.length > 8) hist.shift();
+    };
+    const up = (ev: PointerEvent) => {
+      end(); if (!on) return;
+      const dy = ev.clientY - y0, v = velocityOf(hist);
+      el.style.transition = ""; el.style.transform = "";
+      if (dy + project(v, 0.995) > el.offsetHeight / 4) setOpen(false); // l'élan décide : un petit geste rapide suffit
+    };
+    const end = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  };
   const active = (h: string) => path.startsWith(h);
   const moreActive = MORE.some((m) => active(m.href));
 
   if (path.startsWith("/integrer")) return null; // vue intégrable : aucune navigation du site
   return (
     <>
-      {open && (
+      {mounted && (
         <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="Plus de pages">
-          <button type="button" aria-label="Fermer le menu" className="absolute inset-0 bg-ink-950/55" onClick={() => setOpen(false)} />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lift">
-            <div className="mb-3 flex items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
-            <div className="grid max-h-[60vh] gap-4 overflow-y-auto">
+          <button type="button" aria-label="Fermer le menu" className={clsx("absolute inset-0 bg-ink-950/55", scrimCls(shown))} onClick={() => setOpen(false)} />
+          <div ref={panel} onPointerDown={dragDown} className={clsx("absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lift transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]", shown ? "translate-y-0" : "translate-y-full")}>
+            <span className="-mx-4 -mt-4 mb-1 block touch-none py-3" aria-hidden="true"><span className="mx-auto block h-1.5 w-10 rounded-full bg-ink-200" /></span>
+            <div className="mb-3 flex touch-none items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
+            <div className="grid max-h-[60vh] gap-4 overflow-y-auto" data-scroll>
               {MORE_GROUPS.map((g) => (
                 <section key={g.title}><h2 className="eyebrow mb-2">{g.title}</h2>
                   <ul className="grid grid-cols-3 gap-2">

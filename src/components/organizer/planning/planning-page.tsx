@@ -1,4 +1,5 @@
 "use client";
+import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -372,8 +373,9 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
 
 // ───────────────────────── Détail d'une tâche ─────────────────────────
 function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanTask; p: PlanningModel; set: (fn: (p: PlanningModel) => PlanningModel) => void; owners: string[]; onClose: () => void; today: string; eventDate: string }) {
+  const { shown, close } = useAnimatedClose(onClose);
   const [sub, setSub] = useState(""); const [newGroup, setNewGroup] = useState(""); const [blocking, setBlocking] = useState<string | null>(null); const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [close]);
   const upd = (patch: Partial<PlanTask>) => set((x) => patchTask(x, t.id, patch));
   const pole = p.poles?.find((x) => x.id === t.pole);
   const candidates = p.tasks.filter((x) => x.id !== t.id && !t.deps.includes(x.id) && !wouldCycle(p, t.id, x.id));
@@ -382,12 +384,13 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
   const inp = "h-10 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-3 text-sm";
   const lab = "grid min-w-0 gap-1 text-xs font-medium text-ink-600";
   return (
-    <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose} data-drawer>
-      <div role="dialog" aria-modal="true" aria-label={`Tâche : ${t.title}`} onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-[30rem] flex-col bg-white shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl">
+    <div className="fixed inset-0 z-[90] flex justify-end" onClick={close} data-drawer>
+        <div aria-hidden="true" data-scrim className={`absolute inset-0 bg-ink-950/30 ${scrimCls(shown)}`} />
+      <div role="dialog" aria-modal="true" aria-label={`Tâche : ${t.title}`} onClick={(e) => e.stopPropagation()} className={`relative flex h-full w-full max-w-[30rem] flex-col bg-white shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl ${drawerCls(shown)}`}>
         <div className="flex items-start gap-2 border-b border-ink-900/8 p-4">
           <div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-xs font-medium" style={{ color: c.text }}><StateIcon s={st} />{STATE_LABEL[st]} · {pr} %</p>
             <input aria-label="Titre de la tâche" value={t.title} onChange={(e) => upd({ title: e.target.value })} className="mt-1 w-full rounded-lg border border-transparent px-1 text-xl font-medium outline-none hover:border-ink-200 focus:border-pine-600" autoFocus={t.title === "Nouvelle tâche"} onFocus={(e) => t.title === "Nouvelle tâche" && e.target.select()} data-field="titre" /></div>
-          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button>
+          <button type="button" aria-label="Fermer" onClick={close} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button>
         </div>
         <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-y-auto overflow-x-hidden p-4">
           <div role="group" aria-label="État" className="grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1 text-sm font-medium min-[420px]:grid-cols-4">{TASK_STATES.map((s) => <button key={s} type="button" aria-pressed={t.state === s || (s === "bloque" && blocking !== null)} onClick={() => { if (s === "bloque") { if (t.state !== "bloque") setBlocking(""); return; } setBlocking(null); set((x) => setState(x, t.id, s)); }} className={clsx("inline-flex items-center justify-center gap-1 rounded-lg py-2", t.state === s || (s === "bloque" && blocking !== null) ? "bg-white shadow-sm" : "text-ink-500")} style={t.state === s ? { color: STATE_COLOR[s].text } : undefined} data-state={s}><StateIcon s={s} />{STATE_LABEL[s]}</button>)}</div>
@@ -437,8 +440,8 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
         </div>
         <div className="flex flex-wrap gap-2 border-t border-ink-900/8 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => set((x) => duplicateTask(x, t.id))} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium ring-1 ring-ink-900/8 hover:bg-ink-50"><Copy className="size-4" />Dupliquer</button>
-          <button type="button" onClick={() => { if (confirm(`Supprimer « ${t.title} » ?`)) { set((x) => removeTask(x, t.id)); onClose(); } }} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-danger ring-1 ring-danger/30 hover:bg-danger/5" data-action="supprimer-tache"><Trash2 className="size-4" />Supprimer</button>
-          <button type="button" onClick={onClose} className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-medium text-white"><Check className="size-4" />Terminé</button>
+          <button type="button" onClick={() => { if (confirm(`Supprimer « ${t.title} » ?`)) { set((x) => removeTask(x, t.id)); close(); } }} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-danger ring-1 ring-danger/30 hover:bg-danger/5" data-action="supprimer-tache"><Trash2 className="size-4" />Supprimer</button>
+          <button type="button" onClick={close} className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-medium text-white"><Check className="size-4" />Terminé</button>
         </div>
       </div>
     </div>

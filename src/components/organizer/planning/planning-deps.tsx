@@ -1,4 +1,5 @@
 "use client";
+import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
 import { useEffect } from "react";
 import { CircleAlert, Link2, Plus, Wand2, X } from "lucide-react";
 import { addDep, fixConflicts, type DepIssue, type DepSuggestion, type PlanningModel } from "@/lib/planning";
@@ -7,15 +8,17 @@ type SetP = (fn: (p: PlanningModel) => PlanningModel) => void;
 
 /** Dépendances à vérifier (impossibles ou incohérentes) et dépendances proposées dans un même pôle. */
 export function DepsPanel({ p, issues, suggestions, set, onOpen, onClose }: { p: PlanningModel; issues: DepIssue[]; suggestions: DepSuggestion[]; set: SetP; onOpen: (id: string) => void; onClose: () => void }) {
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  const { shown, close } = useAnimatedClose(onClose);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [close]);
   const title = (id: string) => p.tasks.find((t) => t.id === id)?.title ?? id;
   const scopeName = (s: string) => (s.startsWith("pole:") ? p.poles?.find((x) => x.id === s.slice(5))?.name ?? s.slice(5) : `Groupe ${s.slice(7)}`);
   const scopes = [...new Set(suggestions.map((s) => s.scope))];
   const overlaps = issues.filter((i) => i.kind === "chevauchement").length;
   return (
-    <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="deps-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-2xl flex-col bg-[#ffffff] shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-deps-panel>
-        <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Link2 className="size-4 text-pine-700" /><h2 id="deps-titre" className="min-w-0 flex-1 text-xl font-medium">Dépendances</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
+    <div className="fixed inset-0 z-[90] flex justify-end" onClick={close}>
+        <div aria-hidden="true" data-scrim className={`absolute inset-0 bg-ink-950/30 ${scrimCls(shown)}`} />
+      <div role="dialog" aria-modal="true" aria-labelledby="deps-titre" onClick={(e) => e.stopPropagation()} className={`relative flex h-full w-full max-w-2xl flex-col bg-[#ffffff] shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl ${drawerCls(shown)}`} data-deps-panel>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Link2 className="size-4 text-pine-700" /><h2 id="deps-titre" className="min-w-0 flex-1 text-xl font-medium">Dépendances</h2><button type="button" aria-label="Fermer" onClick={close} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <section aria-labelledby="deps-issues">
             <h3 id="deps-issues" className="font-semibold">À vérifier ({issues.length})</h3>
