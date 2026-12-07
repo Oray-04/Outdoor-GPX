@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { Announcement } from "@/components/layout/announcement";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { FeedbackHost } from "@/components/ui/feedback";
+import { TabKeys } from "@/components/ui/tab-keys";
 import { OfflineBoot } from "@/components/offline/offline-boot";
 import { CSP } from "@/lib/csp";
 import { GeoProvider } from "@/components/home/geo-context";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <MobileNav />
           <FeedbackHost />
+          <TabKeys />
         </GeoProvider>
         </SyncProvider></AuthProvider>
       </body>
