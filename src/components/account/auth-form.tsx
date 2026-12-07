@@ -59,7 +59,7 @@ export function AuthForm({ gate = false }: { gate?: boolean } = {}) {
           <Button type="submit" size="lg" disabled={busy || locked || !auth.ready || (mode === "signup" && !cgu)}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "signin" ? "Se connecter" : mode === "signup" ? "Créer mon compte" : "Envoyer"}</Button>
           {locked && <p className="text-xs text-ink-500" data-auth-cooldown>Nouvel essai possible dans {Math.ceil((lockUntil - Date.now()) / 1000)} s.</p>}
           {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm text-pine-700" : "text-sm text-danger"}>{msg.text}</p>}
-          <div className="mt-2 grid gap-2 border-t border-ink-900/[0.08] pt-4 text-sm" data-auth-links>
+          <div className="mt-2 grid border-t border-ink-900/[0.08] pt-4 text-sm" data-auth-links>
             {mode !== "signin" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("signin"); setMsg(null); }}>J'ai déjà un compte</button>}
             {SIGNUP_OPEN && mode !== "signup" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("signup"); setMsg(null); }}>Créer un compte</button>}
             {mode !== "magic" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("magic"); setMsg(null); }}>Recevoir un lien de connexion</button>}

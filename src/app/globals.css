@@ -114,7 +114,7 @@ input[type=range] { accent-color: var(--color-pine-600); }
    Cartes : fond blanc plein, filet fin (8 %), petite ombre neutre. Le flou est réservé aux outils posés sur la carte (.glass). */
 .surface { background: #fff; border: 1px solid rgb(10 21 20 / 0.08); border-radius: 16px; box-shadow: var(--shadow-card); }
 /* Carte dans une carte : simple teinte, sans second cadre ni ombre */
-:is(.surface, .rounded-xl.bg-white, .rounded-2xl.bg-white, .rounded-3xl.bg-white) :is(.rounded-lg, .rounded-xl, .rounded-2xl).bg-white:is(.ring-1, .border, .shadow-card) {
+:is(.surface, .rounded-xl.bg-white, .rounded-2xl.bg-white, .rounded-3xl.bg-white) :is(.rounded-lg, .rounded-xl, .rounded-2xl).bg-white:is(.ring-1, .border, .shadow-card):not(input, select, textarea, button, a, label) {
   background-color: var(--color-ink-50); border-color: transparent; box-shadow: none;
 }
 /* Outils posés sur la carte : verre clair, lisible au-dessus du fond cartographique */
