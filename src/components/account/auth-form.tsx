@@ -1,8 +1,8 @@
 "use client";
-import { Field, RequiredLegend } from "@/components/ui/field";
+import { Field, Req, RequiredLegend } from "@/components/ui/field";
 import { useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CloudCard } from "./cloud-card";
 import { useAuth } from "@/lib/auth";
@@ -11,7 +11,7 @@ import { LOCKED_SITE, SIGNUP_OPEN } from "@/lib/access";
 type Mode = "signin" | "signup" | "magic" | "reset";
 const TITLES: Record<Mode, string> = { signin: "Connexion", signup: "Créer un compte", magic: "Lien de connexion par e-mail", reset: "Mot de passe oublié" };
 
-export function AuthForm() {
+export function AuthForm({ gate = false }: { gate?: boolean } = {}) {
   const auth = useAuth();
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState(""); const [pw, setPw] = useState("");
@@ -42,30 +42,33 @@ export function AuthForm() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-medium">{auth.user ? "Mon compte" : TITLES[mode]}</h1>
+      <h1 className="text-3xl font-semibold">{auth.user ? "Mon compte" : TITLES[mode]}</h1>
+      {auth.enabled && !auth.user && (gate || !SIGNUP_OPEN) && <div className="mt-6 flex items-start gap-3 rounded-xl bg-ink-50 px-4 py-3 text-sm text-ink-700 ring-1 ring-ink-900/8" data-invite-only>
+        <Lock className="mt-1 size-4 shrink-0 text-ink-500" strokeWidth={1.5} aria-hidden="true" />
+        <p>{gate && <><span className="font-medium text-ink-900">Site en test privé.</span> </>}Accès sur invitation : les comptes sont créés par l&apos;administrateur. Vous avez reçu une invitation ? Ouvrez le lien de l&apos;e-mail pour choisir votre mot de passe.</p>
+      </div>}
       {!auth.enabled || auth.user ? <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><CloudCard /></div> : (
         <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><RequiredLegend />
           <Field l="Adresse e-mail" required><input required type="email" autoComplete="email" className={inp} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           {(mode === "signin" || mode === "signup") && <Field l="Mot de passe" required hint={mode === "signup" ? "8 caractères minimum." : undefined}><input required type="password" minLength={mode === "signup" ? 8 : undefined} autoComplete={mode === "signup" ? "new-password" : "current-password"} className={inp} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>}
           {mode === "signup" && <label className="flex items-start gap-3 text-sm" data-cgu>
             <input type="checkbox" required checked={cgu} onChange={(e) => setCgu(e.target.checked)} className="mt-1 size-4 shrink-0 accent-[var(--color-pine-600)]" aria-describedby="cgu-note" />
-            <span>J&apos;ai lu et j&apos;accepte les <Link href="/cgu" target="_blank" className="font-medium text-pine-700 underline">conditions d&apos;utilisation</Link>. <span className="text-ink-500">(obligatoire)</span></span>
+            <span>J&apos;ai lu et j&apos;accepte les <Link href="/cgu" target="_blank" className="font-medium text-pine-700 underline">conditions d&apos;utilisation</Link>. <Req /></span>
           </label>}
           {mode === "magic" && <p className="text-xs text-ink-500">Réservé aux comptes déjà créés{SIGNUP_OPEN ? " : pour un nouveau compte, utilisez « Créer un compte »" : ""}.</p>}
           <Button type="submit" size="lg" disabled={busy || locked || !auth.ready || (mode === "signup" && !cgu)}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "signin" ? "Se connecter" : mode === "signup" ? "Créer mon compte" : "Envoyer"}</Button>
           {locked && <p className="text-xs text-ink-500" data-auth-cooldown>Nouvel essai possible dans {Math.ceil((lockUntil - Date.now()) / 1000)} s.</p>}
           {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm text-pine-700" : "text-sm text-danger"}>{msg.text}</p>}
-          {!SIGNUP_OPEN && <p className="rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-600" data-invite-only>Accès sur invitation : les comptes sont créés par l&apos;administrateur. Vous avez reçu une invitation ? Ouvrez le lien de l&apos;e-mail pour choisir votre mot de passe.</p>}
           <div className="mt-2 grid gap-2 border-t border-ink-900/[0.08] pt-4 text-sm" data-auth-links>
-            {mode !== "signin" && <button type="button" className="text-left font-medium text-pine-700 underline" onClick={() => { setMode("signin"); setMsg(null); }}>J'ai déjà un compte</button>}
-            {SIGNUP_OPEN && mode !== "signup" && <button type="button" className="text-left font-medium text-pine-700 underline" onClick={() => { setMode("signup"); setMsg(null); }}>Créer un compte</button>}
-            {mode !== "magic" && <button type="button" className="text-left font-medium text-pine-700 underline" onClick={() => { setMode("magic"); setMsg(null); }}>Recevoir un lien de connexion</button>}
-            {mode !== "reset" && <button type="button" className="text-left font-medium text-pine-700 underline" onClick={() => { setMode("reset"); setMsg(null); }}>Mot de passe oublié</button>}
+            {mode !== "signin" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("signin"); setMsg(null); }}>J'ai déjà un compte</button>}
+            {SIGNUP_OPEN && mode !== "signup" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("signup"); setMsg(null); }}>Créer un compte</button>}
+            {mode !== "magic" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("magic"); setMsg(null); }}>Recevoir un lien de connexion</button>}
+            {mode !== "reset" && <button type="button" className="min-h-10 text-left font-medium text-pine-700 underline decoration-pine-700/35 decoration-1 underline-offset-4 transition-colors hover:decoration-pine-700" onClick={() => { setMode("reset"); setMsg(null); }}>Mot de passe oublié</button>}
           </div>
         </form>
       )}
-      {auth.enabled && !auth.user && <p id="cgu-note" className="mt-4 text-xs leading-relaxed text-ink-500">Votre adresse e-mail et votre mot de passe servent uniquement à créer et sécuriser votre compte et à vous envoyer les e-mails indispensables (confirmation, connexion, réinitialisation). Ils sont hébergés par Supabase, en France. Vous pouvez supprimer votre compte à tout moment. Détails : <Link href="/confidentialite" className="font-medium text-pine-700 underline">politique de confidentialité</Link>.</p>}
-      {!LOCKED_SITE && <p className="mt-6 text-sm text-ink-500">Sans compte, tout fonctionne en local. <Link href="/compte" className="font-medium text-pine-700 underline">Retour à mon espace</Link></p>}
+      {auth.enabled && !auth.user && <p id="cgu-note" className="mt-4 text-xs leading-relaxed text-ink-500">Votre e-mail et votre mot de passe servent uniquement à votre compte et aux e-mails indispensables ; hébergés par Supabase, en France ; compte supprimable à tout moment. <Link href="/confidentialite" className="font-medium text-pine-700 underline decoration-pine-700/35 underline-offset-4 hover:decoration-pine-700">Confidentialité</Link>.</p>}
+      {!LOCKED_SITE && <p className="mt-6 text-sm text-ink-500">Sans compte, tout fonctionne en local. <Link href="/compte" className="font-medium text-pine-700 underline decoration-pine-700/35 underline-offset-4 hover:decoration-pine-700">Retour à mon espace</Link></p>}
     </div>
   );
 }

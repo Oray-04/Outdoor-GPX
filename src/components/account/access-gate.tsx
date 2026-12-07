@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { LOCKED_SITE } from "@/lib/access";
 import { AuthForm } from "./auth-form";
@@ -19,11 +19,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   if (auth.user) return <>{children}</>;
   return (
     <div data-access-gate>
-      <div className="mx-auto mt-10 flex max-w-md items-start gap-3 rounded-2xl bg-ink-950 px-4 py-3 text-sm text-white sm:mx-auto">
-        <Lock className="mt-1 size-4 shrink-0 text-brass-400" />
-        <p><b>Site en test privé.</b> Il est réservé aux personnes invitées : connectez-vous avec le compte que l&apos;administrateur vous a créé.</p>
-      </div>
-      <AuthForm />
+      <AuthForm gate />
     </div>
   );
 }
