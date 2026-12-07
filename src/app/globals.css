@@ -151,9 +151,9 @@ body:has(main [data-workspace]:not([data-workspace="scroll"])) .site-footer { di
 .maplibregl-popup-close-button { width: 26px; height: 26px; font-size: 18px; border-radius: 8px; color: var(--color-ink-500); right: 3px !important; top: 3px !important; }
 .maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; box-shadow: var(--shadow-card) !important; }
 
-/* Apparition douce du contenu à chaque page */
-@keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-main > * { animation: page-in .3s var(--ease-out-soft) both; }
+/* changement de page : un simple fondu très court, sans déplacement (la réponse doit paraître immédiate) */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+main > * { animation: page-in 150ms ease-out both; }
 /* une transformation, même neutre, enferme les éléments « fixed » : plein écran d'une carte → aucune */
 main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transform: none; }
 
@@ -181,5 +181,5 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 .atlas-panel { animation: atlas-in .45s var(--ease-out-soft) both; }
 .atlas-peek { animation: atlas-in .25s var(--ease-out-soft) both; }
 @keyframes atlas-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.hero-line { animation: hero-in .8s var(--ease-out-soft) both; }
+.hero-line { animation: hero-in .6s var(--ease-out-soft) both; } /* accueil uniquement */
 @keyframes hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
