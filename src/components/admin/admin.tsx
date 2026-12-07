@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Trash2, BadgeCheck, Download, Upload, Plus, AlertTriangle, ShieldAlert } from "lucide-react";
@@ -52,7 +53,7 @@ function RoutesAdmin() {
     <div className="min-w-0 flex-1"><Link href={routeHref(r.id)} className="font-medium hover:text-pine-700">{r.name}</Link><p className="text-xs text-ink-500">{fmtKm(fromSaved(r).stats.distanceM)} · {r.visibility === "prive" ? "privé" : "public"} · modifié le {new Date(r.updatedAt).toLocaleDateString("fr-FR")}</p></div>
     <Button size="sm" variant={verified.includes(r.id) ? "brand" : "secondary"} aria-pressed={verified.includes(r.id)} onClick={() => toggleV(r.id)}><BadgeCheck className="size-4" />{verified.includes(r.id) ? "Officiel vérifié" : "Marquer vérifié"}</Button>
     <Button size="sm" variant="secondary" onClick={() => routesRepo.upsert({ ...r, visibility: r.visibility === "prive" ? "public" : "prive", updatedAt: Date.now() })}>{r.visibility === "prive" ? "Rendre public" : "Rendre privé"}</Button>
-    <Button size="sm" variant="ghost" aria-label="Supprimer" onClick={() => confirm(`Supprimer « ${r.name} » ?`) && routesRepo.remove(r.id)}><Trash2 className="size-4" /></Button></li>)}</ul>;
+    <Button size="sm" variant="ghost" aria-label="Supprimer" onClick={() => { const saved = routesRepo.get(r.id); routesRepo.remove(r.id); if (saved) undoable(`« ${r.name} » supprimé.`, () => routesRepo.upsert(saved)); }}><Trash2 className="size-4" /></Button></li>)}</ul>;
 }
 
 function Moderation() {
@@ -70,7 +71,7 @@ function Moderation() {
 
 function EventsAdmin() {
   const events = eventsRepo.useAll();
-  return events.length ? <ul className="grid gap-2">{events.map((e) => <li key={e.id} className="flex items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><div className="min-w-0 flex-1"><Link href={manageHref(e.id)} className="font-medium hover:text-pine-700">{e.name}</Link><p className="text-xs text-ink-500">{e.date} · {e.organizer} · {e.races.length} course(s)</p></div><Button size="sm" variant="ghost" aria-label="Supprimer" onClick={() => confirm(`Supprimer « ${e.name} » ?`) && eventsRepo.remove(e.id)}><Trash2 className="size-4" /></Button></li>)}</ul> : <p className="rounded-xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">Aucun événement créé.</p>;
+  return events.length ? <ul className="grid gap-2">{events.map((e) => <li key={e.id} className="flex items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><div className="min-w-0 flex-1"><Link href={manageHref(e.id)} className="font-medium hover:text-pine-700">{e.name}</Link><p className="text-xs text-ink-500">{e.date} · {e.organizer} · {e.races.length} course(s)</p></div><Button size="sm" variant="ghost" aria-label="Supprimer" onClick={async () => (await ask(`Supprimer « ${e.name} » ?`, { confirm: "Supprimer", danger: true })) && eventsRepo.remove(e.id)}><Trash2 className="size-4" /></Button></li>)}</ul> : <p className="rounded-xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">Aucun événement créé.</p>;
 }
 
 function Categories() {
@@ -104,7 +105,7 @@ function DataAdmin() {
     try {
       const j = JSON.parse(await f.text()) as { app?: string; data?: Record<string, string> };
       if (j.app !== "crete" || !j.data) throw new Error();
-      if (!confirm("Remplacer toutes les données de cet appareil par cette sauvegarde ?")) return;
+      if (!(await ask("Remplacer toutes les données de cet appareil par cette sauvegarde ?", { confirm: "Remplacer", danger: true }))) return;
       Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
       Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith(PREFIX) && typeof v === "string") localStorage.setItem(k, v); });
       location.reload();
@@ -116,7 +117,7 @@ function DataAdmin() {
       <div className="flex flex-wrap gap-2"><Button variant="brand" onClick={exportAll}><Download className="size-4" />Exporter tout (JSON)</Button>
         <input ref={input} hidden type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) importAll(f); e.target.value = ""; }} />
         <Button variant="secondary" onClick={() => input.current?.click()}><Upload className="size-4" />Restaurer une sauvegarde</Button>
-        <Button variant="ghost" className="text-danger" onClick={() => { if (confirm("Effacer TOUTES les données de Crête sur cet appareil ?")) { Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k)); location.reload(); } }}><Trash2 className="size-4" />Tout effacer</Button></div>
+        <Button variant="ghost" className="text-danger" onClick={async () => { if ((await ask("Effacer TOUTES les données de Crête sur cet appareil ?", { confirm: "Effacer", danger: true }))) { Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k)); location.reload(); } }}><Trash2 className="size-4" />Tout effacer</Button></div>
       {msg && <p role="alert" className="text-sm text-danger">{msg}</p>}</div>
   );
 }
@@ -137,7 +138,7 @@ function Members() {
     setRoutes(r.data); setNames(Object.fromEntries((p.data ?? []).map((x) => [x.id, x.display_name])));
   };
   useEffect(() => { if (auth.isAdmin) load(); }, [auth.isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const remove = async (id: string) => { if (!confirm("Retirer ce parcours public ?")) return; const { error } = await cloud()!.from("public_routes").delete().eq("id", id); if (error) setErr(error.message); else load(); };
+  const remove = async (id: string) => { if (!(await ask("Retirer ce parcours public ?", { confirm: "Retirer", danger: true }))) return; const { error } = await cloud()!.from("public_routes").delete().eq("id", id); if (error) setErr(error.message); else load(); };
 
   if (!auth.enabled) return <div className="max-w-2xl rounded-xl bg-white p-5 ring-1 ring-ink-900/8 text-sm text-ink-700"><h2 className="text-lg font-medium">Membres et parcours publics</h2><p className="mt-2">Disponible quand les comptes seront activés. Pas d'abonnement ni de paiement.</p><Badge tone="ember" className="mt-3">Comptes non activés</Badge></div>;
   if (!auth.user || !auth.isAdmin) return <div className="max-w-2xl rounded-xl bg-white p-5 ring-1 ring-ink-900/8 text-sm text-ink-700"><h2 className="text-lg font-medium">Modération des parcours publics</h2><p className="mt-2">Réservé aux administrateurs : {auth.user ? "votre compte n'a pas ce droit (colonne is_admin du profil, à activer dans la base)." : "connectez-vous avec un compte administrateur."}</p>{!auth.user && <Link href="/connexion" className="mt-3 inline-block font-medium text-pine-700 underline">Se connecter</Link>}</div>;

@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource } from "maplibre-gl";
@@ -97,7 +98,7 @@ export function OfflinePage() {
   }
 
   async function remove(p: OfflinePack) {
-    if (!confirm(`Supprimer la zone « ${p.name} » ?`)) return;
+    if (!(await ask(`Supprimer la zone « ${p.name} » ?`, { confirm: "Supprimer", danger: true }))) return;
     await deletePackTiles(p, packs); savePacks(packs.filter((x) => x.id !== p.id)); storageUsage().then(setUsage);
   }
   const prepareRoute = (id: string) => { setMode("routes"); setPicked([id]); form.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }); };

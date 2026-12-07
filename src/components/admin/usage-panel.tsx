@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -44,7 +45,7 @@ export function UsagePanel() {
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div><h3 className="mb-2 text-sm font-semibold">Derniers incidents</h3>{u.incidents.length ? <ul className="grid gap-1 text-sm">{u.incidents.map((x, i) => <li key={i} className="flex gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-ink-900/8"><span className="w-28 shrink-0 tabular-nums text-ink-500">{new Date(x.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span><b>{x.kind}</b><span className="min-w-0 truncate text-ink-600">{x.detail}</span></li>)}</ul> : <p className="text-sm text-ink-500">Aucun.</p>}
-          {u.blocks_active > 0 && <button type="button" onClick={async () => { if (!confirm("Lever tous les blocages temporaires ?")) return; const { error } = await cloud()!.rpc("admin_unblock_all"); if (error) setErr(error.message); void load(); }} className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-pine-700 underline" data-action="debloquer"><ShieldOff className="size-4" />Lever les blocages</button>}</div>
+          {u.blocks_active > 0 && <button type="button" onClick={async () => { if (!(await ask("Lever tous les blocages temporaires ?", { confirm: "Lever", danger: false }))) return; const { error } = await cloud()!.rpc("admin_unblock_all"); if (error) setErr(error.message); void load(); }} className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-pine-700 underline" data-action="debloquer"><ShieldOff className="size-4" />Lever les blocages</button>}</div>
         <div><h3 className="mb-2 text-sm font-semibold">Comptes les plus volumineux</h3>{u.top_users.length ? <ul className="grid gap-1 text-sm">{u.top_users.map((t) => <li key={t.user_short} className="flex justify-between rounded-lg bg-white px-3 py-2 ring-1 ring-ink-900/8"><span className="font-mono text-xs">{t.user_short}…</span><span className="tabular-nums">{t.docs} doc. · {mb(t.bytes)}</span></li>)}</ul> : <p className="text-sm text-ink-500">Aucun.</p>}</div>
       </div>
       <details className="rounded-xl bg-white p-4 text-sm ring-1 ring-ink-900/8"><summary className="cursor-pointer font-medium">Limites en vigueur</summary>

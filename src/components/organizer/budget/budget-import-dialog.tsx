@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
@@ -68,7 +69,7 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
           </div>
           <span className="flex-1" />
           <button type="button" onClick={close} className="h-10 rounded-lg px-4 font-medium hover:bg-ink-100">Annuler</button>
-          <button type="button" disabled={!kept.length} onClick={() => { if (mode === "remplacer" && b.lines.length && !confirm(`Remplacer les ${b.lines.length} lignes du budget par les ${kept.length} lignes importées ? Les catégories sont conservées. Vous pourrez annuler avec Ctrl+Z.`)) return; onApply(rows, mode); }} className="h-10 rounded-lg bg-pine-600 px-5 font-medium text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} ligne(s)</button>
+          <button type="button" disabled={!kept.length} onClick={async () => { if (mode === "remplacer" && b.lines.length && !(await ask(`Remplacer les ${b.lines.length} lignes du budget par les ${kept.length} lignes importées ? Les catégories sont conservées. Vous pourrez annuler avec Ctrl+Z.`, { confirm: "Remplacer", danger: true }))) return; onApply(rows, mode); }} className="h-10 rounded-lg bg-pine-600 px-5 font-medium text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} ligne(s)</button>
         </div>}
       </div>
     </div>

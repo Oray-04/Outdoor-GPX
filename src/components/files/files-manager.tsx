@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Upload, Download, Share2, Trash2, Pencil, X, Check, AlertTriangle, FileUp, Loader2 } from "lucide-react";
@@ -80,7 +81,7 @@ export function FilesManager() {
     } catch { setMsg("Fusion impossible pour le moment."); } finally { setMerging(false); }
   };
   const rename = (id: string) => { const r = routesRepo.get(id); if (!r) return; const n = prompt("Nouveau nom", r.name); if (n?.trim()) renameRoute(id, n); };
-  const del = (id: string) => { const r = routesRepo.get(id); if (r && confirm(`Supprimer « ${r.name} » de cet appareil ?`)) routesRepo.remove(id); };
+  const del = (id: string) => { const r = routesRepo.get(id); if (!r) return; routesRepo.remove(id); undoable(`« ${r.name} » supprimé de cet appareil.`, () => routesRepo.upsert(r)); };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">

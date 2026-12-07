@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { liftFollow } from "@/lib/drag-lift";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -74,7 +75,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
     setNotice({ text: `Recettes d'inscription : ${r.created} ligne(s) créée(s), ${r.updated} mise(s) à jour${r.skipped.length ? ` · sans tarif ou sans participants : ${r.skipped.join(", ")} (à compléter sur la fiche événement)` : ""}. Ctrl+Z pour annuler.`, tone: r.skipped.length ? "warn" : undefined });
   };
   const restoreJson = async (f: File) => {
-    try { const { budget, event } = readBackup(await f.text()); if (!confirm(`Remplacer le budget actuel par la sauvegarde${event?.name ? ` « ${event.name} »` : ""} (${budget.lines.length} lignes) ? Vous pourrez annuler avec Ctrl+Z.`)) return; set(() => budget); setNotice({ text: "Sauvegarde restaurée. Ctrl+Z pour revenir au budget précédent." }); }
+    try { const { budget, event } = readBackup(await f.text()); if (!(await ask(`Remplacer le budget actuel par la sauvegarde${event?.name ? ` « ${event.name} »` : ""} (${budget.lines.length} lignes) ? Vous pourrez annuler avec Ctrl+Z.`, { confirm: "Remplacer", danger: true }))) return; set(() => budget); setNotice({ text: "Sauvegarde restaurée. Ctrl+Z pour revenir au budget précédent." }); }
     catch (e) { setNotice({ text: (e as Error).message, tone: "warn" }); }
   };
   const onImport = (rows: ImportRow[], mode: "ajouter" | "remplacer") => { set((x) => applyImport(x, rows, mode)); setImportOpen(false); setNotice({ text: `${rows.filter((r) => r.include).length} ligne(s) importée(s)${mode === "remplacer" ? " en remplacement des lignes précédentes" : ""}. Ctrl+Z pour annuler.` }); };
@@ -276,7 +277,7 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                   <td className="border-b border-ink-900/8 px-1"><div className="flex justify-end">
                     <Act label="Monter la catégorie" onClick={() => set((x) => moveCategory(x, c.id, -1))} disabled={ci === 0}><ArrowUp className="size-4" /></Act>
                     <Act label="Descendre la catégorie" onClick={() => set((x) => moveCategory(x, c.id, 1))} disabled={ci === cats.length - 1}><ArrowDown className="size-4" /></Act>
-                    <Act label="Supprimer la catégorie" danger onClick={() => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && confirm(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`)) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && confirm(`Supprimer « ${c.name} » et ses lignes ?`)) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-4" /></Act>
+                    <Act label="Supprimer la catégorie" danger onClick={async () => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && (await ask(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`, { confirm: "Supprimer", danger: true }))) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && (await ask(`Supprimer « ${c.name} » et ses lignes ?`, { confirm: "Supprimer", danger: true }))) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-4" /></Act>
                   </div></td>
                 </tr>
                 {lines.map((l, li) => { const r = R.get(l.id)!, alert = r.alert; return (

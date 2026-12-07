@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { budgetHref } from "@/lib/url";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -38,7 +39,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
   const today = todayISO();
   const linked = ev.races.filter((r) => r.routeId && routes.some((x) => x.id === r.routeId));
 
-  const insertRules = () => { if (ev.rules.trim() && !window.confirm("Un règlement est déjà enregistré. Le remplacer par ce projet ?")) return; save((e) => ({ ...e, rules: draft })); setMsg({ kind: "ok", text: "Projet enregistré comme règlement : relisez-le et complétez les mentions entre crochets." }); };
+  const insertRules = async () => { if (ev.rules.trim() && !(await ask("Un règlement est déjà enregistré. Le remplacer par ce projet ?", { confirm: "Confirmer", danger: false }))) return; save((e) => ({ ...e, rules: draft })); setMsg({ kind: "ok", text: "Projet enregistré comme règlement : relisez-le et complétez les mentions entre crochets." }); };
   const copyRules = async () => { try { await navigator.clipboard.writeText(draft); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setMsg({ kind: "warn", text: "Copie impossible : sélectionnez le texte à la main." }); } };
   const pdf = async () => download(`${safeName(ev.name)}-preparation.pdf`, await prepPdf(ev.name, `${ev.organizer || "Organisateur à préciser"} · ${ev.date || "date à préciser"} · ${ev.place || "lieu à préciser"}`, PREP_NOTICE, prepReport(ev, prep)), "application/pdf");
 

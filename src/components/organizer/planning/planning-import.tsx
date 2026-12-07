@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -44,8 +45,8 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
   const dups = useMemo(() => ownerDuplicates(normalizePlanning({ ...p, tasks: [...(mode === "remplacer" ? [] : p.tasks), ...kept.map((r) => r.task)] })!, known), [p, kept, known, mode]);
   const headerText = (i: number) => grid?.[headerRow]?.[i]?.text || "";
   const errorsN = rows.filter((r) => r.errors.length).length, warnN = rows.filter((r) => r.warnings.length).length;
-  const apply = () => {
-    if (mode === "remplacer" && p.tasks.length && !confirm(`Remplacer les ${p.tasks.length} tâches actuelles par les ${kept.length} tâches importées ? Annulable avec Ctrl+Z.`)) return;
+  const apply = async () => {
+    if (mode === "remplacer" && p.tasks.length && !(await ask(`Remplacer les ${p.tasks.length} tâches actuelles par les ${kept.length} tâches importées ? Annulable avec Ctrl+Z.`, { confirm: "Remplacer", danger: true }))) return;
     const merges = dups.filter((d) => merge[d.variants.join("|")]);
     let unresolved: string[] = [];
     onApply((x) => { const r = applyPlanningImport(x, rows, mode); unresolved = r.unresolved; return merges.reduce((m, d) => mergeOwners(m, d.variants, d.canonical), r.planning); },

@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, Link2, Download, Globe, Lock } from "lucide-react";
@@ -52,7 +53,7 @@ export function CollectionsCard() {
             <div className="flex flex-wrap items-center gap-2">
               <input aria-label="Nom" className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 font-medium hover:border-ink-200 focus:bg-white" value={c.name} onChange={(e) => patch(c, { name: e.target.value })} />
               <Badge tone={c.visibility === "public" ? "pine" : "neutral"}>{c.visibility === "public" ? <><Globe className="size-4" />Publique</> : <><Lock className="size-4" />Privée</>}</Badge>
-              <Button size="sm" variant="ghost" aria-label="Supprimer la collection" onClick={() => confirm(`Supprimer « ${c.name} » ?`) && collectionsRepo.remove(c.id)}><Trash2 className="size-4" /></Button>
+              <Button size="sm" variant="ghost" aria-label="Supprimer la collection" onClick={() => { const saved = collectionsRepo.get(c.id); collectionsRepo.remove(c.id); if (saved) undoable(`Collection « ${c.name} » supprimée.`, () => collectionsRepo.upsert(saved)); }}><Trash2 className="size-4" /></Button>
             </div>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <label className="grid gap-1 text-xs font-medium">Visibilité<select className={field} value={c.visibility ?? "prive"} onChange={(e) => patch(c, { visibility: e.target.value as "prive" | "public" })}><option value="prive">Privée</option><option value="public">Publique</option></select></label>

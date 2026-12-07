@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -89,15 +90,15 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
           <p className="text-xs text-ink-500">{defaults ? `Enregistrés le ${new Date(defaults.savedAt).toLocaleDateString("fr-FR")} : couleurs, fond, bandeau et blocs.` : "Enregistrez cette mise en page comme modèle pour vos autres événements."}</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => { setNote(savePageDefaults(design, defaults?.autoApply ?? false) ? "Réglages par défaut enregistrés." : "Enregistrement impossible (stockage plein ?)."); }} data-action="defaut-enregistrer"><Save className="size-4" />{defaults ? "Remplacer par cette page" : "Enregistrer comme réglages par défaut"}</Button>
-            {defaults && <Button size="sm" variant="secondary" onClick={() => { if (confirm("Appliquer vos réglages par défaut à cette page ? Ses couleurs, son bandeau et ses blocs seront remplacés.")) { save((e) => ({ ...e, page: fromDefaults(defaults) })); setNote("Réglages par défaut appliqués."); } }} data-action="defaut-appliquer"><Wand2 className="size-4" />Appliquer à cette page</Button>}
+            {defaults && <Button size="sm" variant="secondary" onClick={async () => { if ((await ask("Appliquer vos réglages par défaut à cette page ? Ses couleurs, son bandeau et ses blocs seront remplacés.", { confirm: "Appliquer", danger: false }))) { save((e) => ({ ...e, page: fromDefaults(defaults) })); setNote("Réglages par défaut appliqués."); } }} data-action="defaut-appliquer"><Wand2 className="size-4" />Appliquer à cette page</Button>}
           </div>
           {defaults && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={defaults.autoApply} onChange={(e) => savePageDefaults(defaults.design, e.target.checked)} data-action="defaut-auto" />Appliquer à mes nouveaux événements</label>}
-          {defaults && <button type="button" className="w-fit text-xs font-medium text-ink-500 underline" onClick={() => { if (confirm("Effacer vos réglages par défaut ? Les pages déjà personnalisées ne changent pas.")) { clearPageDefaults(); setNote("Réglages par défaut effacés."); } }}>Effacer mes réglages par défaut</button>}
+          {defaults && <button type="button" className="w-fit text-xs font-medium text-ink-500 underline" onClick={async () => { if ((await ask("Effacer vos réglages par défaut ? Les pages déjà personnalisées ne changent pas.", { confirm: "Effacer", danger: true }))) { clearPageDefaults(); setNote("Réglages par défaut effacés."); } }}>Effacer mes réglages par défaut</button>}
           {note && <p role="status" className="text-xs text-pine-700">{note}</p>}
         </section>
         <div className="flex flex-wrap gap-2">
           <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-medium text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
-          <Button variant="ghost" onClick={() => { if (confirm("Revenir à la page standard ? Vos couleurs, image et blocs seront retirés.")) save((e) => { const { page: _p, ...rest } = e; void _p; return rest as EventModel; }); }} data-action="page-standard"><RotateCcw className="size-4" />Page standard</Button>
+          <Button variant="ghost" onClick={async () => { if ((await ask("Revenir à la page standard ? Vos couleurs, image et blocs seront retirés.", { confirm: "Revenir", danger: false }))) save((e) => { const { page: _p, ...rest } = e; void _p; return rest as EventModel; }); }} data-action="page-standard"><RotateCcw className="size-4" />Page standard</Button>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Marker, GeoJSONSource } from "maplibre-gl";
@@ -413,7 +414,7 @@ export function Editor({ routeId }: { routeId?: string }) {
   }, [undo, redo, sel, st, run]);
 
   // ── Actions ─────────────────────────────────────────────────
-  const reset = () => { if (st.waypoints.length && !confirm("Effacer le tracé en cours ? (le parcours déjà enregistré est conservé)")) return; setHist([E.emptyState()]); setHi(0); setId(undefined); rid.current = undefined; setMeta(DEFAULT_META); setCoords([]); setSel(null); fitted.current = false; sourceKind.current = "creation"; createdAt.current = Date.now(); window.history.replaceState(null, "", "/creer"); };
+  const reset = async () => { if (st.waypoints.length && !(await ask("Effacer le tracé en cours ? (le parcours déjà enregistré est conservé)", { confirm: "Effacer", danger: true }))) return; setHist([E.emptyState()]); setHi(0); setId(undefined); rid.current = undefined; setMeta(DEFAULT_META); setCoords([]); setSel(null); fitted.current = false; sourceKind.current = "creation"; createdAt.current = Date.now(); window.history.replaceState(null, "", "/creer"); };
 
   async function saveSibling(state: E.EState, name: string): Promise<string> {
     const pts = await addElevation(E.trackLL(state));

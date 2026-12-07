@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { liftFollow } from "@/lib/drag-lift";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
@@ -243,7 +244,7 @@ function Races({ ev, save }: P) {
           </div></Field></div>
           <div className="sm:col-span-2"><Field l="Tarif d'inscription (€)"><input type="number" min={0} step="0.5" inputMode="decimal" aria-label={`Tarif d'inscription de ${r.label} en euros`} placeholder={feeAmount(r.fee) != null ? `${String(feeAmount(r.fee)).replace(".", ",")} (repris de la note)` : "ex. 25"} className={inp} value={r.price ?? ""} onChange={(e) => upd(r.id, { price: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} /></Field></div>
           <div className="sm:col-span-4"><Field l="Note tarif"><input className={inp} placeholder="ex. 25 € jusqu'au 1er mai, 30 € après" value={r.fee ?? ""} onChange={(e) => upd(r.id, { fee: e.target.value })} /></Field></div>
-          <div className="flex justify-end sm:col-span-6"><Button variant="ghost" size="sm" onClick={() => confirm(`Supprimer la course « ${r.label} » et ses postes ?`) && save((e) => ({ ...e, races: e.races.filter((x) => x.id !== r.id), posts: e.posts.filter((p) => p.raceId !== r.id), volunteers: e.volunteers.map((v) => (e.posts.some((p) => p.id === v.postId && p.raceId === r.id) ? { ...v, postId: "" } : v)) }))}><Trash2 className="size-4" />Supprimer la course</Button></div>
+          <div className="flex justify-end sm:col-span-6"><Button variant="ghost" size="sm" onClick={() => { const before = eventsRepo.get(ev.id) ?? ev; undoable(`Course « ${r.label} » supprimée, avec ses postes.`, () => eventsRepo.upsert(before)); save((e) => ({ ...e, races: e.races.filter((x) => x.id !== r.id), posts: e.posts.filter((p) => p.raceId !== r.id), volunteers: e.volunteers.map((v) => (e.posts.some((p) => p.id === v.postId && p.raceId === r.id) ? { ...v, postId: "" } : v)) }))} }><Trash2 className="size-4" />Supprimer la course</Button></div>
         </article>); })}
       <section aria-labelledby="new-race" className="rounded-2xl border border-dashed border-ink-300 bg-white/60 p-4">
         <h2 id="new-race" className="text-lg font-medium">Ajouter une course</h2>

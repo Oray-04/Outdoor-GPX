@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Lock, User, Mountain, CloudSun, SlidersHorizontal, Sparkles, Package, FolderOpen, BookOpen, Trash2, RotateCcw, RefreshCw } from "lucide-react";
@@ -78,7 +79,7 @@ export function NutritionPlanner() {
                   <span className="min-w-0"><span className="block text-sm font-medium">{n}. {title}</span><span className={clsx("block text-[11px]", on ? "text-white/70" : "text-ink-500")}>{n === 5 ? (result ? "Prêt" : "Compléter les étapes") : st === "bad" ? "À corriger" : st === "ok" ? "Complet" : "À remplir"}</span></span>
                 </button></li>); })}
             </ol>
-            <button type="button" className="mt-2 hidden items-center gap-2 px-2 text-xs font-medium text-ink-500 hover:text-ink-800 lg:inline-flex" onClick={() => { if (confirm("Effacer toute la saisie en cours ?")) { setV(emptyInput()); setShown({}); setStep(1); } }}><RotateCcw className="size-4" />Nouvelle saisie</button>
+            <button type="button" className="mt-2 hidden items-center gap-2 px-2 text-xs font-medium text-ink-500 hover:text-ink-800 lg:inline-flex" onClick={async () => { if ((await ask("Effacer toute la saisie en cours ?", { confirm: "Effacer", danger: true }))) { setV(emptyInput()); setShown({}); setStep(1); } }}><RotateCcw className="size-4" />Nouvelle saisie</button>
           </nav>
           <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:mt-0">
             {step === 1 && <section className="rounded-2xl bg-brass-100/60 p-4 ring-1 ring-brass-200 sm:p-5" aria-label="Comment ça marche" data-guide>
@@ -112,7 +113,7 @@ export function NutritionPlanner() {
             <div key={pl.id} className="surface flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1"><p className="font-medium">{pl.name}</p><p className="text-sm text-ink-500">{pl.input.race.distanceKm != null ? `${pl.input.race.distanceKm} km · ` : ""}{pl.input.race.durationMin ? fmtDur(pl.input.race.durationMin) : "durée ?"} · enregistré le {new Date(pl.savedAt).toLocaleDateString("fr-FR")}</p></div>
               <Button size="sm" onClick={() => { setV({ ...emptyInput(), ...pl.input }); setSavedId(pl.id); setShown({ 1: true, 2: true, 3: true, 4: true }); setTab("plan"); setStep(5); }}><FolderOpen className="size-4" />Ouvrir</Button>
-              <Button size="sm" variant="ghost" aria-label={`Supprimer ${pl.name}`} onClick={() => confirm(`Supprimer le plan « ${pl.name} » ?`) && plansRepo.remove(pl.id)}><Trash2 className="size-4" /></Button>
+              <Button size="sm" variant="ghost" aria-label={`Supprimer ${pl.name}`} onClick={() => { const saved = plansRepo.get(pl.id); plansRepo.remove(pl.id); if (saved) undoable(`Plan « ${pl.name} » supprimé.`, () => plansRepo.upsert(saved)); }}><Trash2 className="size-4" /></Button>
             </div>))}
         </div>)}
 

@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, Check, X, Package } from "lucide-react";
 import clsx from "clsx";
@@ -56,7 +57,7 @@ export function Catalog({ selected, onToggle, drinkId, onDrink }: { selected?: s
                 {onDrink && p.category === "boisson" && on && <label className="mt-2 flex items-center gap-2 text-xs font-medium"><input type="radio" name="drink" checked={drinkId === p.id} onChange={() => onDrink(p.id)} className="accent-[var(--color-pine-600)]" />Boisson principale (remplace l&apos;eau plate)</label>}
               </div>
               <button type="button" aria-label={`Modifier « ${p.name} »`} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100" onClick={() => { setEditing(p.id); setD(toDraft(p)); setOpen(true); setErrs([]); }}><Pencil className="size-4" /></button>
-              <button type="button" aria-label={`Supprimer « ${p.name} »`} className="grid size-8 place-items-center rounded-lg hover:bg-danger/10 hover:text-danger" onClick={() => { if (confirm(`Supprimer « ${p.name} » du catalogue ?`)) { productsRepo.remove(p.id); if (on && onToggle) onToggle(p.id); if (drinkId === p.id && onDrink) onDrink(null); } }}><Trash2 className="size-4" /></button>
+              <button type="button" aria-label={`Supprimer « ${p.name} »`} className="grid size-8 place-items-center rounded-lg hover:bg-danger/10 hover:text-danger" onClick={() => { const saved = productsRepo.get(p.id); productsRepo.remove(p.id); if (on && onToggle) onToggle(p.id); if (drinkId === p.id && onDrink) onDrink(null); if (saved) undoable(`« ${p.name} » retiré du catalogue.`, () => productsRepo.upsert(saved)); }}><Trash2 className="size-4" /></button>
             </div>
           </li>); })}</ul>)}
       {onDrink && drinkId && <button type="button" className="w-fit text-xs font-medium text-pine-700 underline" onClick={() => onDrink(null)}>Boire de l&apos;eau plate (aucune boisson principale)</button>}

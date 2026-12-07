@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { northControl } from "@/components/map/north-control";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Map as MLMap, Marker } from "maplibre-gl";
@@ -264,7 +265,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
                   <input aria-label={`Afficher ${l.name}`} type="checkbox" checked={on} onChange={() => setLayerOff((s) => { const x = new Set(s); if (x.has(l.id)) x.delete(l.id); else x.add(l.id); return x; })} className="size-4 accent-[var(--color-pine-600)]" />
                   <span className="size-3.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: l.color }} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{l.name}</span><span className="text-xs text-ink-500">{n}</span>
-                  {!l.builtin && <button aria-label={`Supprimer le calque ${l.name}`} className="grid size-7 place-items-center rounded hover:bg-ink-100" onClick={() => confirm(`Supprimer le calque « ${l.name} » ? Ses parcours sont conservés dans « Mes parcours ».`) && deleteLayer(l.id)}><Trash2 className="size-4" /></button>}
+                  {!l.builtin && <button aria-label={`Supprimer le calque ${l.name}`} className="grid size-7 place-items-center rounded hover:bg-ink-100" onClick={async () => (await ask(`Supprimer le calque « ${l.name} » ? Ses parcours sont conservés dans « Mes parcours ».`, { confirm: "Supprimer", danger: true })) && deleteLayer(l.id)}><Trash2 className="size-4" /></button>}
                 </li>); })}</ul>
               <form className="grid gap-2 rounded-xl bg-ink-50 p-3" onSubmit={(e) => { e.preventDefault(); const name = newLayer.name.trim(); if (!name) return; saveLayers([...routeLayers, { id: `c-${uid().slice(0, 8)}`, name, color: newLayer.color }]); setNewLayer({ ...newLayer, name: "" }); }}>
                 <p className="text-xs font-medium text-ink-400">Nouveau calque</p>

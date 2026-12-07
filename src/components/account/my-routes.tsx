@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { useState } from "react";
 import { Trash2, CheckSquare, X, Pencil, Check } from "lucide-react";
 import clsx from "clsx";
@@ -13,9 +14,9 @@ export function MyRoutes({ routes, verified }: { routes: RouteVM[]; verified: st
   const events = eventsRepo.useAll();
   const [mode, setMode] = useState(false); const [picked, setPicked] = useState<string[]>([]); const [msg, setMsg] = useState<string | null>(null);
   const sel = picked.filter((id) => routes.some((r) => r.id === id));
-  const remove = (ids: string[]) => {
+  const remove = async (ids: string[]) => {
     const list = routes.filter((r) => ids.includes(r.id)); if (!list.length) return;
-    if (!window.confirm(deleteMessage(list.map((r) => r.name), racesUsing(events, ids)))) return;
+    if (!(await ask(deleteMessage(list.map((r) => r.name), racesUsing(events, ids)), { confirm: "Confirmer", danger: false }))) return;
     let n = 0; for (const r of list) if (routesRepo.remove(r.id).ok) n++;
     setPicked((p) => p.filter((id) => !ids.includes(id))); if (n === list.length && list.length > 1) setMode(false);
     setMsg(n === list.length ? (n === 1 ? `« ${list[0].name} » supprimé.` : `${n} parcours supprimés.`) : `${n} parcours supprimé(s) sur ${list.length} : le stockage du navigateur a refusé les autres.`);

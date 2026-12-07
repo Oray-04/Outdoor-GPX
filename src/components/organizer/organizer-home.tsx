@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { fromDefaults, loadPageDefaults } from "@/lib/event-page";
 import { useState } from "react";
 import Link from "next/link";
@@ -55,7 +56,7 @@ export function OrganizerHome() {
             <ul className="mt-4 grid gap-3">{mine.map((e) => { const fl = trailFlow(e, ids, today), cur = fl.steps.find((s) => s.id === fl.current)!; return (
               <li key={e.id} className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-ink-900/8">
                 <div className="flex flex-wrap items-start gap-3"><div className="min-w-0 flex-1"><Link href={manageHref(e.id)} className="text-lg font-medium hover:text-pine-700">{e.name}</Link><p className="text-sm text-ink-500">{e.date} · {e.place} · {e.races.length} course(s) · {e.posts.length} poste(s) · {e.volunteers.length} bénévole(s)</p></div>
-                  <Button size="sm" variant="ghost" aria-label={`Supprimer ${e.name}`} onClick={() => confirm(`Supprimer « ${e.name} » ? Courses, postes et fiches bénévoles de cet événement seront supprimés.`) && eventsRepo.remove(e.id)}><Trash2 className="size-4" /></Button></div>
+                  <Button size="sm" variant="ghost" aria-label={`Supprimer ${e.name}`} onClick={() => { const saved = eventsRepo.get(e.id); eventsRepo.remove(e.id); if (saved) undoable(`« ${e.name} » supprimé, avec ses courses, postes et bénévoles.`, () => eventsRepo.upsert(saved)); }}><Trash2 className="size-4" /></Button></div>
                 <div className="mt-3 flex items-center gap-1" aria-hidden="true">{fl.steps.map((s) => <span key={s.id} className={clsx("h-1.5 flex-1 rounded-full", s.status === "done" ? "bg-pine-500" : s.status === "progress" ? "bg-ember-600" : s.status === "locked" ? "bg-ink-100" : "bg-ink-300")} />)}</div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-ink-600"><b className="font-display text-ink-900">{fl.percent} %</b> · rubrique {cur.n} sur {fl.steps.length} : {cur.title}{fl.toValidate.length ? ` · ${fl.toValidate.length} validation(s) en attente` : ""}</p>
                   <ButtonLink href={manageHref(e.id)} size="sm">Continuer<ArrowRight className="size-4" /></ButtonLink></div>

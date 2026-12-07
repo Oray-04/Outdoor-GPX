@@ -1,4 +1,6 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
+import { useRouter } from "next/navigation";
 import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -29,6 +31,7 @@ import type { RouteVM } from "@/lib/route-model";
 import { editorHref, withBase } from "@/lib/url";
 
 export function RoutePage({ id }: { id: string }) {
+  const router = useRouter();
   const all = useAllRoutes();
   const local = all.find((r) => r.id === id);
   const [cloudRoute, setCloudRoute] = useState<RouteVM | null | undefined>(undefined);
@@ -99,7 +102,7 @@ export function RoutePage({ id }: { id: string }) {
     const res = routesRepo.upsert({ id: uid(), name: route.name, description: route.description, sport: route.sport, segs: st.segs, waypoints: st.waypoints, coords: route.coords, pois: st.pois, terrain: route.terrain, visibility: "prive", region: route.region, country: route.country, layer: "mine", source: "import", fileName: "parcours publié", createdAt: now, updatedAt: now });
     setMsg(res.ok ? "Copie enregistrée sur votre appareil : retrouvez-la dans « Mes parcours » et préparez-la dans « Hors ligne »." : res.error ?? "Enregistrement impossible.");
   };
-  const del = () => { if (confirm(`Supprimer « ${route.name} » ?`)) { routesRepo.remove(route.id); location.assign(withBase("/parcours/")); } };
+  const del = () => { const saved = routesRepo.get(route.id); routesRepo.remove(route.id); if (saved) undoable(`« ${route.name} » supprimé.`, () => routesRepo.upsert(saved)); router.push("/parcours/"); };
   const upPhoto = async (f?: File) => { if (!f) return; const r = await addPhoto(route.id, f); if (!r.ok) setMsg(r.error ?? "Ajout impossible."); };
 
   const Stat = ({ l, v, big }: { l: string; v: string; big?: boolean }) => <div className="min-w-0 bg-white px-4 py-4 sm:px-5"><dt className="text-xs text-ink-500">{l}</dt><dd className={big ? "mt-1 font-display text-2xl font-medium text-ink-900" : "mt-2 truncate font-display text-base font-medium text-ink-800"}>{v}</dd></div>;

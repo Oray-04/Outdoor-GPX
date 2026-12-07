@@ -1,4 +1,5 @@
 "use client";
+import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { RunnerMapPanel } from "./runner-map";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
@@ -105,11 +106,11 @@ export function Logistics({ ev, save }: P) {
       setMsg(`« ${poi.name} » retiré du parcours « ${routes.find((r) => r.id === routeId)?.name} » ; il reste sur les autres parcours.`);
     }
   };
-  const setCommon = (p: Post, on: boolean) => {
+  const setCommon = async (p: Post, on: boolean) => {
     const holders = routesWithPoi(routes, p.poiId!);
     if (on) { for (const h of holders) writeRoute(h.id, (ps) => ps.map((q) => (q.id === p.poiId ? { ...q, common: true } : q))); return; }
     const keep = race?.routeId && holders.some((h) => h.id === race.routeId) ? race.routeId : holders[0]?.id;
-    if (holders.length > 1 && !window.confirm(`Ne plus partager « ${p.name} » ?\n\nIl sera retiré de ${holders.length - 1} autre(s) parcours et restera seulement sur « ${routes.find((r) => r.id === keep)?.name} ».`)) return;
+    if (holders.length > 1 && !(await ask(`Ne plus partager « ${p.name} » ?\n\nIl sera retiré de ${holders.length - 1} autre(s) parcours et restera seulement sur « ${routes.find((r) => r.id === keep)?.name} ».`, { confirm: "Confirmer", danger: false }))) return;
     for (const h of holders) if (h.id !== keep) writeRoute(h.id, (ps) => ps.filter((q) => q.id !== p.poiId));
     writeRoute(keep, (ps) => ps.map((q) => (q.id === p.poiId ? { id: q.id, type: q.type, name: q.name, lng: q.lng, lat: q.lat } : q)));
   };
@@ -152,11 +153,11 @@ export function Logistics({ ev, save }: P) {
     if (n !== p.name) { if (p.poiId && routeNow()) writePois((pois) => pois.map((q) => (q.id === p.poiId ? { ...q, name: n } : q))); else upd(p.id, { name: n }); }
     setDraft((d) => { const x = { ...d }; delete x[p.id]; return x; });
   };
-  const remove = (p: Post) => {
+  const remove = async (p: Post) => {
     const vols = volunteersAt(ev, p.id), rt = routeNow();
     if (p.poiId && rt) {
       const holders = routesWithPoi(routesRepo.getAll(), p.poiId);
-      if (!window.confirm(`Supprimer « ${p.name} » ?\n\nCe point est partagé avec ${holders.length > 1 ? `les parcours ${holders.map((h) => `« ${h.name} »`).join(", ")}` : `le parcours « ${rt.name} »`} : il en sera retiré${vols.length ? `, et ${vols.length} bénévole(s) seront remis à « non affecté » (fiches conservées)` : ""}.${holders.length > 1 ? "\n\nPour le retirer d'un seul parcours, décochez ce parcours dans « Commun à plusieurs parcours »." : ""}`)) return;
+      if (!(await ask(`Supprimer « ${p.name} » ?\n\nCe point est partagé avec ${holders.length > 1 ? `les parcours ${holders.map((h) => `« ${h.name} »`).join(", ")}` : `le parcours « ${rt.name} »`} : il en sera retiré${vols.length ? `, et ${vols.length} bénévole(s) seront remis à « non affecté » (fiches conservées)` : ""}.${holders.length > 1 ? "\n\nPour le retirer d'un seul parcours, décochez ce parcours dans « Commun à plusieurs parcours »." : ""}`, { confirm: "Supprimer", danger: true }))) return;
       for (const h of holders) writeRoute(h.id, (pois) => pois.filter((q) => q.id !== p.poiId));
     } else save((e) => ({ ...e, posts: e.posts.filter((x) => x.id !== p.id), volunteers: e.volunteers.map((v) => (v.postId === p.id ? { ...v, postId: "" } : v)) }));
     if (sel === p.id) setSel(null);
@@ -259,9 +260,9 @@ export function Logistics({ ev, save }: P) {
     for (const rid of c.routeIds) setOnRoute(p, rid, true);
     setMsg(`« ${p.name} » est maintenant commun à ${labels} : visible sur chaque parcours, une seule équipe.`);
   };
-  const mutualise = (g: Post[]) => {
+  const mutualise = async (g: Post[]) => {
     const vols = groupVolunteers(ev, g), labels = [...new Set(g.flatMap(postRaceIds).map((id) => ev.races.find((r) => r.id === id)?.label))].join(", ");
-    if (!window.confirm(`Mutualiser « ${g[0].name} » pour ${labels} ?\n\nUn seul poste, une seule équipe : effectif retenu ${Math.max(...g.map((p) => p.staffNeeded))} bénévole(s) au lieu de ${g.reduce((s2, p) => s2 + p.staffNeeded, 0)}.${vols.length ? `\nLes ${vols.length} bénévole(s) déjà affecté(s) rejoignent le poste commun.` : ""}\nUne course peut être séparée ensuite.`)) return;
+    if (!(await ask(`Mutualiser « ${g[0].name} » pour ${labels} ?\n\nUn seul poste, une seule équipe : effectif retenu ${Math.max(...g.map((p) => p.staffNeeded))} bénévole(s) au lieu de ${g.reduce((s2, p) => s2 + p.staffNeeded, 0)}.${vols.length ? `\nLes ${vols.length} bénévole(s) déjà affecté(s) rejoignent le poste commun.` : ""}\nUne course peut être séparée ensuite.`, { confirm: "Mutualiser", danger: false }))) return;
     if (isEndpoint(g[0].kind)) { save((e) => mergeEndpoints(e, g.map((p) => p.id))); setTimeout(() => syncEventsWithRoutes(), 0); }
     else { const plan = mergePoiPlan(eventsRepo.get(ev.id) ?? ev, routesRepo.getAll(), g.map((p) => p.id)); if (!plan) return; save(() => plan.ev); for (const [rid, pois] of plan.writes) writeRoute(rid, () => pois); }
     setMsg(`« ${g[0].name} » est maintenant un poste commun à ${labels} : une seule équipe, comptée une fois.`);
@@ -426,7 +427,7 @@ export function Volunteers({ ev, save }: P) {
                   : <p className="mt-1 text-sm font-medium text-[#8a5a00]">Non affecté</p>}</div>
               <div className="flex flex-wrap items-center gap-1">
                 <label className="flex items-center gap-2 text-xs font-medium"><span className="sr-only">Poste</span><select aria-label={`Poste de ${v.name}`} className={clsx("h-9 max-w-[15rem] rounded-lg border bg-white px-2 text-sm", p ? "border-ink-200" : "border-warn/60")} value={p ? v.postId : ""} onChange={(e) => save((x) => assignVolunteer(x, v.id, e.target.value))}><option value="">Non affecté</option>{sorted.map((qq) => <option key={qq.id} value={qq.id}>{postLabel(ev, qq)}</option>)}</select></label>
-                <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => pdf([v], safeName(v.name))}><FileDown className="size-4" />Fiche</Button><Button size="sm" variant="ghost" aria-label={`Supprimer la fiche de ${v.name}`} onClick={() => confirm(`Supprimer la fiche de ${v.name} ?`) && save((x) => ({ ...x, volunteers: x.volunteers.filter((y) => y.id !== v.id) }))}><Trash2 className="size-4" /></Button></div>
+                <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => pdf([v], safeName(v.name))}><FileDown className="size-4" />Fiche</Button><Button size="sm" variant="ghost" aria-label={`Supprimer la fiche de ${v.name}`} onClick={async () => (await ask(`Supprimer la fiche de ${v.name} ?`, { confirm: "Supprimer", danger: true })) && save((x) => ({ ...x, volunteers: x.volunteers.filter((y) => y.id !== v.id) }))}><Trash2 className="size-4" /></Button></div>
             </div>
             {editIns === v.id ? <textarea autoFocus aria-label={`Consignes de ${v.name}`} rows={2} defaultValue={v.instructions} className="mt-2 w-full rounded-lg border border-ink-200 p-2 text-sm" onBlur={(e) => { const t = e.target.value; save((x) => ({ ...x, volunteers: x.volunteers.map((y) => (y.id === v.id ? { ...y, instructions: t } : y)) })); setEditIns(null); }} />
               : <button type="button" onClick={() => setEditIns(v.id)} aria-label={`Modifier les consignes de ${v.name}`} className={clsx("mt-2 block w-full rounded-lg px-3 py-2 text-left text-sm", v.instructions || p?.note ? "bg-brass-100/50 text-ink-800" : "border border-dashed border-ink-200 text-ink-400")}>{v.instructions ? <><b className="text-ink-600">Consignes : </b>{v.instructions}</> : "+ Ajouter des consignes"}{p?.note ? <span className="mt-1 block text-xs text-ink-600"><b>Poste : </b>{p.note}</span> : null}</button>}
