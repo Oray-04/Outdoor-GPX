@@ -1,6 +1,6 @@
 "use client";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
-import { prefersReducedMotion, spring } from "@/lib/spring";
+import { prefersReducedMotion, spring, scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -277,8 +277,8 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
     <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8" data-gantt>
       <div className="flex flex-wrap items-center gap-2 border-b border-ink-900/8 px-3 py-2">
         <div role="group" aria-label="Échelle" className="flex rounded-lg bg-ink-100 p-1 text-xs font-medium">{(Object.keys(ZOOMS) as Zoom[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("rounded-lg px-3 py-1", zoom === z ? "bg-white text-ink-900 shadow-sm" : "text-ink-500")} data-zoom={z}>{ZOOMS[z].label}</button>)}</div>
-        <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(today) - el.clientWidth / 3), behavior: "smooth" }); }} className="rounded-md px-3 py-1 text-xs font-medium text-ember-600 ring-1 ring-ember-500/40 hover:bg-ember-50">Aujourd&apos;hui</button>
-        {evDay != null && <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(evDay) - el.clientWidth / 2), behavior: "smooth" }); }} className="rounded-md px-3 py-1 text-xs font-medium text-pine-700 ring-1 ring-pine-600/40 hover:bg-pine-50">Jour J</button>}
+        <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(today) - el.clientWidth / 3), behavior: scrollBehavior() }); }} className="rounded-md px-3 py-1 text-xs font-medium text-ember-600 ring-1 ring-ember-500/40 hover:bg-ember-50">Aujourd&apos;hui</button>
+        {evDay != null && <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(evDay) - el.clientWidth / 2), behavior: scrollBehavior() }); }} className="rounded-md px-3 py-1 text-xs font-medium text-pine-700 ring-1 ring-pine-600/40 hover:bg-pine-50">Jour J</button>}
         <ul className="ml-auto flex flex-wrap gap-3 text-[11px] text-ink-600" aria-label="Légende">{(Object.keys(STATE_COLOR) as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1"><i className="h-2.5 w-4 rounded-sm" style={{ background: STATE_COLOR[s].bar }} />{STATE_LABEL[s]}</li>)}<li className="inline-flex items-center gap-1"><Diamond className="size-4" />Jalon</li><li className="inline-flex items-center gap-1"><Link2 className="size-4" />Dépendance</li><li className="inline-flex items-center gap-1"><i className="h-0 w-4 border-t-2 border-dashed border-[#c0362c]" />impossible</li><li className="inline-flex items-center gap-1"><i className="h-0 w-4 border-t-2 border-[#c26a00]" />incohérente</li></ul>
       </div>
       <div ref={scroller} className="relative max-h-[70vh] overflow-auto overscroll-contain" data-gantt-scroll>

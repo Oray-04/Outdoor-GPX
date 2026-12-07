@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Store, Heart, Navigation, Download, Share2, Pencil, Flag, Star, MapPin, Copy, Camera, Trash2, ExternalLink, ImageDown, FileText, BadgeCheck, ArrowLeft } from "lucide-react";
@@ -117,7 +118,7 @@ export function RoutePage({ id }: { id: string }) {
           {route.origin === "community" && <Button variant="brand" onClick={saveCopy}>Enregistrer sur mon appareil</Button>}
           <Button variant="secondary" onClick={() => exp("gpx")}><Download className="size-4" />GPX</Button>
           <Button variant="secondary" onClick={share}><Share2 className="size-4" />Partager</Button>
-          <Button variant="secondary" onClick={() => { setIti(true); setTimeout(() => document.getElementById("itinerance")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}><Store className="size-4" />Itinérance</Button>
+          <Button variant="secondary" onClick={() => { setIti(true); setTimeout(() => document.getElementById("itinerance")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }), 60); }}><Store className="size-4" />Itinérance</Button>
           {mine && <Link href={editorHref(route.id)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-600 px-5 text-[15px] font-medium text-white hover:bg-pine-700"><Pencil className="size-4" />Modifier</Link>}
         </div>
       </header>

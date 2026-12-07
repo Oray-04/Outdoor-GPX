@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource } from "maplibre-gl";
 import { Download, Trash2, WifiOff, Wifi, CheckCircle2, CircleAlert, Loader2, MapPin, HardDrive, Square } from "lucide-react";
@@ -99,7 +100,7 @@ export function OfflinePage() {
     if (!confirm(`Supprimer la zone « ${p.name} » ?`)) return;
     await deletePackTiles(p, packs); savePacks(packs.filter((x) => x.id !== p.id)); storageUsage().then(setUsage);
   }
-  const prepareRoute = (id: string) => { setMode("routes"); setPicked([id]); form.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const prepareRoute = (id: string) => { setMode("routes"); setPicked([id]); form.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }); };
 
   const card = "rounded-2xl bg-white p-5 ring-1 ring-ink-900/8";
   const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
@@ -154,7 +155,7 @@ export function OfflinePage() {
         {packs.length ? <ul className="mt-3 grid gap-2">{packs.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-ink-50 p-3">
             <div className="min-w-0 flex-1"><p className="font-medium">{p.name}</p><p className="text-xs text-ink-500">{BASEMAPS.find((b) => b.id === p.basemap)?.label} · zoom {p.zmin}–{p.zmax} · {p.tiles.toLocaleString("fr-FR")} tuiles{p.failed ? ` (${p.failed} manquantes)` : ""} · ≈ {fmtMB(estimateMB(p.tiles, p.basemap))} · {new Date(p.createdAt).toLocaleDateString("fr-FR")}</p></div>
-            <Button size="sm" variant="secondary" onClick={() => { setMode("view"); map.current?.fitBounds([[p.bbox[0], p.bbox[1]], [p.bbox[2], p.bbox[3]]], { padding: 30 }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><MapPin className="size-4" />Voir</Button>
+            <Button size="sm" variant="secondary" onClick={() => { setMode("view"); map.current?.fitBounds([[p.bbox[0], p.bbox[1]], [p.bbox[2], p.bbox[3]]], { padding: 30 }); window.scrollTo({ top: 0, behavior: scrollBehavior() }); }}><MapPin className="size-4" />Voir</Button>
             <Button size="sm" variant="ghost" aria-label={`Supprimer ${p.name}`} onClick={() => remove(p)}><Trash2 className="size-4" /></Button></li>))}</ul> : <p className="mt-2 text-sm text-ink-500">Aucune zone téléchargée.</p>}
       </section>
 

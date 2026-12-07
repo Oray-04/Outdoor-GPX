@@ -46,3 +46,6 @@ export function velocityOf(history: { t: number; v: number }[]): number {
 }
 
 export const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Défilement programmé : en douceur, sauf si l'utilisateur a demandé moins de mouvement. */
+export const scrollBehavior = (): ScrollBehavior => (prefersReducedMotion() ? "auto" : "smooth");

@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Search, LocateFixed, Loader2, Route as RouteIcon, Compass, ArrowRight } from "lucide-react";
@@ -26,7 +27,7 @@ export function Hero() {
     try {
       const hit = await geocode(q);
       if (!hit) setMsg("Aucun lieu trouvé. Essayez une autre orthographe.");
-      else { dispatchEvent(new CustomEvent("atlas:fly", { detail: [hit.lng, hit.lat, hit.zoom] })); document.getElementById("atlas-titre")?.scrollIntoView({ behavior: "smooth" }); setMsg(hit.label); }
+      else { dispatchEvent(new CustomEvent("atlas:fly", { detail: [hit.lng, hit.lat, hit.zoom] })); document.getElementById("atlas-titre")?.scrollIntoView({ behavior: scrollBehavior() }); setMsg(hit.label); }
     } catch {
       setMsg("Recherche indisponible pour le moment. Réessayez dans un instant.");
     } finally { setBusy(false); }
@@ -34,7 +35,7 @@ export function Hero() {
 
   function locate() {
     setMsg(null);
-    geo.request((p) => { dispatchEvent(new CustomEvent("atlas:fly", { detail: [p.lng, p.lat, 8] })); document.getElementById("atlas-titre")?.scrollIntoView({ behavior: "smooth" }); }, (m) => setMsg(m));
+    geo.request((p) => { dispatchEvent(new CustomEvent("atlas:fly", { detail: [p.lng, p.lat, 8] })); document.getElementById("atlas-titre")?.scrollIntoView({ behavior: scrollBehavior() }); }, (m) => setMsg(m));
   }
 
   return (

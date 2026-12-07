@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Marker, GeoJSONSource } from "maplibre-gl";
 import { Eye, EyeOff, X, Undo2, Redo2, Route, Route as RouteIcon, MousePointer2, ArrowLeftRight, Repeat, Trash2, Copy, Scissors, Flag, Upload, Download, MapPin, Loader2, Check, AlertTriangle, Plus, Merge, LocateFixed, Wand2, Save as SaveIcon, Bike, MountainSnow, Zap, Footprints, ChevronDown, Layers } from "lucide-react";
@@ -479,7 +480,7 @@ export function Editor({ routeId }: { routeId?: string }) {
   const sectStats = useMemo(() => (sectCoords.length > 1 && sect.a != null && sect.b != null ? rangeStats(coords, Math.min(sect.a, sect.b), Math.max(sect.a, sect.b)) : null), [sectCoords, sect, coords]);
   const zone = sect.a != null && sect.b != null && sect.a !== sect.b ? { fromM: Math.min(sect.a, sect.b), toM: Math.max(sect.a, sect.b) } : null;
   const onZone = (z: { fromM: number; toM: number } | null) => setSect(z ? { a: z.fromM, b: z.toM } : { a: null, b: null });
-  const zoneActions = <button type="button" onClick={() => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); }} className="rounded-lg bg-white/70 px-2 py-1 text-xs font-medium text-pine-700 hover:bg-white">Extraire cette section…</button>;
+  const zoneActions = <button type="button" onClick={() => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: scrollBehavior(), block: "center" }), 50); }} className="rounded-lg bg-white/70 px-2 py-1 text-xs font-medium text-pine-700 hover:bg-white">Extraire cette section…</button>;
   const sectProfile = useMemo(() => buildProfile(sectCoords), [sectCoords]);
   const sectMarks = useRef<Marker[]>([]);
   useEffect(() => { setSect({ a: null, b: null }); }, [hi]); // le tracé a changé : les points de coupe ne sont plus valables
@@ -556,7 +557,7 @@ export function Editor({ routeId }: { routeId?: string }) {
   const fold = "group/fold rounded-2xl bg-ink-50/70 ring-1 ring-ink-900/8 [&_summary::-webkit-details-marker]:hidden";
   const summary = "flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-medium";
   const chev = <ChevronDown className="ml-auto size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open/fold:rotate-180" />;
-  const openSection = () => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
+  const openSection = () => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: scrollBehavior(), block: "center" }), 60); };
 
   return (
     <div data-workspace className={clsx("relative h-[calc(100dvh-4rem-var(--bnav))] overflow-hidden lg:grid lg:min-h-[36rem] lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]",

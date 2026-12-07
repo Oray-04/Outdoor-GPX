@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { RunnerMapPanel } from "./runner-map";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -189,7 +190,7 @@ export function Logistics({ ev, save }: P) {
       const b = postMarkerEl(p.kind, postNumbers(ev).get(p.id)?.n ?? i + 1, `${vols.length}/${need}`, POST_STATUS[postStatus(ev, p)].color, sel === p.id, !!p.auto, `Poste ${i + 1} — ${p.name} (km ${p.km})${p.offTrackM ? `, à ${p.offTrackM} m du tracé` : ""} : ${vols.length ? vols.map((v) => v.name).join(", ") : "aucun bénévole"}${p.auto ? " — proposé, à vérifier" : ""}${postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p).length > 1 ? " — commun à plusieurs parcours" : ""}. Glisser pour déplacer.`);
       if (postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p).length > 1) { const ring = document.createElement("span"); ring.className = "absolute -bottom-1.5 -right-2 rounded-full border border-white bg-glacier-600 px-1 text-[9px] font-medium leading-[0.95rem] text-white shadow"; ring.textContent = `×${postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p).length}`; ring.title = "Commun à plusieurs parcours"; b.append(ring); }
       // grand écran : la fiche du poste (à côté de la carte) est amenée en vue ; petit écran : la carte reste en place (la fiche est dessous)
-      b.addEventListener("click", (e) => { e.stopPropagation(); setSel(p.id); if (window.matchMedia("(min-width: 1024px)").matches) setTimeout(() => document.getElementById(`post-${p.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); setSel(p.id); if (window.matchMedia("(min-width: 1024px)").matches) setTimeout(() => document.getElementById(`post-${p.id}`)?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() }), 50); });
       // orientation : le marqueur pivote autour de sa pointe (le point exact du poste), indépendamment de l'orientation de la carte
       b.style.transformOrigin = "50% 100%";
       const mk = new lib.Marker({ element: b, anchor: "bottom", draggable: true, rotation: p.rotation ?? 0, rotationAlignment: "viewport" }).setLngLat([p.lng, p.lat]).addTo(m);

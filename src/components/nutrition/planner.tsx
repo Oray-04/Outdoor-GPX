@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Lock, User, Mountain, CloudSun, SlidersHorizontal, Sparkles, Package, FolderOpen, BookOpen, Trash2, RotateCcw, RefreshCw } from "lucide-react";
 import { eventsRepo, routesRepo } from "@/lib/repo";
@@ -48,7 +49,7 @@ export function NutritionPlanner() {
     setV(res.v); setTick((t) => t + 1); setNote(`Actualisé à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. ${res.note}`);
   };
   const [shown, setShown] = useState<Record<number, boolean>>({});
-  const go = (s: number) => { setStep(s); requestAnimationFrame(() => { const t = top.current; if (t && t.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + t.getBoundingClientRect().top - 80, behavior: "smooth" }); }); };
+  const go = (s: number) => { setStep(s); requestAnimationFrame(() => { const t = top.current; if (t && t.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + t.getBoundingClientRect().top - 80, behavior: scrollBehavior() }); }); };
   const next = () => { setShown((x) => ({ ...x, [step]: true })); if (errsOf(step).length) return; go(step + 1); };
   const state = (n: number) => (n === 5 ? (result ? "ok" : "locked") : errsOf(n).length ? (shown[n] ? "bad" : "todo") : "ok");
   const pdf = async () => { if (result) download(`${safeName(v.race.name || "plan-nutritionnel")}-nutrition.pdf`, await nutritionPdf(input, result), "application/pdf"); };

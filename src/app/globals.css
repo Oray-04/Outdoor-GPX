@@ -157,8 +157,12 @@ main > * { animation: page-in .3s var(--ease-out-soft) both; }
 /* une transformation, même neutre, enferme les éléments « fixed » : plein écran d'une carte → aucune */
 main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transform: none; }
 
+/* mouvement réduit : plus de déplacement, de glissement ni de parallaxe, mais les fondus de couleur et d'opacité
+   restent (ils aident à comprendre) ; les indicateurs de chargement continuent de tourner */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { transition-property: color, background-color, border-color, outline-color, opacity, visibility, fill, stroke !important; }
+  *:not(.animate-spin), *::before, *::after { animation: none !important; }
 }
 
 

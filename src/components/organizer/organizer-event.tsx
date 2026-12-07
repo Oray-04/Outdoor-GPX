@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { liftFollow } from "@/lib/drag-lift";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { LocationFields } from "@/components/ui/location-fields";
@@ -57,10 +58,10 @@ function Workspace({ ev }: { ev: EventModel }) {
   // mosaïque : tuiles réduites au chargement, sauf la rubrique demandée par l'adresse (ex. #rubrique-logistique) ; la rubrique du moment est signalée
   const [open, setOpen] = useState<Set<string>>(() => new Set(typeof window !== "undefined" && /^#rubrique-/.test(location.hash) ? [location.hash.slice(10)] : []));
   // une rubrique à la fois depuis le tableau de bord, affichée sous les étapes
-  const openOnly = (id: RubriqueId) => { setOpen(new Set([id])); requestAnimationFrame(() => document.getElementById(`rubrique-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  const openOnly = (id: RubriqueId) => { setOpen(new Set([id])); requestAnimationFrame(() => document.getElementById(`rubrique-${id}`)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })); };
   useEffect(() => { if (/^#rubrique-/.test(location.hash)) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" })); }, []);
   const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const goTo = (id: string) => { setOpen((s) => new Set(s).add(id)); requestAnimationFrame(() => document.getElementById(`rubrique-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  const goTo = (id: string) => { setOpen((s) => new Set(s).add(id)); requestAnimationFrame(() => document.getElementById(`rubrique-${id}`)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })); };
   const prep = ev.prep ?? {}, st = staffing(ev), linkedRoutes = [...new Set(ev.races.map((r) => r.routeId).filter(Boolean))];
   const fileOk = adminFile(ev, prep).filter((f) => f.ok).length, fileN = adminFile(ev, prep).length;
   const card = (id: StepId, children: React.ReactNode, facts?: (string | null | false | undefined)[], summary?: string, wide?: boolean) => {

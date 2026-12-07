@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/lib/spring";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Marker, Popup } from "maplibre-gl";
 import Link from "next/link";
@@ -133,7 +134,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
   const choose = (p: ResupplyPlace, fly: boolean) => {
     setSel(p.id); setOpenSec(Math.min(Math.max(0, Math.ceil(total / (stage * 1000)) - 1), Math.floor(p.atM / (stage * 1000))));
     if (fly) map.current?.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.current.getZoom(), 15) });
-    setTimeout(() => document.getElementById(`pl-${p.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+    setTimeout(() => document.getElementById(`pl-${p.id}`)?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() }), 60);
   };
   async function run() {
     if (!route || line.length < 2) { setMsg({ kind: "warn", text: "Ce parcours n'a pas de tracé." }); return; }
