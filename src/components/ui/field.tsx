@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 /** Astérisque rouge des champs obligatoires (masqué aux lecteurs d'écran, qui entendent « obligatoire »). */
-export const Req = () => <><span className="ml-1 font-bold text-danger" aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></>;
+export const Req = () => <><span className="ml-1 font-medium text-danger" aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></>;
 
 /** Légende à placer en tête d'un formulaire qui contient des champs obligatoires. */
-export const RequiredLegend = ({ className = "" }: { className?: string }) => <p className={`text-xs text-ink-500 ${className}`}><span className="font-bold text-danger" aria-hidden="true">*</span> Champ obligatoire</p>;
+export const RequiredLegend = ({ className = "" }: { className?: string }) => <p className={`text-xs text-ink-500 ${className}`}><span className="font-medium text-danger" aria-hidden="true">*</span> Champ obligatoire</p>;
 
 /** Libellé + champ ; `required` ajoute l'astérisque, `error` un message sous le champ. L'attribut `required` doit aussi être posé sur le champ lui-même. */
 export function Field({ l, required, error, hint, className = "", children }: { l: string; required?: boolean; error?: string | null; hint?: string; className?: string; children: ReactNode }) {

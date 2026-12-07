@@ -79,11 +79,11 @@ export function Library({ initialSport }: { initialSport?: string }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">Bibliothèque de parcours</h1>
+      <h1 className="text-3xl font-medium sm:text-4xl">Bibliothèque de parcours</h1>
       <p className="mt-2 text-ink-600">Vos parcours enregistrés sur cet appareil. « Officiels vérifiés » : parcours validés par l'administrateur.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr]">
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <button className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white py-3 text-sm font-semibold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal className="size-4" />Filtres{dirty && " (actifs)"}</button>
+          <button className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white py-3 text-sm font-medium lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal className="size-4" />Filtres{dirty && " (actifs)"}</button>
           <div className={clsx("rounded-2xl bg-white p-4 ring-1 ring-ink-900/8", !open && "hidden lg:block")}>{panel}</div>
         </aside>
         <section aria-live="polite">

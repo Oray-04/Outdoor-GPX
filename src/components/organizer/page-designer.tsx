@@ -32,12 +32,12 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
   if (!design) return (
     <div className="grid gap-3 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8" data-page-designer="off">
       <p className="text-sm text-ink-700">Votre page utilise la mise en page standard. Personnalisez-la : couleurs, bandeau, blocs et leur ordre. Elle sera propre à cet événement.{defaults ? " Elle partira de vos réglages par défaut." : ""}</p>
-      <div className="flex flex-wrap gap-2"><Button variant="brand" onClick={() => set((d) => d)} data-action="personnaliser"><Plus className="size-4" />Personnaliser la page</Button><Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-semibold hover:bg-ink-50"><ExternalLink className="size-4" />Voir la page actuelle</Link></div>
+      <div className="flex flex-wrap gap-2"><Button variant="brand" onClick={() => set((d) => d)} data-action="personnaliser"><Plus className="size-4" />Personnaliser la page</Button><Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-medium hover:bg-ink-50"><ExternalLink className="size-4" />Voir la page actuelle</Link></div>
     </div>
   );
 
   const t = design.theme;
-  const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition-[color,background-color,border-color,opacity,transform]", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
+  const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
   const routeOf = (rid?: string) => (rid ? routes.find((r) => r.id === rid) ?? null : null);
   const upload = async (f: File | undefined) => { if (!f) return; setErr(null); try { const data = await imageToDataUrl(f, { maxChars: MAX_IMAGE_CHARS }); theme({ bannerImage: data, banner: "image" }); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
 
@@ -46,29 +46,29 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
       <div className="grid min-w-0 content-start gap-4">
         {/* Identité visuelle */}
         <section className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8">
-          <h3 className="font-bold">Identité visuelle</h3>
-          <div><p className="mb-2 text-xs font-semibold text-ink-500">Palettes</p>
-            <div className="flex flex-wrap gap-2">{PRESETS.map((p) => <button key={p.id} type="button" onClick={() => theme({ primary: p.primary, accent: p.accent })} aria-pressed={t.primary === p.primary && t.accent === p.accent} data-preset={p.id} className={clsx("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold", t.primary === p.primary && t.accent === p.accent ? "border-ink-900" : "border-ink-200")}><i className="size-3.5 rounded-full" style={{ background: `linear-gradient(135deg, ${p.primary} 50%, ${p.accent} 50%)` }} />{p.label}</button>)}</div></div>
+          <h3 className="font-semibold">Identité visuelle</h3>
+          <div><p className="mb-2 text-xs font-medium text-ink-500">Palettes</p>
+            <div className="flex flex-wrap gap-2">{PRESETS.map((p) => <button key={p.id} type="button" onClick={() => theme({ primary: p.primary, accent: p.accent })} aria-pressed={t.primary === p.primary && t.accent === p.accent} data-preset={p.id} className={clsx("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium", t.primary === p.primary && t.accent === p.accent ? "border-ink-900" : "border-ink-200")}><i className="size-3.5 rounded-full" style={{ background: `linear-gradient(135deg, ${p.primary} 50%, ${p.accent} 50%)` }} />{p.label}</button>)}</div></div>
           <div className="grid grid-cols-2 gap-2">
-            {([["primary", "Couleur principale"], ["accent", "Couleur secondaire"]] as const).map(([k, l]) => <label key={k} className="grid gap-1 text-xs font-semibold text-ink-600">{l}<span className="flex h-10 items-center gap-2 rounded-lg border border-ink-200 px-2"><input type="color" value={t[k]} onChange={(e) => theme({ [k]: e.target.value })} aria-label={l} data-color={k} className="size-7 cursor-pointer rounded border-0 bg-transparent p-0" /><span className="font-mono text-xs text-ink-700">{t[k]}</span></span></label>)}
+            {([["primary", "Couleur principale"], ["accent", "Couleur secondaire"]] as const).map(([k, l]) => <label key={k} className="grid gap-1 text-xs font-medium text-ink-600">{l}<span className="flex h-10 items-center gap-2 rounded-lg border border-ink-200 px-2"><input type="color" value={t[k]} onChange={(e) => theme({ [k]: e.target.value })} aria-label={l} data-color={k} className="size-7 cursor-pointer rounded border-0 bg-transparent p-0" /><span className="font-mono text-xs text-ink-700">{t[k]}</span></span></label>)}
           </div>
-          <div><p className="mb-1 text-xs font-semibold text-ink-500">Fond de page</p><div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Fond de page">{([["clair", "Clair"], ["teinte", "Teinté"], ["sombre", "Sombre"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.background === k} onClick={() => theme({ background: k })} className={seg(t.background === k)} data-bg={k}>{l}</button>)}</div></div>
-          <div><p className="mb-1 text-xs font-semibold text-ink-500">Bandeau</p><div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Bandeau">{([["degrade", "Dégradé"], ["uni", "Uni"], ["image", "Image"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.banner === k} onClick={() => (k === "image" && !t.bannerImage ? file.current?.click() : theme({ banner: k }))} className={seg(t.banner === k)} data-banner={k}>{l}</button>)}</div>
+          <div><p className="mb-1 text-xs font-medium text-ink-500">Fond de page</p><div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Fond de page">{([["clair", "Clair"], ["teinte", "Teinté"], ["sombre", "Sombre"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.background === k} onClick={() => theme({ background: k })} className={seg(t.background === k)} data-bg={k}>{l}</button>)}</div></div>
+          <div><p className="mb-1 text-xs font-medium text-ink-500">Bandeau</p><div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Bandeau">{([["degrade", "Dégradé"], ["uni", "Uni"], ["image", "Image"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.banner === k} onClick={() => (k === "image" && !t.bannerImage ? file.current?.click() : theme({ banner: k }))} className={seg(t.banner === k)} data-banner={k}>{l}</button>)}</div>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} data-banner-file />
             <div className="mt-2 flex flex-wrap items-center gap-2"><Button size="sm" variant="secondary" onClick={() => file.current?.click()}><ImagePlus className="size-4" />{t.bannerImage ? "Changer l'image" : "Choisir une image"}</Button>{t.bannerImage && <Button size="sm" variant="ghost" onClick={() => theme({ bannerImage: undefined, banner: t.banner === "image" ? "degrade" : t.banner })}><Trash2 className="size-4" />Retirer</Button>}</div>
-            {t.banner === "image" && t.bannerImage && <label className="mt-2 grid gap-1 text-xs font-semibold text-ink-600">Cadrage vertical<input type="range" min={0} max={100} value={t.bannerFocus ?? 50} onChange={(e) => theme({ bannerFocus: Number(e.target.value) })} /></label>}
+            {t.banner === "image" && t.bannerImage && <label className="mt-2 grid gap-1 text-xs font-medium text-ink-600">Cadrage vertical<input type="range" min={0} max={100} value={t.bannerFocus ?? 50} onChange={(e) => theme({ bannerFocus: Number(e.target.value) })} /></label>}
             {err && <p role="alert" className="mt-2 text-xs text-danger">{err}</p>}</div>
           <p className="text-[11px] text-ink-500">Le texte reste lisible : sa couleur s&apos;adapte automatiquement aux couleurs choisies.</p>
         </section>
 
         {/* Blocs */}
         <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8">
-          <h3 className="font-bold">Blocs de la page</h3>
+          <h3 className="font-semibold">Blocs de la page</h3>
           <ol className="grid gap-2" data-blocks>{design.blocks.map((b, i) => (
             <li key={b.id} data-block={b.kind} className={clsx("rounded-xl border p-3", b.hidden ? "border-dashed border-ink-200 bg-ink-50/60" : "border-ink-200")}>
               <div className="flex items-center gap-2">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[11px] font-bold text-white">{i + 1}</span>
-                <p className={clsx("min-w-0 flex-1 truncate text-sm font-semibold", b.hidden && "text-ink-400 line-through")}>{b.title?.trim() || BLOCKS[b.kind].label}</p>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[11px] font-medium text-white">{i + 1}</span>
+                <p className={clsx("min-w-0 flex-1 truncate text-sm font-medium", b.hidden && "text-ink-400 line-through")}>{b.title?.trim() || BLOCKS[b.kind].label}</p>
                 <button type="button" aria-label={`Monter ${BLOCKS[b.kind].label}`} disabled={i === 0} onClick={() => set((d) => moveBlock(d, b.id, -1))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100 disabled:opacity-30"><ArrowUp className="size-4" /></button>
                 <button type="button" aria-label={`Descendre ${BLOCKS[b.kind].label}`} disabled={i === design.blocks.length - 1} onClick={() => set((d) => moveBlock(d, b.id, 1))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100 disabled:opacity-30"><ArrowDown className="size-4" /></button>
                 <button type="button" aria-label={b.hidden ? `Afficher ${BLOCKS[b.kind].label}` : `Masquer ${BLOCKS[b.kind].label}`} aria-pressed={!b.hidden} onClick={() => set((d) => patchBlock(d, b.id, { hidden: !b.hidden }))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100">{b.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
@@ -85,25 +85,25 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
         </section>
         {/* Réglages par défaut : modèle réutilisable pour vos autres événements */}
         <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-page-defaults>
-          <h3 className="font-bold">Réglages par défaut</h3>
+          <h3 className="font-semibold">Réglages par défaut</h3>
           <p className="text-xs text-ink-500">{defaults ? `Enregistrés le ${new Date(defaults.savedAt).toLocaleDateString("fr-FR")} : couleurs, fond, bandeau et blocs.` : "Enregistrez cette mise en page comme modèle pour vos autres événements."}</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => { setNote(savePageDefaults(design, defaults?.autoApply ?? false) ? "Réglages par défaut enregistrés." : "Enregistrement impossible (stockage plein ?)."); }} data-action="defaut-enregistrer"><Save className="size-4" />{defaults ? "Remplacer par cette page" : "Enregistrer comme réglages par défaut"}</Button>
             {defaults && <Button size="sm" variant="secondary" onClick={() => { if (confirm("Appliquer vos réglages par défaut à cette page ? Ses couleurs, son bandeau et ses blocs seront remplacés.")) { save((e) => ({ ...e, page: fromDefaults(defaults) })); setNote("Réglages par défaut appliqués."); } }} data-action="defaut-appliquer"><Wand2 className="size-4" />Appliquer à cette page</Button>}
           </div>
           {defaults && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={defaults.autoApply} onChange={(e) => savePageDefaults(defaults.design, e.target.checked)} data-action="defaut-auto" />Appliquer à mes nouveaux événements</label>}
-          {defaults && <button type="button" className="w-fit text-xs font-semibold text-ink-500 underline" onClick={() => { if (confirm("Effacer vos réglages par défaut ? Les pages déjà personnalisées ne changent pas.")) { clearPageDefaults(); setNote("Réglages par défaut effacés."); } }}>Effacer mes réglages par défaut</button>}
+          {defaults && <button type="button" className="w-fit text-xs font-medium text-ink-500 underline" onClick={() => { if (confirm("Effacer vos réglages par défaut ? Les pages déjà personnalisées ne changent pas.")) { clearPageDefaults(); setNote("Réglages par défaut effacés."); } }}>Effacer mes réglages par défaut</button>}
           {note && <p role="status" className="text-xs text-pine-700">{note}</p>}
         </section>
         <div className="flex flex-wrap gap-2">
-          <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
+          <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-medium text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
           <Button variant="ghost" onClick={() => { if (confirm("Revenir à la page standard ? Vos couleurs, image et blocs seront retirés.")) save((e) => { const { page: _p, ...rest } = e; void _p; return rest as EventModel; }); }} data-action="page-standard"><RotateCcw className="size-4" />Page standard</Button>
         </div>
       </div>
 
       {/* Aperçu en direct */}
       <div className="min-w-0">
-        <div className="mb-2 flex items-center justify-between gap-2"><p className="text-sm font-semibold text-ink-600">Aperçu</p>
+        <div className="mb-2 flex items-center justify-between gap-2"><p className="text-sm font-medium text-ink-600">Aperçu</p>
           <div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Taille de l'aperçu">{([["ordinateur", Monitor], ["mobile", Smartphone]] as const).map(([k, I]) => <button key={k} type="button" aria-pressed={device === k} aria-label={`Aperçu ${k}`} onClick={() => setDevice(k)} className={clsx("grid h-8 w-10 place-items-center rounded-lg", device === k ? "bg-white shadow" : "text-ink-500")}><I className="size-4" /></button>)}</div></div>
         <div className="overflow-hidden rounded-2xl bg-ink-200/60 p-2 ring-1 ring-ink-900/8">
           <div className={clsx("mx-auto max-h-[44rem] overflow-y-auto overflow-x-hidden rounded-xl bg-white shadow", device === "mobile" ? "w-[23rem] max-w-full" : "w-full")} data-page-preview>

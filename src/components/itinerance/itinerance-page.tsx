@@ -104,7 +104,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
     popup.current?.remove(); popup.current = null;
     if (selPlace) {
       const box = document.createElement("div"); box.className = "text-sm";
-      const h = document.createElement("div"); h.className = "font-semibold"; h.textContent = selPlace.name || RESUPPLY[selPlace.kind].one;
+      const h = document.createElement("div"); h.className = "font-medium"; h.textContent = selPlace.name || RESUPPLY[selPlace.kind].one;
       const k = document.createElement("div"); k.className = "text-xs"; k.style.color = RESUPPLY[selPlace.kind].color; k.textContent = `${RESUPPLY[selPlace.kind].label} · km ${km1(selPlace.atM)}`;
       const d = document.createElement("div"); d.className = "mt-1 text-xs text-gray-600"; d.textContent = selPlace.detour ? `À ${fmtOff(selPlace.offM)} du parcours (≈ ${fmtOff(selPlace.detourM)} aller-retour)` : `Sur le parcours (${fmtOff(selPlace.offM)})`;
       box.append(h, k, d); if (selPlace.hours) { const o = document.createElement("div"); o.className = "text-xs text-gray-600"; o.textContent = `Horaires déclarés : ${selPlace.hours}`; box.append(o); }
@@ -172,10 +172,10 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
   const banner = <StatBanner title={route?.name ?? "Itinérance"} items={stats ? [{ label: "Distance", value: fmtKm(stats.distanceM) }, { label: "Lieux", value: String(visible.length) }] : []} />;
   const sel2 = "h-10 w-full rounded-lg border border-ink-200 bg-white px-2 text-sm";
   const gapCard = (f: ResupplyFamily, g: { fromM: number; toM: number; lengthM: number } | undefined, warnKm: number) => {
-    const I = FAM_ICON[f]; if (!searched(f)) return <div key={f} className="rounded-xl border border-dashed border-ink-200 p-3 text-xs text-ink-500"><p className="flex items-center gap-2 font-semibold text-ink-700"><I className="size-4" />{FAMILY[f].label}</p><p className="mt-1">Non recherché.</p></div>;
+    const I = FAM_ICON[f]; if (!searched(f)) return <div key={f} className="rounded-xl border border-dashed border-ink-200 p-3 text-xs text-ink-500"><p className="flex items-center gap-2 font-medium text-ink-700"><I className="size-4" />{FAMILY[f].label}</p><p className="mt-1">Non recherché.</p></div>;
     const n = famCount(f), long = !!g && g.lengthM / 1000 >= warnKm;
     return <div key={f} className={clsx("rounded-xl border p-3 text-xs", n === 0 || long ? "border-warn/50 bg-warn/10" : "border-ink-900/8 bg-ink-50")}>
-      <p className="flex items-center gap-2 font-semibold text-ink-800"><I className="size-4" />{FAMILY[f].label}<span className="ml-auto font-display text-base">{n}</span></p>
+      <p className="flex items-center gap-2 font-medium text-ink-800"><I className="size-4" />{FAMILY[f].label}<span className="ml-auto font-display text-base">{n}</span></p>
       {n === 0 ? <p className="mt-1 text-ink-700">Aucun lieu trouvé sur tout le parcours.</p> : g && <p className="mt-1 text-ink-700">Plus long tronçon sans : <b>{km1(g.lengthM)} km</b><br /><span className="text-ink-500">du km {km1(g.fromM)} au km {km1(g.toM)}</span></p>}
     </div>;
   };
@@ -210,13 +210,13 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
             <p className="mt-3 flex gap-2 rounded-lg bg-warn/10 px-3 py-2 text-xs text-ink-700"><TriangleAlert className="mt-1 size-4 shrink-0 text-warn" />{RESUPPLY_NOTICE}</p>
             {profile.length > 1 && <div className="mt-3 rounded-xl border border-ink-900/8 p-1"><ElevationChart points={profile} markers={chartMarkers} onHover={setHover} height={130} /></div>}
 
-            <div className="mt-3 flex flex-wrap items-center gap-2"><p className="mr-auto text-sm font-semibold">{visible.length} lieu(x) affiché(s)</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2"><p className="mr-auto text-sm font-medium">{visible.length} lieu(x) affiché(s)</p>
               {editable && <Button size="sm" variant="secondary" disabled={!visible.length} onClick={() => addPoi(visible)} title="Ajoute les lieux affichés aux points d'intérêt du parcours (80 au plus)"><Plus className="size-4" />Tout ajouter au parcours</Button>}
               <Button size="sm" variant="secondary" disabled={!visible.length} onClick={() => download(`${safeName(route?.name ?? "parcours")}-ravitaillement.csv`, "﻿" + placesCsv(visible), "text/csv;charset=utf-8")}><Download className="size-4" />CSV</Button></div>
             {!visible.length && <p className="mt-3 rounded-lg bg-ink-50 px-3 py-2 text-sm text-ink-600">Aucun lieu ne correspond à ces filtres.</p>}
             <div className="mt-3 grid gap-2">{secs.map((s) => { const open = openSec === s.index; return (
               <section key={s.index} className="overflow-hidden rounded-xl border border-ink-900/8">
-                <h3><button type="button" aria-expanded={open} onClick={() => setOpenSec(open ? null : s.index)} className="flex w-full items-center gap-2 bg-ink-50 px-3 py-3 text-left text-sm font-semibold font-[family-name:var(--font-sans)]">
+                <h3><button type="button" aria-expanded={open} onClick={() => setOpenSec(open ? null : s.index)} className="flex w-full items-center gap-2 bg-ink-50 px-3 py-3 text-left text-sm font-medium font-[family-name:var(--font-sans)]">
                   <span>Km {Math.round(s.fromM / 1000)} – {Math.round(s.toM / 1000)}</span>
                   <span className="ml-auto flex items-center gap-3 text-xs font-medium text-ink-600">{(["water", "food", "meal"] as ResupplyFamily[]).map((f) => { const I = FAM_ICON[f]; return <span key={f} className={clsx("inline-flex items-center gap-1", !s.counts[f] && "text-ink-300")} title={`${FAMILY[f].label} : ${s.counts[f]}`}><I className="size-3.5" />{s.counts[f]}</span>; })}</span>
                   <ChevronDown className={clsx("size-4 text-ink-400 transition-transform", open && "rotate-180")} /></button></h3>
@@ -224,7 +224,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
                   <li key={p.id} id={`pl-${p.id}`} className={clsx("rounded-lg border p-3 text-sm", sel === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                     <div className="flex items-start gap-3"><KindIcon kind={p.kind} size={28} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-start gap-2"><button type="button" className="min-w-0 flex-1 text-left font-semibold leading-snug hover:underline" onClick={() => choose(p, true)}>{p.name || <span className="italic text-ink-600">{RESUPPLY[p.kind].one} (sans nom)</span>}</button><span className="shrink-0 rounded-md bg-ink-900 px-2 py-1 font-display text-[11px] font-bold text-white">km {km1(p.atM)}</span></div>
+                        <div className="flex items-start gap-2"><button type="button" className="min-w-0 flex-1 text-left font-medium leading-snug hover:underline" onClick={() => choose(p, true)}>{p.name || <span className="text-ink-600">{RESUPPLY[p.kind].one} (sans nom)</span>}</button><span className="shrink-0 rounded-md bg-ink-900 px-2 py-1 font-display text-[11px] font-medium text-white">km {km1(p.atM)}</span></div>
                         <p className="mt-1 text-xs">{p.detour ? <b className="text-warn">Détour : à {fmtOff(p.offM)} du parcours, ≈ {fmtOff(p.detourM)} aller-retour à vol d'oiseau</b> : <span className="font-medium text-pine-700">Sur le parcours ({fmtOff(p.offM)})</span>}</p>
                         {p.address && <p className="mt-1 flex items-start gap-1 text-xs text-ink-600"><MapPin className="mt-1 size-3 shrink-0" />{p.address}</p>}
                         {p.hours ? <p className="mt-1 flex items-start gap-1 text-xs text-ink-600"><Clock className="mt-1 size-3 shrink-0" />Horaires déclarés : {p.hours}</p> : familyOf(p.kind) !== "water" && <p className="mt-1 text-xs text-ink-400">Horaires non renseignés</p>}
@@ -237,7 +237,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
                       </div></div>
                   </li>); })}</ul> : <p className="px-3 py-3 text-xs text-ink-500">Aucun lieu sur ce tronçon : prévoyez l'autonomie nécessaire.</p>)}
               </section>); })}</div>
-            {editable && <p className="mt-3 text-xs text-ink-500">Les lieux ajoutés apparaissent dans <Link className="font-semibold text-pine-700 underline" href={editorHref(route.id)}>l'éditeur du parcours</Link> et dans ses exports GPX. Détours estimés à vol d'oiseau. Données © contributeurs OpenStreetMap (ODbL).</p>}
+            {editable && <p className="mt-3 text-xs text-ink-500">Les lieux ajoutés apparaissent dans <Link className="font-medium text-pine-700 underline" href={editorHref(route.id)}>l'éditeur du parcours</Link> et dans ses exports GPX. Détours estimés à vol d'oiseau. Données © contributeurs OpenStreetMap (ODbL).</p>}
           </section>)}
         </>)}
       </aside>

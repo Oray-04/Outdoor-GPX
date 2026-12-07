@@ -83,10 +83,11 @@ body {
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
-h1, h2 { font-family: var(--font-serif); font-optical-sizing: auto; letter-spacing: -0.022em; font-weight: 600; }
-h3, h4 { font-family: var(--font-display); letter-spacing: -0.015em; }
+h1, h2 { font-family: var(--font-serif); font-optical-sizing: auto; letter-spacing: -0.018em; font-weight: 500; }
+h3, h4 { font-family: var(--font-display); font-weight: 600; }
+b, strong { font-weight: 600; }
 /* les titres des panneaux d'outils restent en caractères d'interface */
-h1.font-display, h2.font-display, h2.text-xs, h2.text-sm, h2.text-base, h2.text-lg, h1.text-lg, h1.text-xl { font-family: var(--font-display); font-weight: 700; }
+h1.font-display, h2.font-display, h2.text-xs, h2.text-sm, h2.text-base, h2.text-lg, h1.text-lg, h1.text-xl { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
 ::selection { background: var(--color-brass-400); color: var(--color-ink-950); }
 :focus-visible { outline: 2px solid var(--color-brass-500); outline-offset: 2px; border-radius: 6px; }
 .font-display { font-variant-numeric: tabular-nums; }

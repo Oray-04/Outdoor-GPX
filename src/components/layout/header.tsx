@@ -43,7 +43,7 @@ export function Header() {
                     <ul role="menu" aria-label={g.label} className="w-80 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-lift">
                       {g.items.map((it) => (
                         <li key={it.href} role="none"><Link role="menuitem" href={it.href} onClick={() => setMenu(null)} className={clsx("block rounded-xl px-3 py-3 transition-colors hover:bg-white/[0.08]", path === it.href.split("?")[0].replace(/\/$/, "") || path === it.href.split("?")[0] ? "bg-white/[0.06]" : "")}>
-                          <span className="block text-sm font-semibold text-white">{it.label}</span>{it.hint && <span className="block text-xs text-white/55">{it.hint}</span>}
+                          <span className="block text-sm font-medium text-white">{it.label}</span>{it.hint && <span className="block text-xs text-white/55">{it.hint}</span>}
                         </Link></li>))}
                     </ul>
                   </div>)}

@@ -48,8 +48,8 @@ export function Destinations() {
         <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className="group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] text-white" style={{ background: `hsl(${d.hue} 45% 22%)` }}>
           <TopoPattern className="transition-[color,background-color,border-color,opacity,transform]" />
           <div className="absolute inset-x-0 bottom-0 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/70">{d.country}</p>
-            <h3 className="mt-1 text-xl font-bold">{d.name}</h3>
+            <p className="text-xs font-medium uppercase tracking-wider text-white/70">{d.country}</p>
+            <h3 className="mt-1 text-xl font-semibold">{d.name}</h3>
             <p className="mt-1 text-sm text-white/80">{d.blurb}</p>
           </div>
         </Link>

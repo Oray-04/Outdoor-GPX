@@ -30,7 +30,7 @@ export function EventsList({ initialSport }: { initialSport?: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-3xl font-extrabold sm:text-4xl">Calendrier des événements</h1><p className="mt-2 text-ink-600">Courses et sorties organisées. Vous organisez un événement ? <Link href="/organisateurs" className="font-semibold text-pine-700 underline">Espace organisateurs</Link></p></div>
+        <div><h1 className="text-3xl font-medium sm:text-4xl">Calendrier des événements</h1><p className="mt-2 text-ink-600">Courses et sorties organisées. Vous organisez un événement ? <Link href="/organisateurs" className="font-medium text-pine-700 underline">Espace organisateurs</Link></p></div>
       </div>
       <div className="mt-6 grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:grid-cols-2 lg:grid-cols-4">
         <label className="grid gap-1 text-sm font-medium">Recherche<input className={sel} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Nom, lieu, organisateur" /></label>
@@ -44,10 +44,10 @@ export function EventsList({ initialSport }: { initialSport?: string }) {
       <p className="mt-4 text-sm text-ink-600" aria-live="polite"><b>{list.length}</b> événement(s)</p>
       {!list.length && <div className="mt-4">{all.length ? <EmptyState icon={SearchX} title="Aucun événement ne correspond à ces critères">Modifiez les dates, la région ou la distance.</EmptyState> : <EmptyState icon={CalendarDays} title="Aucun événement pour le moment" actions={<ButtonLink href="/organisateurs" size="sm">Créer un événement</ButtonLink>}>Les courses et sorties créées dans l&apos;espace organisateur apparaîtront ici.</EmptyState>}</div>}
       {byMonth.map(([k, evs]) => (
-        <section key={k} className="mt-6"><h2 className="mb-3 flex items-center gap-2 text-lg font-bold capitalize"><CalendarDays className="size-5 text-pine-600" />{new Date(k + "-01T12:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</h2>
+        <section key={k} className="mt-6"><h2 className="mb-3 flex items-center gap-2 text-lg font-medium capitalize"><CalendarDays className="size-5 text-pine-600" />{new Date(k + "-01T12:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</h2>
           <ul className="grid gap-3">{evs.map((e) => { const d = new Date(e.date + "T12:00:00"); return (
             <li key={e.id}><Link href={eventHref(e.id)} className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 transition-[color,background-color,border-color,opacity,transform] hover:ring-ink-900/20">
-              <div className="grid size-16 shrink-0 place-items-center rounded-xl bg-ink-900 text-white"><div className="text-center"><div className="font-display text-2xl font-bold leading-none">{d.getDate()}</div><div className="mt-1 text-[11px] uppercase text-ink-300">{d.toLocaleDateString("fr-FR", { month: "short" })}</div></div></div>
+              <div className="grid size-16 shrink-0 place-items-center rounded-xl bg-ink-900 text-white"><div className="text-center"><div className="font-display text-2xl font-medium leading-none">{d.getDate()}</div><div className="mt-1 text-[11px] uppercase text-ink-300">{d.toLocaleDateString("fr-FR", { month: "short" })}</div></div></div>
               <div className="min-w-0"><div className="flex flex-wrap items-center gap-2">{[...new Set(e.races.map((r) => r.sport))].map((s) => <Badge key={s} tone="pine">{SPORTS[s].label}</Badge>)}{e.origin === "community" ? <Badge tone="glacier">Organisateur</Badge> : <Badge>Créé ici</Badge>}</div>
                 <h3 className="mt-1 font-semibold">{e.name}</h3><p className="flex items-center gap-1 text-sm text-ink-500"><MapPin className="size-3.5" />{[e.place, e.region].filter(Boolean).join(" · ")}</p>
                 <p className="mt-1 text-sm text-ink-700">{e.races.map((r) => `${r.label} ${r.distanceKm} km`).join(" · ")}</p></div></Link></li>); })}</ul></section>

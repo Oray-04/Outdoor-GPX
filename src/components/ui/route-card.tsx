@@ -42,7 +42,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
   return (
     <div>
       <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400">{icon}{label}</dt>
-      <dd className="mt-1 font-display font-semibold text-ink-900">{value}</dd>
+      <dd className="mt-1 font-display font-medium text-ink-900">{value}</dd>
     </div>
   );
 }

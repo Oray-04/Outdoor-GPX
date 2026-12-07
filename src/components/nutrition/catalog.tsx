@@ -46,20 +46,20 @@ export function Catalog({ selected, onToggle, drinkId, onDrink }: { selected?: s
           {errs.length > 0 && <ul role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{errs.map((x) => <li key={x}>{x}</li>)}</ul>}
           <div className="flex gap-2"><Button type="submit" size="sm"><Check className="size-4" />{editing ? "Enregistrer" : "Ajouter"}</Button><Button type="button" size="sm" variant="ghost" onClick={() => { setOpen(false); setEditing(null); setErrs([]); }}><X className="size-4" />Annuler</Button></div>
         </form>)}
-      {!products.length ? <div className="rounded-2xl border border-dashed border-ink-300 bg-white/50 p-6 text-center text-sm text-ink-600"><Package className="mx-auto size-8 text-ink-400" /><p className="mt-2 font-semibold text-ink-800">Catalogue vide</p><p>Ajoutez vos gels, boissons, barres ou capsules : le plan indiquera combien en emporter.</p></div> : (
+      {!products.length ? <div className="rounded-2xl border border-dashed border-ink-300 bg-white/50 p-6 text-center text-sm text-ink-600"><Package className="mx-auto size-8 text-ink-400" /><p className="mt-2 font-medium text-ink-800">Catalogue vide</p><p>Ajoutez vos gels, boissons, barres ou capsules : le plan indiquera combien en emporter.</p></div> : (
         <ul className="grid gap-2 md:grid-cols-2">{products.map((p) => { const on = (selected ?? []).includes(p.id); return (
           <li key={p.id} className={clsx("rounded-2xl border bg-white/70 p-3", on ? "border-pine-500 ring-1 ring-pine-500/40" : "border-ink-900/8")}>
             <div className="flex items-start gap-3">
               {onToggle && <input type="checkbox" className="mt-1 size-4 accent-[var(--color-pine-600)]" checked={on} onChange={() => onToggle(p.id)} aria-label={`Utiliser « ${p.name} » pendant la course`} />}
-              <div className="min-w-0 flex-1"><p className="font-semibold">{p.name}{p.brand && <span className="font-normal text-ink-500"> · {p.brand}</span>}</p>
-                <p className="text-xs text-ink-600"><span className="mr-2 rounded-full bg-ink-100 px-2 py-1 font-semibold">{CATEGORY_SHORT[p.category]}</span>{p.carbsG} g glucides · {p.sodiumMg} mg sodium{p.volumeMl ? ` · ${p.volumeMl} ml` : ""}{p.caffeineMg ? ` · ${p.caffeineMg} mg caféine` : ""}{p.stock != null ? ` · stock ${p.stock}` : ""}</p>
+              <div className="min-w-0 flex-1"><p className="font-medium">{p.name}{p.brand && <span className="font-normal text-ink-500"> · {p.brand}</span>}</p>
+                <p className="text-xs text-ink-600"><span className="mr-2 rounded-full bg-ink-100 px-2 py-1 font-medium">{CATEGORY_SHORT[p.category]}</span>{p.carbsG} g glucides · {p.sodiumMg} mg sodium{p.volumeMl ? ` · ${p.volumeMl} ml` : ""}{p.caffeineMg ? ` · ${p.caffeineMg} mg caféine` : ""}{p.stock != null ? ` · stock ${p.stock}` : ""}</p>
                 {onDrink && p.category === "boisson" && on && <label className="mt-2 flex items-center gap-2 text-xs font-medium"><input type="radio" name="drink" checked={drinkId === p.id} onChange={() => onDrink(p.id)} className="accent-[var(--color-pine-600)]" />Boisson principale (remplace l&apos;eau plate)</label>}
               </div>
               <button type="button" aria-label={`Modifier « ${p.name} »`} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100" onClick={() => { setEditing(p.id); setD(toDraft(p)); setOpen(true); setErrs([]); }}><Pencil className="size-4" /></button>
               <button type="button" aria-label={`Supprimer « ${p.name} »`} className="grid size-8 place-items-center rounded-lg hover:bg-danger/10 hover:text-danger" onClick={() => { if (confirm(`Supprimer « ${p.name} » du catalogue ?`)) { productsRepo.remove(p.id); if (on && onToggle) onToggle(p.id); if (drinkId === p.id && onDrink) onDrink(null); } }}><Trash2 className="size-4" /></button>
             </div>
           </li>); })}</ul>)}
-      {onDrink && drinkId && <button type="button" className="w-fit text-xs font-semibold text-pine-700 underline" onClick={() => onDrink(null)}>Boire de l&apos;eau plate (aucune boisson principale)</button>}
+      {onDrink && drinkId && <button type="button" className="w-fit text-xs font-medium text-pine-700 underline" onClick={() => onDrink(null)}>Boire de l&apos;eau plate (aucune boisson principale)</button>}
     </div>
   );
 }

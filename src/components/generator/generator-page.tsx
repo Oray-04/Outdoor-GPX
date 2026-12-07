@@ -88,7 +88,7 @@ export function GeneratorPage() {
     const m = map.current, lib = ml.current; if (!m || !lib || !ready) return;
     if (!start) { startMarker.current?.remove(); startMarker.current = null; return; }
     if (!startMarker.current) {
-      const d = document.createElement("div"); d.className = "grid size-8 place-items-center rounded-full border-2 border-white bg-pine-600 text-xs font-bold text-white shadow-lift"; d.textContent = "D"; d.title = "Départ : glissez pour déplacer";
+      const d = document.createElement("div"); d.className = "grid size-8 place-items-center rounded-full border-2 border-white bg-pine-600 text-xs font-medium text-white shadow-lift"; d.textContent = "D"; d.title = "Départ : glissez pour déplacer";
       const mk = new lib.Marker({ element: d, draggable: true }).setLngLat(start).addTo(m);
       mk.on("dragend", () => { const p = mk.getLngLat(); setStart([p.lng, p.lat]); setProps([]); setSel(null); });
       startMarker.current = mk;
@@ -165,7 +165,7 @@ export function GeneratorPage() {
       </MapFrame>
 
       <Sheet floating state={sheet} onState={setSheet} side="right" label="Générer une boucle" className={FLOAT_RIGHT} header={<div className="border-b border-ink-900/8 px-3 pb-3 pt-1 lg:pt-3">
-          <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-2 text-sm font-bold text-ink-900"><Sparkles className="size-4 text-ember-500" />Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
+          <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-2 text-sm font-medium text-ink-900"><Sparkles className="size-4 text-ember-500" />Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
           <p className="mt-1 truncate text-xs text-ink-500" data-start>{start ? `Départ : ${start[1].toFixed(4)}, ${start[0].toFixed(4)} · glissez le marqueur pour l'ajuster` : "Départ : recherchez un lieu ou cliquez sur la carte"}</p>
           <div className="mt-2">{busy ? <Button variant="secondary" className="w-full !rounded-full" onClick={() => ctrl.current?.abort()}><Square className="size-4" />Arrêter</Button> : <Button className="w-full !rounded-full" onClick={() => { run(); setSheet((x) => (x === "peek" ? "half" : x)); }} data-action="generer"><Sparkles className="size-4" />Générer 4 propositions</Button>}</div>
         </div>}>
@@ -177,7 +177,7 @@ export function GeneratorPage() {
             <input type="range" min={prac.id === "velo" ? 10 : 3} max={prac.maxKm} step={prac.stepKm} value={km} onChange={(e) => setKm(+e.target.value)} className="h-8 w-full accent-[var(--color-pine-600)]" aria-label="Distance cible en kilomètres" /></label>
           <label className={clsx("flex cursor-pointer items-start gap-3 rounded-2xl p-3 ring-1 transition-colors", maxGain ? "bg-pine-50 ring-pine-600" : "bg-ink-50/70 ring-ink-900/8 hover:ring-ink-300")}>
             <input type="checkbox" checked={maxGain} onChange={(e) => { setMaxGain(e.target.checked); setProps([]); setSel(null); }} className="mt-1 size-4 accent-[var(--color-pine-600)]" aria-describedby="maxgain-note" />
-            <span><span className="flex items-center gap-2 text-sm font-semibold"><Mountain className="size-4" />Maximiser le dénivelé</span>
+            <span><span className="flex items-center gap-2 text-sm font-medium"><Mountain className="size-4" />Maximiser le dénivelé</span>
               <span id="maxgain-note" className="mt-1 block text-xs text-ink-500">Les boucles qui montent le plus pour cette distance (relief sondé dans 24 directions, allers-retours déclassés). Distance : −15 % à +10 %.</span></span>
           </label>
           {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-2"><Loader2 className="size-3.5 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
@@ -186,12 +186,12 @@ export function GeneratorPage() {
 
         {props.length > 0 && (
           <section className="grid gap-2" aria-label="Propositions">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-500">Propositions</h2>
+            <h2 className="text-xs font-medium uppercase tracking-wider text-ink-500">Propositions</h2>
             <ul className="grid gap-2">{props.map((p, i) => {
               const dk = p.distanceM / 1000 - km; const on = p.id === sel;
               return (
                 <li key={p.id}><button type="button" aria-pressed={on} onClick={() => setSel(p.id)} className={clsx("w-full rounded-2xl p-3 text-left ring-1 transition-[color,background-color,border-color,opacity,transform]", on ? "bg-white ring-ink-300 shadow-sm" : "bg-ink-50/70 ring-ink-900/8 hover:ring-ink-900/8")} style={on ? { borderLeft: `4px solid ${COLORS[i % COLORS.length]}` } : undefined}>
-                  <span className="flex items-center gap-2 font-semibold"><span className="size-3 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />Proposition {i + 1}</span>
+                  <span className="flex items-center gap-2 font-medium"><span className="size-3 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />Proposition {i + 1}</span>
                   <span className="mt-1 grid grid-cols-3 gap-2 text-sm"><span><b className="font-display">{fmtKm(p.distanceM)}</b><br /><small className="text-ink-400">{dk >= 0 ? "+" : ""}{dk.toFixed(1).replace(".", ",")} km</small></span>
                     <span><b className="font-display">{fmtM(p.gainM)}</b> D+<br /><small className="text-ink-400">{Math.round(p.gainM / Math.max(0.1, p.distanceM / 1000))} m/km</small></span>
                     {practice === "velo" ? <span><b className="font-display">{p.pavedPct != null ? `${p.pavedPct} %` : "—"}</b><br /><small className="text-ink-400">revêtu</small></span> : <span><b className="font-display">{p.offRoadPct != null ? `${p.offRoadPct} %` : "—"}</b><br /><small className="text-ink-400">chemins</small></span>}</span>

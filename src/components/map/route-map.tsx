@@ -43,7 +43,7 @@ export function RouteMap({ coords, pois = [], activeIndex, className = "h-80", o
         const px = m.project(n.pt);
         if (Math.hypot(px.x - last.x, px.y - last.y) > 18) { if (hoverDot.current) hide(); return; }
         const label = `${(n.distM / 1000).toFixed(n.distM < 10000 ? 2 : 1).replace(".", ",")} km${n.alt != null ? ` · ${Math.round(n.alt)} m` : ""}`;
-        if (!hoverDot.current) { const d = document.createElement("div"); d.className = "pointer-events-none relative size-4 rounded-full border-2 border-white bg-glacier-500 shadow-[0_0_0_5px_rgb(59_166_201/0.35)]"; d.dataset.trackHover = ""; const t = document.createElement("span"); t.className = "absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white shadow"; d.append(t); hoverDot.current = new lib.Marker({ element: d }).setLngLat(n.pt).addTo(m); }
+        if (!hoverDot.current) { const d = document.createElement("div"); d.className = "pointer-events-none relative size-4 rounded-full border-2 border-white bg-glacier-500 shadow-[0_0_0_5px_rgb(59_166_201/0.35)]"; d.dataset.trackHover = ""; const t = document.createElement("span"); t.className = "absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-medium text-white shadow"; d.append(t); hoverDot.current = new lib.Marker({ element: d }).setLngLat(n.pt).addTo(m); }
         else hoverDot.current.setLngLat(n.pt);
         (hoverDot.current.getElement().firstChild as HTMLElement).textContent = label;
         m.getCanvas().style.cursor = "pointer"; if (active.current) active.current.getElement().style.opacity = "0";
@@ -55,7 +55,7 @@ export function RouteMap({ coords, pois = [], activeIndex, className = "h-80", o
     (m.getSource("t") as GeoJSONSource).setData({ type: "FeatureCollection", features: coords.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords.map((c) => [c[0], c[1]]) } }] : [] });
     marks.current.forEach((x) => x.remove()); marks.current = [];
     const pin = (label: string, bg: string, p: [number, number], title: string, size = "size-6") => {
-      const d = document.createElement("div"); d.className = `grid ${size} place-items-center rounded-full border-2 border-white text-[10px] font-bold text-white shadow`; d.style.background = bg; d.textContent = label; d.title = title;
+      const d = document.createElement("div"); d.className = `grid ${size} place-items-center rounded-full border-2 border-white text-[10px] font-medium text-white shadow`; d.style.background = bg; d.textContent = label; d.title = title;
       marks.current.push(new lib.Marker({ element: d }).setLngLat(p).addTo(m));
     };
     if (coords.length > 1) {
@@ -158,9 +158,9 @@ export function RouteMap({ coords, pois = [], activeIndex, className = "h-80", o
       <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte du parcours" /></div>
       <LayerControl map={map} ready={ready} />
       <div className="glass absolute left-3 top-3 z-10 flex max-w-[calc(100%-4.5rem)] flex-wrap items-center gap-1 rounded-2xl p-1 text-sm">
-        <button type="button" aria-pressed={three} onClick={() => setThree((v) => !v)} className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 font-semibold transition-colors ${three ? "bg-ink-900 text-white" : "text-ink-800 hover:bg-ink-900/[0.06]"}`} title="Vue 3D du relief (vue aérienne)"><Box className="size-4" />{three ? "Quitter la 3D" : "Vue 3D"}</button>
+        <button type="button" aria-pressed={three} onClick={() => setThree((v) => !v)} className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 font-medium transition-colors ${three ? "bg-ink-900 text-white" : "text-ink-800 hover:bg-ink-900/[0.06]"}`} title="Vue 3D du relief (vue aérienne)"><Box className="size-4" />{three ? "Quitter la 3D" : "Vue 3D"}</button>
         {three && <>
-          <button type="button" onClick={() => (fly ? stopFly() : startFly())} disabled={coords.length < 2} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 font-semibold text-ink-800 hover:bg-ink-900/[0.06]">{fly ? <><Square className="size-3.5" />Arrêter</> : <><Play className="size-3.5" />Survoler le parcours</>}</button>
+          <button type="button" onClick={() => (fly ? stopFly() : startFly())} disabled={coords.length < 2} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 font-medium text-ink-800 hover:bg-ink-900/[0.06]">{fly ? <><Square className="size-3.5" />Arrêter</> : <><Play className="size-3.5" />Survoler le parcours</>}</button>
           <label className="flex items-center gap-2 px-2 text-xs font-medium text-ink-600">Relief<input type="range" min={1} max={2.5} step={0.1} value={exag} onChange={(e) => setExag(+e.target.value)} aria-label="Exagération du relief" className="w-20" /><span className="w-7 font-display">×{exag.toFixed(1)}</span></label>
         </>}
       </div>

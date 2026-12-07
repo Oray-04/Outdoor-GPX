@@ -50,7 +50,7 @@ export function CollectionsCard() {
         return (
           <li key={c.id} className="rounded-xl bg-ink-50 p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <input aria-label="Nom" className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 font-semibold hover:border-ink-200 focus:bg-white" value={c.name} onChange={(e) => patch(c, { name: e.target.value })} />
+              <input aria-label="Nom" className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 font-medium hover:border-ink-200 focus:bg-white" value={c.name} onChange={(e) => patch(c, { name: e.target.value })} />
               <Badge tone={c.visibility === "public" ? "pine" : "neutral"}>{c.visibility === "public" ? <><Globe className="size-3" />Publique</> : <><Lock className="size-3" />Privée</>}</Badge>
               <Button size="sm" variant="ghost" aria-label="Supprimer la collection" onClick={() => confirm(`Supprimer « ${c.name} » ?`) && collectionsRepo.remove(c.id)}><Trash2 className="size-4" /></Button>
             </div>
@@ -64,7 +64,7 @@ export function CollectionsCard() {
             {inside.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{inside.map((r) => <li key={r.id}><Link href={routeHref(r.id)} className="rounded-full bg-white px-3 py-1 text-xs font-medium ring-1 ring-ink-900/8 hover:ring-pine-400">{r.name}</Link></li>)}</ul>}
             {priv.length > 0 && <div role="alert" className="mt-2 rounded-lg bg-warn/10 p-2 text-sm"><p>Collection publique, mais {priv.length} parcours {priv.length > 1 ? "sont" : "est"} encore privé{priv.length > 1 ? "s" : ""} (non visible{priv.length > 1 ? "s" : ""} du public).</p><Button size="sm" variant="brand" className="mt-2" onClick={() => makePublic(c)}>Rendre ces parcours publics</Button></div>}
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Link href={collectionHref(c.id)} className="inline-flex h-10 items-center rounded-xl border border-ink-200 bg-white px-4 text-sm font-semibold hover:bg-ink-50 lg:h-9">Ouvrir la page</Link>
+              <Link href={collectionHref(c.id)} className="inline-flex h-10 items-center rounded-xl border border-ink-200 bg-white px-4 text-sm font-medium hover:bg-ink-50 lg:h-9">Ouvrir la page</Link>
               <Button size="sm" variant="secondary" onClick={() => zip(c)}><Download className="size-4" />Tout télécharger (ZIP)</Button>
               {c.visibility === "public" && cloudEnabled && <Button size="sm" variant="secondary" onClick={() => copy(c)}><Link2 className="size-4" />Copier le lien public</Button>}
             </div>

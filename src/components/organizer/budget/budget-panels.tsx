@@ -33,18 +33,18 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   return (
     <div role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className="fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-lift ring-1 ring-black/10" data-line-drawer>
-      <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-bold">{line.label || "Poste sans nom"}</p>
+      <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-medium">{line.label || "Poste sans nom"}</p>
         <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 py-4 text-sm">
-        <label className="grid gap-1"><span className="font-semibold">Poste</span><input className={field} value={line.label} onChange={(e) => p({ label: e.target.value })} /></label>
+        <label className="grid gap-1"><span className="font-medium">Poste</span><input className={field} value={line.label} onChange={(e) => p({ label: e.target.value })} /></label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="grid min-w-0 gap-1"><span className="font-semibold">Catégorie</span><select className={field} value={line.categoryId} onChange={(e) => p({ categoryId: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label className="grid min-w-0 gap-1"><span className="font-semibold">Type de coût</span><select className={field} value={kindOf(line)} onChange={(e) => p({ kind: e.target.value as "fixe" | "variable" })} data-field="kind"><option value="fixe">Fixe</option><option value="variable">Variable</option></select></label>
+          <label className="grid min-w-0 gap-1"><span className="font-medium">Catégorie</span><select className={field} value={line.categoryId} onChange={(e) => p({ categoryId: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label className="grid min-w-0 gap-1"><span className="font-medium">Type de coût</span><select className={field} value={kindOf(line)} onChange={(e) => p({ kind: e.target.value as "fixe" | "variable" })} data-field="kind"><option value="fixe">Fixe</option><option value="variable">Variable</option></select></label>
         </div>
 
         <fieldset className="grid gap-2 rounded-xl bg-ink-50 p-3" data-field="forecast-mode">
           <legend className="sr-only">Calcul du prévisionnel</legend>
-          <p className="font-semibold">Prévisionnel</p>
+          <p className="font-medium">Prévisionnel</p>
           <select aria-label="Mode de calcul du prévisionnel" className={field} value={mode} onChange={(e) => set((y) => setForecastMode(y, line.id, e.target.value as "valeur"))}>
             <option value="valeur">Montant saisi</option><option value="qty">Quantité × prix unitaire</option>
             {(Object.keys(FORMULA_LABEL) as FormulaType[]).map((k) => <option key={k} value={k}>{FORMULA_LABEL[k].label}</option>)}
@@ -59,7 +59,7 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
         </fieldset>
 
         <section className="grid gap-2" data-field="payments">
-          <div className="flex items-baseline justify-between"><p className="font-semibold">{flow === "depense" ? "Règlements" : "Versements reçus"}</p><p className="text-xs text-ink-500">Réel {eur(r.actual)}{r.paidPct != null ? ` · ${fr(r.paidPct * 100, 0)} % réglé` : ""}</p></div>
+          <div className="flex items-baseline justify-between"><p className="font-medium">{flow === "depense" ? "Règlements" : "Versements reçus"}</p><p className="text-xs text-ink-500">Réel {eur(r.actual)}{r.paidPct != null ? ` · ${fr(r.paidPct * 100, 0)} % réglé` : ""}</p></div>
           {line.payments?.length ? <ul className="grid gap-2">{line.payments.map((x) => <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_7rem_2rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem_8.5rem_2rem]">
             <input aria-label="Libellé du versement" className={clsx(field, "h-9")} value={x.label ?? ""} placeholder="Versement" onChange={(e) => set((y) => patchPayment(y, line.id, x.id, { label: e.target.value || undefined }))} />
             <DecIn label="Montant du versement" value={x.amount} onChange={(v) => set((y) => patchPayment(y, line.id, x.id, { amount: v ?? 0 }))} suffix="€" />
@@ -75,12 +75,12 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
         </section>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="grid min-w-0 gap-1"><span className="font-semibold">Statut</span><select className={field} value={line.status ?? "prevu"} onChange={(e) => p({ status: e.target.value as LineStatus })}>{(["prevu", "engage", "regle"] as LineStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[flow][s]}</option>)}</select></label>
-          <label className="grid min-w-0 gap-1"><span className="font-semibold">TVA</span><select className={field} value={line.vat ?? ""} onChange={(e) => p({ vat: e.target.value === "" ? undefined : Number(e.target.value) })} data-field="vat"><option value="">Non renseignée</option>{VAT_RATES.map((v) => <option key={v} value={v}>{String(v).replace(".", ",")} %</option>)}</select></label>
-          <label className="grid min-w-0 gap-1"><span className="font-semibold">Date prévue</span><input type="date" className={field} value={line.date ?? ""} onChange={(e) => p({ date: e.target.value || undefined })} /></label>
-          <label className="grid min-w-0 gap-1"><span className="font-semibold">{flow === "depense" ? "Fournisseur" : "Financeur"}</span><input className={field} value={line.party ?? ""} onChange={(e) => p({ party: e.target.value })} /></label>
+          <label className="grid min-w-0 gap-1"><span className="font-medium">Statut</span><select className={field} value={line.status ?? "prevu"} onChange={(e) => p({ status: e.target.value as LineStatus })}>{(["prevu", "engage", "regle"] as LineStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[flow][s]}</option>)}</select></label>
+          <label className="grid min-w-0 gap-1"><span className="font-medium">TVA</span><select className={field} value={line.vat ?? ""} onChange={(e) => p({ vat: e.target.value === "" ? undefined : Number(e.target.value) })} data-field="vat"><option value="">Non renseignée</option>{VAT_RATES.map((v) => <option key={v} value={v}>{String(v).replace(".", ",")} %</option>)}</select></label>
+          <label className="grid min-w-0 gap-1"><span className="font-medium">Date prévue</span><input type="date" className={field} value={line.date ?? ""} onChange={(e) => p({ date: e.target.value || undefined })} /></label>
+          <label className="grid min-w-0 gap-1"><span className="font-medium">{flow === "depense" ? "Fournisseur" : "Financeur"}</span><input className={field} value={line.party ?? ""} onChange={(e) => p({ party: e.target.value })} /></label>
         </div>
-        <label className="grid gap-1"><span className="font-semibold">Note</span><textarea rows={3} className={clsx(field, "h-auto py-2")} value={line.note ?? ""} onChange={(e) => p({ note: e.target.value })} /></label>
+        <label className="grid gap-1"><span className="font-medium">Note</span><textarea rows={3} className={clsx(field, "h-auto py-2")} value={line.note ?? ""} onChange={(e) => p({ note: e.target.value })} /></label>
         {line.source?.startsWith("race:") && <p className="rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-600">Ligne générée depuis une course : « Générer les recettes d&apos;inscription » met à jour sa quantité et son prix.</p>}
       </div>
     </div>
@@ -91,12 +91,12 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
 export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: BudgetTotals; b: BudgetModel; set: SetB }) {
   const ttc = b.mode !== "ht";
   const Card = ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "over" | "ok" }) => (
-    <div className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8" data-synth={label}><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">{label}</p>
-      <p className="mt-1 flex items-center gap-1 font-display text-xl font-bold tabular-nums" style={{ color: tone === "over" ? STATUS.over : undefined }}>{tone === "over" && <TriangleAlert className="size-4" aria-hidden="true" />}{tone === "ok" && <Check className="size-4" style={{ color: STATUS.ok }} aria-hidden="true" />}{value}</p>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>);
+    <div className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8" data-synth={label}><p className="text-[11px] font-medium uppercase tracking-wide text-ink-500">{label}</p>
+      <p className="mt-1 flex items-center gap-1 font-display text-xl font-medium tabular-nums" style={{ color: tone === "over" ? STATUS.over : undefined }}>{tone === "over" && <TriangleAlert className="size-4" aria-hidden="true" />}{tone === "ok" && <Check className="size-4" style={{ color: STATUS.ok }} aria-hidden="true" />}{value}</p>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>);
   return (
     <section aria-labelledby="synthese-titre" className="rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-900/8" data-budget-synthesis>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="synthese-titre" className="text-xl font-bold">Synthèse</h2>
-        <div role="group" aria-label="Montants saisis en" className="flex items-center gap-2 text-sm"><span className="text-ink-600">Montants saisis en</span><div className="flex rounded-full bg-ink-200/70 p-1 font-semibold">{(["ttc", "ht"] as const).map((m) => <button key={m} type="button" aria-pressed={(m === "ttc") === ttc} onClick={() => set((x) => ({ ...x, mode: m === "ht" ? "ht" : undefined }))} className={clsx("rounded-full px-3 py-1", (m === "ttc") === ttc ? "bg-white shadow-sm" : "text-ink-500")} data-mode={m}>{m.toUpperCase()}</button>)}</div></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="synthese-titre" className="text-xl font-medium">Synthèse</h2>
+        <div role="group" aria-label="Montants saisis en" className="flex items-center gap-2 text-sm"><span className="text-ink-600">Montants saisis en</span><div className="flex rounded-full bg-ink-200/70 p-1 font-medium">{(["ttc", "ht"] as const).map((m) => <button key={m} type="button" aria-pressed={(m === "ttc") === ttc} onClick={() => set((x) => ({ ...x, mode: m === "ht" ? "ht" : undefined }))} className={clsx("rounded-full px-3 py-1", (m === "ttc") === ttc ? "bg-white shadow-sm" : "text-ink-500")} data-mode={m}>{m.toUpperCase()}</button>)}</div></div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         <Card label="Taux de couverture" value={pct(s.coverage.forecast)} sub={`réel ${pct(s.coverage.actual)} · recettes ÷ dépenses`} tone={s.coverage.forecast != null ? (s.coverage.forecast < 1 ? "over" : "ok") : undefined} />
@@ -108,8 +108,8 @@ export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: Budget
       </div>
       <p className="mt-2 text-xs text-ink-500">Seuil d&apos;équilibre = coûts fixes ÷ (recette moyenne d&apos;inscription par coureur − coût variable moyen par coureur). Une ligne est « variable » si elle dépend du nombre de coureurs (choix dans la colonne « Fixe / variable »).</p>
       <div className="relative mt-3 overflow-x-auto"><table className="w-full min-w-[30rem] text-sm" data-vat-table>
-        <thead><tr className="text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-1 font-semibold">Totaux</th><th className="py-1 text-right font-semibold">Prévu HT</th><th className="py-1 text-right font-semibold">Prévu TTC</th><th className="py-1 text-right font-semibold">Réel HT</th><th className="py-1 text-right font-semibold">Réel TTC</th></tr></thead>
-        <tbody className="tabular-nums">{(["depenses", "recettes"] as const).map((k) => <tr key={k} className="border-t border-ink-200"><td className="py-2 font-semibold">{k === "depenses" ? "Dépenses" : "Recettes"}</td>{[t.ht[k].forecast, t.ttc[k].forecast, t.ht[k].actual, t.ttc[k].actual].map((v, i) => <td key={i} className="py-2 text-right">{eur(v)}</td>)}</tr>)}</tbody>
+        <thead><tr className="text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-1 font-medium">Totaux</th><th className="py-1 text-right font-medium">Prévu HT</th><th className="py-1 text-right font-medium">Prévu TTC</th><th className="py-1 text-right font-medium">Réel HT</th><th className="py-1 text-right font-medium">Réel TTC</th></tr></thead>
+        <tbody className="tabular-nums">{(["depenses", "recettes"] as const).map((k) => <tr key={k} className="border-t border-ink-200"><td className="py-2 font-medium">{k === "depenses" ? "Dépenses" : "Recettes"}</td>{[t.ht[k].forecast, t.ttc[k].forecast, t.ht[k].actual, t.ttc[k].actual].map((v, i) => <td key={i} className="py-2 text-right">{eur(v)}</td>)}</tr>)}</tbody>
       </table><p className="mt-1 text-xs text-ink-500">Converti avec le taux de TVA de chaque ligne (colonne « TVA ») ; une ligne sans taux est comptée sans TVA.</p></div>
     </section>
   );
@@ -120,16 +120,16 @@ export function TreasuryPanel({ tr, hasDate }: { tr: { rows: TreasuryRow[]; unda
   const signed = (v: number) => <span style={{ color: v < 0 ? STATUS.over : undefined }}>{v > 0 ? "+" : ""}{eur(v)}</span>;
   return (
     <section aria-labelledby="treso-titre" className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-ink-900/8" data-budget-treasury>
-      <h2 id="treso-titre" className="text-xl font-bold">Plan de trésorerie</h2>
+      <h2 id="treso-titre" className="text-xl font-medium">Plan de trésorerie</h2>
       <p className="mt-1 text-sm text-ink-600">Par période autour du jour de course : flux prévus à la date de chaque ligne, flux réels à la date de chaque versement (ou de la ligne).</p>
       {!tr ? <p className="mt-3 rounded-lg bg-warn/10 px-3 py-2 text-sm">{hasDate ? "Date de l'événement invalide." : "Renseignez la date de l'événement pour calculer le plan de trésorerie."}</p> : <>
         <div className="relative mt-3 overflow-x-auto"><table className="w-full min-w-[44rem] border-separate border-spacing-0 text-sm" data-treasury-table>
-          <thead><tr className="text-xs uppercase tracking-wide text-ink-500"><th className="py-2 text-left font-semibold" rowSpan={2}>Période</th><th className="border-b border-ink-900/8 py-1 text-center font-semibold" colSpan={4}>Prévu</th><th className="border-b border-ink-900/8 py-1 text-center font-semibold" colSpan={4}>Réel</th></tr>
-            <tr className="text-[11px] text-ink-500">{["Dépenses", "Recettes", "Net", "Cumul", "Dépenses", "Recettes", "Net", "Cumul"].map((h, i) => <th key={i} className={clsx("py-1 text-right font-semibold", i === 4 && "pl-4")}>{h}</th>)}</tr></thead>
+          <thead><tr className="text-xs uppercase tracking-wide text-ink-500"><th className="py-2 text-left font-medium" rowSpan={2}>Période</th><th className="border-b border-ink-900/8 py-1 text-center font-medium" colSpan={4}>Prévu</th><th className="border-b border-ink-900/8 py-1 text-center font-medium" colSpan={4}>Réel</th></tr>
+            <tr className="text-[11px] text-ink-500">{["Dépenses", "Recettes", "Net", "Cumul", "Dépenses", "Recettes", "Net", "Cumul"].map((h, i) => <th key={i} className={clsx("py-1 text-right font-medium", i === 4 && "pl-4")}>{h}</th>)}</tr></thead>
           <tbody className="tabular-nums">{tr.rows.map((r) => <tr key={r.key} className={clsx(r.key === "course" && "bg-pine-50")} data-period={r.key}>
             <td className="border-t border-ink-900/8 py-2 pr-2"><b>{r.label}</b><span className="block text-[11px] text-ink-500">{r.range.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3/$2/$1")}</span></td>
-            <td className="border-t border-ink-900/8 text-right">{r.planned.dep ? eur(r.planned.dep) : "—"}</td><td className="border-t border-ink-900/8 text-right">{r.planned.rec ? eur(r.planned.rec) : "—"}</td><td className="border-t border-ink-900/8 text-right">{signed(r.planned.net)}</td><td className="border-t border-ink-900/8 text-right font-bold">{signed(r.planned.cum)}</td>
-            <td className="border-t border-ink-900/8 pl-4 text-right">{r.actual.dep ? eur(r.actual.dep) : "—"}</td><td className="border-t border-ink-900/8 text-right">{r.actual.rec ? eur(r.actual.rec) : "—"}</td><td className="border-t border-ink-900/8 text-right">{signed(r.actual.net)}</td><td className="border-t border-ink-900/8 text-right font-bold">{signed(r.actual.cum)}</td>
+            <td className="border-t border-ink-900/8 text-right">{r.planned.dep ? eur(r.planned.dep) : "—"}</td><td className="border-t border-ink-900/8 text-right">{r.planned.rec ? eur(r.planned.rec) : "—"}</td><td className="border-t border-ink-900/8 text-right">{signed(r.planned.net)}</td><td className="border-t border-ink-900/8 text-right font-medium">{signed(r.planned.cum)}</td>
+            <td className="border-t border-ink-900/8 pl-4 text-right">{r.actual.dep ? eur(r.actual.dep) : "—"}</td><td className="border-t border-ink-900/8 text-right">{r.actual.rec ? eur(r.actual.rec) : "—"}</td><td className="border-t border-ink-900/8 text-right">{signed(r.actual.net)}</td><td className="border-t border-ink-900/8 text-right font-medium">{signed(r.actual.cum)}</td>
           </tr>)}</tbody>
         </table></div>
         {(tr.undated.planned !== 0 || tr.undated.actual !== 0) && <p className="mt-2 text-xs text-ink-500">Sans date (hors cumul) : prévu {signed(tr.undated.planned)}, réel {signed(tr.undated.actual)}. Datez les lignes pour les placer dans le plan.</p>}
@@ -148,8 +148,8 @@ export function StorageNotice({ onBackup }: { onBackup: () => void }) {
       <p className="min-w-[min(100%,16rem)] flex-1">{!on ? <><b>Données stockées dans ce navigateur.</b> Elles ne sont pas sauvegardées ailleurs : effacer les données du site ou changer d&apos;appareil les fait perdre. Exportez une sauvegarde régulièrement.</>
         : sync.status === "error" ? <><b>Synchronisation en échec</b> ({sync.error}). Les données restent dans ce navigateur.</>
         : <><b>Données stockées dans ce navigateur et synchronisées avec votre compte</b>{sync.lastSync ? ` · dernière synchronisation ${new Date(sync.lastSync).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}.</>}</p>
-      {on && <button type="button" onClick={() => void sync.syncNow()} disabled={sync.status === "syncing"} className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline disabled:opacity-50"><RefreshCw className={clsx("size-3.5", sync.status === "syncing" && "animate-spin")} />Synchroniser</button>}
-      <button type="button" onClick={onBackup} className="font-semibold underline underline-offset-2" data-action="sauvegarde-json">Exporter une sauvegarde</button>
+      {on && <button type="button" onClick={() => void sync.syncNow()} disabled={sync.status === "syncing"} className="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline disabled:opacity-50"><RefreshCw className={clsx("size-3.5", sync.status === "syncing" && "animate-spin")} />Synchroniser</button>}
+      <button type="button" onClick={onBackup} className="font-medium underline underline-offset-2" data-action="sauvegarde-json">Exporter une sauvegarde</button>
     </div>
   );
 }

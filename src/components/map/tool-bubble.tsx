@@ -5,7 +5,7 @@ import { Loader2, Search } from "lucide-react";
 
 /** Infobulle d'une bulle d'outil : visible au survol ou au focus clavier. */
 export function ToolTip({ label }: { label: string }) {
-  return <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span>;
+  return <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span>;
 }
 
 /** Bulle d'outil : icône seule, libellé au survol. */

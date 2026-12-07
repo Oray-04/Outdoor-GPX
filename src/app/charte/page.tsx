@@ -16,20 +16,20 @@ const palettes: [string, string[]][] = [
 export default function Page() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <h1 className="text-4xl font-extrabold">Charte graphique</h1>
+      <h1 className="text-4xl font-medium">Charte graphique</h1>
       <p className="mt-3 max-w-2xl text-ink-600">Système de design de Crête : couleurs, typographies, boutons et composants réutilisables. Les jetons sont définis dans <code>globals.css</code>.</p>
 
       <Block title="Logo"><div className="flex flex-wrap gap-6"><div className="rounded-xl bg-white p-6 ring-1 ring-ink-900/8"><Logo /></div><div className="rounded-xl bg-ink-900 p-6"><Logo light /></div></div></Block>
 
       <Block title="Couleurs">
         <div className="grid gap-5">{palettes.map(([n, cs]) => (
-          <div key={n}><p className="mb-2 text-sm font-semibold text-ink-600">{n}</p><div className="flex flex-wrap gap-2">{cs.map((c) => (
+          <div key={n}><p className="mb-2 text-sm font-medium text-ink-600">{n}</p><div className="flex flex-wrap gap-2">{cs.map((c) => (
             <div key={c} className="w-24"><div className="h-14 rounded-lg ring-1 ring-black/5" style={{ background: `var(--color-${c})` }} /><p className="mt-1 text-xs text-ink-500">{c}</p></div>))}</div></div>))}
         </div>
       </Block>
 
       <Block title="Typographies">
-        <p className="font-display text-4xl font-extrabold">Sora — titres</p>
+        <p className="font-display text-4xl font-medium">Sora — titres</p>
         <p className="mt-2 text-lg">Inter — texte courant, interfaces et données (1 234 m D+).</p>
       </Block>
 
@@ -48,5 +48,5 @@ export default function Page() {
   );
 }
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="mt-12"><h2 className="mb-4 border-b border-ink-900/8 pb-2 text-xl font-bold">{title}</h2>{children}</section>;
+  return <section className="mt-12"><h2 className="mb-4 border-b border-ink-900/8 pb-2 text-xl font-medium">{title}</h2>{children}</section>;
 }

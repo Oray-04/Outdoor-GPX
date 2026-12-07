@@ -105,11 +105,11 @@ export function OfflinePage() {
   const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">Hors ligne</h1>
+      <h1 className="text-3xl font-medium sm:text-4xl">Hors ligne</h1>
       <p className="mt-2 max-w-3xl text-ink-600">Téléchargez une zone de carte et vos parcours pour les suivre sans réseau.</p>
 
       <section className={clsx(card, "mt-6")} aria-label="État">
-        <h2 className="text-lg font-bold">État de l'appareil</h2>
+        <h2 className="text-lg font-medium">État de l'appareil</h2>
         <ul className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
           <li className="flex items-center gap-2">{online ? <Wifi className="size-5 text-pine-600" /> : <WifiOff className="size-5 text-warn" />}<span><b>{online ? "En ligne" : "Hors ligne"}</b><br /><span className="text-ink-500">{online ? "Téléchargements possibles" : "Cartes téléchargées uniquement"}</span></span></li>
           <li className="flex items-center gap-2">{sw === "actif" ? <CheckCircle2 className="size-5 text-pine-600" /> : <CircleAlert className="size-5 text-warn" />}<span><b>Mode hors ligne : {sw === "actif" ? "actif" : sw === "absent" ? "indisponible" : "…"}</b><br /><span className="text-ink-500">{sw === "absent" ? "Navigateur non compatible, ou version de développement" : "Service worker enregistré"}</span></span></li>
@@ -125,9 +125,9 @@ export function OfflinePage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[22rem_1fr]">
         <section ref={form} className={card} aria-label="Télécharger une zone">
-          <h2 className="text-lg font-bold">Télécharger une zone</h2>
+          <h2 className="text-lg font-medium">Télécharger une zone</h2>
           <div role="group" aria-label="Zone à télécharger" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1">
-            {([["view", "Zone visible"], ["routes", "Autour de parcours"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={clsx("rounded-lg py-2 text-sm font-semibold", mode === k ? "bg-white shadow" : "text-ink-600")}>{l}</button>)}
+            {([["view", "Zone visible"], ["routes", "Autour de parcours"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={clsx("rounded-lg py-2 text-sm font-medium", mode === k ? "bg-white shadow" : "text-ink-600")}>{l}</button>)}
           </div>
           {mode === "view" ? <p className="mt-2 text-xs text-ink-500">La zone téléchargée est celle que vous voyez sur la carte : déplacez et zoomez pour la cadrer.</p> : (
             <fieldset className="mt-3"><legend className="text-sm font-medium">Parcours à emporter (marge de 1,5 km)</legend>
@@ -150,16 +150,16 @@ export function OfflinePage() {
       </div>
 
       <section className={clsx(card, "mt-6")} aria-label="Mes téléchargements">
-        <h2 className="text-lg font-bold">Mes zones téléchargées ({packs.length})</h2>
+        <h2 className="text-lg font-medium">Mes zones téléchargées ({packs.length})</h2>
         {packs.length ? <ul className="mt-3 grid gap-2">{packs.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-ink-50 p-3">
-            <div className="min-w-0 flex-1"><p className="font-semibold">{p.name}</p><p className="text-xs text-ink-500">{BASEMAPS.find((b) => b.id === p.basemap)?.label} · zoom {p.zmin}–{p.zmax} · {p.tiles.toLocaleString("fr-FR")} tuiles{p.failed ? ` (${p.failed} manquantes)` : ""} · ≈ {fmtMB(estimateMB(p.tiles, p.basemap))} · {new Date(p.createdAt).toLocaleDateString("fr-FR")}</p></div>
+            <div className="min-w-0 flex-1"><p className="font-medium">{p.name}</p><p className="text-xs text-ink-500">{BASEMAPS.find((b) => b.id === p.basemap)?.label} · zoom {p.zmin}–{p.zmax} · {p.tiles.toLocaleString("fr-FR")} tuiles{p.failed ? ` (${p.failed} manquantes)` : ""} · ≈ {fmtMB(estimateMB(p.tiles, p.basemap))} · {new Date(p.createdAt).toLocaleDateString("fr-FR")}</p></div>
             <Button size="sm" variant="secondary" onClick={() => { setMode("view"); map.current?.fitBounds([[p.bbox[0], p.bbox[1]], [p.bbox[2], p.bbox[3]]], { padding: 30 }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><MapPin className="size-4" />Voir</Button>
             <Button size="sm" variant="ghost" aria-label={`Supprimer ${p.name}`} onClick={() => remove(p)}><Trash2 className="size-4" /></Button></li>))}</ul> : <p className="mt-2 text-sm text-ink-500">Aucune zone téléchargée.</p>}
       </section>
 
       <section className={clsx(card, "mt-6")} aria-label="Parcours prêts pour la sortie">
-        <h2 className="text-lg font-bold">Parcours prêts pour la sortie</h2>
+        <h2 className="text-lg font-medium">Parcours prêts pour la sortie</h2>
         <p className="mt-1 text-sm text-ink-500">Prêt = enregistré ici et entièrement couvert par une zone téléchargée (zoom 12 à 14 minimum) : suivez-le alors sans réseau dans « Suivi GPS ».</p>
         {routes.length ? <ul className="mt-3 grid gap-2">{routes.map((r) => { const ok = packsCoverRoute(packs, bboxAround(r.coords, 0)); return (
           <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-ink-50 p-3"><span className="min-w-0 flex-1 font-medium">{r.name}</span>

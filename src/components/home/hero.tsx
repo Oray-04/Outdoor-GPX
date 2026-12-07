@@ -41,7 +41,7 @@ export function Hero() {
         <div>
           <Badge tone="dark" className=""><Compass className="size-3.5" />Plateforme outdoor indépendante</Badge>
           <h1 className="mt-6 text-[2.6rem] font-medium leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
-            Chaque sortie commence par <em className="font-normal italic text-brass-400">une trace</em>.
+            Chaque sortie commence par <span className="text-brass-400">une trace</span>.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-200">
             Créez vos itinéraires, explorez des parcours de trail, de randonnée et de vélo, préparez vos événements.

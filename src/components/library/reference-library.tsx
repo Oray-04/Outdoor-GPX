@@ -105,9 +105,9 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
 
   return (
     <div>
-        <label className="flex items-center justify-between gap-3 rounded-xl border border-ink-900/8 bg-ink-50/60 p-3 text-sm font-semibold"><span>Afficher les itinéraires sur la carte<span className="block text-xs font-normal text-ink-500">Repères de départ et tracé sélectionné, visibles aussi depuis les autres onglets.</span></span>
+        <label className="flex items-center justify-between gap-3 rounded-xl border border-ink-900/8 bg-ink-50/60 p-3 text-sm font-medium"><span>Afficher les itinéraires sur la carte<span className="block text-xs font-normal text-ink-500">Repères de départ et tracé sélectionné, visibles aussi depuis les autres onglets.</span></span>
           <input type="checkbox" role="switch" aria-label="Afficher les itinéraires de référence sur la carte" checked={visible} onChange={(e) => setVisible(e.target.checked)} className="size-5 shrink-0 accent-[var(--color-pine-600)]" /></label>
-        <h2 className="mt-4 font-display text-base font-bold">Itinéraires de référence</h2>
+        <h2 className="mt-4 font-display text-base font-medium">Itinéraires de référence</h2>
         <p className="mt-1 text-sm text-ink-500">GR, grandes traversées et véloroutes (OpenStreetMap, ODbL) avec distance, dénivelé et profil. Sélectionnez-en un pour le voir, le télécharger ou l'éditer.</p>
 
         <label className="relative mt-3 block"><span className="sr-only">Rechercher un itinéraire</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="GR 20, ViaRhôna, Loire…" className="h-10 w-full rounded-lg border border-ink-200 bg-white pl-9 pr-3 text-sm" /></label>
@@ -122,7 +122,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
         <ul className="mt-3 grid gap-2">
           {list.map((e) => (
             <li key={e.id}><button type="button" aria-pressed={e.id === sel} onClick={() => { setSel(e.id); if (!visible) setVisible(true); }} className={clsx("w-full rounded-xl border p-3 text-left transition-[color,background-color,border-color,opacity,transform]", e.id === sel ? "border-pine-600 bg-pine-50" : "border-ink-900/8 hover:border-ink-200")}>
-              <span className="block font-semibold leading-snug">{e.name}</span>
+              <span className="block font-medium leading-snug">{e.name}</span>
               <span className="mt-1 block text-xs text-ink-500">{PRACTICE_LABEL[e.practice] ?? e.practice} · {e.region}</span>
               <span className="mt-2 flex gap-4 text-sm"><span><b className="font-display">{fmtKm(e.distanceM)}</b></span><span><b className="font-display">{fmtM(e.gainM)}</b> D+</span><span><b className="font-display">{fmtM(e.lossM)}</b> D−</span></span>
             </button></li>
@@ -132,11 +132,11 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
 
         {selected && (
           <section className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-ink-900/8 pt-4" aria-label="Détail de l'itinéraire">
-            <h2 className="font-display text-lg font-bold">{selected.name}</h2>
+            <h2 className="font-display text-lg font-medium">{selected.name}</h2>
             <p className="text-sm text-ink-600">{selected.from && selected.to ? <>De <b>{selected.from}</b> à <b>{selected.to}</b> · </> : null}{selected.loop ? "Boucle" : "Itinéraire linéaire"} · {PRACTICE_LABEL[selected.practice] ?? selected.practice} · {selected.region}</p>
             <dl className="grid grid-cols-3 gap-2 text-sm">
               {[["Distance", stats ? fmtKm(stats.distanceM) : fmtKm(selected.distanceM)], ["D+", fmtM(stats?.gainM ?? selected.gainM)], ["D−", fmtM(stats?.lossM ?? selected.lossM)], ["Alt. min", fmtM(stats?.minEle ?? selected.minEle)], ["Alt. max", fmtM(stats?.maxEle ?? selected.maxEle)], ["Durée est.", fmtDuration(estimateMinutes(practiceSport(selected.practice), stats?.distanceM ?? selected.distanceM, stats?.gainM ?? selected.gainM))]].map(([l, v]) => (
-                <div key={l} className="rounded-lg bg-ink-50 p-2"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display font-bold">{v}</dd></div>
+                <div key={l} className="rounded-lg bg-ink-50 p-2"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display font-medium">{v}</dd></div>
               ))}
             </dl>
             {loading && <p className="flex items-center gap-2 text-sm text-ink-500"><Loader2 className="size-4 animate-spin" />Chargement du tracé…</p>}
@@ -145,14 +145,14 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
               <Button size="sm" disabled={!coords} onClick={gpx}><Download className="size-4" />Télécharger le GPX</Button>
               <Button size="sm" variant="secondary" disabled={!coords} onClick={() => save(true)}><Pencil className="size-4" />Ouvrir dans l'éditeur</Button>
               <Button size="sm" variant="secondary" disabled={!coords || !!already} onClick={() => save(false)}>{already ? <><Check className="size-4" />Déjà dans Mes parcours</> : <><Save className="size-4" />Ajouter à Mes parcours</>}</Button>
-              {already && <Link href={routeHref(already.id)} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-pine-700 underline">Fiche complète (météo, hors ligne)</Link>}
+              {already && <Link href={routeHref(already.id)} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-pine-700 underline">Fiche complète (météo, hors ligne)</Link>}
             </div>
             {msg && <p role={msg.kind === "err" ? "alert" : "status"} className={clsx("rounded-lg px-3 py-2 text-sm", msg.kind === "err" ? "bg-danger/10 text-danger" : msg.kind === "warn" ? "bg-warn/10 text-ink-700" : "bg-pine-50 text-pine-700")}>{msg.text}</p>}
             {problems.length > 0
-              ? <div role="status" className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-ink-700"><p className="flex items-center gap-2 font-semibold"><TriangleAlert className="size-4 text-warn" />Contrôle automatique : points d'attention</p><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
+              ? <div role="status" className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-ink-700"><p className="flex items-center gap-2 font-medium"><TriangleAlert className="size-4 text-warn" />Contrôle automatique : points d'attention</p><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
               : coords && <p className="flex items-center gap-2 text-sm text-pine-700"><ShieldCheck className="size-4" />Contrôle automatique : tracé continu, sans point invalide ni trou.</p>}
             <div className="rounded-lg border border-ink-900/8 p-3 text-xs text-ink-600">
-              <p className="font-semibold text-ink-800">Source et licence</p>
+              <p className="font-medium text-ink-800">Source et licence</p>
               <p className="mt-1">{selected.source.attribution}, licence {selected.source.license} (réutilisation avec attribution ; les bases dérivées restent sous la même licence). <a className="inline-flex items-center gap-1 font-medium underline" href={selected.source.url} target="_blank" rel="noreferrer noopener">Relation OSM {selected.source.relation}<ExternalLink className="size-3" /></a></p>
               <p className="mt-1">Altitudes : {selected.source.elevation}. Données du {selected.source.retrieved}.</p>
               <p className="mt-1">Itinéraire non officiel : balisage, déviations et accès peuvent différer. Renseignez-vous auprès du gestionnaire.</p>

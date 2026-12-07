@@ -25,9 +25,9 @@ export function WeatherPanel({ route, onOverlay }: { route: RouteVM; onOverlay: 
   return (
     <section className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:p-5" aria-label="Météo et vent le long du parcours">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0"><h2 className="flex items-center gap-2 text-lg font-bold"><Wind className="size-5 text-glacier-600" />Météo et vent le long du parcours</h2>
+        <div className="min-w-0"><h2 className="flex items-center gap-2 text-lg font-medium"><Wind className="size-5 text-glacier-600" />Météo et vent le long du parcours</h2>
           <p className="mt-1 text-sm text-ink-500">{on ? "Conditions prévues à l'heure où vous passerez en chaque point, et vent par rapport à votre sens de déplacement." : "Désactivée. Activez-la pour voir pluie, température et vent à l'heure de passage, et le vent sur la carte."}</p></div>
-        <label className="inline-flex cursor-pointer items-center gap-3 rounded-full border border-ink-200 bg-white/70 py-2 pl-3 pr-2 text-sm font-semibold">
+        <label className="inline-flex cursor-pointer items-center gap-3 rounded-full border border-ink-200 bg-white/70 py-2 pl-3 pr-2 text-sm font-medium">
           <span>{on ? "Activée" : "Désactivée"}</span>
           <input type="checkbox" role="switch" aria-label="Afficher la météo du parcours" checked={on} onChange={(e) => toggle(e.target.checked)} className="peer sr-only" />
           <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-ink-200 transition-[color,background-color,border-color,opacity,transform] peer-checked:bg-pine-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brass-500 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
@@ -93,21 +93,21 @@ function WeatherBody({ route, onOverlay }: { route: RouteVM; onOverlay: (o: MapO
 
       {res && x && scores && (<>
         <div className="mt-4" role="group" aria-label="Meilleurs créneaux de départ">
-          <p className="text-sm font-semibold">Quel créneau de départ ? <span className="font-normal text-ink-500">(vert : confortable, rouge : à éviter — pluie, vent de face, rafales, températures extrêmes)</span></p>
+          <p className="text-sm font-medium">Quel créneau de départ ? <span className="font-normal text-ink-500">(vert : confortable, rouge : à éviter — pluie, vent de face, rafales, températures extrêmes)</span></p>
           <div className="mt-2 grid grid-cols-12 gap-1 sm:grid-cols-24" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
-            {scores.map((s) => <button key={s.hour} type="button" onClick={() => setStartH(s.hour)} aria-label={`Départ à ${s.hour} h : ${s.exposure.precipMm.toFixed(1)} mm de pluie, ${s.exposure.facePct} % de vent de face`} title={`${s.hour} h — pluie ${s.exposure.precipMm.toFixed(1)} mm · vent de face ${s.exposure.facePct} %`} className={clsx("h-9 rounded text-[10px] font-semibold text-white", Math.floor(startH) === s.hour && "ring-2 ring-ink-900 ring-offset-1")} style={{ background: cellColor(s.score) }}>{s.hour}</button>)}
+            {scores.map((s) => <button key={s.hour} type="button" onClick={() => setStartH(s.hour)} aria-label={`Départ à ${s.hour} h : ${s.exposure.precipMm.toFixed(1)} mm de pluie, ${s.exposure.facePct} % de vent de face`} title={`${s.hour} h — pluie ${s.exposure.precipMm.toFixed(1)} mm · vent de face ${s.exposure.facePct} %`} className={clsx("h-9 rounded text-[10px] font-medium text-white", Math.floor(startH) === s.hour && "ring-2 ring-ink-900 ring-offset-1")} style={{ background: cellColor(s.score) }}>{s.hour}</button>)}
           </div>
           <p className="mt-1 text-xs text-ink-500">Meilleur départ le {date.split("-").reverse().join("/")} : <b>{scores.reduce((a, b) => (b.score < a.score ? b : a)).hour} h</b>.</p>
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400"><Thermometer className="size-3.5" />Température</dt><dd className="font-display text-lg font-bold">{Math.round(x.tempMin)}–{Math.round(x.tempMax)} °C</dd></div>
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400"><CloudRain className="size-3.5" />Pluie</dt><dd className="font-display text-lg font-bold">{x.precipMm.toFixed(1).replace(".", ",")} mm</dd><dd className="text-xs text-ink-500">probabilité max {Math.round(x.precipProbMax)} %</dd></div>
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400"><Wind className="size-3.5" />Vent</dt><dd className="font-display text-lg font-bold">{Math.round(x.windAvg)} km/h</dd><dd className="text-xs text-ink-500">rafales jusqu'à {Math.round(x.maxGust)} km/h</dd></div>
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">Bilan vent</dt><dd className="font-display text-lg font-bold">{x.avgHead >= 0 ? "+" : "−"}{Math.abs(Math.round(x.avgHead))} km/h</dd><dd className="text-xs text-ink-500">{x.avgHead >= 3 ? "plutôt de face" : x.avgHead <= -3 ? "plutôt dans le dos" : "équilibré"}</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400"><Thermometer className="size-3.5" />Température</dt><dd className="font-display text-lg font-medium">{Math.round(x.tempMin)}–{Math.round(x.tempMax)} °C</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400"><CloudRain className="size-3.5" />Pluie</dt><dd className="font-display text-lg font-medium">{x.precipMm.toFixed(1).replace(".", ",")} mm</dd><dd className="text-xs text-ink-500">probabilité max {Math.round(x.precipProbMax)} %</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400"><Wind className="size-3.5" />Vent</dt><dd className="font-display text-lg font-medium">{Math.round(x.windAvg)} km/h</dd><dd className="text-xs text-ink-500">rafales jusqu'à {Math.round(x.maxGust)} km/h</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">Bilan vent</dt><dd className="font-display text-lg font-medium">{x.avgHead >= 0 ? "+" : "−"}{Math.abs(Math.round(x.avgHead))} km/h</dd><dd className="text-xs text-ink-500">{x.avgHead >= 3 ? "plutôt de face" : x.avgHead <= -3 ? "plutôt dans le dos" : "équilibré"}</dd></div>
         </dl>
 
-        <div className="mt-4"><p className="text-sm font-semibold">Exposition au vent sur {fmtKm(route.stats.distanceM)}</p>
+        <div className="mt-4"><p className="text-sm font-medium">Exposition au vent sur {fmtKm(route.stats.distanceM)}</p>
           <div className="mt-2 flex h-5 overflow-hidden rounded-full" role="img" aria-label={`${x.facePct} % de vent de face, ${x.dosPct} % dans le dos, ${x.cotePct} % de côté, ${x.calmePct} % faible`}>
             {([["face", x.facePct], ["cote", x.cotePct], ["dos", x.dosPct], ["calme", x.calmePct]] as [WindClass, number][]).filter(([, v]) => v > 0).map(([c, v]) => <div key={c} style={{ width: `${v}%`, background: WIND_COLOR[c] }} title={`${WIND_LABEL[c]} : ${v} %`} />)}</div>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">{([["face", x.facePct], ["cote", x.cotePct], ["dos", x.dosPct], ["calme", x.calmePct]] as [WindClass, number][]).map(([c, v]) => <li key={c} className="inline-flex items-center gap-2"><i className="inline-block size-2.5 rounded-full" style={{ background: WIND_COLOR[c] }} />{WIND_LABEL[c]} {v} %</li>)}</ul>
@@ -115,7 +115,7 @@ function WeatherBody({ route, onOverlay }: { route: RouteVM; onOverlay: (o: MapO
 
         <WeatherChart res={res} total={route.stats.distanceM} />
 
-        <button type="button" className="mt-3 text-sm font-semibold text-pine-700 underline" aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>{showTable ? "Masquer" : "Afficher"} le détail point par point</button>
+        <button type="button" className="mt-3 text-sm font-medium text-pine-700 underline" aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>{showTable ? "Masquer" : "Afficher"} le détail point par point</button>
         {showTable && <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[34rem] text-sm"><thead><tr className="border-b border-ink-900/8 text-left text-ink-500"><th className="py-2">Km</th><th>Heure</th><th>Ciel</th><th>Temp.</th><th>Vent</th><th>Par rapport à vous</th><th>Pluie</th></tr></thead>
           <tbody>{res.points.map((p) => <tr key={p.index} className="border-b border-ink-50 last:border-0"><td className="py-2">{(p.distM / 1000).toFixed(1)}</td><td>{new Date(p.timeMs).toISOString().slice(11, 16)}</td><td>{p.w ? WMO[p.w.code] ?? "—" : "—"}</td><td>{p.w ? `${Math.round(p.w.temp)} °C` : "—"}</td><td>{p.w ? `${Math.round(p.w.wind)} km/h ${cardinal(p.w.dir)} (rafales ${Math.round(p.w.gust)})` : "—"}</td><td><span className="inline-flex items-center gap-2"><i className="inline-block size-2.5 rounded-full" style={{ background: WIND_COLOR[p.cls] }} />{WIND_LABEL[p.cls]}</span></td><td>{p.w ? `${p.w.precip.toFixed(1)} mm` : "—"}</td></tr>)}</tbody></table></div>}
       </>)}

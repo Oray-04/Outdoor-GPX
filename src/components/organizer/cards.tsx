@@ -28,7 +28,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
 }) {
   const st = CARD_STATUS[status], pct = progress && progress.total ? Math.round((100 * progress.done) / progress.total) : status === "done" ? 100 : 0;
   const shown = (facts ?? []).filter(Boolean) as string[];
-  const toggle = <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`contenu-${id}`} data-action="developper" className={clsx("inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-[color,background-color,border-color,opacity,transform]", open ? "bg-ink-100 text-ink-900 hover:bg-ink-200" : "bg-ink-950 text-white hover:bg-ink-800")}>{open ? "Réduire" : "Développer"}<ChevronDown className={clsx("size-4 transition-[color,background-color,border-color,opacity,transform]", open && "rotate-180")} /></button>;
+  const toggle = <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`contenu-${id}`} data-action="developper" className={clsx("inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", open ? "bg-ink-100 text-ink-900 hover:bg-ink-200" : "bg-ink-950 text-white hover:bg-ink-800")}>{open ? "Réduire" : "Développer"}<ChevronDown className={clsx("size-4 transition-[color,background-color,border-color,opacity,transform]", open && "rotate-180")} /></button>;
   const bar = progress && progress.total > 0 ? <div className="grid gap-1"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${title} : ${progress.done} sur ${progress.total}`}><div className={clsx("h-full rounded-full transition-colors", st.bar)} style={{ width: `${pct}%` }} /></div><span className="text-[11px] text-ink-500">{progress.done}/{progress.total} point(s) traité(s)</span></div> : null;
   return (
     <section id={`rubrique-${id}`} aria-labelledby={`titre-${id}`} data-card={id} data-status={status}
@@ -38,19 +38,19 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
       {open ? (
         <div className="grid gap-4 p-4 sm:p-5 md:grid-cols-[auto_minmax(0,1fr)_12rem_auto] md:items-center">
           <span className={clsx("grid size-12 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-6" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-6" />}</span>
-          <div className="min-w-0">{n != null && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">Rubrique {n}</p>}<h2 id={`titre-${id}`} className="text-xl font-bold leading-tight sm:text-2xl">{title}</h2>{summary && <p className="mt-1 text-sm text-ink-600">{summary}</p>}</div>
-          <div className="grid gap-2"><span className={clsx("w-fit rounded-full px-3 py-1 text-xs font-bold", st.chip)}>{st.label}</span>{bar}</div>
+          <div className="min-w-0">{n != null && <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-400">Rubrique {n}</p>}<h2 id={`titre-${id}`} className="text-xl font-medium leading-tight sm:text-2xl">{title}</h2>{summary && <p className="mt-1 text-sm text-ink-600">{summary}</p>}</div>
+          <div className="grid gap-2"><span className={clsx("w-fit rounded-full px-3 py-1 text-xs font-medium", st.chip)}>{st.label}</span>{bar}</div>
           {toggle}
         </div>
       ) : (
         <div className="flex flex-1 flex-col gap-3 p-4 pt-5 sm:p-5 sm:pt-6">
           <div className="flex items-start justify-between gap-3">
             <span className={clsx("grid size-11 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-5" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-5" />}</span>
-            <span className="flex flex-col items-end gap-1">{current && <span className="rounded-full bg-ember-500/10 px-3 py-1 text-[11px] font-bold text-ember-600">Prochaine étape</span>}<span className={clsx("rounded-full px-3 py-1 text-[11px] font-bold", st.chip)} aria-label={`État : ${st.label}`}>{st.label}</span></span>
+            <span className="flex flex-col items-end gap-1">{current && <span className="rounded-full bg-ember-500/10 px-3 py-1 text-[11px] font-medium text-ember-600">Prochaine étape</span>}<span className={clsx("rounded-full px-3 py-1 text-[11px] font-medium", st.chip)} aria-label={`État : ${st.label}`}>{st.label}</span></span>
           </div>
           <div className="min-w-0">
-            {n != null && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">Rubrique {n}</p>}
-            <h2 id={`titre-${id}`} className="text-xl font-bold leading-tight">{title}</h2>
+            {n != null && <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-400">Rubrique {n}</p>}
+            <h2 id={`titre-${id}`} className="text-xl font-medium leading-tight">{title}</h2>
             {summary && <p className={clsx("mt-1 text-sm text-ink-600", !wide && "line-clamp-3")}>{summary}</p>}
           </div>
           {shown.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Informations principales">{shown.map((f) => <li key={f} className="rounded-full bg-ink-50 px-3 py-1 text-xs font-medium text-ink-700">{f}</li>)}</ul>}
@@ -71,7 +71,7 @@ export function StepChecklist({ step }: { step: FlowStep }) {
 }
 export function StepValidations({ step, ev, save }: { step: FlowStep; ev: EventModel; save: Save }) {
   const vals = step.items.filter((x) => x.validateId); if (!vals.length) return null;
-  return <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8"><h3 className="flex items-center gap-2 text-base font-bold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((x) => <ValidateBox key={x.id} item={x} ev={ev} save={save} />)}</div></div>;
+  return <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8"><h3 className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((x) => <ValidateBox key={x.id} item={x} ev={ev} save={save} />)}</div></div>;
 }
 
 type Gen = "a-generer" | "genere" | "a-completer" | "indisponible";
@@ -103,24 +103,24 @@ export function GenerationPanel({ ev, save, flow, onOpen, afterRunners }: { ev: 
   const choice = (m: "site" | "propres", t: string, d: string, I: typeof Check) => (
     <label className={clsx("flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 transition-[color,background-color,border-color,opacity,transform]", mode === m ? "bg-white ring-ink-900" : "bg-white/70 ring-ink-900/8 hover:ring-ink-300")}>
       <input type="radio" name={`docmode-${ev.id}`} className="mt-1 size-4 accent-[var(--color-pine-600)]" checked={mode === m} onChange={() => setMode(m)} data-docmode={m} />
-      <span><span className="flex items-center gap-2 font-bold"><I className="size-4 text-pine-600" />{t}</span><span className="mt-1 block text-sm text-ink-600">{d}</span></span>
+      <span><span className="flex items-center gap-2 font-medium"><I className="size-4 text-pine-600" />{t}</span><span className="mt-1 block text-sm text-ink-600">{d}</span></span>
     </label>);
   return (
     <section aria-labelledby="gen-titre" className="grid gap-4 rounded-3xl bg-white p-4 ring-1 ring-ink-900/8 sm:p-5" data-generation>
-      <div><p className="eyebrow">Facultatif</p><h3 id="gen-titre" className="text-xl font-bold">Génération automatique</h3><p className="text-sm text-ink-600">Le site peut préparer l&apos;analyse et les documents. Facultatif : si vous avez déjà les vôtres, passez à la logistique.</p></div>
+      <div><p className="eyebrow">Facultatif</p><h3 id="gen-titre" className="text-xl font-semibold">Génération automatique</h3><p className="text-sm text-ink-600">Le site peut préparer l&apos;analyse et les documents. Facultatif : si vous avez déjà les vôtres, passez à la logistique.</p></div>
       <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Préparation des documents">
         {choice("site", "Le site prépare mes documents", "Analyse des parcours, règlement, dossier administratif, échéancier et PDF. Ces éléments comptent alors dans votre progression.", Sparkles)}
         {choice("propres", "J'ai déjà mes documents", "Vous confirmez seulement qu'ils sont prêts. L'analyse et la génération restent disponibles si besoin, sans être demandées.", FileText)}
       </div>
-      {mode && <button type="button" onClick={() => setMode(undefined)} className="w-fit text-xs font-semibold text-ink-500 underline">Décider plus tard (tout reste facultatif)</button>}
-      {mode === "propres" && <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-pine-50 p-3 text-sm text-pine-800"><Check className="size-4" />Vous avez vos documents : la logistique vous attend.<button type="button" className="font-semibold underline" onClick={() => onOpen("logistique")}>Aller à la logistique</button></p>}
+      {mode && <button type="button" onClick={() => setMode(undefined)} className="w-fit text-xs font-medium text-ink-500 underline">Décider plus tard (tout reste facultatif)</button>}
+      {mode === "propres" && <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-pine-50 p-3 text-sm text-pine-800"><Check className="size-4" />Vous avez vos documents : la logistique vous attend.<button type="button" className="font-medium underline" onClick={() => onOpen("logistique")}>Aller à la logistique</button></p>}
       <ul className="grid gap-2" aria-label="Éléments générables">{rows.map((r) => (
         <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-paper/70 p-3 ring-1 ring-ink-900/8" data-gen={r.id} data-gen-state={r.state}>
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-ink-700 ring-1 ring-ink-900/8"><r.icon className="size-4" /></span>
-          <span className="min-w-0 flex-1"><span className="block font-semibold">{r.title}</span><span className="block text-xs text-ink-500">{r.what}{r.detail ? ` · ${r.detail}` : ""}</span></span>
-          <span className={clsx("rounded-full px-3 py-1 text-xs font-bold", GEN[r.state].cls)}>{GEN[r.state].label}</span>
-          {r.id === "pdf" && prep.docsAt ? <button type="button" onClick={pdf} className="text-sm font-semibold text-pine-700 underline">Télécharger</button> : null}
-          {r.id === "reglement" && ev.rules.trim().length >= 40 ? <button type="button" onClick={() => onOpen("documents")} className="text-sm font-semibold text-pine-700 underline">Voir</button> : null}
+          <span className="min-w-0 flex-1"><span className="block font-medium">{r.title}</span><span className="block text-xs text-ink-500">{r.what}{r.detail ? ` · ${r.detail}` : ""}</span></span>
+          <span className={clsx("rounded-full px-3 py-1 text-xs font-medium", GEN[r.state].cls)}>{GEN[r.state].label}</span>
+          {r.id === "pdf" && prep.docsAt ? <button type="button" onClick={pdf} className="text-sm font-medium text-pine-700 underline">Télécharger</button> : null}
+          {r.id === "reglement" && ev.rules.trim().length >= 40 ? <button type="button" onClick={() => onOpen("documents")} className="text-sm font-medium text-pine-700 underline">Voir</button> : null}
         </li>))}</ul>
       <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0"><AnalyseRunner ev={ev} save={save} /><DocumentsRunner ev={ev} save={save} /></div>
       {afterRunners}

@@ -16,12 +16,12 @@ export function CloudCard() {
   if (!auth.enabled) return (
     <div className="flex items-start gap-3 rounded-xl bg-ink-50 p-4 text-sm text-ink-700">
       <CloudOff className="mt-1 size-5 shrink-0" />
-      <div><p className="font-semibold">Mode local : comptes non activés</p><p className="mt-1">Données sur cet appareil uniquement. Pour les retrouver partout et publier, connectez une base Supabase : <a className="font-semibold text-pine-700 underline" href={DOC} target="_blank" rel="noopener noreferrer">guide pas à pas</a>.</p></div>
+      <div><p className="font-medium">Mode local : comptes non activés</p><p className="mt-1">Données sur cet appareil uniquement. Pour les retrouver partout et publier, connectez une base Supabase : <a className="font-medium text-pine-700 underline" href={DOC} target="_blank" rel="noopener noreferrer">guide pas à pas</a>.</p></div>
     </div>
   );
   if (!auth.ready) return <p className="flex items-center gap-2 text-sm text-ink-500"><Loader2 className="size-4 animate-spin" />Chargement…</p>;
   if (!auth.user) return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-50 p-4 text-sm"><p>Connectez-vous pour synchroniser vos données entre appareils et publier des parcours.</p><Link href="/connexion" className="inline-flex h-9 items-center rounded-xl bg-pine-600 px-4 font-semibold text-white hover:bg-pine-700">Se connecter</Link></div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-50 p-4 text-sm"><p>Connectez-vous pour synchroniser vos données entre appareils et publier des parcours.</p><Link href="/connexion" className="inline-flex h-9 items-center rounded-xl bg-pine-600 px-4 font-medium text-white hover:bg-pine-700">Se connecter</Link></div>
   );
   return (
     <div className="grid gap-3 text-sm">
@@ -61,9 +61,9 @@ function DeleteAccount() {
   if (done) return <p role="status" className="rounded-lg bg-pine-50 p-3 text-pine-800" data-account-deleted>Votre compte et toutes ses données en ligne ont été supprimés.{wipe ? " Les données de cet appareil ont aussi été effacées." : " Les données de cet appareil sont conservées : vous pouvez les effacer dans les réglages du navigateur."}</p>;
   return (
     <div className="rounded-xl border border-danger/30 p-3" data-delete-account>
-      {!open ? <button type="button" className="text-sm font-semibold text-danger underline" onClick={() => setOpen(true)}>Supprimer mon compte</button> : (
+      {!open ? <button type="button" className="text-sm font-medium text-danger underline" onClick={() => setOpen(true)}>Supprimer mon compte</button> : (
         <div className="grid gap-2">
-          <p className="font-semibold text-danger">Supprimer définitivement mon compte</p>
+          <p className="font-medium text-danger">Supprimer définitivement mon compte</p>
           <p className="text-xs text-ink-600">Le compte, toutes vos données synchronisées et vos contenus publiés (parcours, événements, collections) sont effacés de la base. Action irréversible : exportez vos données avant si besoin (page Administration, « Exporter tout »).</p>
           <label className="grid gap-1 text-xs font-medium">Tapez SUPPRIMER pour confirmer<input value={word} onChange={(e) => setWord(e.target.value)} className="h-9 rounded-lg border border-ink-200 px-2 text-sm" autoComplete="off" /></label>
           <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={wipe} onChange={(e) => setWipe(e.target.checked)} className="size-4 accent-[var(--color-danger)]" />Effacer aussi toutes les données de cet appareil</label>
@@ -88,10 +88,10 @@ function PasswordForm() {
     if (error) return setMsg({ ok: false, text: error.message });
     sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setMsg({ ok: true, text: "Mot de passe enregistré : vous pourrez vous connecter avec votre e-mail et ce mot de passe." });
   }
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 font-semibold text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 font-medium text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
   return (
     <form id="mot-de-passe" onSubmit={save} className="grid scroll-mt-24 gap-2 rounded-xl bg-ink-50 p-3" data-password-form>
-      <p className="font-semibold">{needed ? "Bienvenue ! Choisissez votre mot de passe" : "Changer mon mot de passe"}</p>
+      <p className="font-medium">{needed ? "Bienvenue ! Choisissez votre mot de passe" : "Changer mon mot de passe"}</p>
       <input type="password" autoComplete="new-password" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (8 caractères minimum)" value={pw} onChange={(e) => setPw(e.target.value)} className={inp} />
       <input type="password" autoComplete="new-password" aria-label="Confirmer le mot de passe" placeholder="Confirmer le mot de passe" value={pw2} onChange={(e) => setPw2(e.target.value)} className={inp} />
       <div className="flex gap-2"><Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Enregistrer</Button>{!needed && <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>}</div>
