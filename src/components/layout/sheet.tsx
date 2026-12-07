@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { project, prefersReducedMotion, rubberband, spring, velocityOf } from "@/lib/spring";
 import clsx from "clsx";
@@ -79,7 +80,7 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
       const v = ev.type === "pointercancel" ? 0 : velocityOf(d.hist), landing = (cur.current ?? 0) + project(v);
       const next = ORDER.reduce((a, b) => (Math.abs(offsetOf(b) - landing) < Math.abs(offsetOf(a) - landing) ? b : a));
       settle(offsetOf(next), v, Math.abs(v) > 300 ? 0.8 : 1); // léger rebond seulement si le geste avait de l'élan
-      if (next !== state) onState(next);
+      if (next !== state) { haptic(); onState(next); }
     };
     const end = () => { drag.current = null; removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
     addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
@@ -110,7 +111,7 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
       const v = e.type === "touchcancel" ? 0 : velocityOf(d.hist), landing = (cur.current ?? 0) + project(v);
       const next = ORDER.reduce((a, b) => (Math.abs(offsetOf(b) - landing) < Math.abs(offsetOf(a) - landing) ? b : a));
       settle(offsetOf(next), v, Math.abs(v) > 300 ? 0.8 : 1);
-      if (next !== state) onState(next);
+      if (next !== state) { haptic(); onState(next); }
     };
     c.addEventListener("touchstart", start, { passive: true }); c.addEventListener("touchmove", move, { passive: false });
     c.addEventListener("touchend", end); c.addEventListener("touchcancel", end);

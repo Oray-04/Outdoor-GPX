@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "./haptic";
 import { prefersReducedMotion, spring } from "./spring";
 
 /**
@@ -17,7 +18,7 @@ export function liftFollow(el: HTMLElement | null, startClientY: number) {
     move(clientY: number) { dy = clientY + scrollY - startPageY; if (el) el.style.transform = `translate3d(0, ${dy}px, 0)`; },
     /** dépôt sur une cible : `commit` réordonne les données, puis l'élément glisse de sa position visuelle vers sa place */
     drop(selector: string, commit: () => void) {
-      const before = el?.getBoundingClientRect().top ?? null; reset(); commit();
+      const before = el?.getBoundingClientRect().top ?? null; reset(); commit(); haptic();
       if (before == null || prefersReducedMotion()) return;
       requestAnimationFrame(() => {
         const n = document.querySelector<HTMLElement>(selector); if (!n) return;

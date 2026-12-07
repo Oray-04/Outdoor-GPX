@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import clsx from "clsx";
 import { Undo2 } from "lucide-react";
@@ -17,7 +18,7 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
-export function undoable(text: string, undo: () => void) { toast = { id: ++seq, text, undo }; emit(); }
+export function undoable(text: string, undo: () => void) { haptic(12); toast = { id: ++seq, text, undo }; emit(); }
 export function notify(text: string) { toast = { id: ++seq, text }; emit(); }
 export function ask(message: string, opts: { confirm?: string; danger?: boolean } = {}): Promise<boolean> {
   question?.resolve(false);
