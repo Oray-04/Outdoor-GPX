@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Marker } from "maplibre-gl";
-import { LocateFixed, Search, Loader2, Square, Download, Pencil, Save, TriangleAlert, Mountain, Check, Route as RouteIcon, Footprints, Bike, MountainSnow, Zap } from "lucide-react";
+import { Sparkles, LocateFixed, Search, Loader2, Square, Download, Pencil, Save, TriangleAlert, Mountain, Check, Route as RouteIcon, Footprints, Bike, MountainSnow, Zap } from "lucide-react";
 import clsx from "clsx";
 import { useMap } from "@/components/map/use-map";
 import { LayerControl } from "@/components/map/layer-control";
