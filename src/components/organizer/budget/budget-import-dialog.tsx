@@ -30,7 +30,7 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="import-titre" className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift" data-import-dialog>
         <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="import-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un budget Excel / CSV</h2>
-          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
+          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600">
             <Upload className="size-5 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx ou .csv (séparateur ; , ou tabulation). Première feuille du classeur. Rien n&apos;est modifié avant votre confirmation.</span></span>
@@ -64,8 +64,8 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
             <label className="flex items-center gap-2"><input type="radio" name="imode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="accent-[var(--color-pine-600)]" data-mode="remplacer" />Remplacer les {b.lines.length} lignes actuelles</label>
           </div>
           <span className="flex-1" />
-          <button type="button" onClick={onClose} className="h-10 rounded-full px-4 font-medium hover:bg-ink-100">Annuler</button>
-          <button type="button" disabled={!kept.length} onClick={() => { if (mode === "remplacer" && b.lines.length && !confirm(`Remplacer les ${b.lines.length} lignes du budget par les ${kept.length} lignes importées ? Les catégories sont conservées. Vous pourrez annuler avec Ctrl+Z.`)) return; onApply(rows, mode); }} className="h-10 rounded-full bg-pine-600 px-5 font-medium text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} ligne(s)</button>
+          <button type="button" onClick={onClose} className="h-10 rounded-lg px-4 font-medium hover:bg-ink-100">Annuler</button>
+          <button type="button" disabled={!kept.length} onClick={() => { if (mode === "remplacer" && b.lines.length && !confirm(`Remplacer les ${b.lines.length} lignes du budget par les ${kept.length} lignes importées ? Les catégories sont conservées. Vous pourrez annuler avec Ctrl+Z.`)) return; onApply(rows, mode); }} className="h-10 rounded-lg bg-pine-600 px-5 font-medium text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} ligne(s)</button>
         </div>}
       </div>
     </div>

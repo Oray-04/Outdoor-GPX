@@ -21,8 +21,8 @@ export const todayISO = () => { const d = new Date(); return `${d.getFullYear()}
 export const useFlow = (ev: EventModel): Flow => { const routes = routesRepo.useAll(); return trailFlow(ev, routes.map((r) => r.id), todayISO()); };
 
 const STATUS: Record<FlowStep["status"], { label: string; cls: string }> = {
-  done: { label: "Terminé", cls: "bg-pine-600 text-white" }, progress: { label: "En cours", cls: "bg-ember-600 text-white" },
-  todo: { label: "À faire", cls: "bg-white text-ink-700 ring-1 ring-ink-300" }, locked: { label: "Verrouillé", cls: "bg-ink-100 text-ink-400" }, optional: { label: "Facultatif", cls: "bg-glacier-100 text-glacier-600 ring-1 ring-glacier-500/30" },
+  done: { label: "Terminé", cls: "text-pine-700" }, progress: { label: "En cours", cls: "text-ember-700" },
+  todo: { label: "À faire", cls: "text-ink-600" }, locked: { label: "Verrouillé", cls: "text-ink-500" }, optional: { label: "Facultatif", cls: "text-glacier-600" },
 };
 
 /** Fil des six étapes : numéro, état, avancement. Une étape verrouillée dit ce qui la débloque. */
@@ -84,7 +84,7 @@ export function StepFrame({ step, flow, ev, save, onPick, auto, children }: { st
       <header className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8">
         <p className="eyebrow">Étape {step.n} sur {flow.steps.length}</p>
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 id="step-title" className="text-2xl">{step.title}</h2><p className="mt-1 max-w-2xl text-sm text-ink-600">{step.goal}</p></div>
-          <span className={clsx("rounded-full px-3 py-1 text-xs font-medium", STATUS[step.status].cls)}>{STATUS[step.status].label}</span></div>
+          <span className={clsx("text-xs font-medium", STATUS[step.status].cls)}>{STATUS[step.status].label}</span></div>
         {auto && <p className="mt-3 flex gap-2 rounded-xl bg-brass-100/70 px-3 py-2 text-sm text-ink-800"><Sparkles className="mt-1 size-4 shrink-0 text-brass-600" /><span><b>Automatique :</b> {auto}</span></p>}
         {step.id !== "verification" && step.items.length > 0 && (() => { const list = step.items.filter((x) => !x.validateId), left = list.filter((x) => x.state === "todo"); return (
           <details className="group mt-3" open={left.length > 0}>
@@ -185,7 +185,7 @@ export function DocumentsRunner({ ev, save }: { ev: EventModel; save: Save }) {
 /** Étape 6 : tout l'événement en trois colonnes. */
 export function FinalCheck({ flow, ev, save, onPick }: { flow: Flow; ev: EventModel; save: Save; onPick: (s: StepId) => void }) {
   const title = (id: StepId) => flow.steps.find((s) => s.id === id)!.short;
-  const col = (t: string, hint: string, I: typeof ListChecks, tone: string, children: React.ReactNode, n: number) => <section className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8" aria-label={t}><h3 className="flex items-center gap-2 text-base font-semibold"><I className={clsx("size-5", tone)} />{t}<span className="ml-auto rounded-full bg-ink-50 px-2 py-1 font-display text-sm">{n}</span></h3><p className="text-xs text-ink-500">{hint}</p><div className="mt-3 grid gap-2">{children}</div></section>;
+  const col = (t: string, hint: string, I: typeof ListChecks, tone: string, children: React.ReactNode, n: number) => <section className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8" aria-label={t}><h3 className="flex items-center gap-2 text-base font-semibold"><I className={clsx("size-5", tone)} />{t}<span className="ml-auto rounded-lg bg-ink-50 px-2 py-1 font-display text-sm">{n}</span></h3><p className="text-xs text-ink-500">{hint}</p><div className="mt-3 grid gap-2">{children}</div></section>;
   const ready = !flow.todo.length && !flow.toValidate.length;
   return (<>
     <div className={clsx("rounded-2xl p-5 shadow-card ring-1", ready ? "bg-pine-600 text-white ring-pine-600" : "bg-white ring-ink-900/8")} role="status">

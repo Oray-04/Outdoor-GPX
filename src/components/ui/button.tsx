@@ -3,7 +3,7 @@ import clsx from "clsx";
 import type { ComponentProps } from "react";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,color] duration-150 ease-out disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color] duration-150 ease-out disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap";
 const variants = {
   primary: "bg-ember-600 text-white hover:bg-ember-700",
   brand: "bg-pine-700 text-white hover:bg-pine-800",

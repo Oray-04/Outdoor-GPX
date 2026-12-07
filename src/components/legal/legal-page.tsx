@@ -11,7 +11,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: R
       <p className="mt-2 text-sm text-ink-500">Dernière mise à jour : {LEGAL.updated}</p>
       {intro && <div className="mt-4 text-ink-700">{intro}</div>}
       <nav aria-label="Pages légales" className="mt-6 flex flex-wrap gap-2 text-sm">
-        {LEGAL_LINKS.map(([l, h]) => <Link key={h} href={h} className="rounded-full bg-ink-100 px-3 py-1 font-medium text-ink-700 hover:bg-ink-200">{l}</Link>)}
+        {LEGAL_LINKS.map(([l, h]) => <Link key={h} href={h} className="rounded-lg bg-ink-100 px-3 py-1 font-medium text-ink-700 hover:bg-ink-200">{l}</Link>)}
       </nav>
       <div className="legal-text mt-8 grid gap-8 text-[15px] leading-relaxed text-ink-800 [&_a]:font-medium [&_a]:text-pine-700 [&_a]:underline [&_h2]:text-xl [&_h2]:font-medium [&_h2]:text-ink-950 [&_h3]:mt-4 [&_h3]:font-medium [&_li]:mt-1 [&_p]:mt-2 [&_table]:mt-3 [&_table]:w-full [&_table]:text-sm [&_td]:border-t [&_td]:border-ink-900/8 [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_th]:pb-2 [&_th]:pr-3 [&_th]:text-left [&_th]:font-medium [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
         {children}

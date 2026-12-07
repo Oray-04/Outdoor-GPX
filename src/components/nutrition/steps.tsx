@@ -38,7 +38,7 @@ export function Num({ label, value, onChange, unit, required, error, hint, step,
 export function Choice<T extends string>({ label, value, options, onChange, hint }: { label: string; value: T; options: Record<T, string>; onChange: (v: T) => void; hint?: string }) {
   return (
     <fieldset className="grid gap-2"><legend className="mb-1 text-sm font-medium">{label}</legend>
-      <div className="flex flex-wrap gap-2">{(Object.keys(options) as T[]).map((k) => <label key={k} className={clsx("cursor-pointer rounded-full border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brass-500", value === k ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white/80 text-ink-700 hover:border-pine-400")}><input type="radio" className="sr-only" checked={value === k} onChange={() => onChange(k)} />{options[k]}</label>)}</div>
+      <div className="flex flex-wrap gap-2">{(Object.keys(options) as T[]).map((k) => <label key={k} className={clsx("cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brass-500", value === k ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white/80 text-ink-700 hover:border-pine-400")}><input type="radio" className="sr-only" checked={value === k} onChange={() => onChange(k)} />{options[k]}</label>)}</div>
       {hint && <span className="text-xs text-ink-500">{hint}</span>}
     </fieldset>
   );

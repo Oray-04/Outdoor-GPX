@@ -242,15 +242,15 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
     </div>
   ) : <StatBanner title="Parcours visibles sur la carte" items={[{ label: "Parcours", value: String(shown.length) }, { label: "Distance cumulée", value: fmtKm(shown.reduce((a, r) => a + r.stats.distanceM, 0)) }, { label: "D+ cumulé", value: fmtM(shown.reduce((a, r) => a + r.stats.gainM, 0)) }]} />;
 
-  const chip = "rounded-full border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]";
+  const chip = "rounded-lg border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]";
   return (
     <div data-workspace className={clsx("relative h-[calc(100dvh-4rem-var(--bnav))] overflow-hidden lg:min-h-[34rem]", PANEL_OFFSET)}>
       <h1 className="sr-only">Explorer la carte des parcours</h1>
       <Sheet floating state={sheet} onState={setSheet} label="Parcours, calques et points d'intérêt" className={FLOAT_RIGHT} header={<>
         <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3"><p className="text-sm font-medium text-ink-900">Explorer</p><p className="text-xs text-ink-500">{visibleRoutes.length} parcours</p></div>
-        <div className="mx-3 mb-2 mt-2 grid grid-cols-4 gap-1 rounded-full bg-ink-100 p-1 text-[11px] font-medium" role="tablist">
+        <div className="mx-3 mb-2 mt-2 grid grid-cols-4 gap-1 rounded-lg bg-ink-100 p-1 text-[11px] font-medium" role="tablist">
           {([["routes", "Parcours", Filter], ["itineraires", "Itinéraires", Mountain], ["calques", "Calques", Layers3], ["layers", "POI", Layers]] as const).map(([id, l, I]) => (
-            <button key={id} role="tab" aria-selected={panel === id} onClick={() => { setPanel(id); if (id === "itineraires") setRefOn(true); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex items-center justify-center gap-1 rounded-full px-1 py-2 transition-[color,background-color,border-color,opacity,transform]", panel === id ? "bg-white text-pine-700 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-3.5" />{l}</button>
+            <button key={id} role="tab" aria-selected={panel === id} onClick={() => { setPanel(id); if (id === "itineraires") setRefOn(true); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex items-center justify-center gap-1 rounded-lg px-1 py-2 transition-[color,background-color,border-color,opacity,transform]", panel === id ? "bg-white text-pine-700 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-3.5" />{l}</button>
           ))}
         </div>
       </>}>
@@ -329,7 +329,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
           <ToolBubble id="itineraires" label={refOn ? "Masquer les itinéraires (GR…)" : "Afficher les itinéraires (GR…)"} tone="brand" on={refOn} onClick={() => setRefOn((v) => !v)}><Mountain className="size-4" /></ToolBubble>
           <ToolBubble id="zone" label="Seulement les parcours de la zone visible" tone="brand" on={inView} onClick={() => setInView((v) => !v)}><Filter className="size-4" /></ToolBubble>
         </div>
-        {msg && <p className="absolute left-3 top-[3.75rem] z-10 max-w-[min(22rem,calc(100%-4.75rem))] rounded-full bg-white/95 px-3 py-2 text-xs text-ink-700 shadow" aria-live="polite">{msg}</p>}
+        {msg && <p className="absolute left-3 top-[3.75rem] z-10 max-w-[min(22rem,calc(100%-4.75rem))] rounded-lg bg-white/95 px-3 py-2 text-xs text-ink-700 shadow" aria-live="polite">{msg}</p>}
         <LayerControl map={mapRef} ready={ready} scope="explorer" />
         {compared.length > 0 && (
           <div className="absolute inset-x-2 bottom-8 z-10 max-h-[55%] overflow-auto rounded-2xl bg-white/95 p-3 shadow-lift ring-1 ring-black/5 backdrop-blur lg:inset-x-auto lg:left-3 lg:w-[min(34rem,calc(100%-25rem))]">

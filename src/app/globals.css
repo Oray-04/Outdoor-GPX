@@ -56,12 +56,12 @@
   --color-warn: #b8862b;
   --color-danger: #c0362c;
 
-  /* Frosted Touch : rayons généreux, ombres larges et diffuses */
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.375rem;
-  --radius-3xl: 1.75rem;
-  --radius-card: 1.375rem;
+  /* Rayons : contrôles 10 px, cartes 16 px, panneaux 20 px ; ombres neutres et petites */
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-card: 16px;
   --shadow-card: 0 1px 2px rgb(16 24 20 / 0.06);
   --shadow-lift: 0 4px 12px rgb(16 24 20 / 0.10);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -89,12 +89,12 @@ b, strong { font-weight: 600; }
 /* les titres des panneaux d'outils restent en caractères d'interface */
 h1.font-display, h2.font-display, h2.text-xs, h2.text-sm, h2.text-base, h2.text-lg, h1.text-lg, h1.text-xl { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
 ::selection { background: var(--color-brass-400); color: var(--color-ink-950); }
-:focus-visible { outline: 2px solid var(--color-brass-500); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-brass-500); outline-offset: 2px; }
 .font-display { font-variant-numeric: tabular-nums; }
 h1, h2, h3 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 /* cibles tactiles : les pastilles et petits boutons gardent une hauteur confortable au doigt */
-@media (pointer: coarse) { button.rounded-full, a.rounded-full, select { min-height: 2.5rem; } .maplibregl-marker button.rounded-full, .maplibregl-marker a.rounded-full { min-height: 0; } }
+@media (pointer: coarse) { button.rounded-lg:not([class*="size-"]), a.rounded-lg:not([class*="size-"]), select { min-height: 2.5rem; } .maplibregl-marker :is(button, a) { min-height: 0; } }
 /* panneaux d'outils : barre de défilement fine */
 aside { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent; }
 
@@ -135,9 +135,9 @@ body:has(main [data-workspace]:not([data-workspace="scroll"])) .site-footer { di
 @media (max-width: 767px) { [data-workspace="scroll"][data-fullscreen="true"], [data-workspace="scroll"]:fullscreen { overflow-y: auto; } }
 
 /* Fenêtres d'information et contrôles de la carte */
-.maplibregl-popup-content { border-radius: 14px !important; padding: 12px 28px 12px 16px !important; box-shadow: var(--shadow-lift) !important; font-family: var(--font-sans); }
+.maplibregl-popup-content { border-radius: 16px !important; padding: 12px 28px 12px 16px !important; box-shadow: var(--shadow-lift) !important; font-family: var(--font-sans); }
 .maplibregl-popup-close-button { width: 26px; height: 26px; font-size: 18px; border-radius: 8px; color: var(--color-ink-500); right: 3px !important; top: 3px !important; }
-.maplibregl-ctrl-group { border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-card) !important; }
+.maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; box-shadow: var(--shadow-card) !important; }
 
 /* Apparition douce du contenu à chaque page */
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

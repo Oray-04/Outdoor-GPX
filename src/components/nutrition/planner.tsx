@@ -62,8 +62,8 @@ export function NutritionPlanner() {
         <Button variant="secondary" onClick={refresh} data-action="actualiser" title="Recharger vos produits, vos plans et les données du parcours lié, puis recalculer"><RefreshCw className="size-4" />Actualiser</Button>
       </header>
       {note && <p role="status" className="mt-3 rounded-xl bg-pine-50 px-3 py-2 text-sm text-pine-800">{note}</p>}
-      <div role="tablist" aria-label="Sections du planificateur" className="mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100/80 p-1">
-        {([["plan", "Planifier", Sparkles], ["produits", `Mes produits (${products.length})`, Package], ["plans", `Mes plans (${plans.length})`, FolderOpen], ["methode", "Méthode", BookOpen]] as const).map(([k, l, I]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-4" />{l}</button>)}
+      <div role="tablist" aria-label="Sections du planificateur" className="mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-ink-100/80 p-1">
+        {([["plan", "Planifier", Sparkles], ["produits", `Mes produits (${products.length})`, Package], ["plans", `Mes plans (${plans.length})`, FolderOpen], ["methode", "Méthode", BookOpen]] as const).map(([k, l, I]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-4" />{l}</button>)}
       </div>
 
       {tab === "plan" && (

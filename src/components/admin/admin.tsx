@@ -78,7 +78,7 @@ function Categories() {
   const [v, setV] = useState("");
   return (
     <div className="max-w-xl"><h2 className="text-lg font-medium">Types de terrain</h2><p className="text-sm text-ink-500">Proposés dans l'éditeur de parcours et dans les filtres de la bibliothèque.</p>
-      <ul className="mt-3 flex flex-wrap gap-2">{terrains.map((t) => <li key={t} className="inline-flex items-center gap-1 rounded-full bg-ink-100 py-1 pl-3 pr-1 text-sm">{t}<button aria-label={`Retirer ${t}`} className="grid size-6 place-items-center rounded-full hover:bg-ink-200" onClick={() => saveTerrains(terrains.filter((x) => x !== t))}>×</button></li>)}</ul>
+      <ul className="mt-3 flex flex-wrap gap-2">{terrains.map((t) => <li key={t} className="inline-flex items-center gap-1 rounded-lg bg-ink-100 py-1 pl-3 pr-1 text-sm">{t}<button aria-label={`Retirer ${t}`} className="grid size-6 place-items-center rounded-lg hover:bg-ink-200" onClick={() => saveTerrains(terrains.filter((x) => x !== t))}>×</button></li>)}</ul>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = v.trim(); if (t && !terrains.includes(t)) saveTerrains([...terrains, t]); setV(""); }}><input aria-label="Nouvelle catégorie" className="h-10 flex-1 rounded-lg border border-ink-200 px-3 text-sm" value={v} onChange={(e) => setV(e.target.value)} maxLength={40} /><Button type="submit" variant="brand"><Plus className="size-4" />Ajouter</Button></form></div>
   );
 }

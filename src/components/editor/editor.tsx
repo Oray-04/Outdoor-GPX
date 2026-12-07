@@ -568,9 +568,9 @@ export function Editor({ routeId }: { routeId?: string }) {
           <div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte de l'éditeur : cliquez pour ajouter des points" /></div>
           {/* Barre d'outils : petites bulles, libellés au survol */}
           <div role="toolbar" aria-label="Outils du tracé" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-2 lg:max-w-[calc(100%-26rem)]" data-editor-toolbar>
-            <span className="glass flex rounded-full p-1 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
+            <span className="glass flex rounded-lg p-1 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
               {([[true, "Suivre les chemins", RouteIcon], [false, "Tracé libre (ligne droite)", MousePointer2]] as const).map(([v, l, I]) => (
-                <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-full transition-[color,background-color,border-color,opacity,transform] lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
+                <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-lg transition-[color,background-color,border-color,opacity,transform] lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
                   <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             </span>
             <ToolBubble id="annuler" label="Annuler (Ctrl+Z)" onClick={undo} disabled={hi === 0 || busy}><Undo2 className="size-4" /></ToolBubble>
@@ -582,17 +582,17 @@ export function Editor({ routeId }: { routeId?: string }) {
             <ToolBubble id="effacer" label="Nouveau parcours / effacer" onClick={reset}><Trash2 className="size-4" /></ToolBubble>
           </div>
           <LayerControl map={map} ready={ready} />
-          {refRoute && <div role="group" aria-label="Calque de référence" className="glass absolute left-3 top-[3.75rem] z-10 flex max-w-[calc(100%-4.75rem)] items-center gap-2 rounded-full py-1 pl-3 pr-1 text-xs shadow-md lg:max-w-[calc(100%-26rem)]">
+          {refRoute && <div role="group" aria-label="Calque de référence" className="glass absolute left-3 top-[3.75rem] z-10 flex max-w-[calc(100%-4.75rem)] items-center gap-2 rounded-md py-1 pl-3 pr-1 text-xs shadow-md lg:max-w-[calc(100%-26rem)]">
             <span className="inline-block h-1.5 w-5 shrink-0 rounded-full bg-[#1f7594]/60" aria-hidden="true" /><span className="min-w-0 truncate font-medium">Référence : {refRoute.name}</span>
-            <button type="button" onClick={() => setRefShown((v) => !v)} aria-pressed={!refShown} aria-label={refShown ? "Masquer le calque de référence" : "Afficher le calque de référence"} title={refShown ? "Masquer" : "Afficher"} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-ink-100">{refShown ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}</button>
-            <button type="button" onClick={() => setRefId(null)} aria-label="Retirer le calque de référence" title="Retirer" className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-ink-100"><X className="size-3.5" /></button>
+            <button type="button" onClick={() => setRefShown((v) => !v)} aria-pressed={!refShown} aria-label={refShown ? "Masquer le calque de référence" : "Afficher le calque de référence"} title={refShown ? "Masquer" : "Afficher"} className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-ink-100">{refShown ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}</button>
+            <button type="button" onClick={() => setRefId(null)} aria-label="Retirer le calque de référence" title="Retirer" className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-ink-100"><X className="size-3.5" /></button>
           </div>}
           <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-col gap-2 lg:max-w-[calc(100%-26rem)]">
-            {busy && <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-3.5 animate-spin" />Calcul du tracé…</span>}
-            {sectMode && <span className="w-fit rounded-full bg-pine-700 px-3 py-1 text-xs font-medium text-white shadow">Ciseaux : cliquez sur le tracé pour placer {sect.a == null || sect.b != null ? "le point A" : "le point B"} (Échap pour quitter)</span>}
-            {poiMode && <span className="w-fit rounded-full bg-ember-600 px-3 py-1 text-xs font-medium text-white shadow">Cliquez sur la carte pour placer : {POI_TYPES[poiMode].label} (Échap pour annuler)</span>}
+            {busy && <span className="inline-flex w-fit items-center gap-2 rounded-md bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-3.5 animate-spin" />Calcul du tracé…</span>}
+            {sectMode && <span className="w-fit rounded-md bg-pine-700 px-3 py-1 text-xs font-medium text-white shadow">Ciseaux : cliquez sur le tracé pour placer {sect.a == null || sect.b != null ? "le point A" : "le point B"} (Échap pour quitter)</span>}
+            {poiMode && <span className="w-fit rounded-md bg-ember-600 px-3 py-1 text-xs font-medium text-white shadow">Cliquez sur la carte pour placer : {POI_TYPES[poiMode].label} (Échap pour annuler)</span>}
             {msg && <span role="status" className={clsx("pointer-events-auto w-fit max-w-sm rounded-xl px-3 py-2 text-xs shadow", msg.kind === "err" ? "bg-danger text-white" : msg.kind === "warn" ? "bg-warn text-white" : "bg-pine-600 text-white")}>{msg.text}</span>}
-            {!st.waypoints.length && loaded && <span className="w-fit rounded-full bg-white/95 px-3 py-2 text-xs shadow">Cliquez sur la carte pour poser le départ, puis les points suivants.</span>}
+            {!st.waypoints.length && loaded && <span className="w-fit rounded-lg bg-white/95 px-3 py-2 text-xs shadow">Cliquez sur la carte pour poser le départ, puis les points suivants.</span>}
           </div>
           {ctx && (
             <div role="menu" aria-label={`Actions du point ${ctx.wi + 1}`} className="glass absolute z-30 w-56 rounded-xl p-1 text-sm" style={{ left: Math.max(8, ctx.x), top: Math.max(8, ctx.y) }} onClick={(e) => e.stopPropagation()}>
@@ -622,20 +622,20 @@ export function Editor({ routeId }: { routeId?: string }) {
               <span className={clsx("inline-flex items-center gap-1", dirty ? "font-medium text-ember-600" : "text-ink-500")} aria-live="polite" data-save-state={dirty ? "dirty" : rid.current ? "saved" : "new"}>
                 {saved === "saving" ? <><Loader2 className="size-3 animate-spin" />Enregistrement…</> : dirty ? <><AlertTriangle className="size-3" />Non enregistré</> : rid.current ? <><Check className="size-3 text-pine-600" />Enregistré</> : null}
               </span>
-              <Button size="sm" variant={dirty ? "primary" : "secondary"} className="!h-8 !rounded-full !px-3 !text-xs" disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><SaveIcon className="size-3.5" />Enregistrer</Button>
+              <Button size="sm" variant={dirty ? "primary" : "secondary"} className="!h-8 !rounded-lg !px-3 !text-xs" disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><SaveIcon className="size-3.5" />Enregistrer</Button>
             </span>
           </div>
           <p className="px-3 pb-1 pt-1 font-display text-sm font-medium lg:hidden" aria-label="Résumé du parcours">{stats ? `${fmtKm(stats.distanceM)} · +${fmtM(stats.gainM)} · −${fmtM(stats.lossM)} · ${fmtDuration(durationMin)}` : "Posez des points sur la carte"}</p>
           {/* Sport : bulles d'icônes, libellé au survol */}
           <div className="flex items-center gap-2 px-3 pt-2" role="group" aria-label="Type de sport">
             {([["velo", "Vélo de route", Bike], ["vtt", "VTT", MountainSnow], ["trail", "Trail", Zap], ["rando", "Randonnée", Footprints]] as const).map(([k, l, I]) => (
-              <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition-[color,background-color,border-color,opacity,transform]", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button>
+              <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-lg ring-1 transition-[color,background-color,border-color,opacity,transform]", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button>
                 <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             <span className="min-w-0 truncate text-xs text-ink-500" title={`Le tracé privilégie les ${PROFILE_HINT[routeProfile]}`}>{SPORTS[meta.sport].label}</span>
           </div>
-          <div className="mx-3 mb-2 mt-2 flex rounded-full bg-ink-100 p-1 text-xs font-medium" role="tablist">
+          <div className="mx-3 mb-2 mt-2 flex rounded-lg bg-ink-100 p-1 text-xs font-medium" role="tablist">
             {([["trace", "Tracé"], ["props", "Infos"], ["poi", "POI"], ["fichiers", "Fichiers"]] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-full py-2 transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-lg py-2 transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
             ))}
           </div>
         </div>}>
@@ -713,14 +713,14 @@ export function Editor({ routeId }: { routeId?: string }) {
               <Button size="sm" variant="secondary" className="mt-2" disabled={busy || !!aligning || st.segs.length === 0} onClick={align}><Route className="size-4" />{aligning ?? "Aligner sur les chemins"}</Button>
               </div>
             </details>
-            <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!rounded-full" disabled={busy || st.waypoints.length < 2} onClick={duplicate}><Copy className="size-4" />Dupliquer</Button></div>
+            <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!rounded-lg" disabled={busy || st.waypoints.length < 2} onClick={duplicate}><Copy className="size-4" />Dupliquer</Button></div>
           </>)}
 
           {tab === "props" && (<>
             <label className="grid gap-1 text-sm font-medium">Nom<input className={field} value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} placeholder="Ex. Boucle du lac" maxLength={120} /></label>
             <label className="grid gap-1 text-sm font-medium">Description<textarea className={field} rows={4} value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} maxLength={2000} /></label>
             <label className="grid gap-1 text-sm font-medium">Discipline<select className={field} value={meta.sport} onChange={(e) => setMeta({ ...meta, sport: e.target.value as Sport })}>{Object.entries(SPORTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
-            <fieldset><legend className="mb-1 text-sm font-medium">Types de terrain (déclarés)</legend><div className="flex flex-wrap gap-2">{terrains.map((t) => { const on = meta.terrain.includes(t); return <button key={t} type="button" aria-pressed={on} onClick={() => setMeta({ ...meta, terrain: on ? meta.terrain.filter((x) => x !== t) : [...meta.terrain, t] })} className={clsx("rounded-full border px-3 py-1 text-xs font-medium", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200")}>{t}</button>; })}</div></fieldset>
+            <fieldset><legend className="mb-1 text-sm font-medium">Types de terrain (déclarés)</legend><div className="flex flex-wrap gap-2">{terrains.map((t) => { const on = meta.terrain.includes(t); return <button key={t} type="button" aria-pressed={on} onClick={() => setMeta({ ...meta, terrain: on ? meta.terrain.filter((x) => x !== t) : [...meta.terrain, t] })} className={clsx("rounded-md border px-3 py-1 text-xs font-medium", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200")}>{t}</button>; })}</div></fieldset>
             <div className="grid grid-cols-2 gap-2"><label className="grid gap-1 text-sm font-medium">Région<input className={field} value={meta.region} onChange={(e) => setMeta({ ...meta, region: e.target.value })} /></label><label className="grid gap-1 text-sm font-medium">Pays<input className={field} value={meta.country} onChange={(e) => setMeta({ ...meta, country: e.target.value })} /></label></div>
             <label className="grid gap-1 text-sm font-medium">Calque<select className={field} value={meta.layer} onChange={(e) => setMeta({ ...meta, layer: e.target.value })}>{layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
             <label className="grid gap-1 text-sm font-medium">Lien source (optionnel)<input className={field} value={meta.sourceUrl} onChange={(e) => setMeta({ ...meta, sourceUrl: e.target.value })} placeholder="https://…" /></label>
@@ -731,11 +731,11 @@ export function Editor({ routeId }: { routeId?: string }) {
           {tab === "poi" && (<>
             <p className="text-sm text-ink-600">Choisissez un type puis cliquez sur la carte.</p>
             {usedBy.length > 0 && <p className="rounded-lg bg-pine-50 px-3 py-2 text-xs text-pine-800" data-shared="1">Points partagés avec la logistique de {usedBy.map((e) => `« ${e.name} »`).join(", ")} : ajoutés, déplacés ou supprimés ici, ils le sont aussi là-bas après « Enregistrer » (et inversement). Ravitaillement, eau, contrôle, secours, parking, passage (signaleur) et point de vue y deviennent des postes.</p>}
-            <div className="flex flex-wrap gap-2">{(Object.keys(POI_TYPES) as PoiType[]).map((t) => <button key={t} aria-pressed={poiMode === t} onClick={() => setPoiMode(poiMode === t ? null : t)} className={clsx("inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-medium", poiMode === t ? "border-transparent text-white" : "border-ink-200")} style={poiMode === t ? { background: POI_TYPES[t].color } : undefined}><PoiIcon decorative type={t} size={22} className={poiMode === t ? "ring-2 ring-white/70" : ""} />{POI_TYPES[t].label}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{(Object.keys(POI_TYPES) as PoiType[]).map((t) => <button key={t} aria-pressed={poiMode === t} onClick={() => setPoiMode(poiMode === t ? null : t)} className={clsx("inline-flex items-center gap-2 rounded-md border py-1 pl-1 pr-3 text-xs font-medium", poiMode === t ? "border-transparent text-white" : "border-ink-200")} style={poiMode === t ? { background: POI_TYPES[t].color } : undefined}><PoiIcon decorative type={t} size={22} className={poiMode === t ? "ring-2 ring-white/70" : ""} />{POI_TYPES[t].label}</button>)}</div>
             <ul className="grid gap-2">{st.pois.map((p) => (
               <li key={p.id} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                 <PoiIcon type={p.type} size={28} />
-                {p.common && <span className="shrink-0 rounded-full bg-glacier-100 px-2 py-1 text-[10px] font-medium text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
+                {p.common && <span className="shrink-0 rounded-md bg-glacier-100 px-2 py-1 text-[10px] font-medium text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
                 <input aria-label="Nom du point" className="min-w-0 flex-1 rounded border border-transparent px-1 py-1 text-sm hover:border-ink-200" value={p.name} onChange={(e) => commit({ ...st, pois: st.pois.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)) })} />
                 <button aria-label="Supprimer le point" className="grid size-7 place-items-center rounded hover:bg-ink-100" onClick={() => commit({ ...st, pois: st.pois.filter((x) => x.id !== p.id) })}><Trash2 className="size-4" /></button>
               </li>))}

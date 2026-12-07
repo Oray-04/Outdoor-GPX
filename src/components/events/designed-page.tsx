@@ -112,7 +112,7 @@ function Block({ b, ev, runner, routeOf, url, collectionId, canEdit, dl, preview
 function RaceCard({ race: r, route: v, canEdit, eventId, points, pois, interactive, dl, preview, loading, A }: { race: Race; route: RouteVM | null | undefined; canEdit: boolean; eventId: string; points: PublicPoint[]; pois: Poi[]; interactive: boolean; dl: (v: RouteVM, f: GpsFormat) => void; preview?: boolean; loading?: boolean; A: (p: LinkProps) => ReactNode }) {
   return (
     <article id={`course-${r.id}`} className="scroll-mt-24 rounded-2xl border p-5" style={card}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">{r.label}</h3><span className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: "var(--ev-accent)", color: "var(--ev-on-accent)" }}>{SPORTS[r.sport].label}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">{r.label}</h3><span className="rounded-md px-3 py-1 text-xs font-medium" style={{ background: "var(--ev-accent)", color: "var(--ev-on-accent)" }}>{SPORTS[r.sport].label}</span></div>
       <p className="mt-1 text-sm" style={{ color: "var(--ev-muted)" }}>{r.distanceKm} km · {r.gainM} m D+ · départ {r.startTime} · temps limite {r.maxHours} h{r.fee ? ` · ${r.fee}` : ""}</p>
       {v ? (
         <div className="mt-3">
@@ -125,7 +125,7 @@ function RaceCard({ race: r, route: v, canEdit, eventId, points, pois, interacti
         <p className="mt-3 flex items-start gap-2 rounded-lg p-3 text-sm" style={{ background: "var(--ev-bg)", color: "var(--ev-muted)" }}><TriangleAlert className="mt-1 size-4 shrink-0" />
           {!r.routeId ? (canEdit ? <>Aucun tracé lié. <A href={manageHref(eventId)} className="font-medium underline" style={{ color: "var(--ev-link)" }}>Liez un parcours</A>.</> : "Aucun tracé associé à cette course.") : loading ? "Chargement du tracé…" : canEdit ? "Parcours lié introuvable sur cet appareil." : "Tracé non publié par l'organisateur."}</p>
       )}
-      {points.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs" data-runner-points>{[...points].sort((a, b) => a.km - b.km).map((p) => <li key={p.id} className="rounded-full border px-3 py-1" style={{ borderColor: "var(--ev-line)" }}>{POST_KINDS[p.kind].label}{p.km ? ` · km ${p.km.toFixed(1)}` : ""}{p.cutoffH != null ? ` · barrière ${p.cutoffH} h` : ""}</li>)}</ul>}
+      {points.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs" data-runner-points>{[...points].sort((a, b) => a.km - b.km).map((p) => <li key={p.id} className="rounded-lg border px-3 py-1" style={{ borderColor: "var(--ev-line)" }}>{POST_KINDS[p.kind].label}{p.km ? ` · km ${p.km.toFixed(1)}` : ""}{p.cutoffH != null ? ` · barrière ${p.cutoffH} h` : ""}</li>)}</ul>}
     </article>
   );
 }

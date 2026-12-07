@@ -70,7 +70,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative h-[22rem] overflow-hidden rounded-[1.75rem] ring-1 ring-brass-400/40 shadow-lift sm:h-[28rem] lg:h-[32rem]">
+        <div className="relative h-[22rem] overflow-hidden rounded-3xl ring-1 ring-brass-400/40 shadow-lift sm:h-[28rem] lg:h-[32rem]">
           <HeroMap ref={map} />
         </div>
       </div>

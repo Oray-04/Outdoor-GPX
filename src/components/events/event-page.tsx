@@ -116,7 +116,7 @@ function RaceCard({ race: r, route: v, mine, eventId, points, pois, interactive,
           {!r.routeId ? (mine ? <>Aucun tracé n'est lié à cette course. <Link className="font-medium text-pine-700 underline" href={manageHref(eventId)}>Liez un parcours dans l'espace organisateur</Link>.</> : "Aucun tracé n'a été associé à cette course.")
             : v === undefined && cloudEnabled ? "Chargement du tracé…" : mine ? "Le parcours lié est introuvable sur cet appareil (supprimé ?)." : "L'organisateur n'a pas publié ce tracé."}</p>
       )}
-      {points.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs" data-runner-points>{[...points].sort((a, b) => a.km - b.km).map((p) => <li key={p.id} className="rounded-full bg-ink-50 px-3 py-1">{POST_KINDS[p.kind].label}{p.km ? ` · km ${p.km.toFixed(1)}` : ""}{p.cutoffH != null ? ` · barrière ${p.cutoffH} h` : ""}</li>)}</ul>}
+      {points.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs" data-runner-points>{[...points].sort((a, b) => a.km - b.km).map((p) => <li key={p.id} className="rounded-lg bg-ink-50 px-3 py-1">{POST_KINDS[p.kind].label}{p.km ? ` · km ${p.km.toFixed(1)}` : ""}{p.cutoffH != null ? ` · barrière ${p.cutoffH} h` : ""}</li>)}</ul>}
     </article>
   );
 }

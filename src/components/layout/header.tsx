@@ -32,7 +32,7 @@ export function Header() {
         <nav aria-label="Navigation principale" className="hidden flex-1 items-center gap-1 md:flex lg:gap-1">
           {NAV.map((g) => {
             const on = g.match.some((m) => path.startsWith(m));
-            const cls = clsx("relative flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-3.5 after:-bottom-px after:h-px after:origin-left after:bg-brass-400 after:transition-transform after:duration-300", on ? "text-white after:scale-x-100" : "text-white/70 hover:text-white after:scale-x-0 hover:after:scale-x-100");
+            const cls = clsx("relative flex items-center gap-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-3.5 after:-bottom-px after:h-px after:origin-left after:bg-brass-400 after:transition-transform after:duration-300", on ? "text-white after:scale-x-100" : "text-white/70 hover:text-white after:scale-x-0 hover:after:scale-x-100");
             if (!g.items) return <Link key={g.id} href={g.href} aria-current={on ? "page" : undefined} className={cls}>{g.label}</Link>;
             const open = menu === g.id;
             return (
@@ -55,7 +55,7 @@ export function Header() {
           <ButtonLink href="/compte" variant="onDark" size="sm" className="!border-transparent !bg-transparent hover:!bg-white/10"><User className="size-4" /><span className="max-lg:sr-only">{auth.user ? (auth.user.email ?? "Mon espace").split("@")[0] : "Mon espace"}</span></ButtonLink>
           <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>
         </div>
-        <div className="ml-auto flex items-center gap-1 md:hidden"><Link href={auth.enabled && !auth.user ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10"><User className="size-5" /></Link></div>
+        <div className="ml-auto flex items-center gap-1 md:hidden"><Link href={auth.enabled && !auth.user ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-lg text-white hover:bg-white/10"><User className="size-5" /></Link></div>
       </div>
     </header>
   );

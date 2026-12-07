@@ -23,7 +23,7 @@ export function UsagePanel() {
   return (
     <div className="grid gap-5" data-usage-panel>
       <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-medium">Consommation Supabase</h2><p className="text-xs text-ink-500">Offre gratuite : en cas de dépassement, Supabase restreint le service mais ne facture rien. Relevé du {new Date(u.checked_at).toLocaleString("fr-FR")}.</p></div>
-        <button type="button" onClick={() => void load()} disabled={busy} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-medium ring-1 ring-ink-900/8 hover:bg-ink-50 disabled:opacity-50" data-action="actualiser"><RefreshCw className={clsx("size-4", busy && "animate-spin")} />Actualiser</button></div>
+        <button type="button" onClick={() => void load()} disabled={busy} className="inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-sm font-medium ring-1 ring-ink-900/8 hover:bg-ink-50 disabled:opacity-50" data-action="actualiser"><RefreshCw className={clsx("size-4", busy && "animate-spin")} />Actualiser</button></div>
       {alerts.length ? <ul className="grid gap-2" data-usage-alerts>{alerts.map((a, i) => <li key={i} className={clsx("flex items-start gap-2 rounded-lg px-3 py-2 text-sm", a.level === "danger" ? "bg-danger/10 text-danger" : "bg-warn/10 text-ink-800")}><AlertTriangle className="mt-1 size-4 shrink-0" />{a.text}</li>)}</ul>
         : <p className="flex items-center gap-2 rounded-lg bg-pine-50 px-3 py-2 text-sm text-pine-800" data-usage-ok><Check className="size-4" />Aucune consommation anormale.</p>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -27,7 +27,7 @@ export function WeatherPanel({ route, onOverlay }: { route: RouteVM; onOverlay: 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0"><h2 className="flex items-center gap-2 text-lg font-medium"><Wind className="size-5 text-glacier-600" />Météo et vent le long du parcours</h2>
           <p className="mt-1 text-sm text-ink-500">{on ? "Conditions prévues à l'heure où vous passerez en chaque point, et vent par rapport à votre sens de déplacement." : "Désactivée. Activez-la pour voir pluie, température et vent à l'heure de passage, et le vent sur la carte."}</p></div>
-        <label className="inline-flex cursor-pointer items-center gap-3 rounded-full border border-ink-200 bg-white/70 py-2 pl-3 pr-2 text-sm font-medium">
+        <label className="inline-flex cursor-pointer items-center gap-3 rounded-lg border border-ink-200 bg-white/70 py-2 pl-3 pr-2 text-sm font-medium">
           <span>{on ? "Activée" : "Désactivée"}</span>
           <input type="checkbox" role="switch" aria-label="Afficher la météo du parcours" checked={on} onChange={(e) => toggle(e.target.checked)} className="peer sr-only" />
           <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-ink-200 transition-[color,background-color,border-color,opacity,transform] peer-checked:bg-pine-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brass-500 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
@@ -108,7 +108,7 @@ function WeatherBody({ route, onOverlay }: { route: RouteVM; onOverlay: (o: MapO
         </dl>
 
         <div className="mt-4"><p className="text-sm font-medium">Exposition au vent sur {fmtKm(route.stats.distanceM)}</p>
-          <div className="mt-2 flex h-5 overflow-hidden rounded-full" role="img" aria-label={`${x.facePct} % de vent de face, ${x.dosPct} % dans le dos, ${x.cotePct} % de côté, ${x.calmePct} % faible`}>
+          <div className="mt-2 flex h-5 overflow-hidden rounded-lg" role="img" aria-label={`${x.facePct} % de vent de face, ${x.dosPct} % dans le dos, ${x.cotePct} % de côté, ${x.calmePct} % faible`}>
             {([["face", x.facePct], ["cote", x.cotePct], ["dos", x.dosPct], ["calme", x.calmePct]] as [WindClass, number][]).filter(([, v]) => v > 0).map(([c, v]) => <div key={c} style={{ width: `${v}%`, background: WIND_COLOR[c] }} title={`${WIND_LABEL[c]} : ${v} %`} />)}</div>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">{([["face", x.facePct], ["cote", x.cotePct], ["dos", x.dosPct], ["calme", x.calmePct]] as [WindClass, number][]).map(([c, v]) => <li key={c} className="inline-flex items-center gap-2"><i className="inline-block size-2.5 rounded-full" style={{ background: WIND_COLOR[c] }} />{WIND_LABEL[c]} {v} %</li>)}</ul>
           <p className="mt-1 text-xs text-ink-500">La carte ci-dessus colore le tracé selon le vent ; les flèches indiquent la direction vers laquelle il souffle (valeur : km/h).</p></div>

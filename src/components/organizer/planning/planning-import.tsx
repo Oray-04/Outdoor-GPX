@@ -13,7 +13,7 @@ export function PlanMenu({ label, icon, items, id, dark }: { label: string; icon
   useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
       {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-2 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
     </div>
   );
@@ -57,7 +57,7 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="pimport-titre" className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift" data-planning-import>
-        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="pimport-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un planning (Excel / CSV)</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="pimport-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un planning (Excel / CSV)</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600"><Upload className="size-5 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx (première feuille) ou .csv. Dates JJ/MM/AAAA, avancement « 0,75 », « 75 % » ou « 0 % », statuts et priorités en toutes lettres. Rien n&apos;est modifié avant votre confirmation.</span></span>
             <input type="file" accept=".xlsx,.xlsm,.csv,.txt,.tsv,.xls,.ods" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} data-import-file /></label>
@@ -92,8 +92,8 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
             <label className="flex items-center gap-2"><input type="radio" name="pmode" checked={mode === "ajouter"} onChange={() => setMode("ajouter")} className="accent-[var(--color-pine-600)]" />Ajouter aux tâches existantes</label>
             <label className="flex items-center gap-2"><input type="radio" name="pmode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="accent-[var(--color-pine-600)]" data-mode="remplacer" />Remplacer les {p.tasks.length} tâches actuelles</label>
           </div><span className="flex-1" />
-          <button type="button" onClick={onClose} className="h-10 rounded-full px-4 font-medium hover:bg-ink-100">Annuler</button>
-          <button type="button" disabled={!kept.length} onClick={apply} className="h-10 rounded-full bg-pine-600 px-5 font-medium text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} tâche(s)</button>
+          <button type="button" onClick={onClose} className="h-10 rounded-lg px-4 font-medium hover:bg-ink-100">Annuler</button>
+          <button type="button" disabled={!kept.length} onClick={apply} className="h-10 rounded-lg bg-pine-600 px-5 font-medium text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} tâche(s)</button>
         </div>}
       </div>
     </div>

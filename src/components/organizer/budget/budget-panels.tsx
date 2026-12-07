@@ -34,7 +34,7 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
   return (
     <div role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className="fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-lift ring-1 ring-black/10" data-line-drawer>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-medium">{line.label || "Poste sans nom"}</p>
-        <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
+        <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 py-4 text-sm">
         <label className="grid gap-1"><span className="font-medium">Poste</span><input className={field} value={line.label} onChange={(e) => p({ label: e.target.value })} /></label>
         <div className="grid grid-cols-2 gap-3">
@@ -96,7 +96,7 @@ export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: Budget
   return (
     <section aria-labelledby="synthese-titre" className="rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-900/8" data-budget-synthesis>
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="synthese-titre" className="text-xl font-medium">Synthèse</h2>
-        <div role="group" aria-label="Montants saisis en" className="flex items-center gap-2 text-sm"><span className="text-ink-600">Montants saisis en</span><div className="flex rounded-full bg-ink-200/70 p-1 font-medium">{(["ttc", "ht"] as const).map((m) => <button key={m} type="button" aria-pressed={(m === "ttc") === ttc} onClick={() => set((x) => ({ ...x, mode: m === "ht" ? "ht" : undefined }))} className={clsx("rounded-full px-3 py-1", (m === "ttc") === ttc ? "bg-white shadow-sm" : "text-ink-500")} data-mode={m}>{m.toUpperCase()}</button>)}</div></div>
+        <div role="group" aria-label="Montants saisis en" className="flex items-center gap-2 text-sm"><span className="text-ink-600">Montants saisis en</span><div className="flex rounded-lg bg-ink-200/70 p-1 font-medium">{(["ttc", "ht"] as const).map((m) => <button key={m} type="button" aria-pressed={(m === "ttc") === ttc} onClick={() => set((x) => ({ ...x, mode: m === "ht" ? "ht" : undefined }))} className={clsx("rounded-lg px-3 py-1", (m === "ttc") === ttc ? "bg-white shadow-sm" : "text-ink-500")} data-mode={m}>{m.toUpperCase()}</button>)}</div></div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         <Card label="Taux de couverture" value={pct(s.coverage.forecast)} sub={`réel ${pct(s.coverage.actual)} · recettes ÷ dépenses`} tone={s.coverage.forecast != null ? (s.coverage.forecast < 1 ? "over" : "ok") : undefined} />

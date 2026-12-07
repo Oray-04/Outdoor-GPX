@@ -46,7 +46,7 @@ export function MobileNav() {
         <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="Plus de pages">
           <button type="button" aria-label="Fermer le menu" className="absolute inset-0 bg-ink-950/55" onClick={() => setOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lift">
-            <div className="mb-3 flex items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
+            <div className="mb-3 flex items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
             <div className="grid max-h-[60vh] gap-4 overflow-y-auto">
               {MORE_GROUPS.map((g) => (
                 <section key={g.title}><h2 className="eyebrow mb-2">{g.title}</h2>

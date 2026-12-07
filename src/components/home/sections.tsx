@@ -12,7 +12,7 @@ export function SportChips() {
     <div className="border-b border-ink-900/8 bg-white">
       <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-4 sm:px-6" role="list" aria-label="Disciplines">
         {SPORT_LIST.map((s) => (
-          <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="shrink-0 rounded-full border border-ink-200 px-4 py-2 text-sm font-medium text-ink-700 transition-[color,background-color,border-color,opacity,transform] hover:border-pine-500 hover:bg-pine-50 hover:text-pine-700">{SPORTS[s].label}</Link>
+          <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="shrink-0 rounded-lg border border-ink-200 px-4 py-2 text-sm font-medium text-ink-700 transition-[color,background-color,border-color,opacity,transform] hover:border-pine-500 hover:bg-pine-50 hover:text-pine-700">{SPORTS[s].label}</Link>
         ))}
       </div>
     </div>

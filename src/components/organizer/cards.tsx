@@ -11,11 +11,11 @@ import { prepPdf } from "@/lib/pdf";
 /** État d'une rubrique, tel qu'affiché sur sa carte. */
 export type CardStatus = FlowStep["status"];
 export const CARD_STATUS: Record<CardStatus, { label: string; chip: string; bar: string; bubble: string }> = {
-  done: { label: "Terminé", chip: "bg-pine-600 text-white", bar: "bg-pine-500", bubble: "bg-pine-600 text-white" },
-  progress: { label: "En cours", chip: "bg-ember-600 text-white", bar: "bg-ember-600", bubble: "bg-ember-600 text-white" },
-  todo: { label: "À faire", chip: "bg-white text-ink-800 ring-1 ring-ink-300", bar: "bg-ember-600", bubble: "bg-ink-100 text-ink-700" },
-  locked: { label: "Verrouillé", chip: "bg-ink-100 text-ink-500", bar: "bg-ink-300", bubble: "bg-ink-100 text-ink-400" },
-  optional: { label: "Facultatif", chip: "bg-glacier-100 text-glacier-600 ring-1 ring-glacier-500/30", bar: "bg-glacier-500", bubble: "bg-glacier-100 text-glacier-600" },
+  done: { label: "Terminé", chip: "text-pine-700", bar: "bg-pine-500", bubble: "bg-pine-600 text-white" },
+  progress: { label: "En cours", chip: "text-ember-700", bar: "bg-ember-600", bubble: "bg-ember-600 text-white" },
+  todo: { label: "À faire", chip: "text-ink-600", bar: "bg-ember-600", bubble: "bg-ink-100 text-ink-700" },
+  locked: { label: "Verrouillé", chip: "text-ink-500", bar: "bg-ink-300", bubble: "bg-ink-100 text-ink-400" },
+  optional: { label: "Facultatif", chip: "text-glacier-600", bar: "bg-glacier-500", bubble: "bg-glacier-100 text-glacier-600" },
 };
 
 /**
@@ -28,7 +28,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
 }) {
   const st = CARD_STATUS[status], pct = progress && progress.total ? Math.round((100 * progress.done) / progress.total) : status === "done" ? 100 : 0;
   const shown = (facts ?? []).filter(Boolean) as string[];
-  const toggle = <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`contenu-${id}`} data-action="developper" className={clsx("inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", open ? "bg-ink-100 text-ink-900 hover:bg-ink-200" : "bg-ink-950 text-white hover:bg-ink-800")}>{open ? "Réduire" : "Développer"}<ChevronDown className={clsx("size-4 transition-[color,background-color,border-color,opacity,transform]", open && "rotate-180")} /></button>;
+  const toggle = <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`contenu-${id}`} data-action="developper" className={clsx("inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", open ? "bg-ink-100 text-ink-900 hover:bg-ink-200" : "bg-ink-950 text-white hover:bg-ink-800")}>{open ? "Réduire" : "Développer"}<ChevronDown className={clsx("size-4 transition-[color,background-color,border-color,opacity,transform]", open && "rotate-180")} /></button>;
   const bar = progress && progress.total > 0 ? <div className="grid gap-1"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${title} : ${progress.done} sur ${progress.total}`}><div className={clsx("h-full rounded-full transition-colors", st.bar)} style={{ width: `${pct}%` }} /></div><span className="text-[11px] text-ink-500">{progress.done}/{progress.total} point(s) traité(s)</span></div> : null;
   return (
     <section id={`rubrique-${id}`} aria-labelledby={`titre-${id}`} data-card={id} data-status={status}
@@ -39,21 +39,21 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
         <div className="grid gap-4 p-4 sm:p-5 md:grid-cols-[auto_minmax(0,1fr)_12rem_auto] md:items-center">
           <span className={clsx("grid size-12 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-6" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-6" />}</span>
           <div className="min-w-0">{n != null && <p className="text-xs font-medium tracking-[0.14em] text-ink-400">Rubrique {n}</p>}<h2 id={`titre-${id}`} className="text-xl font-medium leading-tight sm:text-2xl">{title}</h2>{summary && <p className="mt-1 text-sm text-ink-600">{summary}</p>}</div>
-          <div className="grid gap-2"><span className={clsx("w-fit rounded-full px-3 py-1 text-xs font-medium", st.chip)}>{st.label}</span>{bar}</div>
+          <div className="grid gap-2"><span className={clsx("w-fit text-xs font-medium", st.chip)}>{st.label}</span>{bar}</div>
           {toggle}
         </div>
       ) : (
         <div className="flex flex-1 flex-col gap-3 p-4 pt-5 sm:p-5 sm:pt-6">
           <div className="flex items-start justify-between gap-3">
             <span className={clsx("grid size-11 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-5" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-5" />}</span>
-            <span className="flex flex-col items-end gap-1">{current && <span className="rounded-full bg-ember-500/10 px-3 py-1 text-[11px] font-medium text-ember-600">Prochaine étape</span>}<span className={clsx("rounded-full px-3 py-1 text-[11px] font-medium", st.chip)} aria-label={`État : ${st.label}`}>{st.label}</span></span>
+            <span className="flex flex-col items-end gap-1">{current && <span className="text-xs font-medium text-ember-700">Prochaine étape</span>}<span className={clsx("rounded-md px-3 py-1 text-[11px] font-medium", st.chip)} aria-label={`État : ${st.label}`}>{st.label}</span></span>
           </div>
           <div className="min-w-0">
             {n != null && <p className="text-xs font-medium tracking-[0.14em] text-ink-400">Rubrique {n}</p>}
             <h2 id={`titre-${id}`} className="text-xl font-medium leading-tight">{title}</h2>
             {summary && <p className={clsx("mt-1 text-sm text-ink-600", !wide && "line-clamp-3")}>{summary}</p>}
           </div>
-          {shown.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Informations principales">{shown.map((f) => <li key={f} className="rounded-full bg-ink-50 px-3 py-1 text-xs font-medium text-ink-700">{f}</li>)}</ul>}
+          {shown.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Informations principales">{shown.map((f) => <li key={f} className="rounded-md bg-ink-50 px-3 py-1 text-xs font-medium text-ink-700">{f}</li>)}</ul>}
           {status === "locked" && lockedWhy && <p className="flex items-start gap-2 text-sm font-medium text-ink-600"><Lock className="mt-1 size-3.5 shrink-0" />{lockedWhy}</p>}
           <div className="mt-auto grid gap-3 pt-1">{bar}{toggle}</div>
         </div>
@@ -76,10 +76,10 @@ export function StepValidations({ step, ev, save }: { step: FlowStep; ev: EventM
 
 type Gen = "a-generer" | "genere" | "a-completer" | "indisponible";
 const GEN: Record<Gen, { label: string; cls: string }> = {
-  "a-generer": { label: "À générer", cls: "bg-white text-ink-700 ring-1 ring-ink-300" },
-  genere: { label: "Généré", cls: "bg-pine-600 text-white" },
-  "a-completer": { label: "À compléter", cls: "bg-warn/15 text-[#8a5a00] ring-1 ring-warn/40" },
-  indisponible: { label: "Après génération", cls: "bg-ink-100 text-ink-500" },
+  "a-generer": { label: "À générer", cls: "text-ink-600" },
+  genere: { label: "Généré", cls: "text-pine-700" },
+  "a-completer": { label: "À compléter", cls: "text-[#8a5a00]" },
+  indisponible: { label: "Après génération", cls: "text-ink-500" },
 };
 const placeholders = (t: string) => (t.match(/\[[^\]]*(compléter|préciser)[^\]]*\]/gi) ?? []).length;
 
@@ -118,7 +118,7 @@ export function GenerationPanel({ ev, save, flow, onOpen, afterRunners }: { ev: 
         <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-paper/70 p-3 ring-1 ring-ink-900/8" data-gen={r.id} data-gen-state={r.state}>
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-ink-700 ring-1 ring-ink-900/8"><r.icon className="size-4" /></span>
           <span className="min-w-0 flex-1"><span className="block font-medium">{r.title}</span><span className="block text-xs text-ink-500">{r.what}{r.detail ? ` · ${r.detail}` : ""}</span></span>
-          <span className={clsx("rounded-full px-3 py-1 text-xs font-medium", GEN[r.state].cls)}>{GEN[r.state].label}</span>
+          <span className={clsx("text-xs font-medium", GEN[r.state].cls)}>{GEN[r.state].label}</span>
           {r.id === "pdf" && prep.docsAt ? <button type="button" onClick={pdf} className="text-sm font-medium text-pine-700 underline">Télécharger</button> : null}
           {r.id === "reglement" && ev.rules.trim().length >= 40 ? <button type="button" onClick={() => onOpen("documents")} className="text-sm font-medium text-pine-700 underline">Voir</button> : null}
         </li>))}</ul>

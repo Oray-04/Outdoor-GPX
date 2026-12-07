@@ -101,7 +101,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
     if (open) location.assign(withBase(editorHref(r.id))); else setMsg({ kind: "ok", text: "Ajouté à « Mes parcours » : vous pouvez l'ouvrir, le modifier, l'exporter, voir la météo ou le préparer hors ligne." });
   };
 
-  const chip = (on: boolean) => clsx("rounded-full border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
+  const chip = (on: boolean) => clsx("rounded-lg border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
 
   return (
     <div>
