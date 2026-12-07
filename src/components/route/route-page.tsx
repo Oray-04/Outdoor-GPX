@@ -101,7 +101,7 @@ export function RoutePage({ id }: { id: string }) {
   const del = () => { if (confirm(`Supprimer « ${route.name} » ?`)) { routesRepo.remove(route.id); location.assign(withBase("/parcours/")); } };
   const upPhoto = async (f?: File) => { if (!f) return; const r = await addPhoto(route.id, f); if (!r.ok) setMsg(r.error ?? "Ajout impossible."); };
 
-  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="mt-1 font-display text-xl font-medium">{v}</dd></div>;
+  const Stat = ({ l, v, big }: { l: string; v: string; big?: boolean }) => <div className="min-w-0 bg-white px-4 py-4 sm:px-5"><dt className="text-xs text-ink-500">{l}</dt><dd className={big ? "mt-1 font-display text-2xl font-medium text-ink-900" : "mt-2 truncate font-display text-base font-medium text-ink-800"}>{v}</dd></div>;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -123,8 +123,8 @@ export function RoutePage({ id }: { id: string }) {
       </header>
       {msg && <p role="status" className="mt-4 rounded-lg bg-pine-50 px-3 py-2 text-sm text-pine-700">{msg}</p>}
 
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        <Stat l="Distance" v={fmtKm(s.distanceM)} /><Stat l="D+" v={fmtM(s.gainM)} /><Stat l="D−" v={fmtM(s.lossM)} /><Stat l="Difficulté" v={DIFFICULTY_LABEL[route.difficulty]} />
+      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] bg-ink-900/8 ring-1 ring-ink-900/8 sm:grid-cols-4 lg:grid-cols-[1.3fr_1.3fr_1.3fr_repeat(5,minmax(0,1fr))]">
+        <Stat big l="Distance" v={fmtKm(s.distanceM)} /><Stat big l="D+" v={fmtM(s.gainM)} /><Stat big l="D−" v={fmtM(s.lossM)} /><Stat l="Difficulté" v={DIFFICULTY_LABEL[route.difficulty]} />
         <Stat l="Alt. min" v={fmtM(s.minEle)} /><Stat l="Alt. max" v={fmtM(s.maxEle)} /><Stat l="Durée est." v={fmtDuration(route.durationMin)} /><Stat l="Terrain" v={route.terrain.length ? route.terrain.join(", ") : "—"} />
       </dl>
 

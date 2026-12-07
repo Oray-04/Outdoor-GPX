@@ -16,7 +16,7 @@ import { fmtKm, fmtM } from "@/lib/geo";
 import { manageHref } from "@/lib/url";
 
 const Section = ({ id, title, children, action }: { id: string; title: string; children: React.ReactNode; action?: React.ReactNode }) => (
-  <section id={id} className="scroll-mt-24 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-xl font-medium">{title}</h2>{action}</div>{children}</section>
+  <section id={id} className="scroll-mt-24 border-t border-ink-900/10 pt-6"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="font-[family-name:var(--font-serif)] text-2xl font-medium">{title}</h2>{action}</div>{children}</section>
 );
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl border border-dashed border-ink-200 p-5 text-sm text-ink-500">{children}</p>;
 const fmtDur = (s: number) => `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;
@@ -42,8 +42,9 @@ export function Account() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="page-title">{profile.name ? `Bonjour ${profile.name}` : "Mon espace"}</h1>
       <p className="mt-2 text-ink-600">Vos données sont enregistrées sur cet appareil (navigateur). Pensez à exporter vos parcours importants.</p>
-      <nav aria-label="Sections" className="surface sticky top-[4.5rem] z-20 mt-4 flex gap-1 overflow-x-auto !rounded-lg px-2 py-2">{nav.map(([id, l]) => <a key={id} href={`#${id}`} className="shrink-0 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm font-medium hover:border-pine-400">{l}</a>)}</nav>
-      <div className="mt-4 grid gap-6">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+      <nav aria-label="Sections" className="sticky top-16 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-ink-900/8 bg-paper px-4 py-2 lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0">{nav.map(([id, l]) => <a key={id} href={`#${id}`} className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-900/5 hover:text-ink-900">{l}</a>)}</nav>
+      <div className="grid min-w-0 gap-10">
         <Section id="compte" title="Compte et synchronisation"><CloudCard /></Section>
         <Section id="profil" title="Profil"><ProfileForm /></Section>
         <Section id="parcours" title={`Mes parcours (${mine.length})`} action={<Link href="/creer" className="inline-flex min-h-9 items-center rounded-lg px-2 text-sm font-medium text-pine-700 underline hover:bg-pine-50">Créer</Link>}>
@@ -59,6 +60,7 @@ export function Account() {
         <Section id="fichiers" title="Mes fichiers GPS" action={<Link href="/fichiers" className="text-sm font-medium text-pine-700 underline">Gérer</Link>}><p className="flex items-center gap-2 text-sm text-ink-600"><FileText className="size-4" />{mine.length} parcours enregistré(s) ({mine.filter((r) => r.coords.length).length} avec tracé) : import, conversion et export GPX, KML, GeoJSON, TCX.</p></Section>
         <Section id="collections" title={`Mes collections (${cols.length})`} action={<Link href="/collections#collections" className="text-sm font-medium text-pine-700 underline">Gérer</Link>}>{cols.length ? <ul className="grid gap-2 sm:grid-cols-2">{cols.map((c) => <li key={c.id} className="rounded-xl bg-ink-50 p-3"><p className="font-medium">{c.name}</p><p className="text-xs text-ink-500">{c.routeIds.length} parcours</p></li>)}</ul> : <Empty>Aucune collection.</Empty>}</Section>
         <Section id="evenements" title={`Mes événements (${events.filter((e) => e.origin === "mine").length})`} action={<Link href="/organisateurs" className="text-sm font-medium text-pine-700 underline">Espace organisateurs</Link>}>{events.some((e) => e.origin === "mine") ? <ul className="grid gap-2">{events.filter((e) => e.origin === "mine").map((e) => <li key={e.id}><Link href={manageHref(e.id)} className="block rounded-xl bg-ink-50 p-3 font-medium hover:bg-ink-100">{e.name} <span className="text-sm font-normal text-ink-500">· {e.date}</span></Link></li>)}</ul> : <Empty>Aucun événement organisé.</Empty>}</Section>
+      </div>
       </div>
     </div>
   );
