@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import clsx from "clsx";
 import { Undo2 } from "lucide-react";
 import { PRESENCE_MS } from "@/lib/presence";
-import { prefersReducedMotion } from "@/lib/spring";
+import { prefersReducedMotion, project, rubberband, velocityOf } from "@/lib/spring";
 
 /**
  * Retours d'action partagés par tout le site :
@@ -37,10 +37,24 @@ function ToastView() {
     setShown(t); const r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); arm();
     return () => { cancelAnimationFrame(r); clearTimeout(timer.current); };
   }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
+  // le compte à rebours s'arrête tant que le bandeau est survolé, touché ou atteint au clavier ; on l'écarte en le glissant vers le bas
+  const box = useRef<HTMLDivElement>(null);
+  const pause = () => { paused.current = true; clearTimeout(timer.current); };
+  const resume = () => { paused.current = false; arm(); };
+  const swipe = (e: React.PointerEvent) => {
+    const el = box.current; if (!el || e.button !== 0) return; pause();
+    const y0 = e.clientY, id = e.pointerId, hist: { t: number; v: number }[] = []; let on = false;
+    const move = (ev: PointerEvent) => { if (ev.pointerId !== id) return; const dy = ev.clientY - y0; if (!on) { if (Math.abs(dy) < 8) return; on = true; el.style.transition = "none"; }
+      el.style.transform = `translate3d(0, ${dy > 0 ? dy : -rubberband(-dy, 80)}px, 0)`; hist.push({ t: ev.timeStamp, v: ev.clientY }); if (hist.length > 8) hist.shift(); };
+    const up = (ev: PointerEvent) => { if (ev.pointerId !== id) return; end(); el.style.transition = ""; el.style.transform = "";
+      if (on && ev.clientY - y0 + project(velocityOf(hist), 0.99) > 40) { clearTimeout(timer.current); hide(); } else if (!el.matches(":hover, :focus-within")) resume(); };
+    const end = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  };
   if (!shown) return null;
   return (
-    <div role="status" aria-live="polite" onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; arm(); }}
-      className={clsx("fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[120] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-ink-900 py-2 pl-4 pr-2 text-sm text-white shadow-lift transition-[opacity,translate] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:bottom-6",
+    <div ref={box} role="status" aria-live="polite" onMouseEnter={pause} onMouseLeave={resume} onFocus={pause} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) resume(); }} onPointerDown={swipe}
+      className={clsx("fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[120] mx-auto flex max-w-md items-center gap-3 touch-none rounded-xl bg-ink-900 py-2 pl-4 pr-2 text-sm text-white shadow-lift transition-[opacity,translate] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:bottom-6",
         on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0")}>
       <span className="min-w-0 flex-1">{shown.text}</span>
       {shown.undo && <button type="button" onClick={() => { shown.undo?.(); clearTimeout(timer.current); hide(); }} className="press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 font-medium text-white underline decoration-white/40 underline-offset-4 transition-colors hover:bg-white/10 active:bg-white/20"><Undo2 className="size-4" />Annuler</button>}
