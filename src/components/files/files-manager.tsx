@@ -114,7 +114,7 @@ export function FilesManager() {
                     <p><b>{fmtKm(s.distanceM)}</b> · D+ <b>{fmtM(s.gainM)}</b> · D− <b>{fmtM(s.lossM)}</b></p>
                     <p>Altitude {fmtM(s.minEle)} → {fmtM(s.maxEle)} · {p.parsed.pois.length} point(s) d'intérêt</p>
                     {p.note && <p className="text-xs text-ink-500">{p.note}</p>}
-                    {p.parsed.warnings.map((w) => <p key={w} className="flex gap-2 text-xs text-warn"><AlertTriangle className="mt-1 size-3.5 shrink-0" />{w}</p>)}
+                    {p.parsed.warnings.map((w) => <p key={w} className="flex gap-2 text-xs text-warn"><AlertTriangle className="mt-1 size-4 shrink-0" />{w}</p>)}
                     <label className="mt-1 grid gap-1 text-xs font-medium">Calque<select className="h-9 rounded-lg border border-ink-200 bg-white px-2 text-sm" value={p.layer} onChange={(e) => patchPending(p.key, { layer: e.target.value })}>{layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
                     <label className="grid gap-1 text-xs font-medium">Lien source (optionnel)<input className="h-9 rounded-lg border border-ink-200 px-2 text-sm" placeholder="https://…" value={p.sourceUrl} onChange={(e) => patchPending(p.key, { sourceUrl: e.target.value })} /></label>
                     <div className="mt-2 flex gap-2"><Button size="sm" variant="brand" onClick={() => save(p)}><Check className="size-4" />Enregistrer</Button><Button size="sm" variant="secondary" onClick={() => setPending((x) => x.filter((i) => i.key !== p.key))}>Écarter</Button></div>
@@ -138,7 +138,7 @@ export function FilesManager() {
                   <p className="text-xs text-ink-500">{fmtKm(v.stats.distanceM)} · {fmtM(v.stats.gainM)} D+ · {r.coords.length} pts · <Badge tone={r.source === "import" ? "glacier" : "pine"}>{r.source === "import" ? `Importé${r.fileName ? " : " + r.fileName : ""}` : "Créé ici"}</Badge></p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => exportOne(r.id, f)} title={`Convertir et télécharger en ${FORMATS[f].label}`}><Download className="size-3.5" />{FORMATS[f].label}</Button>)}
+                  {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => exportOne(r.id, f)} title={`Convertir et télécharger en ${FORMATS[f].label}`}><Download className="size-4" />{FORMATS[f].label}</Button>)}
                   <Button size="sm" variant="ghost" onClick={() => share(r.id)} aria-label="Partager"><Share2 className="size-4" /></Button>
                   <Link href={editorHref(r.id)} className="grid size-9 place-items-center rounded-lg text-ink-700 hover:bg-ink-100" aria-label="Modifier dans l'éditeur" title="Modifier"><Pencil className="size-4" /></Link>
                   <Button size="sm" variant="ghost" onClick={() => rename(r.id)}>Renommer</Button>

@@ -584,11 +584,11 @@ export function Editor({ routeId }: { routeId?: string }) {
           <LayerControl map={map} ready={ready} />
           {refRoute && <div role="group" aria-label="Calque de référence" className="glass absolute left-3 top-[3.75rem] z-10 flex max-w-[calc(100%-4.75rem)] items-center gap-2 rounded-md py-1 pl-3 pr-1 text-xs shadow-md lg:max-w-[calc(100%-26rem)]">
             <span className="inline-block h-1.5 w-5 shrink-0 rounded-full bg-[#1f7594]/60" aria-hidden="true" /><span className="min-w-0 truncate font-medium">Référence : {refRoute.name}</span>
-            <button type="button" onClick={() => setRefShown((v) => !v)} aria-pressed={!refShown} aria-label={refShown ? "Masquer le calque de référence" : "Afficher le calque de référence"} title={refShown ? "Masquer" : "Afficher"} className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-ink-100">{refShown ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}</button>
-            <button type="button" onClick={() => setRefId(null)} aria-label="Retirer le calque de référence" title="Retirer" className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-ink-100"><X className="size-3.5" /></button>
+            <button type="button" onClick={() => setRefShown((v) => !v)} aria-pressed={!refShown} aria-label={refShown ? "Masquer le calque de référence" : "Afficher le calque de référence"} title={refShown ? "Masquer" : "Afficher"} className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-ink-100">{refShown ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</button>
+            <button type="button" onClick={() => setRefId(null)} aria-label="Retirer le calque de référence" title="Retirer" className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button>
           </div>}
           <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-col gap-2 lg:max-w-[calc(100%-26rem)]">
-            {busy && <span className="inline-flex w-fit items-center gap-2 rounded-md bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-3.5 animate-spin" />Calcul du tracé…</span>}
+            {busy && <span className="inline-flex w-fit items-center gap-2 rounded-md bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-4 animate-spin" />Calcul du tracé…</span>}
             {sectMode && <span className="w-fit rounded-md bg-pine-700 px-3 py-1 text-xs font-medium text-white shadow">Ciseaux : cliquez sur le tracé pour placer {sect.a == null || sect.b != null ? "le point A" : "le point B"} (Échap pour quitter)</span>}
             {poiMode && <span className="w-fit rounded-md bg-ember-600 px-3 py-1 text-xs font-medium text-white shadow">Cliquez sur la carte pour placer : {POI_TYPES[poiMode].label} (Échap pour annuler)</span>}
             {msg && <span role="status" className={clsx("pointer-events-auto w-fit max-w-sm rounded-xl px-3 py-2 text-xs shadow", msg.kind === "err" ? "bg-danger text-white" : msg.kind === "warn" ? "bg-warn text-white" : "bg-pine-600 text-white")}>{msg.text}</span>}
@@ -620,9 +620,9 @@ export function Editor({ routeId }: { routeId?: string }) {
             <span className="min-w-0 truncate text-sm font-medium text-ink-900">{meta.name || "Nouveau parcours"}</span>
             <span className="flex shrink-0 items-center gap-2 text-xs">
               <span className={clsx("inline-flex items-center gap-1", dirty ? "font-medium text-ember-600" : "text-ink-500")} aria-live="polite" data-save-state={dirty ? "dirty" : rid.current ? "saved" : "new"}>
-                {saved === "saving" ? <><Loader2 className="size-3 animate-spin" />Enregistrement…</> : dirty ? <><AlertTriangle className="size-3" />Non enregistré</> : rid.current ? <><Check className="size-3 text-pine-600" />Enregistré</> : null}
+                {saved === "saving" ? <><Loader2 className="size-4 animate-spin" />Enregistrement…</> : dirty ? <><AlertTriangle className="size-4" />Non enregistré</> : rid.current ? <><Check className="size-4 text-pine-600" />Enregistré</> : null}
               </span>
-              <Button size="sm" variant={dirty ? "primary" : "secondary"} className="!h-8 !rounded-lg !px-3 !text-xs" disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><SaveIcon className="size-3.5" />Enregistrer</Button>
+              <Button size="sm" variant={dirty ? "primary" : "secondary"} className="!h-8 !rounded-lg !px-3 !text-xs" disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><SaveIcon className="size-4" />Enregistrer</Button>
             </span>
           </div>
           <p className="px-3 pb-1 pt-1 font-display text-sm font-medium lg:hidden" aria-label="Résumé du parcours">{stats ? `${fmtKm(stats.distanceM)} · +${fmtM(stats.gainM)} · −${fmtM(stats.lossM)} · ${fmtDuration(durationMin)}` : "Posez des points sur la carte"}</p>
@@ -650,7 +650,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             <div className="lg:hidden"><ElevationChart points={profile} markers={chartMarkers} onHover={chartHover} activeIndex={hoverIdx} height={140} coords={coords} selection={zone} onSelect={onZone} /></div>
 
             <section className={card} aria-label="Points de passage" data-panel="points">
-              <p className="mb-2 flex items-center gap-2 text-xs font-medium text-ink-500"><MapPin className="size-3.5" />{sel != null ? `Point ${sel + 1} sélectionné` : `Points de passage · ${st.waypoints.length}`}</p>
+              <p className="mb-2 flex items-center gap-2 text-xs font-medium text-ink-500"><MapPin className="size-4" />{sel != null ? `Point ${sel + 1} sélectionné` : `Points de passage · ${st.waypoints.length}`}</p>
               {sel != null ? (
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" disabled={busy} onClick={() => { const i = sel; setSel(null); run(() => E.removeWaypoint(st, i, routerRef.current)); }}><Trash2 className="size-4" />Supprimer</Button>
@@ -677,7 +677,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             </details>
 
             <section id="sect-tool" className={clsx(card, sectMode && "ring-2 ring-pine-600")} aria-label="Extraire une section" data-panel="section">
-              <p className="mb-1 flex items-center gap-2 text-xs font-medium text-ink-500"><Scissors className="size-3.5" />Extraire une section</p>
+              <p className="mb-1 flex items-center gap-2 text-xs font-medium text-ink-500"><Scissors className="size-4" />Extraire une section</p>
               <p className="text-xs text-ink-500">Ciseaux, puis A et B sur le tracé : la portion devient une trace exportable. Le parcours ne change pas.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Button size="sm" variant={sectMode ? "brand" : "secondary"} aria-pressed={sectMode} disabled={coords.length < 2} onClick={() => { setSectMode((v) => !v); setPoiMode(null); }}><Scissors className="size-4" />{sectMode ? "Sélection active" : "Choisir A et B"}</Button>
@@ -698,7 +698,7 @@ export function Editor({ routeId }: { routeId?: string }) {
               <div className="px-3 pb-3">
               {others.length ? <>
                 <select aria-label="Parcours à afficher en arrière-plan" className={field} value={refId ?? ""} onChange={(e) => { setRefId(e.target.value || null); if (e.target.value) setTimeout(() => { const r = others.find((x) => x.id === e.target.value); if (r && r.coords.length > 1 && !stRef.current.waypoints.length) { const b = bboxOf(r.coords); map.current?.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 70, maxZoom: 15 }); } }, 0); }}><option value="">Aucun</option>{others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
-                {refRoute ? <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!h-8 !px-3 !text-xs" onClick={() => setRefShown((v) => !v)}>{refShown ? <><EyeOff className="size-3.5" />Masquer</> : <><Eye className="size-3.5" />Afficher</>}</Button><Button size="sm" variant="secondary" className="!h-8 !px-3 !text-xs" onClick={fitRef}>Centrer</Button><Button size="sm" variant="ghost" className="!h-8 !px-3 !text-xs" onClick={() => setRefId(null)}><X className="size-3.5" />Retirer</Button></div> : null}
+                {refRoute ? <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!h-8 !px-3 !text-xs" onClick={() => setRefShown((v) => !v)}>{refShown ? <><EyeOff className="size-4" />Masquer</> : <><Eye className="size-4" />Afficher</>}</Button><Button size="sm" variant="secondary" className="!h-8 !px-3 !text-xs" onClick={fitRef}>Centrer</Button><Button size="sm" variant="ghost" className="!h-8 !px-3 !text-xs" onClick={() => setRefId(null)}><X className="size-4" />Retirer</Button></div> : null}
                 <p className="mt-2 text-xs text-ink-500">Affiché en bleu transparent sous votre tracé, jamais modifié. Pour suivre sa ligne exactement : mode « Libre ».</p>
               </> : <p className="text-xs text-ink-500">Enregistrez d&apos;abord un autre parcours pour l&apos;afficher en arrière-plan.</p>}
               </div>
@@ -756,7 +756,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             </div>
             <div><p className="mb-2 text-xs font-medium text-ink-400">Fusionner avec un parcours enregistré</p>
               {others.length ? <select className={field} defaultValue="" onChange={(e) => { if (e.target.value) { mergeWith(e.target.value); e.target.value = ""; } }}><option value="" disabled>Choisir…</option>{others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select> : <p className="text-sm text-ink-400">Aucun autre parcours enregistré.</p>}
-              <p className="mt-1 flex items-center gap-1 text-xs text-ink-400"><Merge className="size-3" />Le parcours choisi est ajouté après l'arrivée actuelle.</p>
+              <p className="mt-1 flex items-center gap-1 text-xs text-ink-400"><Merge className="size-4" />Le parcours choisi est ajouté après l'arrivée actuelle.</p>
             </div>
           </>)}
         </div>

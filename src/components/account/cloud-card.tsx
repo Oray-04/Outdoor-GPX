@@ -15,7 +15,7 @@ export function CloudCard() {
   const sync = useSync();
   if (!auth.enabled) return (
     <div className="flex items-start gap-3 rounded-xl bg-ink-50 p-4 text-sm text-ink-700">
-      <CloudOff className="mt-1 size-5 shrink-0" />
+      <CloudOff className="mt-1 size-4 shrink-0" />
       <div><p className="font-medium">Mode local : comptes non activés</p><p className="mt-1">Données sur cet appareil uniquement. Pour les retrouver partout et publier, connectez une base Supabase : <a className="font-medium text-pine-700 underline" href={DOC} target="_blank" rel="noopener noreferrer">guide pas à pas</a>.</p></div>
     </div>
   );

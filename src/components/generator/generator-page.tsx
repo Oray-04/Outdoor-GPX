@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Marker } from "maplibre-gl";
-import { Sparkles, LocateFixed, Search, Loader2, Square, Download, Pencil, Save, TriangleAlert, Mountain, Check, Route as RouteIcon, Footprints, Bike, MountainSnow, Zap } from "lucide-react";
+import { LocateFixed, Search, Loader2, Square, Download, Pencil, Save, TriangleAlert, Mountain, Check, Route as RouteIcon, Footprints, Bike, MountainSnow, Zap } from "lucide-react";
 import clsx from "clsx";
 import { useMap } from "@/components/map/use-map";
 import { LayerControl } from "@/components/map/layer-control";
@@ -165,7 +165,7 @@ export function GeneratorPage() {
       </MapFrame>
 
       <Sheet floating state={sheet} onState={setSheet} side="right" label="Générer une boucle" className={FLOAT_RIGHT} header={<div className="border-b border-ink-900/8 px-3 pb-3 pt-1 lg:pt-3">
-          <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-2 text-sm font-medium text-ink-900"><Sparkles className="size-4 text-ember-500" />Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
+          <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-2 text-sm font-medium text-ink-900">Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
           <p className="mt-1 truncate text-xs text-ink-500" data-start>{start ? `Départ : ${start[1].toFixed(4)}, ${start[0].toFixed(4)} · glissez le marqueur pour l'ajuster` : "Départ : recherchez un lieu ou cliquez sur la carte"}</p>
           <div className="mt-2">{busy ? <Button variant="secondary" className="w-full !rounded-lg" onClick={() => ctrl.current?.abort()}><Square className="size-4" />Arrêter</Button> : <Button className="w-full !rounded-lg" onClick={() => { run(); setSheet((x) => (x === "peek" ? "half" : x)); }} data-action="generer"><Sparkles className="size-4" />Générer 4 propositions</Button>}</div>
         </div>}>
@@ -180,7 +180,7 @@ export function GeneratorPage() {
             <span><span className="flex items-center gap-2 text-sm font-medium"><Mountain className="size-4" />Maximiser le dénivelé</span>
               <span id="maxgain-note" className="mt-1 block text-xs text-ink-500">Les boucles qui montent le plus pour cette distance (relief sondé dans 24 directions, allers-retours déclassés). Distance : −15 % à +10 %.</span></span>
           </label>
-          {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-2"><Loader2 className="size-3.5 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
+          {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-2"><Loader2 className="size-4 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
           {msg && <p role={msg.kind === "err" ? "alert" : "status"} className={clsx("rounded-lg px-3 py-2 text-sm", msg.kind === "err" ? "bg-danger/10 text-danger" : msg.kind === "warn" ? "bg-warn/10 text-ink-700" : "bg-pine-50 text-pine-700")}>{msg.text}</p>}
         </section>
 
@@ -195,10 +195,10 @@ export function GeneratorPage() {
                   <span className="mt-1 grid grid-cols-3 gap-2 text-sm"><span><b className="font-display">{fmtKm(p.distanceM)}</b><br /><small className="text-ink-400">{dk >= 0 ? "+" : ""}{dk.toFixed(1).replace(".", ",")} km</small></span>
                     <span><b className="font-display">{fmtM(p.gainM)}</b> D+<br /><small className="text-ink-400">{Math.round(p.gainM / Math.max(0.1, p.distanceM / 1000))} m/km</small></span>
                     {practice === "velo" ? <span><b className="font-display">{p.pavedPct != null ? `${p.pavedPct} %` : "—"}</b><br /><small className="text-ink-400">revêtu</small></span> : <span><b className="font-display">{p.offRoadPct != null ? `${p.offRoadPct} %` : "—"}</b><br /><small className="text-ink-400">chemins</small></span>}</span>
-                  {p.stretched && <span className="mt-1 flex items-center gap-1 text-xs text-ink-500"><Check className="size-3.5" />Distance allongée (dans la limite de +10 %) : cette version monte davantage</span>}
-                  {p.coarse && <span className="mt-1 flex items-center gap-1 text-xs text-warn"><TriangleAlert className="size-3.5" />D+ mesuré au pas large : il sera précisé à l'ouverture dans l'éditeur</span>}
-                  {p.cleanedM >= 50 && <span className="mt-1 flex items-center gap-1 text-xs text-ink-500"><Check className="size-3.5" />{fmtKm(p.cleanedM)} d'allers-retours parasites retirés</span>}
-                  {p.overlapPct >= 15 && <span className="mt-1 flex items-center gap-1 text-xs text-warn"><TriangleAlert className="size-3.5" />{p.overlapPct} % en aller-retour</span>}
+                  {p.stretched && <span className="mt-1 flex items-center gap-1 text-xs text-ink-500"><Check className="size-4" />Distance allongée (dans la limite de +10 %) : cette version monte davantage</span>}
+                  {p.coarse && <span className="mt-1 flex items-center gap-1 text-xs text-warn"><TriangleAlert className="size-4" />D+ mesuré au pas large : il sera précisé à l'ouverture dans l'éditeur</span>}
+                  {p.cleanedM >= 50 && <span className="mt-1 flex items-center gap-1 text-xs text-ink-500"><Check className="size-4" />{fmtKm(p.cleanedM)} d'allers-retours parasites retirés</span>}
+                  {p.overlapPct >= 15 && <span className="mt-1 flex items-center gap-1 text-xs text-warn"><TriangleAlert className="size-4" />{p.overlapPct} % en aller-retour</span>}
                 </button></li>);
             })}</ul>
             {selected && <div className="grid gap-2">

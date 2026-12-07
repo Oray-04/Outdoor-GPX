@@ -119,7 +119,7 @@ function RaceCard({ race: r, route: v, canEdit, eventId, points, pois, interacti
           {!interactive ? null : preview ? <div className="grid h-40 place-items-center rounded-xl border border-dashed text-sm" style={{ borderColor: "var(--ev-line)", color: "var(--ev-muted)" }}>Carte du parcours « {v.name} » · {pois.length} point(s) pour les coureurs</div> : <RouteMap coords={v.coords} pois={pois} className="h-72" title={`${r.label} — ${v.name}`} />}
           <p className="mt-2 text-sm">Tracé mesuré : <b>{fmtKm(v.stats.distanceM)}</b> · D+ <b>{fmtM(v.stats.gainM)}</b> · D− <b>{fmtM(v.stats.lossM)}</b> · durée estimée {fmtDuration(v.durationMin)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2"><A href={routeHref(v.id)} className="text-sm font-medium underline" style={{ color: "var(--ev-link)" }}>Fiche complète et profil altimétrique</A>
-            {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <button key={f} type="button" disabled={preview} onClick={() => dl(v, f)} className="inline-flex h-8 items-center gap-1 rounded-lg border px-3 text-xs font-medium" style={{ borderColor: "var(--ev-line)" }}><Download className="size-3.5" />{FORMATS[f].label}</button>)}</div>
+            {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <button key={f} type="button" disabled={preview} onClick={() => dl(v, f)} className="inline-flex h-8 items-center gap-1 rounded-lg border px-3 text-xs font-medium" style={{ borderColor: "var(--ev-line)" }}><Download className="size-4" />{FORMATS[f].label}</button>)}</div>
         </div>
       ) : (
         <p className="mt-3 flex items-start gap-2 rounded-lg p-3 text-sm" style={{ background: "var(--ev-bg)", color: "var(--ev-muted)" }}><TriangleAlert className="mt-1 size-4 shrink-0" />

@@ -34,7 +34,7 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
   return (
     <div role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className="fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-lift ring-1 ring-black/10" data-line-drawer>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-medium">{line.label || "Poste sans nom"}</p>
-        <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
+        <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 py-4 text-sm">
         <label className="grid gap-1"><span className="font-medium">Poste</span><input className={field} value={line.label} onChange={(e) => p({ label: e.target.value })} /></label>
         <div className="grid grid-cols-2 gap-3">
@@ -148,7 +148,7 @@ export function StorageNotice({ onBackup }: { onBackup: () => void }) {
       <p className="min-w-[min(100%,16rem)] flex-1">{!on ? <><b>Données stockées dans ce navigateur.</b> Elles ne sont pas sauvegardées ailleurs : effacer les données du site ou changer d&apos;appareil les fait perdre. Exportez une sauvegarde régulièrement.</>
         : sync.status === "error" ? <><b>Synchronisation en échec</b> ({sync.error}). Les données restent dans ce navigateur.</>
         : <><b>Données stockées dans ce navigateur et synchronisées avec votre compte</b>{sync.lastSync ? ` · dernière synchronisation ${new Date(sync.lastSync).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}.</>}</p>
-      {on && <button type="button" onClick={() => void sync.syncNow()} disabled={sync.status === "syncing"} className="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline disabled:opacity-50"><RefreshCw className={clsx("size-3.5", sync.status === "syncing" && "animate-spin")} />Synchroniser</button>}
+      {on && <button type="button" onClick={() => void sync.syncNow()} disabled={sync.status === "syncing"} className="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline disabled:opacity-50"><RefreshCw className={clsx("size-4", sync.status === "syncing" && "animate-spin")} />Synchroniser</button>}
       <button type="button" onClick={onBackup} className="font-medium underline underline-offset-2" data-action="sauvegarde-json">Exporter une sauvegarde</button>
     </div>
   );

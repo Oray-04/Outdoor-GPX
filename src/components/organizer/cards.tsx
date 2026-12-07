@@ -37,7 +37,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
       <span aria-hidden="true" className={clsx("absolute inset-x-0 top-0 h-1", st.bar)} />
       {open ? (
         <div className="grid gap-4 p-4 sm:p-5 md:grid-cols-[auto_minmax(0,1fr)_12rem_auto] md:items-center">
-          <span className={clsx("grid size-12 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-6" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-6" />}</span>
+          <span className={clsx("grid size-12 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-6" /> : status === "locked" ? <Lock className="size-4" /> : <I className="size-6" />}</span>
           <div className="min-w-0">{n != null && <p className="text-xs font-medium tracking-[0.14em] text-ink-400">Rubrique {n}</p>}<h2 id={`titre-${id}`} className="text-xl font-medium leading-tight sm:text-2xl">{title}</h2>{summary && <p className="mt-1 text-sm text-ink-600">{summary}</p>}</div>
           <div className="grid gap-2"><span className={clsx("w-fit text-xs font-medium", st.chip)}>{st.label}</span>{bar}</div>
           {toggle}
@@ -45,7 +45,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
       ) : (
         <div className="flex flex-1 flex-col gap-3 p-4 pt-5 sm:p-5 sm:pt-6">
           <div className="flex items-start justify-between gap-3">
-            <span className={clsx("grid size-11 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-5" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-5" />}</span>
+            <span className={clsx("grid size-11 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-4" /> : status === "locked" ? <Lock className="size-4" /> : <I className="size-5" />}</span>
             <span className="flex flex-col items-end gap-1">{current && <span className="text-xs font-medium text-ember-700">Prochaine étape</span>}<span className={clsx("rounded-md px-3 py-1 text-[11px] font-medium", st.chip)} aria-label={`État : ${st.label}`}>{st.label}</span></span>
           </div>
           <div className="min-w-0">
@@ -54,7 +54,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
             {summary && <p className={clsx("mt-1 text-sm text-ink-600", !wide && "line-clamp-3")}>{summary}</p>}
           </div>
           {shown.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Informations principales">{shown.map((f) => <li key={f} className="rounded-md bg-ink-50 px-3 py-1 text-xs font-medium text-ink-700">{f}</li>)}</ul>}
-          {status === "locked" && lockedWhy && <p className="flex items-start gap-2 text-sm font-medium text-ink-600"><Lock className="mt-1 size-3.5 shrink-0" />{lockedWhy}</p>}
+          {status === "locked" && lockedWhy && <p className="flex items-start gap-2 text-sm font-medium text-ink-600"><Lock className="mt-1 size-4 shrink-0" />{lockedWhy}</p>}
           <div className="mt-auto grid gap-3 pt-1">{bar}{toggle}</div>
         </div>
       )}
@@ -71,7 +71,7 @@ export function StepChecklist({ step }: { step: FlowStep }) {
 }
 export function StepValidations({ step, ev, save }: { step: FlowStep; ev: EventModel; save: Save }) {
   const vals = step.items.filter((x) => x.validateId); if (!vals.length) return null;
-  return <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8"><h3 className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((x) => <ValidateBox key={x.id} item={x} ev={ev} save={save} />)}</div></div>;
+  return <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8"><h3 className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-4 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((x) => <ValidateBox key={x.id} item={x} ev={ev} save={save} />)}</div></div>;
 }
 
 type Gen = "a-generer" | "genere" | "a-completer" | "indisponible";

@@ -24,7 +24,7 @@ export function SearchBubble({ value, onChange, onSubmit, busy, placeholder = "A
     <form onSubmit={onSubmit} role="search" className="glass flex h-10 min-w-0 flex-1 items-center gap-1 rounded-lg pl-4 pr-1 shadow-md ring-1 ring-black/10 sm:max-w-[19rem] sm:flex-none lg:h-9" data-search-bubble>
       <label className="flex min-w-0 flex-1 items-center gap-2"><span className="sr-only">Rechercher un lieu</span><Search className="size-4 shrink-0 text-ink-500" />
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-400" /></label>
-      <button className="grid size-8 shrink-0 place-items-center rounded-lg bg-pine-600 text-white hover:bg-pine-700 lg:size-7" aria-label="Lancer la recherche">{busy ? <Loader2 className="size-3.5 animate-spin" /> : <Search className="size-3.5" />}</button>
+      <button className="grid size-8 shrink-0 place-items-center rounded-lg bg-pine-600 text-white hover:bg-pine-700 lg:size-7" aria-label="Lancer la recherche">{busy ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}</button>
     </form>
   );
 }

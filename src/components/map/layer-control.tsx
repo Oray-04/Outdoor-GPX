@@ -70,7 +70,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
                 return (
                   <label key={b.id} title={b.note} className={clsx("flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50", base === b.id && !locked && "bg-pine-50 font-medium", locked && "text-ink-400")}>
                     <input type="radio" name="basemap" className="accent-[var(--color-pine-600)]" checked={base === b.id} onChange={() => { setBasemapPref(b.id, scope); if (!locked) setOpen(false); }} />
-                    <span className="flex-1">{b.label}</span>{locked && <Lock className="size-3.5" aria-label="Clé requise" />}
+                    <span className="flex-1">{b.label}</span>{locked && <Lock className="size-4" aria-label="Clé requise" />}
                   </label>
                 );
               })}
@@ -119,7 +119,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
     </div>
     {legend.length > 0 && (
       <div className="relative z-[9] flex flex-col items-end">
-        <button type="button" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-controls="map-legend" className="flex h-[29px] items-center gap-1 rounded bg-white px-2 text-[11px] font-medium text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><ListTree className="size-3.5" />Légende</button>
+        <button type="button" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-controls="map-legend" className="flex h-[29px] items-center gap-1 rounded bg-white px-2 text-[11px] font-medium text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><ListTree className="size-4" />Légende</button>
         {legendOpen && (
           <div id="map-legend" role="region" aria-label="Légende des surcouches" className="mt-1 max-h-[min(20rem,calc(100dvh-18rem))] w-[min(16rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white/95 p-3 text-xs shadow-lift ring-1 ring-black/10 backdrop-blur">
             {legend.map((l) => (

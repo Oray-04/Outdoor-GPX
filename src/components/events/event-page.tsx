@@ -109,7 +109,7 @@ function RaceCard({ race: r, route: v, mine, eventId, points, pois, interactive,
           {interactive && <RouteMap coords={v.coords} pois={pois} className="h-72" title={`${r.label} — ${v.name}`} />}
           <p className="mt-2 text-sm text-ink-600">Tracé mesuré : <b>{fmtKm(v.stats.distanceM)}</b> · D+ <b>{fmtM(v.stats.gainM)}</b> · D− <b>{fmtM(v.stats.lossM)}</b> · durée estimée {fmtDuration(v.durationMin)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2"><Link href={routeHref(v.id)} className="text-sm font-medium text-pine-700 underline">Fiche complète et profil altimétrique</Link>
-            {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => dl(v, f)}><Download className="size-3.5" />{FORMATS[f].label}</Button>)}</div>
+            {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => dl(v, f)}><Download className="size-4" />{FORMATS[f].label}</Button>)}</div>
         </div>
       ) : (
         <p className="mt-3 flex items-start gap-2 rounded-lg bg-ink-50 p-3 text-sm text-ink-600"><TriangleAlert className="mt-1 size-4 shrink-0 text-warn" />

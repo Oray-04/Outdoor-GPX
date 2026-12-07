@@ -118,12 +118,12 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <section aria-labelledby="dash-prio" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-priorities>
           <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><div><h2 id="dash-prio" className="font-display text-base font-medium">À faire maintenant</h2><p className="text-xs text-ink-500">{hasPlan ? `${prio.length} priorité(s)${blocked ? ` · ${blocked} bloquée(s)` : ""}` : `${flow.todo.length} point(s) à compléter`}</p></div></div>
-            <Link href={planningHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Planning<ArrowRight className="size-3.5" /></Link></div>
+            <Link href={planningHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Planning<ArrowRight className="size-4" /></Link></div>
           <ul className="mt-2">{hasPlan && prio.length ? prio.map((x) => { const late = isLate(x, today), crit = x.priority === "critique" || late; return (
             <li key={x.id} className="flex items-center gap-3 border-t border-ink-900/[0.07] py-3 first:border-0 sm:gap-4" data-prio-task>
               <Link href={planningHref(ev.id)} className="w-12 shrink-0 text-center"><span className={clsx("block font-display text-xl font-medium leading-none", crit ? "text-danger" : "text-ink-800")}>{fmt(x.end, { day: "numeric" })}</span><span className="block text-[11px] text-ink-500">{fmt(x.end, { month: "short" })}</span><span className={clsx("block text-[11px] font-medium", late ? "text-danger" : "text-ink-600")}>{late ? "en retard" : `J-${toDay(x.end) - toDay(today)}`}</span></Link>
               <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{x.title}</p><span className="block truncate text-xs text-ink-500">{[x.pole ? plan.poles?.find((p) => p.id === x.pole)?.name : x.group, PRIORITY[x.priority].label].filter(Boolean).join(" · ")}{x.state === "bloque" && <b className="text-[#8a4b00]"> · {x.blockedReason || "bloquée"}</b>}</span></div>
-              {x.state === "bloque" ? <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#8a4b00]"><Ban className="size-3" />Bloquée</span>
+              {x.state === "bloque" ? <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#8a4b00]"><Ban className="size-4" />Bloquée</span>
                 : <span className="hidden w-24 shrink-0 items-center gap-2 sm:flex"><Bar pct={progressOf(x)} className="bg-glacier-500" /><span className="w-9 whitespace-nowrap text-right text-[11px] text-ink-500">{progressOf(x)} %</span></span>}
               {x.owner && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink-900 text-[10px] font-medium text-white" title={x.owner}>{initials(x.owner)}</span>}
             </li>); })
@@ -137,7 +137,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
         <div className="grid grid-cols-1 content-start gap-4 [&>*]:min-w-0">
           <section aria-labelledby="dash-budget" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-budget>
             <div className="flex items-center justify-between gap-3"><Link href={budgetHref(ev.id)} className="flex items-center gap-3"><h2 id="dash-budget" className="font-display text-base font-medium">Budget</h2></Link>
-              {hasBudget ? <span className={clsx("font-display text-xl font-medium", t.solde.forecast < 0 ? "text-danger" : "text-pine-700")}>{t.solde.forecast >= 0 ? "+" : ""}{eur(t.solde.forecast)}</span> : <Link href={budgetHref(ev.id)} className="text-sm font-medium text-pine-700">Établir<ArrowRight className="ml-1 inline size-3.5" /></Link>}</div>
+              {hasBudget ? <span className={clsx("font-display text-xl font-medium", t.solde.forecast < 0 ? "text-danger" : "text-pine-700")}>{t.solde.forecast >= 0 ? "+" : ""}{eur(t.solde.forecast)}</span> : <Link href={budgetHref(ev.id)} className="text-sm font-medium text-pine-700">Établir<ArrowRight className="ml-1 inline size-4" /></Link>}</div>
             {hasBudget ? <>
               <div className="mt-3 flex h-2 gap-1 overflow-hidden rounded-full" aria-hidden="true">{t.depenses.actual > 0 && <span className="bg-ember-600" style={{ flex: t.depenses.actual }} />}<span className="bg-ember-400/55" style={{ flex: Math.max(0, t.depenses.forecast - t.depenses.actual) }} />{t.solde.forecast > 0 && <span className="bg-pine-500" style={{ flex: t.solde.forecast }} />}</div>
               <p className="mt-2 text-xs text-ink-500">{eur(t.depenses.forecast)} de dépenses{t.depenses.actual ? ` (dont ${eur(t.depenses.actual)} réglés)` : ""} pour {eur(t.recettes.forecast)} de recettes{syn.breakEven != null ? ` · équilibre à ${syn.breakEven} coureurs` : ""}</p>
@@ -145,7 +145,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
           </section>
           <section aria-labelledby="dash-terrain" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-terrain>
             <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><h2 id="dash-terrain" className="font-display text-base font-medium">Terrain</h2></div>
-              <Link href={logisticsHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Carte<ArrowRight className="size-3.5" /></Link></div>
+              <Link href={logisticsHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Carte<ArrowRight className="size-4" /></Link></div>
             {ev.races.length ? <ul className="mt-3 grid grid-cols-2 gap-3">{ev.races.slice(0, 4).map((r, i) => { const rt = routes.find((x) => x.id === r.routeId); return (
               <li key={r.id} className="flex min-w-0 items-center gap-2"><RouteThumb coords={(rt?.coords ?? []) as [number, number, number?][]} color={i % 2 ? "#1f7594" : "#12624b"} /><div className="min-w-0"><span className="block truncate text-sm font-medium">{r.label}</span><span className="block truncate text-[11px] text-ink-500">{r.gainM ? `D+ ${r.gainM.toLocaleString("fr-FR")} m` : `${String(r.distanceKm).replace(".", ",")} km`}</span></div></li>); })}</ul>
               : <p className="mt-2 text-xs text-ink-500">Ajoutez vos courses et leurs parcours.</p>}
@@ -167,13 +167,13 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
                   <span className="min-w-0 flex-1 truncate text-sm"><b className="font-medium">{r.label}</b><span className="text-xs text-ink-500"> · {r.info}</span></span>
                   {isNext ? <span className="shrink-0 text-xs font-medium text-ember-700">Prochaine étape</span>
                     : r.state === "done" ? <Check className="size-4 shrink-0 text-pine-700" aria-label="Terminé" />
-                    : r.state === "locked" ? <Lock className="size-3.5 shrink-0 text-ink-400" aria-label="Verrouillé" />
+                    : r.state === "locked" ? <Lock className="size-4 shrink-0 text-ink-400" aria-label="Verrouillé" />
                     : r.state === "optional" ? <span className="shrink-0 text-xs text-ink-500">facultatif</span>
                     : <span className={clsx("shrink-0 text-xs font-medium", r.state === "progress" ? "text-ember-700" : "text-ink-600")}>{r.state === "progress" ? "En cours" : "À faire"}</span>}
                   <ChevronRight className="size-4 shrink-0 text-ink-400" />
                 </button>
               </li>); })}</ul>
-            {gi === currentGroup && <button type="button" onClick={() => onOpen(flow.current)} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-pine-700" data-action="continuer">Continuer : {flow.steps.find((s) => s.id === flow.current)?.title.toLowerCase()}<ArrowRight className="size-3.5" /></button>}
+            {gi === currentGroup && <button type="button" onClick={() => onOpen(flow.current)} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-pine-700" data-action="continuer">Continuer : {flow.steps.find((s) => s.id === flow.current)?.title.toLowerCase()}<ArrowRight className="size-4" /></button>}
           </section>
         ))}
       </div>

@@ -13,7 +13,7 @@ export function PlanMenu({ label, icon, items, id, dark }: { label: string; icon
   useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-4" /></button>
       {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-2 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
     </div>
   );
@@ -57,9 +57,9 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="pimport-titre" className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift" data-planning-import>
-        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="pimport-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un planning (Excel / CSV)</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-4 text-pine-700" /><h2 id="pimport-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un planning (Excel / CSV)</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
-          <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600"><Upload className="size-5 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx (première feuille) ou .csv. Dates JJ/MM/AAAA, avancement « 0,75 », « 75 % » ou « 0 % », statuts et priorités en toutes lettres. Rien n&apos;est modifié avant votre confirmation.</span></span>
+          <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600"><Upload className="size-4 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx (première feuille) ou .csv. Dates JJ/MM/AAAA, avancement « 0,75 », « 75 % » ou « 0 % », statuts et priorités en toutes lettres. Rien n&apos;est modifié avant votre confirmation.</span></span>
             <input type="file" accept=".xlsx,.xlsm,.csv,.txt,.tsv,.xls,.ods" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} data-import-file /></label>
           {err && <p role="alert" className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-danger">{err}</p>}
           {grid && <>
@@ -83,7 +83,7 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
                 <td className="px-2 py-2 tabular-nums">{r.task.progress} %</td>
                 <td className="px-2 py-2">{r.task.owner ?? "—"}</td>
                 <td className="px-2 py-2">{r.task.pole ? <span className="block text-xs font-medium">{p.poles?.find((x) => x.id === r.task.pole)?.name}</span> : null}{r.task.group ?? ""}</td>
-                <td className="px-2 py-2 text-xs">{r.errors.map((e, k) => <span key={`e${k}`} className="flex gap-1 font-medium text-danger"><CircleX className="mt-1 size-3 shrink-0" />{e}</span>)}{r.warnings.map((w, k) => <span key={`w${k}`} className="flex gap-1 text-ink-700"><TriangleAlert className="mt-1 size-3 shrink-0 text-warn" />{w}</span>)}</td>
+                <td className="px-2 py-2 text-xs">{r.errors.map((e, k) => <span key={`e${k}`} className="flex gap-1 font-medium text-danger"><CircleX className="mt-1 size-4 shrink-0" />{e}</span>)}{r.warnings.map((w, k) => <span key={`w${k}`} className="flex gap-1 text-ink-700"><TriangleAlert className="mt-1 size-4 shrink-0 text-warn" />{w}</span>)}</td>
               </tr>)}</tbody></table></div>
           </>}
         </div>

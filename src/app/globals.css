@@ -151,3 +151,7 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 
 
 .maplibregl-ctrl-attrib { font-size: 10px; }
+
+/* icônes de l'interface : un seul trait ; les marqueurs de carte gardent le leur pour rester lisibles */
+.lucide { stroke-width: 1.5; }
+.maplibregl-marker .lucide { stroke-width: 2; }

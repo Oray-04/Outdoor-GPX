@@ -107,7 +107,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         </div>
       </header>
       <StorageNotice onBackup={backup} />
-      {notice && <div role="status" className={clsx("mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm", notice.tone === "warn" ? "bg-warn/10" : "bg-pine-50 text-pine-900")} data-budget-notice><Info className="mt-1 size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 flex-1">{notice.text}</p><button type="button" aria-label="Masquer le message" onClick={() => setNotice(null)} className="grid size-6 place-items-center rounded-lg hover:bg-black/5"><X className="size-3.5" /></button></div>}
+      {notice && <div role="status" className={clsx("mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm", notice.tone === "warn" ? "bg-warn/10" : "bg-pine-50 text-pine-900")} data-budget-notice><Info className="mt-1 size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 flex-1">{notice.text}</p><button type="button" aria-label="Masquer le message" onClick={() => setNotice(null)} className="grid size-6 place-items-center rounded-lg hover:bg-black/5"><X className="size-4" /></button></div>}
 
       {/* Indicateurs clés */}
       <section aria-label="Indicateurs" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5" data-budget-kpis>
@@ -117,7 +117,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <Kpi label="Solde réel" main={eur(t.solde.actual)} sub="à ce jour" tone={t.solde.actual < 0 ? "over" : "ok"} icon />
         <button type="button" onClick={() => setFilter(filter === "alertes" ? "tout" : "alertes")} aria-pressed={filter === "alertes"} className={clsx("col-span-2 rounded-2xl p-4 text-left ring-1 transition-[color,background-color,border-color,opacity,transform] lg:col-span-1", t.alerts.length ? "bg-danger/5 ring-danger/30 hover:bg-danger/10" : "bg-white ring-ink-900/8")} data-budget-alerts>
           <p className="text-xs font-medium text-ink-500">Alertes</p>
-          <p className="mt-1 flex items-center gap-2 font-display text-2xl font-medium">{t.alerts.length ? <TriangleAlert className="size-5" style={{ color: STATUS.over }} /> : <Check className="size-5" style={{ color: STATUS.ok }} />}{t.alerts.length}</p>
+          <p className="mt-1 flex items-center gap-2 font-display text-2xl font-medium">{t.alerts.length ? <TriangleAlert className="size-4" style={{ color: STATUS.over }} /> : <Check className="size-4" style={{ color: STATUS.ok }} />}{t.alerts.length}</p>
           <p className="text-xs text-ink-500">{t.alerts.length ? `${t.alerts.filter((a) => a.kind === "depassement").length} dépassement(s), ${t.alerts.filter((a) => a.kind === "manque").length} manque(s) · ${filter === "alertes" ? "voir tout" : "les afficher"}` : "aucun dépassement"}</p>
         </button>
       </section>
@@ -169,7 +169,7 @@ function Menu({ label, icon, items, id, dark }: { label: string; icon: React.Rea
   useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-4" /></button>
       {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-2 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
     </div>
   );
@@ -180,7 +180,7 @@ function Kpi({ label, main, sub, rate, tone, icon }: { label: string; main: stri
   return (
     <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-kpi={label}>
       <p className="text-xs font-medium text-ink-500">{label}</p>
-      <p className="mt-1 flex items-center gap-2 font-display text-2xl font-medium tabular-nums text-ink-950">{icon && color && (tone === "over" ? <CircleAlert className="size-5" style={{ color }} /> : <Check className="size-5" style={{ color }} />)}{main}</p>
+      <p className="mt-1 flex items-center gap-2 font-display text-2xl font-medium tabular-nums text-ink-950">{icon && color && (tone === "over" ? <CircleAlert className="size-4" style={{ color }} /> : <Check className="size-4" style={{ color }} />)}{main}</p>
       <p className="text-xs text-ink-500">{sub}{tone === "over" && !icon ? " · dépassement" : ""}</p>
       {rate != null && <div className="mt-2"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={Math.round(rate * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} réalisées à ${Math.round(rate * 100)} %`}><div className="h-full rounded-full" style={{ width: `${Math.min(100, rate * 100)}%`, background: rate > 1.0001 && label === "Dépenses" ? STATUS.over : "#12624b" }} /></div><p className="mt-1 text-[11px] text-ink-500">{Math.round(rate * 100)} % réalisé</p></div>}
     </div>
@@ -272,9 +272,9 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                   {cols.map((k) => <td key={k} className="border-b border-ink-900/8" />)}
                   {b.columns.map((k) => <td key={k.id} className={clsx("border-b border-ink-900/8 px-2 text-xs font-medium text-ink-600", money)}>{k.kind === "nombre" && columnSum(b, k.id, c.id) ? columnSum(b, k.id, c.id).toLocaleString("fr-FR") : ""}</td>)}
                   <td className="border-b border-ink-900/8 px-1"><div className="flex justify-end">
-                    <Act label="Monter la catégorie" onClick={() => set((x) => moveCategory(x, c.id, -1))} disabled={ci === 0}><ArrowUp className="size-3.5" /></Act>
-                    <Act label="Descendre la catégorie" onClick={() => set((x) => moveCategory(x, c.id, 1))} disabled={ci === cats.length - 1}><ArrowDown className="size-3.5" /></Act>
-                    <Act label="Supprimer la catégorie" danger onClick={() => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && confirm(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`)) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && confirm(`Supprimer « ${c.name} » et ses lignes ?`)) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-3.5" /></Act>
+                    <Act label="Monter la catégorie" onClick={() => set((x) => moveCategory(x, c.id, -1))} disabled={ci === 0}><ArrowUp className="size-4" /></Act>
+                    <Act label="Descendre la catégorie" onClick={() => set((x) => moveCategory(x, c.id, 1))} disabled={ci === cats.length - 1}><ArrowDown className="size-4" /></Act>
+                    <Act label="Supprimer la catégorie" danger onClick={() => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && confirm(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`)) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && confirm(`Supprimer « ${c.name} » et ses lignes ?`)) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-4" /></Act>
                   </div></td>
                 </tr>
                 {lines.map((l, li) => { const r = R.get(l.id)!, alert = r.alert; return (
@@ -285,10 +285,10 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                     {pre.map((k) => <td key={k} className="border-b border-ink-50 px-1">{l.formula ? <span className="block px-2 text-right text-ink-300" title="Prévisionnel calculé par formule">—</span>
                       : <OptNum label={k === "qty" ? "Quantité" : "Prix unitaire"} value={k === "qty" ? l.qty : l.unitPrice} euro={k === "unitPrice"} col={k} onChange={(v) => set((x) => patchLine(x, l.id, k === "qty" ? { qty: v } : { unitPrice: v }))} />}</td>)}
                     <td className="border-b border-ink-50 px-1">{r.computed
-                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-9 w-full items-center justify-end gap-1 rounded-md px-2 text-sm font-medium text-pine-800 hover:bg-pine-50", money)} title={`Calculé : ${forecastLabel(l)}`} aria-label={`Prévisionnel calculé ${eur(r.forecast)} (${forecastLabel(l)}) — modifier le calcul`} data-col="forecast" data-computed={r.computed}><Calculator className="size-3.5 shrink-0" aria-hidden="true" />{eur(r.forecast)}</button>
+                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-9 w-full items-center justify-end gap-1 rounded-md px-2 text-sm font-medium text-pine-800 hover:bg-pine-50", money)} title={`Calculé : ${forecastLabel(l)}`} aria-label={`Prévisionnel calculé ${eur(r.forecast)} (${forecastLabel(l)}) — modifier le calcul`} data-col="forecast" data-computed={r.computed}><Calculator className="size-4 shrink-0" aria-hidden="true" />{eur(r.forecast)}</button>
                       : <NumIn label="Prévisionnel" value={l.forecast} onChange={(v) => set((x) => patchLine(x, l.id, { forecast: v }))} col="forecast" />}</td>
                     <td className="border-b border-ink-50 px-1">{l.payments?.length
-                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-9 w-full items-center justify-end gap-1 rounded-md px-2 text-sm hover:bg-ink-50", money)} title="Somme des versements" aria-label={`Réel ${eur(r.actual)} : somme de ${l.payments.length} versement(s) — voir les versements`} data-col="actual" data-payments={l.payments.length}><ListChecks className="size-3.5 shrink-0 text-ink-400" aria-hidden="true" />{eur(r.actual)}</button>
+                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-9 w-full items-center justify-end gap-1 rounded-md px-2 text-sm hover:bg-ink-50", money)} title="Somme des versements" aria-label={`Réel ${eur(r.actual)} : somme de ${l.payments.length} versement(s) — voir les versements`} data-col="actual" data-payments={l.payments.length}><ListChecks className="size-4 shrink-0 text-ink-400" aria-hidden="true" />{eur(r.actual)}</button>
                       : <NumIn label="Réel" value={l.actual} onChange={(v) => set((x) => patchLine(x, l.id, { actual: v }))} col="actual" />}</td>
                     <td className={clsx("border-b border-ink-50 px-2", money)} data-diff={r.diff ?? ""}><Diff v={r.diff} flow={flow} alert={!!alert} kind={alert} /></td>
                     {paid && <td className={clsx("border-b border-ink-50 px-2 text-xs", money)}><Paid r={r} /></td>}
@@ -301,14 +301,14 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                       ? <NumIn label={k.name} value={typeof l.extra?.[k.id] === "number" ? (l.extra[k.id] as number) : 0} onChange={(v) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: v } }))} col={k.id} plain />
                       : <input aria-label={k.name} value={String(l.extra?.[k.id] ?? "")} onChange={(e) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: e.target.value } }))} className={cellIn} data-col={k.id} />}</td>)}
                     <td className="border-b border-ink-50 px-1"><div className="flex justify-end opacity-60 transition-[color,background-color,border-color,opacity,transform] group-hover/row:opacity-100 group-focus-within/row:opacity-100" data-row-actions>
-                      <Act label="Détail, calcul et versements" onClick={() => onDetail(l.id)}><SlidersHorizontal className="size-3.5" /></Act>
-                      <Act label="Monter" onClick={() => set((x) => moveLine(x, l.id, -1))} disabled={li === 0}><ArrowUp className="size-3.5" /></Act>
-                      <Act label="Descendre" onClick={() => set((x) => moveLine(x, l.id, 1))} disabled={li === lines.length - 1}><ArrowDown className="size-3.5" /></Act>
-                      <Act label="Dupliquer" onClick={() => set((x) => duplicateLine(x, l.id))}><Copy className="size-3.5" /></Act>
-                      <Act label="Supprimer la ligne" danger onClick={() => set((x) => removeLine(x, l.id))}><Trash2 className="size-3.5" /></Act>
+                      <Act label="Détail, calcul et versements" onClick={() => onDetail(l.id)}><SlidersHorizontal className="size-4" /></Act>
+                      <Act label="Monter" onClick={() => set((x) => moveLine(x, l.id, -1))} disabled={li === 0}><ArrowUp className="size-4" /></Act>
+                      <Act label="Descendre" onClick={() => set((x) => moveLine(x, l.id, 1))} disabled={li === lines.length - 1}><ArrowDown className="size-4" /></Act>
+                      <Act label="Dupliquer" onClick={() => set((x) => duplicateLine(x, l.id))}><Copy className="size-4" /></Act>
+                      <Act label="Supprimer la ligne" danger onClick={() => set((x) => removeLine(x, l.id))}><Trash2 className="size-4" /></Act>
                     </div></td>
                   </tr>); })}
-                {filter !== "alertes" && <tr><td className="border-b border-ink-900/8" /><td colSpan={nCols} className="border-b border-ink-900/8 px-2 py-1"><button type="button" onClick={() => addAfter(c.id)} className="sticky left-10 z-[4] inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs font-medium text-pine-700 hover:bg-pine-50" data-action="ajouter-ligne"><Plus className="size-3.5" />Ajouter une ligne</button></td></tr>}
+                {filter !== "alertes" && <tr><td className="border-b border-ink-900/8" /><td colSpan={nCols} className="border-b border-ink-900/8 px-2 py-1"><button type="button" onClick={() => addAfter(c.id)} className="sticky left-10 z-[4] inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs font-medium text-pine-700 hover:bg-pine-50" data-action="ajouter-ligne"><Plus className="size-4" />Ajouter une ligne</button></td></tr>}
               </Fragment>); })}
             <tr className="bg-ink-50/70 font-medium" data-total={flow}><td className="border-b border-ink-200" /><td className="sticky left-0 border-b border-ink-200 bg-ink-50 px-3 py-2">Total {FLOW_LABEL[flow].plural.toLowerCase()}</td>
               {pre.map((k) => <td key={k} className="border-b border-ink-200" />)}
@@ -347,7 +347,7 @@ function Diff({ v, flow, alert, kind }: { v: number | null; flow: Flow; alert?: 
   if (v == null) return <span className="text-ink-300" title="Aucun réel saisi et ligne non engagée">—</span>;
   if (!v) return <span className="tabular-nums text-ink-500">0 €</span>;
   const bad = alert, color = bad ? (kind === "manque" || flow === "recette" ? STATUS.short : STATUS.over) : "#55655e";
-  return <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap font-medium tabular-nums" style={{ color }} title={bad ? (kind === "manque" || (flow === "recette") ? "Recette inférieure au prévu" : "Dépassement du prévisionnel") : undefined}>{bad && <TriangleAlert className="size-3.5" aria-hidden="true" />}{v > 0 ? "+" : ""}{eur(v)}{bad && <span className="sr-only">{kind === "manque" || flow === "recette" ? " (manque)" : " (dépassement)"}</span>}</span>;
+  return <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap font-medium tabular-nums" style={{ color }} title={bad ? (kind === "manque" || (flow === "recette") ? "Recette inférieure au prévu" : "Dépassement du prévisionnel") : undefined}>{bad && <TriangleAlert className="size-4" aria-hidden="true" />}{v > 0 ? "+" : ""}{eur(v)}{bad && <span className="sr-only">{kind === "manque" || flow === "recette" ? " (manque)" : " (dépassement)"}</span>}</span>;
 }
 const Act = ({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: React.ReactNode }) => (
   <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={clsx("grid size-7 place-items-center rounded-md transition-[color,background-color,border-color,opacity,transform] disabled:opacity-25", danger ? "text-danger hover:bg-danger/10" : "text-ink-500 hover:bg-ink-100 hover:text-ink-900")}>{children}</button>
@@ -361,7 +361,7 @@ export function BudgetSummary({ ev, href }: { ev: EventModel; href: string }) {
     <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift" data-budget-summary>
       <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Page dédiée</p><h3 className="mt-1 text-xl font-semibold">Pilotage budgétaire</h3>
         <p className="mt-1 max-w-xl text-sm text-white/70">Tableau des dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques.{started ? "" : " Le budget de départ reprend vos postes et calcule les inscriptions (participants × tarif)."}</p></div>
-        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-medium text-ink-950 hover:bg-brass-400" data-action="ouvrir-budget"><Wallet className="size-5" />Ouvrir le budget</Link></div>
+        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-medium text-ink-950 hover:bg-brass-400" data-action="ouvrir-budget"><Wallet className="size-4" />Ouvrir le budget</Link></div>
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[1.25fr_1.25fr_1fr_1fr]">{([["Dépenses prévues", t.depenses.forecast], ["Recettes prévues", t.recettes.forecast], ["Solde prévisionnel", t.solde.forecast], ["Solde réel", t.solde.actual]] as const).map(([l, v]) => <div key={l} className="rounded-xl bg-white/10 p-3"><dt className="text-xs text-white/60">{l}</dt><dd className="font-display text-lg font-medium tabular-nums" style={{ color: l.startsWith("Solde") && v < 0 ? "#ff9b8f" : undefined }}>{eur(v)}</dd></div>)}</dl>
       {top.length > 0 && <ul className="mt-3 grid gap-2" aria-label="Principales dépenses prévues">{top.map((c) => <li key={c.category.id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs"><span className="truncate text-white/80">{c.category.name}</span><span className="h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${(c.forecast / max) * 100}%`, background: categoryColor(b, c.category.id) }} /></span><b className="tabular-nums">{eur(c.forecast, true)}</b></li>)}</ul>}
       {t.alerts.length > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-danger/25 px-3 py-2 text-sm"><TriangleAlert className="size-4" />{t.alerts.length} alerte(s) : {t.alerts.slice(0, 2).map((a) => `${a.line.label || "poste sans nom"} (${a.diff > 0 ? "+" : ""}${eur(a.diff)})`).join(", ")}{t.alerts.length > 2 ? "…" : ""}</p>}

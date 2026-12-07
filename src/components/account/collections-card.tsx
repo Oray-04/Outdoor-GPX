@@ -51,7 +51,7 @@ export function CollectionsCard() {
           <li key={c.id} className="rounded-xl bg-ink-50 p-3">
             <div className="flex flex-wrap items-center gap-2">
               <input aria-label="Nom" className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 font-medium hover:border-ink-200 focus:bg-white" value={c.name} onChange={(e) => patch(c, { name: e.target.value })} />
-              <Badge tone={c.visibility === "public" ? "pine" : "neutral"}>{c.visibility === "public" ? <><Globe className="size-3" />Publique</> : <><Lock className="size-3" />Privée</>}</Badge>
+              <Badge tone={c.visibility === "public" ? "pine" : "neutral"}>{c.visibility === "public" ? <><Globe className="size-4" />Publique</> : <><Lock className="size-4" />Privée</>}</Badge>
               <Button size="sm" variant="ghost" aria-label="Supprimer la collection" onClick={() => confirm(`Supprimer « ${c.name} » ?`) && collectionsRepo.remove(c.id)}><Trash2 className="size-4" /></Button>
             </div>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">

@@ -160,7 +160,7 @@ export function RouteMap({ coords, pois = [], activeIndex, className = "h-80", o
       <div className="glass absolute left-3 top-3 z-10 flex max-w-[calc(100%-4.5rem)] flex-wrap items-center gap-1 rounded-2xl p-1 text-sm">
         <button type="button" aria-pressed={three} onClick={() => setThree((v) => !v)} className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 font-medium transition-colors ${three ? "bg-ink-900 text-white" : "text-ink-800 hover:bg-ink-900/[0.06]"}`} title="Vue 3D du relief (vue aérienne)"><Box className="size-4" />{three ? "Quitter la 3D" : "Vue 3D"}</button>
         {three && <>
-          <button type="button" onClick={() => (fly ? stopFly() : startFly())} disabled={coords.length < 2} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 font-medium text-ink-800 hover:bg-ink-900/[0.06]">{fly ? <><Square className="size-3.5" />Arrêter</> : <><Play className="size-3.5" />Survoler le parcours</>}</button>
+          <button type="button" onClick={() => (fly ? stopFly() : startFly())} disabled={coords.length < 2} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 font-medium text-ink-800 hover:bg-ink-900/[0.06]">{fly ? <><Square className="size-4" />Arrêter</> : <><Play className="size-4" />Survoler le parcours</>}</button>
           <label className="flex items-center gap-2 px-2 text-xs font-medium text-ink-600">Relief<input type="range" min={1} max={2.5} step={0.1} value={exag} onChange={(e) => setExag(+e.target.value)} aria-label="Exagération du relief" className="w-20" /><span className="w-7 font-display">×{exag.toFixed(1)}</span></label>
         </>}
       </div>

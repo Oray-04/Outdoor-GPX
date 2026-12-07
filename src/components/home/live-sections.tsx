@@ -35,7 +35,7 @@ export function UpcomingEvents() {
   const events = useAllEvents().filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   if (!events.length) return (
     <div className="flex flex-col items-start gap-4 rounded-[var(--radius-card)] surface border-dashed p-8 sm:flex-row sm:items-center sm:justify-between">
-      <div><h3 className="flex items-center gap-2 text-lg font-semibold"><CalendarDays className="size-5 text-pine-600" />Aucun événement à venir pour l'instant</h3><p className="mt-1 max-w-xl text-sm text-ink-500">Le calendrier n'affiche que les événements créés par des organisateurs. Vous organisez une épreuve ?</p></div>
+      <div><h3 className="flex items-center gap-2 text-lg font-semibold"><CalendarDays className="size-4 text-pine-600" />Aucun événement à venir pour l'instant</h3><p className="mt-1 max-w-xl text-sm text-ink-500">Le calendrier n'affiche que les événements créés par des organisateurs. Vous organisez une épreuve ?</p></div>
       <ButtonLink href="/organisateurs" variant="brand"><Plus className="size-4" />Créer un événement</ButtonLink>
     </div>
   );
@@ -45,7 +45,7 @@ export function UpcomingEvents() {
         <Link key={e.id} href={eventHref(e.id)} className="flex gap-4 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8">
           <div className="grid size-16 shrink-0 place-items-center rounded-xl bg-ink-900 text-center text-white"><div><div className="font-display text-2xl font-medium leading-none">{d.getUTCDate()}</div><div className="mt-1 text-xs text-brass-400">{d.toLocaleDateString("fr-FR", { month: "short", timeZone: "UTC" })}</div></div></div>
           <div className="min-w-0"><div className="flex flex-wrap items-center gap-2">{[...new Set(e.races.map((r) => r.sport))].slice(0, 2).map((sp) => <Badge key={sp} tone="pine">{SPORTS[sp].label}</Badge>)}</div>
-            <h3 className="mt-2 font-semibold leading-snug">{e.name}</h3><p className="mt-1 flex items-center gap-1 text-sm text-ink-500"><MapPin className="size-3.5" />{[e.place, e.region].filter(Boolean).join(" · ")}</p></div>
+            <h3 className="mt-2 font-semibold leading-snug">{e.name}</h3><p className="mt-1 flex items-center gap-1 text-sm text-ink-500"><MapPin className="size-4" />{[e.place, e.region].filter(Boolean).join(" · ")}</p></div>
         </Link>); })}
     </div>
   );

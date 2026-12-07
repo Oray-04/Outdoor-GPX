@@ -92,7 +92,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4" data-cadastre>
       <div role="note" className="flex items-start gap-3 rounded-xl border border-warn/40 bg-warn/10 p-4 text-sm text-ink-800">
-        <ShieldAlert className="mt-1 size-5 shrink-0 text-warn" />
+        <ShieldAlert className="mt-1 size-4 shrink-0 text-warn" />
         <p><b>Aide à la préparation, pas une validation.</b> Aucun droit de passage n&apos;est confirmé et le cadastre <b>ne donne pas l&apos;identité des propriétaires</b> (à demander au service de la publicité foncière ou en mairie avec les références). Un zonage environnemental <b>n&apos;est pas une interdiction de passage</b> : il signale une réglementation à lire, une démarche possible ou une simple vigilance ; seuls les textes officiels font foi.</p>
       </div>
 
@@ -114,7 +114,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
                 <i className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: e.color }} />
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setView(e.routeId)}>
                   <p className="font-medium">{e.label} <span className="font-normal text-ink-500">· {e.route.name} · {fmtKm(cumulative(e.route.coords).at(-1) ?? 0)}</span></p>
-                  <p className="text-xs text-ink-500" data-cadastre-state={st}>{running ? <span className="inline-flex items-center gap-1 text-pine-700"><Loader2 className="size-3 animate-spin" />Analyse en cours…</span> : st === "none" ? "Pas encore analysé" : <>{st === "stale" && <b className="text-ember-600">Parcours modifié depuis l&apos;analyse : à relancer · </b>}{crossedParcels(a!).length} parcelles · {communesOf(a!).length} commune(s) · {a!.zones.length} zonage(s) · le {new Date(a!.at).toLocaleDateString("fr-FR")}</>}</p>
+                  <p className="text-xs text-ink-500" data-cadastre-state={st}>{running ? <span className="inline-flex items-center gap-1 text-pine-700"><Loader2 className="size-4 animate-spin" />Analyse en cours…</span> : st === "none" ? "Pas encore analysé" : <>{st === "stale" && <b className="text-ember-600">Parcours modifié depuis l&apos;analyse : à relancer · </b>}{crossedParcels(a!).length} parcelles · {communesOf(a!).length} commune(s) · {a!.zones.length} zonage(s) · le {new Date(a!.at).toLocaleDateString("fr-FR")}</>}</p>
                 </button>
                 <div className="flex basis-full flex-wrap gap-2 pl-4.5 sm:basis-auto sm:pl-0">
                   <Button size="sm" variant={st === "ok" ? "secondary" : "brand"} disabled={!!busy} onClick={() => runOne(e.routeId)} data-action="cadastre-un">{st === "none" ? <Search className="size-4" /> : <RefreshCw className="size-4" />}{st === "none" ? "Analyser" : "Relancer"}</Button>
@@ -246,7 +246,7 @@ function ZoneList({ zones }: { zones: (StoredZone & { byRoute?: { label: string;
             <p className="font-medium">{z.name}</p>
             <p className="text-xs text-ink-600">{ZONE_KINDS[z.kind]?.label ?? z.nature} · {z.byRoute ? z.byRoute.map((b) => `${b.label} : ${km(b.lengthM, 2)} km`).join(" · ") : `${km(z.lengthM, 2)} km de parcours dans la zone`}</p>
             <p className="mt-1 text-xs text-ink-500">{ZONE_KINDS[z.kind]?.note}</p>
-            <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-ink-400">{z.manager && <span>Gestion : {z.manager}</span>}{z.source && <span>Source : {z.source}</span>}{z.url && <a href={z.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-pine-700 underline">Fiche officielle<ExternalLink className="size-3" /></a>}</p>
+            <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-ink-400">{z.manager && <span>Gestion : {z.manager}</span>}{z.source && <span>Source : {z.source}</span>}{z.url && <a href={z.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-pine-700 underline">Fiche officielle<ExternalLink className="size-4" /></a>}</p>
           </li>)}</ul></div>); })}
     </div>
   );

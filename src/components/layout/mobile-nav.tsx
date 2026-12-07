@@ -46,7 +46,7 @@ export function MobileNav() {
         <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="Plus de pages">
           <button type="button" aria-label="Fermer le menu" className="absolute inset-0 bg-ink-950/55" onClick={() => setOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] shadow-lift">
-            <div className="mb-3 flex items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
+            <div className="mb-3 flex items-center justify-between"><p className="font-display text-lg font-medium">Menu</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
             <div className="grid max-h-[60vh] gap-4 overflow-y-auto">
               {MORE_GROUPS.map((g) => (
                 <section key={g.title}><h2 className="eyebrow mb-2">{g.title}</h2>
@@ -65,7 +65,7 @@ export function MobileNav() {
           {MAIN.map(({ href, label, icon: I }) => (
             <li key={href}><Link href={href} aria-current={active(href) ? "page" : undefined} className={clsx("relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors", active(href) ? "text-white before:absolute before:top-0 before:h-0.5 before:w-8 before:rounded-full before:bg-brass-400" : "text-white/55")}><I className={clsx("size-5", active(href) && "stroke-[2.2] text-brass-400")} />{label}</Link></li>
           ))}
-          <li><button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={clsx("flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors", open || moreActive ? "text-white" : "text-white/55")}><Menu className="size-5" />Plus</button></li>
+          <li><button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={clsx("flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors", open || moreActive ? "text-white" : "text-white/55")}><Menu className="size-4" />Plus</button></li>
         </ul>
       </nav>
     </>

@@ -147,7 +147,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
       {part === "documents" && (<>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className={card} aria-labelledby="prep-urg">
-          <h2 id="prep-urg" className="flex items-center gap-2 text-lg font-medium"><Siren className="size-5 text-danger" />Affichage d&apos;urgence</h2>
+          <h2 id="prep-urg" className="flex items-center gap-2 text-lg font-medium"><Siren className="size-4 text-danger" />Affichage d&apos;urgence</h2>
           <p className="text-sm text-ink-500">À afficher au départ, à l&apos;arrivée et à l&apos;accueil, avec le numéro du médecin de garde.</p>
           <div className="mt-3 flex flex-wrap gap-2">{EMERGENCY_NUMBERS.map(([n, l]) => <span key={n} className="rounded-xl bg-danger/10 px-3 py-2 text-sm"><b className="font-display text-lg text-danger">{n}</b> {l}</span>)}</div>
           <ol className="mt-3 list-decimal pl-5 text-sm text-ink-700">{EMERGENCY_PROCEDURE.map((s) => <li key={s}>{s}</li>)}</ol>

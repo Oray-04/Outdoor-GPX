@@ -49,11 +49,11 @@ export function Hero() {
           <form onSubmit={search} role="search" className="mt-8 flex max-w-xl flex-col gap-2 sm:flex-row">
             <label className="relative flex-1">
               <span className="sr-only">Rechercher un lieu</span>
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville, massif, adresse…" className="h-13 w-full rounded-lg border border-white/15 bg-white pl-12 pr-4 text-base text-ink-900 placeholder:text-ink-400" />
             </label>
             <button type="submit" disabled={busy} className={buttonClass("primary", "lg")}>
-              {busy ? <Loader2 className="size-5 animate-spin" /> : "Rechercher"}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : "Rechercher"}
             </button>
           </form>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm" aria-live="polite">
@@ -64,7 +64,7 @@ export function Hero() {
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/creer" size="lg"><RouteIcon className="size-5" />Créer un parcours</ButtonLink>
+            <ButtonLink href="/creer" size="lg"><RouteIcon className="size-4" />Créer un parcours</ButtonLink>
             <ButtonLink href="/explorer" size="lg" variant="onDark">Explorer les itinéraires</ButtonLink>
           </div>
         </div>

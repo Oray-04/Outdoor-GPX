@@ -153,7 +153,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
               : coords && <p className="flex items-center gap-2 text-sm text-pine-700"><ShieldCheck className="size-4" />Contrôle automatique : tracé continu, sans point invalide ni trou.</p>}
             <div className="rounded-lg border border-ink-900/8 p-3 text-xs text-ink-600">
               <p className="font-medium text-ink-800">Source et licence</p>
-              <p className="mt-1">{selected.source.attribution}, licence {selected.source.license} (réutilisation avec attribution ; les bases dérivées restent sous la même licence). <a className="inline-flex items-center gap-1 font-medium underline" href={selected.source.url} target="_blank" rel="noreferrer noopener">Relation OSM {selected.source.relation}<ExternalLink className="size-3" /></a></p>
+              <p className="mt-1">{selected.source.attribution}, licence {selected.source.license} (réutilisation avec attribution ; les bases dérivées restent sous la même licence). <a className="inline-flex items-center gap-1 font-medium underline" href={selected.source.url} target="_blank" rel="noreferrer noopener">Relation OSM {selected.source.relation}<ExternalLink className="size-4" /></a></p>
               <p className="mt-1">Altitudes : {selected.source.elevation}. Données du {selected.source.retrieved}.</p>
               <p className="mt-1">Itinéraire non officiel : balisage, déviations et accès peuvent différer. Renseignez-vous auprès du gestionnaire.</p>
             </div>

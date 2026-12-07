@@ -343,7 +343,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
                     <ElevationSpark values={sparkOf(r.coords)} stroke={COMPARE_COLORS[i]} className="mt-1 h-6 w-24" /></td>
                   <td>{fmtKm(r.stats.distanceM)}</td><td>{fmtM(r.stats.gainM)}</td><td>{fmtM(r.stats.lossM)}</td><td>{fmtM(r.stats.minEle)} / {fmtM(r.stats.maxEle)}</td><td>{fmtDuration(r.durationMin)}</td><td>{DIFFICULTY_LABEL[r.difficulty]}</td>
                 </tr>))}</tbody></table></div>
-            <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-400"><MapPin className="size-3" />D = départ, A = arrivée, D/A = boucle.</p>
+            <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-400"><MapPin className="size-4" />D = départ, A = arrivée, D/A = boucle.</p>
           </div>
         )}
       </MapFrame>

@@ -129,7 +129,7 @@ export function TimelineChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext 
           </svg>)}
         {p && <Tip x={X(Date.parse(p.date))} y={Y(Math.max(p.depenses, p.recettes))} w={W}><b>{new Date(p.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</b><br />Dépenses cumulées : {eur(p.depenses)}<br />Recettes cumulées : {eur(p.recettes)}<br />Solde : {eur(p.recettes - p.depenses)}</Tip>}
       </div>
-      {undated > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-500"><TriangleAlert className="size-3.5 text-warn" />{eur(undated)} de montants réels sans date ne figurent pas dans l&apos;évolution.</p>}
+      {undated > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-500"><TriangleAlert className="size-4 text-warn" />{eur(undated)} de montants réels sans date ne figurent pas dans l&apos;évolution.</p>}
     </Panel>
   );
 }

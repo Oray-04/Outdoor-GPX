@@ -17,19 +17,19 @@ export function RouteCard({ route, note, verified }: { route: RouteVM; note?: st
         <div className="relative h-36 overflow-hidden" style={{ background: `hsl(${hue} 40% 28%)` }}>
           <TopoPattern />
           <div className="absolute inset-x-0 bottom-0 text-white/90"><ElevationSpark values={sparkOf(route.coords)} stroke="#fff" className="h-16 w-full" /></div>
-          <div className="absolute left-3 top-3 flex gap-2"><Badge tone="dark">{SPORTS[route.sport].label}</Badge>{verified && <Badge tone="dark"><BadgeCheck className="size-3" />Vérifié</Badge>}</div>
+          <div className="absolute left-3 top-3 flex gap-2"><Badge tone="dark">{SPORTS[route.sport].label}</Badge>{verified && <Badge tone="dark"><BadgeCheck className="size-4" />Vérifié</Badge>}</div>
           <div className="absolute right-3 top-3 flex gap-1">
-            {route.visibility === "prive" && route.origin === "mine" && <span className="grid size-7 place-items-center text-white/85" title="Privé"><Lock className="size-3.5" /></span>}
-            {route.loop && <span className="grid size-7 place-items-center text-white/85" title="Parcours en boucle"><Repeat className="size-3.5" /></span>}
+            {route.visibility === "prive" && route.origin === "mine" && <span className="grid size-7 place-items-center text-white/85" title="Privé"><Lock className="size-4" /></span>}
+            {route.loop && <span className="grid size-7 place-items-center text-white/85" title="Parcours en boucle"><Repeat className="size-4" /></span>}
           </div>
         </div>
         <div className="flex flex-1 flex-col p-4">
           <h3 className="text-lg font-semibold leading-snug text-ink-900">{route.name}</h3>
           <p className="mt-1 text-sm text-ink-500">{[route.region, route.country].filter(Boolean).join(" · ") || "Lieu non renseigné"}{note ? ` · ${note}` : ""}</p>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-            <Stat icon={<TrendingUp className="size-3.5" />} label="Distance" value={fmtKm(s.distanceM)} />
-            <Stat icon={<Mountain className="size-3.5" />} label="D+" value={fmtM(s.gainM)} />
-            <Stat icon={<Clock className="size-3.5" />} label="Durée" value={fmtDuration(route.durationMin)} />
+            <Stat icon={<TrendingUp className="size-4" />} label="Distance" value={fmtKm(s.distanceM)} />
+            <Stat icon={<Mountain className="size-4" />} label="D+" value={fmtM(s.gainM)} />
+            <Stat icon={<Clock className="size-4" />} label="Durée" value={fmtDuration(route.durationMin)} />
           </dl>
           <div className="mt-auto pt-4"><Badge tone={diffTone[route.difficulty]} className={route.difficulty === "expert" ? "!text-ink-900" : ""}>{DIFFICULTY_LABEL[route.difficulty]}</Badge></div>
         </div>

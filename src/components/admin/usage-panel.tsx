@@ -39,8 +39,8 @@ export function UsagePanel() {
       <div className="rounded-xl bg-ink-50 p-4 text-sm">
         <p className="font-medium">Requêtes de lecture et bande passante</p>
         <p className="mt-1 text-ink-600">Ces deux mesures ne sont pas accessibles depuis la base : elles se lisent dans le tableau de bord Supabase (quota gratuit de bande passante : {FREE.egressGB} Go par mois, à vérifier sur leur site).</p>
-        <a href={`https://supabase.com/dashboard/project/${SUPABASE_PROJECT}/reports/api-overview`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-medium text-pine-700 underline">Rapports d&apos;API du projet<ExternalLink className="size-3.5" /></a>
-        <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener noreferrer" className="ml-4 mt-2 inline-flex items-center gap-1 font-medium text-pine-700 underline">Consommation de l&apos;organisation<ExternalLink className="size-3.5" /></a>
+        <a href={`https://supabase.com/dashboard/project/${SUPABASE_PROJECT}/reports/api-overview`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-medium text-pine-700 underline">Rapports d&apos;API du projet<ExternalLink className="size-4" /></a>
+        <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener noreferrer" className="ml-4 mt-2 inline-flex items-center gap-1 font-medium text-pine-700 underline">Consommation de l&apos;organisation<ExternalLink className="size-4" /></a>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div><h3 className="mb-2 text-sm font-semibold">Derniers incidents</h3>{u.incidents.length ? <ul className="grid gap-1 text-sm">{u.incidents.map((x, i) => <li key={i} className="flex gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-ink-900/8"><span className="w-28 shrink-0 tabular-nums text-ink-500">{new Date(x.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span><b>{x.kind}</b><span className="min-w-0 truncate text-ink-600">{x.detail}</span></li>)}</ul> : <p className="text-sm text-ink-500">Aucun.</p>}

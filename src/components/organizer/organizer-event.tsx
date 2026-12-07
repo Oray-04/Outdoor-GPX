@@ -34,7 +34,7 @@ const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm"
 const panel = "rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8";
 
 function Fold({ title, hint, children, open }: { title: string; hint?: string; children: React.ReactNode; open?: boolean }) {
-  return <details className={clsx(panel, "group min-w-0")} open={open}><summary className="flex cursor-pointer list-none items-center gap-3"><span className="min-w-0 flex-1"><span className="block text-base font-medium">{title}</span>{hint && <span className="block text-sm text-ink-500">{hint}</span>}</span><ChevronDown className="size-5 shrink-0 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" /></summary><div className="mt-4">{children}</div></details>;
+  return <details className={clsx(panel, "group min-w-0")} open={open}><summary className="flex cursor-pointer list-none items-center gap-3"><span className="min-w-0 flex-1"><span className="block text-base font-medium">{title}</span>{hint && <span className="block text-sm text-ink-500">{hint}</span>}</span><ChevronDown className="size-4 shrink-0 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" /></summary><div className="mt-4">{children}</div></details>;
 }
 
 export function OrganizerEvent({ id }: { id: string }) {

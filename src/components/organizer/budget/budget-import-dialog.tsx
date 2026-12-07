@@ -29,11 +29,11 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="import-titre" className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-lift" data-import-dialog>
-        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="import-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un budget Excel / CSV</h2>
-          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-5" /></button></div>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-4 text-pine-700" /><h2 id="import-titre" className="min-w-0 flex-1 text-lg font-medium">Importer un budget Excel / CSV</h2>
+          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600">
-            <Upload className="size-5 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx ou .csv (séparateur ; , ou tabulation). Première feuille du classeur. Rien n&apos;est modifié avant votre confirmation.</span></span>
+            <Upload className="size-4 text-ink-500" /><span className="min-w-0 flex-1"><b>{file || "Choisir un fichier"}</b><span className="block text-xs text-ink-500">.xlsx ou .csv (séparateur ; , ou tabulation). Première feuille du classeur. Rien n&apos;est modifié avant votre confirmation.</span></span>
             <input type="file" accept=".xlsx,.xlsm,.csv,.txt,.tsv,.xls,.ods" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} data-import-file />
           </label>
           {err && <p role="alert" className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-danger">{err}</p>}
@@ -53,7 +53,7 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
                 <td className="px-2 py-1"><select aria-label={`Catégorie de la ligne ${r.row}`} className="h-8 max-w-[12rem] rounded-md border border-ink-200 bg-white px-1 text-sm" value={r.categoryId} onChange={(e) => setEdits({ ...edits, [r.row]: { ...edits[r.row], categoryId: e.target.value } })}>
                   {(["depense", "recette"] as const).map((fl) => <optgroup key={fl} label={FLOW_LABEL[fl].plural}>{b.categories.filter((c) => c.flow === fl).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}</select></td>
                 <td className="px-2 py-2 text-right tabular-nums">{r.qty ?? ""}</td><td className="px-2 py-2 text-right tabular-nums">{r.unitPrice != null ? eur(r.unitPrice) : ""}</td><td className="px-2 py-2 text-right font-medium tabular-nums">{eur(r.forecast)}</td>
-                <td className="px-2 py-2 text-xs">{r.issues.map((i, k) => <span key={k} className="flex gap-1 text-ink-700"><TriangleAlert className="mt-1 size-3 shrink-0 text-warn" aria-hidden="true" />{i}</span>)}</td>
+                <td className="px-2 py-2 text-xs">{r.issues.map((i, k) => <span key={k} className="flex gap-1 text-ink-700"><TriangleAlert className="mt-1 size-4 shrink-0 text-warn" aria-hidden="true" />{i}</span>)}</td>
               </tr>)}</tbody>
             </table></div>
           </>}

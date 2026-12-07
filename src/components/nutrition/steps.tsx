@@ -189,7 +189,7 @@ export function StepPrefs({ v, set, errors, result }: { v: V; set: SetV; errors:
         <Choice label="Votre sueur" value={p.saltProfile} options={SALT_LABEL} onChange={(x) => up({ saltProfile: x })} />
         <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]"><Num label="Sodium de la sueur mesuré (analyse)" value={p.sweatSodium?.value ?? null} onChange={(n) => up({ sweatSodium: n == null ? null : { value: n, unit: p.sweatSodium?.unit ?? "mgL" } })} hint="Facultatif — remplace l'estimation" />
           <select aria-label="Unité" className={clsx(inp, "w-32")} value={p.sweatSodium?.unit ?? "mgL"} onChange={(e) => up({ sweatSodium: { value: p.sweatSodium?.value ?? null, unit: e.target.value as "mgL" | "mmolL" } })}><option value="mgL">mg/L</option><option value="mmolL">mmol/L</option></select></div>
-        <p className="flex gap-2 text-xs text-ink-500"><Info className="mt-1 size-3.5 shrink-0" />1 mmol/L de sodium = 23 mg/L. Ne confondez pas la concentration de la sueur (mg/L) et la quantité à absorber (mg/h).</p>
+        <p className="flex gap-2 text-xs text-ink-500"><Info className="mt-1 size-4 shrink-0" />1 mmol/L de sodium = 23 mg/L. Ne confondez pas la concentration de la sueur (mg/L) et la quantité à absorber (mg/h).</p>
       </div>
     </details>
   </>);

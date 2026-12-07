@@ -37,7 +37,7 @@ export function Header() {
             const open = menu === g.id;
             return (
               <div key={g.id} className="relative" onMouseEnter={() => setMenu(g.id)} onMouseLeave={() => setMenu((m) => (m === g.id ? null : m))} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu((m) => (m === g.id ? null : m)); }}>
-                <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setMenu(open ? null : g.id)} onKeyDown={(e) => { if (e.key === "Escape") setMenu(null); }} className={cls}>{g.label}<ChevronDown className={clsx("size-3.5 transition-transform duration-200", open && "rotate-180")} /></button>
+                <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setMenu(open ? null : g.id)} onKeyDown={(e) => { if (e.key === "Escape") setMenu(null); }} className={cls}>{g.label}<ChevronDown className={clsx("size-4 transition-transform duration-200", open && "rotate-180")} /></button>
                 {open && (
                   <div className="absolute left-0 top-full z-50 pt-2">
                     <ul role="menu" aria-label={g.label} className="w-80 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-lift">
@@ -55,7 +55,7 @@ export function Header() {
           <ButtonLink href="/compte" variant="onDark" size="sm" className="!border-transparent !bg-transparent hover:!bg-white/10"><User className="size-4" /><span className="max-lg:sr-only">{auth.user ? (auth.user.email ?? "Mon espace").split("@")[0] : "Mon espace"}</span></ButtonLink>
           <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>
         </div>
-        <div className="ml-auto flex items-center gap-1 md:hidden"><Link href={auth.enabled && !auth.user ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-lg text-white hover:bg-white/10"><User className="size-5" /></Link></div>
+        <div className="ml-auto flex items-center gap-1 md:hidden"><Link href={auth.enabled && !auth.user ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-lg text-white hover:bg-white/10"><User className="size-4" /></Link></div>
       </div>
     </header>
   );

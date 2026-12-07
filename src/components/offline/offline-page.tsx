@@ -111,13 +111,13 @@ export function OfflinePage() {
       <section className={clsx(card, "mt-6")} aria-label="État">
         <h2 className="text-lg font-medium">État de l'appareil</h2>
         <ul className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-          <li className="flex items-center gap-2">{online ? <Wifi className="size-5 text-pine-600" /> : <WifiOff className="size-5 text-warn" />}<span><b>{online ? "En ligne" : "Hors ligne"}</b><br /><span className="text-ink-500">{online ? "Téléchargements possibles" : "Cartes téléchargées uniquement"}</span></span></li>
-          <li className="flex items-center gap-2">{sw === "actif" ? <CheckCircle2 className="size-5 text-pine-600" /> : <CircleAlert className="size-5 text-warn" />}<span><b>Mode hors ligne : {sw === "actif" ? "actif" : sw === "absent" ? "indisponible" : "…"}</b><br /><span className="text-ink-500">{sw === "absent" ? "Navigateur non compatible, ou version de développement" : "Service worker enregistré"}</span></span></li>
-          <li className="flex items-center gap-2"><HardDrive className="size-5 text-ink-500" /><span><b>{usage ? `${fmtMB(usage.usedMB)} utilisés` : "Stockage"}</b><br /><span className="text-ink-500">{usage?.quotaMB ? `sur ${fmtMB(usage.quotaMB)} disponibles` : "mesure indisponible"}</span></span></li>
+          <li className="flex items-center gap-2">{online ? <Wifi className="size-4 text-pine-600" /> : <WifiOff className="size-4 text-warn" />}<span><b>{online ? "En ligne" : "Hors ligne"}</b><br /><span className="text-ink-500">{online ? "Téléchargements possibles" : "Cartes téléchargées uniquement"}</span></span></li>
+          <li className="flex items-center gap-2">{sw === "actif" ? <CheckCircle2 className="size-4 text-pine-600" /> : <CircleAlert className="size-4 text-warn" />}<span><b>Mode hors ligne : {sw === "actif" ? "actif" : sw === "absent" ? "indisponible" : "…"}</b><br /><span className="text-ink-500">{sw === "absent" ? "Navigateur non compatible, ou version de développement" : "Service worker enregistré"}</span></span></li>
+          <li className="flex items-center gap-2"><HardDrive className="size-4 text-ink-500" /><span><b>{usage ? `${fmtMB(usage.usedMB)} utilisés` : "Stockage"}</b><br /><span className="text-ink-500">{usage?.quotaMB ? `sur ${fmtMB(usage.quotaMB)} disponibles` : "mesure indisponible"}</span></span></li>
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button variant="secondary" onClick={prepare} disabled={!!prep || sw !== "actif" || !online}>{prep ? <><Loader2 className="size-4 animate-spin" />Préparation {prep.done}/{prep.total}</> : "Préparer l'application hors ligne"}</Button>
-          {prepDone && <Badge tone="pine"><CheckCircle2 className="size-3" />Application prête</Badge>}
+          {prepDone && <Badge tone="pine"><CheckCircle2 className="size-4" />Application prête</Badge>}
           <p className="text-xs text-ink-500">Met en cache les pages principales pour qu'elles s'ouvrent sans connexion. À faire une fois, en ligne.</p>
         </div>
         {msg && <p role={msg.kind === "err" ? "alert" : "status"} className={clsx("mt-3 rounded-lg px-3 py-2 text-sm", msg.kind === "err" ? "bg-danger/10 text-danger" : msg.kind === "warn" ? "bg-warn/10 text-ink-700" : "bg-pine-50 text-pine-700")}>{msg.text}</p>}
@@ -141,7 +141,7 @@ export function OfflinePage() {
             {area ? <><b>{tiles.toLocaleString("fr-FR")}</b> tuiles · environ <b>{fmtMB(mb)}</b>{tooBig && <p className="mt-1">Zone trop grande (maximum {MAX_TILES.toLocaleString("fr-FR")} tuiles) : réduisez la zone ou le niveau de détail.</p>}</> : "Choisissez au moins un parcours."}
           </div>
           {busy && progress ? <div className="mt-3" role="status"><div className="flex justify-between text-xs text-ink-500"><span>Téléchargement…</span><span>{progress.done}/{progress.total}{progress.failed ? ` · ${progress.failed} échec(s)` : ""}</span></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-colors" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div><Button className="mt-2" variant="secondary" size="sm" onClick={() => ctrl.current?.abort()}><Square className="size-4" />Arrêter</Button></div>
-            : <Button className="mt-3 w-full" size="lg" onClick={download} disabled={!area || tooBig || !online || sw !== "actif"}><Download className="size-5" />Télécharger</Button>}
+            : <Button className="mt-3 w-full" size="lg" onClick={download} disabled={!area || tooBig || !online || sw !== "actif"}><Download className="size-4" />Télécharger</Button>}
           {(!online || sw !== "actif") && <p className="mt-2 text-xs text-ink-500">{!online ? "Connexion requise pour télécharger." : "Le mode hors ligne n'est pas actif sur ce navigateur."}</p>}
           <p className="mt-3 text-xs text-ink-500">Cartes IGN, France, usage personnel et raisonnable. Les autres fonds ne sont pas téléchargeables (conditions d'utilisation).</p>
         </section>
@@ -163,7 +163,7 @@ export function OfflinePage() {
         <p className="mt-1 text-sm text-ink-500">Prêt = enregistré ici et entièrement couvert par une zone téléchargée (zoom 12 à 14 minimum) : suivez-le alors sans réseau dans « Suivi GPS ».</p>
         {routes.length ? <ul className="mt-3 grid gap-2">{routes.map((r) => { const ok = packsCoverRoute(packs, bboxAround(r.coords, 0)); return (
           <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-ink-50 p-3"><span className="min-w-0 flex-1 font-medium">{r.name}</span>
-            {ok ? <Badge tone="pine"><CheckCircle2 className="size-3" />Prêt · {ok.name}</Badge> : <><Badge tone="ember"><CircleAlert className="size-3" />Carte non téléchargée</Badge><Button size="sm" variant="secondary" onClick={() => prepareRoute(r.id)}>Préparer</Button></>}</li>); })}</ul> : <p className="mt-2 text-sm text-ink-500">Aucun parcours enregistré : créez-en un, importez un GPX ou enregistrez un parcours de la communauté.</p>}
+            {ok ? <Badge tone="pine"><CheckCircle2 className="size-4" />Prêt · {ok.name}</Badge> : <><Badge tone="ember"><CircleAlert className="size-4" />Carte non téléchargée</Badge><Button size="sm" variant="secondary" onClick={() => prepareRoute(r.id)}>Préparer</Button></>}</li>); })}</ul> : <p className="mt-2 text-sm text-ink-500">Aucun parcours enregistré : créez-en un, importez un GPX ou enregistrez un parcours de la communauté.</p>}
       </section>
     </div>
   );

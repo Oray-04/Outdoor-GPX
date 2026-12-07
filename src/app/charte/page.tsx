@@ -39,7 +39,7 @@ export default function Page() {
           <div className="rounded-xl bg-ink-900 p-3"><Button variant="onDark">Sur fond sombre</Button></div>
           <Button disabled>Désactivé</Button>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3"><Button size="sm"><Search className="size-4" />Petit</Button><Button size="md"><Download className="size-4" />Moyen</Button><Button size="lg"><Heart className="size-5" />Grand</Button><ButtonLink href="/">Lien-bouton</ButtonLink></div>
+        <div className="mt-4 flex flex-wrap items-center gap-3"><Button size="sm"><Search className="size-4" />Petit</Button><Button size="md"><Download className="size-4" />Moyen</Button><Button size="lg"><Heart className="size-4" />Grand</Button><ButtonLink href="/">Lien-bouton</ButtonLink></div>
       </Block>
 
       <Block title="Badges"><div className="flex flex-wrap gap-2"><Badge>Neutre</Badge><Badge tone="pine">Pin</Badge><Badge tone="ember">Braise</Badge><Badge tone="glacier">Glacier</Badge></div></Block>
