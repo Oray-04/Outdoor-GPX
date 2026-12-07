@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { CloudRain, Wind, Thermometer, Loader2, TriangleAlert, Sun } from "lucide-react";
+import { Wind, Loader2, TriangleAlert, Sun } from "lucide-react";
 import clsx from "clsx";
 import type { MapOverlay } from "@/components/map/route-map";
 import type { RouteVM } from "@/lib/route-model";
@@ -100,11 +100,11 @@ function WeatherBody({ route, onOverlay }: { route: RouteVM; onOverlay: (o: MapO
           <p className="mt-1 text-xs text-ink-500">Meilleur départ le {date.split("-").reverse().join("/")} : <b>{scores.reduce((a, b) => (b.score < a.score ? b : a)).hour} h</b>.</p>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-xs font-medium text-ink-400"><Thermometer className="size-3.5" />Température</dt><dd className="font-display text-lg font-medium">{Math.round(x.tempMin)}–{Math.round(x.tempMax)} °C</dd></div>
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-xs font-medium text-ink-400"><CloudRain className="size-3.5" />Pluie</dt><dd className="font-display text-lg font-medium">{x.precipMm.toFixed(1).replace(".", ",")} mm</dd><dd className="text-xs text-ink-500">probabilité max {Math.round(x.precipProbMax)} %</dd></div>
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="flex items-center gap-1 text-xs font-medium text-ink-400"><Wind className="size-3.5" />Vent</dt><dd className="font-display text-lg font-medium">{Math.round(x.windAvg)} km/h</dd><dd className="text-xs text-ink-500">rafales jusqu'à {Math.round(x.maxGust)} km/h</dd></div>
-          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-xs font-medium text-ink-400">Bilan vent</dt><dd className="font-display text-lg font-medium">{x.avgHead >= 0 ? "+" : "−"}{Math.abs(Math.round(x.avgHead))} km/h</dd><dd className="text-xs text-ink-500">{x.avgHead >= 3 ? "plutôt de face" : x.avgHead <= -3 ? "plutôt dans le dos" : "équilibré"}</dd></div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1.25fr_1.25fr_1fr]">
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-xs text-ink-500">Température</dt><dd className="font-display text-lg font-medium">{Math.round(x.tempMin)}–{Math.round(x.tempMax)} °C</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-xs text-ink-500">Pluie</dt><dd className="font-display text-lg font-medium">{x.precipMm.toFixed(1).replace(".", ",")} mm</dd><dd className="text-xs text-ink-500">probabilité max {Math.round(x.precipProbMax)} %</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-xs text-ink-500">Vent</dt><dd className="font-display text-lg font-medium">{Math.round(x.windAvg)} km/h</dd><dd className="text-xs text-ink-500">rafales jusqu'à {Math.round(x.maxGust)} km/h</dd></div>
+          <div className="rounded-xl bg-ink-50 p-3"><dt className="text-xs text-ink-500">Bilan vent</dt><dd className="font-display text-lg font-medium">{x.avgHead >= 0 ? "+" : "−"}{Math.abs(Math.round(x.avgHead))} km/h</dd><dd className="text-xs text-ink-500">{x.avgHead >= 3 ? "plutôt de face" : x.avgHead <= -3 ? "plutôt dans le dos" : "équilibré"}</dd></div>
         </dl>
 
         <div className="mt-4"><p className="text-sm font-medium">Exposition au vent sur {fmtKm(route.stats.distanceM)}</p>

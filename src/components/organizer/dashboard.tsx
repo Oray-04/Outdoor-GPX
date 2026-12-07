@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, Check, ChevronRight, Eye, Lock, Mountain, Target, Wallet, Ban, Flag } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Eye, Lock, Mountain, Ban, Flag } from "lucide-react";
 import type { EventModel } from "@/lib/events";
 import { staffing } from "@/lib/events";
 import type { Flow, FlowStep, StepId } from "@/lib/trail-flow";
@@ -117,7 +117,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       {/* ── Ce qui demande mon attention ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <section aria-labelledby="dash-prio" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-priorities>
-          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-ember-100 text-ember-600"><Target className="size-4" /></span><div><h2 id="dash-prio" className="font-display text-base font-medium">À faire maintenant</h2><p className="text-xs text-ink-500">{hasPlan ? `${prio.length} priorité(s)${blocked ? ` · ${blocked} bloquée(s)` : ""}` : `${flow.todo.length} point(s) à compléter`}</p></div></div>
+          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><div><h2 id="dash-prio" className="font-display text-base font-medium">À faire maintenant</h2><p className="text-xs text-ink-500">{hasPlan ? `${prio.length} priorité(s)${blocked ? ` · ${blocked} bloquée(s)` : ""}` : `${flow.todo.length} point(s) à compléter`}</p></div></div>
             <Link href={planningHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Planning<ArrowRight className="size-3.5" /></Link></div>
           <ul className="mt-2">{hasPlan && prio.length ? prio.map((x) => { const late = isLate(x, today), crit = x.priority === "critique" || late; return (
             <li key={x.id} className="flex items-center gap-3 border-t border-ink-900/[0.07] py-3 first:border-0 sm:gap-4" data-prio-task>
@@ -136,7 +136,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
 
         <div className="grid grid-cols-1 content-start gap-4 [&>*]:min-w-0">
           <section aria-labelledby="dash-budget" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-budget>
-            <div className="flex items-center justify-between gap-3"><Link href={budgetHref(ev.id)} className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-brass-100 text-brass-600"><Wallet className="size-4" /></span><h2 id="dash-budget" className="font-display text-base font-medium">Budget</h2></Link>
+            <div className="flex items-center justify-between gap-3"><Link href={budgetHref(ev.id)} className="flex items-center gap-3"><h2 id="dash-budget" className="font-display text-base font-medium">Budget</h2></Link>
               {hasBudget ? <span className={clsx("font-display text-xl font-medium", t.solde.forecast < 0 ? "text-danger" : "text-pine-700")}>{t.solde.forecast >= 0 ? "+" : ""}{eur(t.solde.forecast)}</span> : <Link href={budgetHref(ev.id)} className="text-sm font-medium text-pine-700">Établir<ArrowRight className="ml-1 inline size-3.5" /></Link>}</div>
             {hasBudget ? <>
               <div className="mt-3 flex h-2 gap-1 overflow-hidden rounded-full" aria-hidden="true">{t.depenses.actual > 0 && <span className="bg-ember-600" style={{ flex: t.depenses.actual }} />}<span className="bg-ember-400/55" style={{ flex: Math.max(0, t.depenses.forecast - t.depenses.actual) }} />{t.solde.forecast > 0 && <span className="bg-pine-500" style={{ flex: t.solde.forecast }} />}</div>
@@ -144,7 +144,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
             </> : <p className="mt-2 text-xs text-ink-500">Dépenses, recettes et seuil d&apos;équilibre de l&apos;épreuve.</p>}
           </section>
           <section aria-labelledby="dash-terrain" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-terrain>
-            <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-glacier-100 text-glacier-600"><Mountain className="size-4" /></span><h2 id="dash-terrain" className="font-display text-base font-medium">Terrain</h2></div>
+            <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><h2 id="dash-terrain" className="font-display text-base font-medium">Terrain</h2></div>
               <Link href={logisticsHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-medium text-pine-700">Carte<ArrowRight className="size-3.5" /></Link></div>
             {ev.races.length ? <ul className="mt-3 grid grid-cols-2 gap-3">{ev.races.slice(0, 4).map((r, i) => { const rt = routes.find((x) => x.id === r.routeId); return (
               <li key={r.id} className="flex min-w-0 items-center gap-2"><RouteThumb coords={(rt?.coords ?? []) as [number, number, number?][]} color={i % 2 ? "#1f7594" : "#12624b"} /><div className="min-w-0"><span className="block truncate text-sm font-medium">{r.label}</span><span className="block truncate text-[11px] text-ink-500">{r.gainM ? `D+ ${r.gainM.toLocaleString("fr-FR")} m` : `${String(r.distanceKm).replace(".", ",")} km`}</span></div></li>); })}</ul>
