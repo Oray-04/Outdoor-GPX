@@ -51,7 +51,7 @@ export function Header() {
           })}
         </nav>
         <div className="ml-auto hidden items-center gap-1 md:flex lg:gap-2">
-          {auth.enabled && !auth.user && <ButtonLink href="/connexion" variant="onDark" size="sm">Connexion</ButtonLink>}
+          {auth.enabled && !auth.user && <Link href="/connexion" className="inline-flex h-10 items-center px-2 text-sm font-medium text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline lg:h-9">Connexion</Link>}
           <ButtonLink href="/compte" variant="onDark" size="sm" className="!border-transparent !bg-transparent hover:!bg-white/10"><User className="size-4" /><span className="max-lg:sr-only">{auth.user ? (auth.user.email ?? "Mon espace").split("@")[0] : "Mon espace"}</span></ButtonLink>
           <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>
         </div>
