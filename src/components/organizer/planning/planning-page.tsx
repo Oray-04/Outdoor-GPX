@@ -1,6 +1,7 @@
 "use client";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { prefersReducedMotion, spring } from "@/lib/spring";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
@@ -230,7 +231,15 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   const all = p.tasks.length ? p.tasks : tasks;
   // période affichée bornée aux années plausibles : une date aberrante (ex. 2207) ne fait pas exploser le diagramme
   const [y0, y1] = plausibleYears(ev.date), lo = toDay(`${y0}-01-01`), hi = toDay(`${y1}-12-31`);
-  const d0 = Math.max(lo, Math.min(...all.map((t) => toDay(t.start)), toDay(today), evDay ?? Infinity) - 7), d1 = Math.min(hi, Math.max(...all.map((t) => toDay(t.end)), toDay(today), evDay ?? -Infinity) + 14);
+  const d0raw = Math.max(lo, Math.min(...all.map((t) => toDay(t.start)), toDay(today), evDay ?? Infinity) - 7), d1raw = Math.min(hi, Math.max(...all.map((t) => toDay(t.end)), toDay(today), evDay ?? -Infinity) + 14);
+  // axe stable pendant la session : déplacer une tâche ne fait pas glisser tout le diagramme sous le pointeur
+  const axis = useRef<{ d0: number; d1: number } | null>(null);
+  if (!axis.current) axis.current = { d0: d0raw, d1: d1raw };
+  else axis.current = { d0: Math.min(axis.current.d0, d0raw), d1: Math.max(axis.current.d1, d1raw) };
+  const d0 = Math.max(lo, axis.current.d0), d1 = Math.min(hi, axis.current.d1);
+  // si l'axe s'étend vers la gauche, le défilement compense pour que le contenu reste en place
+  const prevD0 = useRef(d0);
+  useLayoutEffect(() => { const el = scroller.current, diff = prevD0.current - d0; if (el && diff > 0) el.scrollLeft += diff * px; prevD0.current = d0; }, [d0, px]);
   const W = (d1 - d0 + 1) * px, X = (d: string | number) => ((typeof d === "string" ? toDay(d) : d) - d0) * px;
   // lignes : groupes dans leur ordre, puis tâches sans groupe
   const rows: Row[] = useMemo(() => {
@@ -244,13 +253,19 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   // aperçu pendant un glisser
   const geom = (t: PlanTask) => { let s = Math.max(d0, Math.min(d1, toDay(t.start))), e = Math.max(d0, Math.min(d1, toDay(t.end))); if (drag?.id === t.id) { if (drag.mode === "move") { s += drag.delta; e += drag.delta; } else if (drag.mode === "start") s = Math.min(e, s + drag.delta); else e = Math.max(s, e + drag.delta); } return { s, e }; };
   useEffect(() => { const el = scroller.current; if (el) el.scrollLeft = Math.max(0, X(today) - el.clientWidth / 3); }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  // glisser une barre : elle suit le pointeur au pixel près, puis se cale sur le jour le plus proche par un ressort
   const startDrag = (e: React.PointerEvent, t: PlanTask, mode: "move" | "start" | "end") => {
-    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); const x0 = e.clientX; let delta = 0, moved = false;
-    const mv = (ev2: PointerEvent) => { const d = Math.round((ev2.clientX - x0) / px); if (Math.abs(ev2.clientX - x0) > 3) moved = true; if (d !== delta) { delta = d; setDrag({ id: t.id, mode, delta: d }); } };
-    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); setDrag(null);
-      if (!moved) { if (mode === "move") onOpen(t.id); return; }
-      if (delta) set((x) => (mode === "move" ? shiftTask(x, t.id, delta) : resizeTask(x, t.id, mode, fromDay((mode === "start" ? toDay(t.start) : toDay(t.end)) + delta)))); };
-    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); const x0 = e.clientX, id = e.pointerId; let delta = 0, moved = false;
+    const mv = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; if (Math.abs(ev2.clientX - x0) > 3) moved = true; if (!moved) return; delta = (ev2.clientX - x0) / px; setDrag({ id: t.id, mode, delta }); };
+    const end = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); };
+    const up = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; end();
+      if (!moved) { setDrag(null); if (mode === "move") onOpen(t.id); return; }
+      const days = Math.round(delta);
+      const commit = () => { setDrag(null); if (days) set((x) => (mode === "move" ? shiftTask(x, t.id, days) : resizeTask(x, t.id, mode, fromDay((mode === "start" ? toDay(t.start) : toDay(t.end)) + days)))); };
+      if (prefersReducedMotion()) return commit();
+      spring({ from: delta, to: days, damping: 1, response: 0.2, onUpdate: (v) => setDrag({ id: t.id, mode, delta: v }), onComplete: commit }); };
+    const cancel = (ev2: PointerEvent) => { if (ev2.pointerId !== id) return; end(); if (!moved) return setDrag(null); spring({ from: delta, to: 0, response: 0.25, onUpdate: (v) => setDrag({ id: t.id, mode, delta: v }), onComplete: () => setDrag(null) }); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
   };
   // graduations
   const months: { x: number; w: number; label: string }[] = []; for (let d = d0; d <= d1;) { const dt = new Date(d * 86400000), m0 = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1) / 86400000, end = Math.min(d1 + 1, m0); months.push({ x: (d - d0) * px, w: (end - d) * px, label: dt.toLocaleDateString("fr-FR", { month: zoom === "mois" ? "short" : "long", year: "numeric", timeZone: "UTC" }) }); d = end; }
@@ -328,7 +343,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
                         {w > 70 && <span className={clsx("relative truncate px-2 text-[11px] font-medium", pr > 55 ? "text-white" : "text-ink-900")}>{label}</span>}
                       </div>)}
                     {(t.milestone || w <= 70) && <span className="pointer-events-none absolute top-1/2 z-[8] -translate-y-1/2 whitespace-nowrap text-[11px] font-medium text-ink-700" style={{ left: left + Math.max(w, px) + 8 }}>{label.length > 42 ? label.slice(0, 41) + "…" : label}</span>}
-                    {drag?.id === t.id && <span className="absolute -top-0.5 z-20 whitespace-nowrap rounded bg-ink-950 px-2 py-1 text-[10px] font-medium text-white" style={{ left }}>{fmt(fromDay(g.s))} → {fmt(fromDay(g.e))} · {g.e - g.s + 1} j</span>}
+                    {drag?.id === t.id && <span className="absolute -top-0.5 z-20 whitespace-nowrap rounded bg-ink-950 px-2 py-1 text-[10px] font-medium text-white" style={{ left }}>{fmt(fromDay(Math.round(g.s)))} → {fmt(fromDay(Math.round(g.e)))} · {Math.round(g.e) - Math.round(g.s) + 1} j</span>}
                   </div>
                 </div>); })())}
           </div>
