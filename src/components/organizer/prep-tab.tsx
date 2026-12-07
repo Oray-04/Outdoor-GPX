@@ -131,7 +131,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
       <section className={card} aria-labelledby="prep-budget">
         <h2 id="prep-budget" className="text-lg font-medium">Budget</h2>
         <p className="text-sm text-ink-600">Le budget a désormais sa propre page : tableau des dépenses et recettes, prévisionnel et réel, alertes et graphiques. Vos montants déjà saisis y sont repris.</p>
-        <Link href={budgetHref(ev.id)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-medium text-white hover:bg-ink-800">Ouvrir le budget</Link>
+        <Link href={budgetHref(ev.id)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-pine-700 px-4 text-sm font-medium text-white hover:bg-pine-800">Ouvrir le budget</Link>
       </section>
       </>)}
 

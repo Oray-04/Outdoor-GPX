@@ -125,7 +125,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
           })}
         </ul>
         {entries.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-900/8 pt-3">
-          <button type="button" onClick={() => setView("synthese")} className={clsx("rounded-lg px-3 py-2 text-sm font-medium", view === "synthese" ? "bg-ink-900 text-white" : "bg-ink-100 text-ink-700")} data-action="cadastre-voir-synthese">Synthèse de l&apos;événement</button>
+          <button type="button" onClick={() => setView("synthese")} className={clsx("rounded-lg px-3 py-2 text-sm font-medium", view === "synthese" ? "bg-pine-700 text-white" : "bg-ink-100 text-ink-700")} data-action="cadastre-voir-synthese">Synthèse de l&apos;événement</button>
           <span className="text-xs text-ink-500">{synth.routes.length}/{entries.length} parcours analysé(s){synth.routes.length ? ` · ${synth.totals.parcels} parcelles uniques, dont ${synth.totals.shared} communes à plusieurs parcours` : ""}</span>
           <span className="hidden flex-1 sm:block" />
           <span className="basis-full text-xs text-ink-400 sm:order-last">Synthèse PDF : parcelles uniques, communes et zonages de l&apos;événement, puis le détail de chaque parcours en annexe.</span>

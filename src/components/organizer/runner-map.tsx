@@ -58,7 +58,7 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
           {err && <p role="alert" className="text-xs text-danger">{err}</p>}
           <label className="mt-1 flex items-center gap-2 text-sm"><input type="checkbox" checked={s?.interactive !== false} onChange={(e) => set((x) => ({ ...(x ?? {}), interactive: e.target.checked }))} data-action="carte-interactive" />Afficher aussi la carte interactive de chaque course</label>
         </section>
-        <Link href={eventHref(ev.id)} className="inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-medium text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
+        <Link href={eventHref(ev.id)} className="inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-pine-700 px-4 text-sm font-medium text-white hover:bg-pine-800"><ExternalLink className="size-4" />Voir la page publique</Link>
       </div>
 
       <div className="grid min-w-0 content-start gap-4">

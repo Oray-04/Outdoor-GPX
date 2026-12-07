@@ -40,7 +40,7 @@ function RouteThumb({ coords, color = "#12624b", w = 64, h = 44 }: { coords: [nu
 }
 function Ring({ pct, size = 96, stroke = 9 }: { pct: number; size?: number; stroke?: number }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / .14)" strokeWidth={stroke} /><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-brass-400)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} /></svg>;
+  return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(10 21 20 / .08)" strokeWidth={stroke} /><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-pine-600)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} /></svg>;
 }
 const Bar = ({ pct, className }: { pct: number; className: string }) => <span className="block h-1 w-full overflow-hidden rounded-full bg-ink-900/[0.08]"><span className={clsx("block h-full rounded-full", className)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></span>;
 const DOT: Record<RowState, string> = { done: "bg-pine-500", progress: "bg-ember-600", todo: "bg-ink-300", optional: "bg-glacier-500", locked: "bg-ink-200" };
@@ -83,33 +83,33 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 [&>*]:min-w-0" data-dashboard>
       {/* ── Où j'en suis ── */}
-      <header className="relative overflow-hidden rounded-3xl bg-ink-950 p-5 text-white sm:p-8" data-dash-hero>
+      <header className="relative overflow-hidden rounded-3xl bg-white p-5 text-ink-950 shadow-card ring-1 ring-ink-900/8 sm:p-8" data-dash-hero>
         <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
-          <div className="min-w-0"><p className="eyebrow !text-brass-400">Mon trail</p><h1 className="page-title mt-1">{ev.name}</h1>
-            <p className="mt-1 text-sm text-white/70">{eventDate ? eventDate.charAt(0).toUpperCase() + eventDate.slice(1) : "Date à préciser"} · {ev.place || "Lieu à préciser"}{ev.races.length ? ` · ${ev.races.map((r) => r.label).join(" et ")}` : ""}{participants ? ` · ${participants} coureurs` : ""}</p>
-            <Link href={eventHref(ev.id)} className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg bg-white/10 px-3 text-sm font-medium hover:bg-white/20"><Eye className="size-4" />Page publique</Link></div>
+          <div className="min-w-0"><p className="eyebrow">Mon trail</p><h1 className="page-title mt-1">{ev.name}</h1>
+            <p className="mt-1 text-sm text-ink-600">{eventDate ? eventDate.charAt(0).toUpperCase() + eventDate.slice(1) : "Date à préciser"} · {ev.place || "Lieu à préciser"}{ev.races.length ? ` · ${ev.races.map((r) => r.label).join(" et ")}` : ""}{participants ? ` · ${participants} coureurs` : ""}</p>
+            <Link href={eventHref(ev.id)} className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg bg-ink-900/[0.05] px-3 text-sm font-medium hover:bg-ink-900/[0.05]"><Eye className="size-4" />Page publique</Link></div>
           <div className="flex items-center gap-5 sm:gap-6">
-            <div className="sm:text-right"><p className="font-display text-4xl font-medium leading-none text-brass-400 sm:text-[2.6rem]" data-countdown>{daysLeft == null ? "—" : daysLeft > 0 ? `J-${daysLeft}` : daysLeft === 0 ? "Jour J" : "Passé"}</p><p className="mt-1 text-xs text-white/60">{daysLeft == null ? "date à préciser" : daysLeft > 0 ? "avant le départ" : daysLeft === 0 ? "c'est aujourd'hui" : "épreuve terminée"}</p></div>
-            <div className="relative size-20 sm:size-24" role="img" aria-label={`Préparation : ${flow.percent} %`}><Ring pct={flow.percent} size={96} /><div className="absolute inset-0 grid place-content-center text-center"><span className="font-display text-xl font-medium sm:text-2xl" data-prep>{flow.percent} %</span><span className="text-xs text-white/60">prêt</span></div></div>
+            <div className="sm:text-right"><p className="font-display text-4xl font-medium leading-none text-pine-700 sm:text-[2.6rem]" data-countdown>{daysLeft == null ? "—" : daysLeft > 0 ? `J-${daysLeft}` : daysLeft === 0 ? "Jour J" : "Passé"}</p><p className="mt-1 text-xs text-ink-500">{daysLeft == null ? "date à préciser" : daysLeft > 0 ? "avant le départ" : daysLeft === 0 ? "c'est aujourd'hui" : "épreuve terminée"}</p></div>
+            <div className="relative size-20 sm:size-24" role="img" aria-label={`Préparation : ${flow.percent} %`}><Ring pct={flow.percent} size={96} /><div className="absolute inset-0 grid place-content-center text-center"><span className="font-display text-xl font-medium sm:text-2xl" data-prep>{flow.percent} %</span><span className="text-xs text-ink-500">prêt</span></div></div>
           </div>
         </div>
         {daysLeft != null && daysLeft > 0 && <>
           {/* frise : ordinateur et tablette */}
           <div className="relative mt-7 hidden h-[4.7rem] sm:block" data-frieze>
-            <span className="absolute left-0 top-0 rounded-lg bg-white/15 px-2 text-xs font-medium">Aujourd&apos;hui · {fmt(today)}</span>
-            {groups.map((g, i) => <span key={g.title} className="absolute top-0 text-xs font-medium text-white/75" style={{ left: i === 0 ? "9.5rem" : `${(100 * i) / 3}%` }}>{g.title} <b className="text-white">{pcts[i]} %</b></span>)}
+            <span className="absolute left-0 top-0 rounded-lg bg-ink-900/[0.05] px-2 text-xs font-medium">Aujourd&apos;hui · {fmt(today)}</span>
+            {groups.map((g, i) => <span key={g.title} className="absolute top-0 text-xs font-medium text-ink-600" style={{ left: i === 0 ? "9.5rem" : `${(100 * i) / 3}%` }}>{g.title} <b className="text-ink-950">{pcts[i]} %</b></span>)}
             <span className="absolute right-0 top-0 text-xs font-medium">{fmt(ev.date)} · Jour J</span>
-            <div className="absolute inset-x-0 top-[1.55rem] flex h-1.5 gap-1 overflow-hidden rounded-full">{groups.map((g, i) => <span key={g.title} className="flex-1 bg-white/10"><span className={clsx("block h-full", g.bar)} style={{ width: `${pcts[i]}%` }} /></span>)}</div>
-            <span className="absolute left-0 top-[1.3rem] size-3 rounded-full border-2 border-ink-950 bg-white" />
+            <div className="absolute inset-x-0 top-[1.55rem] flex h-1.5 gap-1 overflow-hidden rounded-full">{groups.map((g, i) => <span key={g.title} className="flex-1 bg-ink-900/[0.05]"><span className={clsx("block h-full", g.bar)} style={{ width: `${pcts[i]}%` }} /></span>)}</div>
+            <span className="absolute left-0 top-[1.3rem] size-3 rounded-full border-2 border-white bg-white" />
             <span className="absolute right-0 top-[1.3rem] size-3 rounded-full bg-ember-600" />
             {marks.map(({ t: m, x }) => <div key={m.id} className="absolute top-[1.3rem] w-36 -translate-x-1/2 text-center" style={{ left: `${x}%` }} title={m.title}>
-              <span className={clsx("inline-block size-3 rotate-45 border-2 border-ink-950", m.priority === "critique" ? "bg-ember-400" : m.milestone ? "bg-white" : "bg-brass-400")} />
-              <span className="mt-1 block text-xs font-medium">{fmt(m.end)}</span><span className="block truncate text-xs text-white/60">{m.title}</span></div>)}
+              <span className={clsx("inline-block size-3 rotate-45 border-2 border-white", m.priority === "critique" ? "bg-ember-400" : m.milestone ? "bg-white" : "bg-sage-400")} />
+              <span className="mt-1 block text-xs font-medium">{fmt(m.end)}</span><span className="block truncate text-xs text-ink-500">{m.title}</span></div>)}
           </div>
           {/* mobile : étapes et échéances en liste */}
           <div className="mt-5 grid min-w-0 grid-cols-1 gap-3 sm:hidden" data-frieze-mobile>
-            <div className="grid grid-cols-3 gap-2">{groups.map((g, i) => <div key={g.title}><p className="text-xs text-white/70">{g.title} <b className="text-white">{pcts[i]} %</b></p><span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/10"><span className={clsx("block h-full", g.bar)} style={{ width: `${pcts[i]}%` }} /></span></div>)}</div>
-            {marks.length > 0 && <ul className="grid min-w-0 grid-cols-1 gap-1 text-xs">{marks.map(({ t: m }) => <li key={m.id} className="flex gap-2"><span className="w-14 shrink-0 font-medium text-brass-400">{fmt(m.end)}</span><span className="min-w-0 truncate text-white/80">{m.title}</span></li>)}<li className="flex gap-2"><span className="w-14 shrink-0 font-medium text-ember-400">{fmt(ev.date)}</span><span className="text-white/80">Jour J</span></li></ul>}
+            <div className="grid grid-cols-3 gap-2">{groups.map((g, i) => <div key={g.title}><p className="text-xs text-ink-600">{g.title} <b className="text-ink-950">{pcts[i]} %</b></p><span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-ink-900/[0.05]"><span className={clsx("block h-full", g.bar)} style={{ width: `${pcts[i]}%` }} /></span></div>)}</div>
+            {marks.length > 0 && <ul className="grid min-w-0 grid-cols-1 gap-1 text-xs">{marks.map(({ t: m }) => <li key={m.id} className="flex gap-2"><span className="w-14 shrink-0 font-medium text-pine-700">{fmt(m.end)}</span><span className="min-w-0 truncate text-ink-600">{m.title}</span></li>)}<li className="flex gap-2"><span className="w-14 shrink-0 font-medium text-ember-400">{fmt(ev.date)}</span><span className="text-ink-600">Jour J</span></li></ul>}
           </div>
         </>}
       </header>
@@ -125,7 +125,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
               <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{x.title}</p><span className="block truncate text-xs text-ink-500">{[x.pole ? plan.poles?.find((p) => p.id === x.pole)?.name : x.group, PRIORITY[x.priority].label].filter(Boolean).join(" · ")}{x.state === "bloque" && <b className="text-[#8a4b00]"> · {x.blockedReason || "bloquée"}</b>}</span></div>
               {x.state === "bloque" ? <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#8a4b00]"><Ban className="size-4" />Bloquée</span>
                 : <span className="hidden w-24 shrink-0 items-center gap-2 sm:flex"><Bar pct={progressOf(x)} className="bg-glacier-500" /><span className="w-9 whitespace-nowrap text-right text-xs text-ink-500">{progressOf(x)} %</span></span>}
-              {x.owner && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink-900 text-[10px] font-medium text-white" title={x.owner}>{initials(x.owner)}</span>}
+              {x.owner && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-pine-700 text-[10px] font-medium text-white" title={x.owner}>{initials(x.owner)}</span>}
             </li>); })
             : flow.todo.slice(0, 3).map((it) => (
               <li key={it.id} className="flex items-center gap-3 border-t border-ink-900/[0.07] py-3 first:border-0"><Flag className="size-4 shrink-0 text-ember-500" /><div className="min-w-0 flex-1"><p className="font-medium leading-snug">{it.label}</p>{it.hint && <span className="block truncate text-xs text-ink-500">{it.hint}</span>}</div>

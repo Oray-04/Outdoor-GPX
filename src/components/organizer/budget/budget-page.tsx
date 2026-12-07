@@ -171,7 +171,7 @@ function Menu({ label, icon, items, id, dark }: { label: string; icon: React.Rea
   useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-4" /></button>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium", dark ? "bg-pine-700 text-white hover:bg-pine-800 active:bg-pine-900" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-4" /></button>
       {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-2 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
     </div>
   );
@@ -209,7 +209,7 @@ function ColumnsMenu({ b, set, onClose }: { b: BudgetModel; set: (fn: (b: Budget
 }
 
 // ───────────────────────── Tableau ─────────────────────────
-const th = "sticky top-0 z-10 whitespace-nowrap bg-ink-950 px-2 py-3 text-left text-xs font-medium text-white first:rounded-tl-2xl last:rounded-tr-2xl";
+const th = "sticky top-0 z-10 whitespace-nowrap border-b border-ink-900/10 bg-[#F1EFE7] px-2 py-3 text-left text-xs font-medium text-ink-700 first:rounded-tl-2xl last:rounded-tr-2xl";
 const cellIn = "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm outline-none transition-[color,background-color,border-color,opacity,transform] hover:border-ink-200 focus:border-pine-600 focus:bg-white focus:ring-2 focus:ring-pine-600/20";
 const money = "text-right tabular-nums";
 
@@ -318,11 +318,11 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
               <td className={clsx("border-b border-ink-200 px-2", money)}>{eur(tot.forecast)}</td><td className={clsx("border-b border-ink-200 px-2", money)}>{eur(tot.actual)}</td><td className={clsx("border-b border-ink-200 px-2", money)} title="Somme des écarts des lignes engagées ou avec un réel"><Diff v={tot.diff || null} flow={flow} alert={flow === "depense" ? tot.diff > 0.004 : false} /></td>
               <td colSpan={after + (paid ? 1 : 0)} className="border-b border-ink-200" /></tr>
           </tbody>); })}
-        {flows.length === 2 && <tfoot><tr className="font-medium" data-solde><td /><td className="sticky left-0 rounded-bl-2xl bg-ink-950 px-3 py-3 text-white">Solde (recettes − dépenses)</td>
-          {pre.map((k) => <td key={k} className="bg-ink-950" />)}
-          <td className={clsx("bg-ink-950 px-2 text-white", money)}>{eur(t.solde.forecast)}</td><td className={clsx("bg-ink-950 px-2 text-white", money)}>{eur(t.solde.actual)}</td>
-          <td className="bg-ink-950" />
-          <td colSpan={after + (paid ? 1 : 0)} className="rounded-br-2xl bg-ink-950" /></tr></tfoot>}
+        {flows.length === 2 && <tfoot><tr className="font-medium" data-solde><td /><td className="sticky left-0 rounded-bl-2xl border-t-2 border-pine-700 bg-pine-50 px-3 py-3 text-ink-950">Solde (recettes − dépenses)</td>
+          {pre.map((k) => <td key={k} className="border-t-2 border-pine-700 bg-pine-50" />)}
+          <td className={clsx("border-t-2 border-pine-700 bg-pine-50 px-2 text-ink-950", money)}>{eur(t.solde.forecast)}</td><td className={clsx("border-t-2 border-pine-700 bg-pine-50 px-2 text-ink-950", money)}>{eur(t.solde.actual)}</td>
+          <td className="border-t-2 border-pine-700 bg-pine-50" />
+          <td colSpan={after + (paid ? 1 : 0)} className="rounded-br-2xl border-t-2 border-pine-700 bg-pine-50" /></tr></tfoot>}
       </table>
     </div>
   );
@@ -361,13 +361,13 @@ export function BudgetSummary({ ev, href }: { ev: EventModel; href: string }) {
   const b = budgetOf(ev), t = budgetTotals(b, budgetContext(ev)), started = !!normalizeBudget(ev.budget);
   const top = t.categories.filter((c) => c.category.flow === "depense" && c.forecast > 0).sort((a, z) => z.forecast - a.forecast).slice(0, 5), max = Math.max(1, ...top.map((c) => c.forecast));
   return (
-    <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift" data-budget-summary>
-      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Page dédiée</p><h3 className="mt-1 text-xl font-semibold">Pilotage budgétaire</h3>
-        <p className="mt-1 max-w-xl text-sm text-white/70">Tableau des dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques.{started ? "" : " Le budget de départ reprend vos postes et calcule les inscriptions (participants × tarif)."}</p></div>
-        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-medium text-ink-950 hover:bg-brass-400" data-action="ouvrir-budget"><Wallet className="size-4" />Ouvrir le budget</Link></div>
-      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[1.25fr_1.25fr_1fr_1fr]">{([["Dépenses prévues", t.depenses.forecast], ["Recettes prévues", t.recettes.forecast], ["Solde prévisionnel", t.solde.forecast], ["Solde réel", t.solde.actual]] as const).map(([l, v]) => <div key={l} className="rounded-xl bg-white/10 p-3"><dt className="text-xs text-white/60">{l}</dt><dd className="font-display text-lg font-medium tabular-nums" style={{ color: l.startsWith("Solde") && v < 0 ? "#ff9b8f" : undefined }}>{eur(v)}</dd></div>)}</dl>
-      {top.length > 0 && <ul className="mt-3 grid gap-2" aria-label="Principales dépenses prévues">{top.map((c) => <li key={c.category.id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs"><span className="truncate text-white/80">{c.category.name}</span><span className="h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${(c.forecast / max) * 100}%`, background: categoryColor(b, c.category.id) }} /></span><b className="tabular-nums">{eur(c.forecast, true)}</b></li>)}</ul>}
-      {t.alerts.length > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-danger/25 px-3 py-2 text-sm"><TriangleAlert className="size-4" />{t.alerts.length} alerte(s) : {t.alerts.slice(0, 2).map((a) => `${a.line.label || "poste sans nom"} (${a.diff > 0 ? "+" : ""}${eur(a.diff)})`).join(", ")}{t.alerts.length > 2 ? "…" : ""}</p>}
+    <div className="rounded-2xl bg-white p-5 text-ink-950 shadow-card" data-budget-summary>
+      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow">Page dédiée</p><h3 className="mt-1 text-xl font-semibold">Pilotage budgétaire</h3>
+        <p className="mt-1 max-w-xl text-sm text-ink-600">Tableau des dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques.{started ? "" : " Le budget de départ reprend vos postes et calcule les inscriptions (participants × tarif)."}</p></div>
+        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-pine-700 px-5 font-medium text-white hover:bg-pine-800 active:bg-pine-900" data-action="ouvrir-budget"><Wallet className="size-4" />Ouvrir le budget</Link></div>
+      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[1.25fr_1.25fr_1fr_1fr]">{([["Dépenses prévues", t.depenses.forecast], ["Recettes prévues", t.recettes.forecast], ["Solde prévisionnel", t.solde.forecast], ["Solde réel", t.solde.actual]] as const).map(([l, v]) => <div key={l} className="rounded-xl bg-ink-900/[0.05] p-3"><dt className="text-xs text-ink-500">{l}</dt><dd className="font-display text-lg font-medium tabular-nums" style={{ color: l.startsWith("Solde") && v < 0 ? "#ff9b8f" : undefined }}>{eur(v)}</dd></div>)}</dl>
+      {top.length > 0 && <ul className="mt-3 grid gap-2" aria-label="Principales dépenses prévues">{top.map((c) => <li key={c.category.id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs"><span className="truncate text-ink-600">{c.category.name}</span><span className="h-2 overflow-hidden rounded-full bg-ink-900/[0.05]"><span className="block h-full rounded-full" style={{ width: `${(c.forecast / max) * 100}%`, background: categoryColor(b, c.category.id) }} /></span><b className="tabular-nums">{eur(c.forecast, true)}</b></li>)}</ul>}
+      {t.alerts.length > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-danger/10 text-[#8a261f] px-3 py-2 text-sm"><TriangleAlert className="size-4" />{t.alerts.length} alerte(s) : {t.alerts.slice(0, 2).map((a) => `${a.line.label || "poste sans nom"} (${a.diff > 0 ? "+" : ""}${eur(a.diff)})`).join(", ")}{t.alerts.length > 2 ? "…" : ""}</p>}
     </div>
   );
 }

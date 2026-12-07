@@ -127,7 +127,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
           ]} />
           <input ref={jsonRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { const fl = e.target.files?.[0]; if (fl) void restoreJson(fl); e.target.value = ""; }} data-json-file />
           <button type="button" onClick={() => setPolesOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="poles"><Users className="size-4" />Pôles et responsables</button>
-          <button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-medium text-white hover:bg-ink-800" data-action="nouvelle-tache"><Plus className="size-4" />Nouvelle tâche</button>
+          <button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-pine-700 px-4 text-sm font-medium text-white hover:bg-pine-800" data-action="nouvelle-tache"><Plus className="size-4" />Nouvelle tâche</button>
         </div>
       </header>
 
@@ -184,7 +184,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
 
       {!p.tasks.length ? (
         <div className="mt-4 rounded-3xl border border-dashed border-ink-200 bg-white p-10 text-center"><CalendarRange className="mx-auto size-8 text-ink-300" /><p className="mt-2 font-medium">Aucune tâche</p><p className="text-sm text-ink-500">{/^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? "Ajoutez votre première tâche." : "Renseignez la date de l'événement pour recevoir un planning de départ, ou ajoutez vos tâches."}</p>
-          <div className="mt-3 flex justify-center gap-2"><button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-medium text-white"><Plus className="size-4" />Nouvelle tâche</button>{/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <button type="button" onClick={() => set(() => defaultPlanning(ev))} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium ring-1 ring-ink-900/8"><Wand2 className="size-4" />Planning type</button>}</div></div>
+          <div className="mt-3 flex justify-center gap-2"><button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-pine-700 hover:bg-pine-800 px-4 text-sm font-medium text-white"><Plus className="size-4" />Nouvelle tâche</button>{/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <button type="button" onClick={() => set(() => defaultPlanning(ev))} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium ring-1 ring-ink-900/8"><Wand2 className="size-4" />Planning type</button>}</div></div>
       ) : view === "gantt" ? <Gantt p={p} tasks={visible} ev={ev} set={set} onOpen={setOpen} onAdd={newTask} today={today} />
         : <TaskList p={p} tasks={visible} set={set} onOpen={setOpen} today={today} />}
 
@@ -329,7 +329,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
                     <span className="min-w-0 flex-1 truncate text-sm">{t.title || "Sans titre"}</span>
                     {coherence(t) && <span title={coherence(t)!.message} aria-label={coherence(t)!.message}><CircleAlert className="size-4 shrink-0 text-warn" /></span>}
                     {t.priority === "critique" || t.priority === "haute" ? <Flag className="size-4 shrink-0" style={{ color: t.priority === "critique" ? "#c0362c" : "#b7791f" }} aria-label={`Priorité ${PRIORITY[t.priority].label}`} /> : null}
-                    {t.owner && leftW > 160 && <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[10px] font-medium text-white" title={t.owner}>{initials(t.owner)}</span>}
+                    {t.owner && leftW > 160 && <span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine-700 text-[10px] font-medium text-white" title={t.owner}>{initials(t.owner)}</span>}
                   </button>
                   <div className="relative shrink-0" style={{ width: W }}>
                     {t.milestone ? (
@@ -361,13 +361,13 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
   const [sort, setSort] = useState<"end" | "start" | "priority" | "state" | "owner">("end");
   const order: Record<ShownState, number> = { bloque: 0, retard: 1, "en-cours": 2, "a-faire": 3, termine: 4 };
   const sorted = [...tasks].sort((a, b) => sort === "priority" ? PRIORITY[a.priority].rank - PRIORITY[b.priority].rank || a.end.localeCompare(b.end) : sort === "state" ? order[shownState(a, today)] - order[shownState(b, today)] || a.end.localeCompare(b.end) : sort === "owner" ? (a.owner ?? "~").localeCompare(b.owner ?? "~", "fr") : sort === "start" ? a.start.localeCompare(b.start) : a.end.localeCompare(b.end));
-  const th = "whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-white";
+  const th = "whitespace-nowrap border-b border-ink-900/10 px-3 py-3 text-left text-xs font-medium text-ink-700";
   return (
     <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8" data-task-list>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-3 py-2 text-xs"><span className="font-medium text-ink-500">Trier par</span>
         <Sel label="Tri" value={sort} onChange={(v) => setSort(v as typeof sort)} options={[["end", "Échéance"], ["start", "Début"], ["priority", "Priorité"], ["state", "État"], ["owner", "Responsable"]]} /></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[56rem] border-separate border-spacing-0 text-sm">
-        <thead><tr className="bg-ink-950"><th className={th}>État</th><th className={clsx(th, "min-w-[16rem]")}>Tâche</th><th className={th}>Pôle / groupe</th><th className={th}>Responsable</th><th className={th}>Priorité</th><th className={th}>Début</th><th className={th}>Échéance</th><th className={clsx(th, "text-right")}>Durée</th><th className={clsx(th, "w-40")}>Avancement</th></tr></thead>
+        <thead><tr className="bg-[#F1EFE7]"><th className={th}>État</th><th className={clsx(th, "min-w-[16rem]")}>Tâche</th><th className={th}>Pôle / groupe</th><th className={th}>Responsable</th><th className={th}>Priorité</th><th className={th}>Début</th><th className={th}>Échéance</th><th className={clsx(th, "text-right")}>Durée</th><th className={clsx(th, "w-40")}>Avancement</th></tr></thead>
         <tbody>{sorted.map((t) => { const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t); return (
           <tr key={t.id} onClick={() => onOpen(t.id)} className="cursor-pointer hover:bg-ink-50" data-row={t.id}>
             <td className="border-b border-ink-50 px-3 py-2" onClick={(e) => e.stopPropagation()}>
@@ -375,7 +375,7 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
                 <select value={t.state} onChange={(e) => { const v = e.target.value as TaskState; if (v === "bloque") { const r = prompt(`Motif du blocage de « ${t.title} » (obligatoire)`, t.blockedReason ?? ""); if (r?.trim()) set((x) => setState(x, t.id, "bloque", r)); return; } set((x) => setState(x, t.id, v)); }} className="h-8 cursor-pointer appearance-none rounded-lg pl-7 pr-3 text-xs font-medium" style={{ background: c.soft, color: c.text }} data-state-select>{TASK_STATES.map((s) => <option key={s} value={s}>{st === "retard" && s === t.state ? `${STATE_LABEL[s]} (en retard)` : STATE_LABEL[s]}</option>)}</select></label></td>
             <td className="border-b border-ink-50 px-3 py-2"><p className="font-medium">{t.milestone && <Diamond className="mr-1 inline size-4 text-ink-500" />}{t.title || "Sans titre"}</p>{t.state === "bloque" && <p className="text-xs font-medium" style={{ color: STATE_COLOR.bloque.text }} data-blocked-reason><Ban className="mr-1 inline size-4" />{t.blockedReason || "Motif à indiquer"}</p>}{(t.subtasks.length > 0 || t.deps.length > 0) && <p className="text-xs text-ink-500">{t.subtasks.length ? `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length} sous-tâches` : ""}{t.subtasks.length && t.deps.length ? " · " : ""}{t.deps.length ? `dépend de ${t.deps.length} tâche(s)` : ""}</p>}</td>
             <td className="border-b border-ink-50 px-3 py-2 text-ink-600">{t.pole && <span className="block text-xs font-medium text-ink-800" data-pole-cell>{p.poles?.find((x) => x.id === t.pole)?.name ?? t.pole}</span>}{t.group ?? (t.pole ? "" : "—")}</td>
-            <td className="border-b border-ink-50 px-3 py-2">{t.owner ? <span className="inline-flex items-center gap-2"><span className="grid size-6 place-items-center rounded-full bg-ink-900 text-[10px] font-medium text-white">{initials(t.owner)}</span>{t.owner}</span> : <span className="text-ink-400">—</span>}</td>
+            <td className="border-b border-ink-50 px-3 py-2">{t.owner ? <span className="inline-flex items-center gap-2"><span className="grid size-6 place-items-center rounded-full bg-pine-700 text-[10px] font-medium text-white">{initials(t.owner)}</span>{t.owner}</span> : <span className="text-ink-400">—</span>}</td>
             <td className="border-b border-ink-50 px-3 py-2"><span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: t.priority === "critique" ? "#a12a21" : t.priority === "haute" ? "#8a5a12" : "#55655e" }}><Flag className="size-4" />{PRIORITY[t.priority].label}</span></td>
             <td className="border-b border-ink-50 px-3 py-2 tabular-nums">{fmt(t.start)}</td>
             <td className={clsx("border-b border-ink-50 px-3 py-2 tabular-nums", st === "retard" && "font-medium")} style={st === "retard" ? { color: c.text } : undefined}>{fmt(t.end, { day: "numeric", month: "short", year: "numeric" })}</td>
@@ -458,7 +458,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
         <div className="flex flex-wrap gap-2 border-t border-ink-900/8 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => set((x) => duplicateTask(x, t.id))} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium ring-1 ring-ink-900/8 hover:bg-ink-50"><Copy className="size-4" />Dupliquer</button>
           <button type="button" onClick={() => { let before: PlanningModel | null = null; set((x) => { before = x; return removeTask(x, t.id); }); close(); undoable(`Tâche « ${t.title} » supprimée.`, () => { if (before) { const b = before; set(() => b); } }); }} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-danger ring-1 ring-danger/30 hover:bg-danger/5" data-action="supprimer-tache"><Trash2 className="size-4" />Supprimer</button>
-          <button type="button" onClick={close} className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-medium text-white"><Check className="size-4" />Terminé</button>
+          <button type="button" onClick={close} className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-pine-700 hover:bg-pine-800 px-4 text-sm font-medium text-white"><Check className="size-4" />Terminé</button>
         </div>
       </div>
     </div>
@@ -477,7 +477,7 @@ function Comments({ t, set, people }: { t: PlanTask; set: (fn: (p: PlanningModel
       <ol className="grid gap-2">{list.map((c) => { const ini = !c.author ? commentInitials(c) : null, who = ini ? resolveInitials(ini, people) : null; return (
         <li key={c.id} className="rounded-xl bg-ink-50 px-3 py-2 text-sm" data-comment={c.id}>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
-            <span className="grid size-6 place-items-center rounded-full bg-ink-900 text-[10px] font-medium text-white">{c.author ? initials(c.author) : ini ?? "?"}</span>
+            <span className="grid size-6 place-items-center rounded-full bg-pine-700 text-[10px] font-medium text-white">{c.author ? initials(c.author) : ini ?? "?"}</span>
             <b className="text-ink-800">{c.author ?? (ini ? `${ini} (identité non vérifiée)` : "Auteur inconnu")}</b><span>{fmtDate(c.date)}</span>{c.migrated && <span className="rounded bg-white px-2 text-xs font-medium">ancienne description</span>}
             <span className="ml-auto flex gap-1"><button type="button" onClick={() => setEditing(editing === c.id ? null : c.id)} className="font-medium hover:text-ink-900">{editing === c.id ? "Fermer" : "Modifier"}</button>·<button type="button" onClick={async () => (await ask("Supprimer ce commentaire ?", { confirm: "Supprimer", danger: true })) && set((x) => removeComment(x, t.id, c.id))} className="font-medium hover:text-danger">Supprimer</button></span>
           </div>
@@ -490,7 +490,7 @@ function Comments({ t, set, people }: { t: PlanTask; set: (fn: (p: PlanningModel
       <form className="mt-2 grid gap-2" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; set((x) => addComment(x, t.id, { text, author })); setText(""); if (author.trim()) localStorage.setItem("crete:planning-author", author.trim()); }}>
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Ajouter un commentaire…" aria-label="Nouveau commentaire" className="rounded-lg border border-ink-200 px-3 py-2 text-sm" data-field="commentaire" />
         <div className="flex gap-2"><input list="owners" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Votre nom (facultatif)" aria-label="Auteur du commentaire" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm" data-field="auteur" />
-          <button disabled={!text.trim()} className="inline-flex h-9 items-center gap-2 rounded-lg bg-ink-950 px-3 text-sm font-medium text-white disabled:opacity-40" data-action="commenter"><Send className="size-4" />Publier</button></div>
+          <button disabled={!text.trim()} className="inline-flex h-9 items-center gap-2 rounded-lg bg-pine-700 hover:bg-pine-800 px-3 text-sm font-medium text-white disabled:opacity-40" data-action="commenter"><Send className="size-4" />Publier</button></div>
       </form>
     </section>
   );
@@ -500,14 +500,14 @@ function Comments({ t, set, people }: { t: PlanTask; set: (fn: (p: PlanningModel
 export function PlanningSummary({ ev, href }: { ev: EventModel; href: string }) {
   const p = planningOf(ev), today = todayISO(), dc = detailedCounts(p, today), prog = overallProgress(p), next = upcoming(p, today, 3), late = p.tasks.filter((t) => shownState(t, today) === "retard").slice(0, 3);
   return (
-    <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift" data-planning-summary>
-      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Page dédiée</p><h3 className="mt-1 text-xl font-semibold">Diagramme de Gantt</h3>
-        <p className="mt-1 max-w-xl text-sm text-white/70">Tâches, échéances, dépendances, responsables et avancement.{normalizePlanning(ev.planning) ? "" : " Le planning de départ reprend l'échéancier de la préparation."}</p></div>
-        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-medium text-ink-950 hover:bg-brass-400" data-action="ouvrir-planning"><GanttChart className="size-4" />Ouvrir le planning</Link></div>
-      <div className="mt-4"><div className="flex items-baseline justify-between text-sm"><span className="text-white/70">Avancement global</span><b className="font-display text-xl">{prog} %</b></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-pine-600" style={{ width: `${prog}%` }} /></div></div>
-      <ul className="mt-3 flex flex-wrap gap-2 text-xs font-medium">{TASK_STATES.map((s) => <li key={s} className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1"><StateIcon s={s} className="size-3" />{STATE_LABEL[s]} : {dc.byState[s].n}{dc.byState[s].late ? ` (dont ${dc.byState[s].late} en retard)` : ""}</li>)}<li className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1"><Diamond className="size-4" />Jalons : {dc.milestones.total}</li></ul>
-      {late.length > 0 && <p className="mt-3 rounded-xl bg-danger/25 px-3 py-2 text-sm"><CircleAlert className="mr-1 inline size-4" />En retard : {late.map((t) => t.title).join(" · ")}</p>}
-      {next.length > 0 && <ul className="mt-3 grid gap-1 text-sm" aria-label="Prochaines échéances">{next.map((t) => <li key={t.id} className="flex items-center gap-2"><span className="w-16 shrink-0 tabular-nums text-white/60">{fmt(t.end)}</span><span className="min-w-0 flex-1 truncate">{t.title}</span>{t.owner && <span className="text-xs text-white/60">{t.owner}</span>}</li>)}</ul>}
+    <div className="rounded-2xl bg-white p-5 text-ink-950 shadow-card" data-planning-summary>
+      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow">Page dédiée</p><h3 className="mt-1 text-xl font-semibold">Diagramme de Gantt</h3>
+        <p className="mt-1 max-w-xl text-sm text-ink-600">Tâches, échéances, dépendances, responsables et avancement.{normalizePlanning(ev.planning) ? "" : " Le planning de départ reprend l'échéancier de la préparation."}</p></div>
+        <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-pine-700 px-5 font-medium text-white hover:bg-pine-800 active:bg-pine-900" data-action="ouvrir-planning"><GanttChart className="size-4" />Ouvrir le planning</Link></div>
+      <div className="mt-4"><div className="flex items-baseline justify-between text-sm"><span className="text-ink-600">Avancement global</span><b className="font-display text-xl">{prog} %</b></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-900/[0.05]"><div className="h-full rounded-full bg-pine-600" style={{ width: `${prog}%` }} /></div></div>
+      <ul className="mt-3 flex flex-wrap gap-2 text-xs font-medium">{TASK_STATES.map((s) => <li key={s} className="inline-flex items-center gap-1 rounded-lg bg-ink-900/[0.05] px-3 py-1"><StateIcon s={s} className="size-3" />{STATE_LABEL[s]} : {dc.byState[s].n}{dc.byState[s].late ? ` (dont ${dc.byState[s].late} en retard)` : ""}</li>)}<li className="inline-flex items-center gap-1 rounded-lg bg-ink-900/[0.05] px-3 py-1"><Diamond className="size-4" />Jalons : {dc.milestones.total}</li></ul>
+      {late.length > 0 && <p className="mt-3 rounded-xl bg-danger/10 text-[#8a261f] px-3 py-2 text-sm"><CircleAlert className="mr-1 inline size-4" />En retard : {late.map((t) => t.title).join(" · ")}</p>}
+      {next.length > 0 && <ul className="mt-3 grid gap-1 text-sm" aria-label="Prochaines échéances">{next.map((t) => <li key={t.id} className="flex items-center gap-2"><span className="w-16 shrink-0 tabular-nums text-ink-500">{fmt(t.end)}</span><span className="min-w-0 flex-1 truncate">{t.title}</span>{t.owner && <span className="text-xs text-ink-500">{t.owner}</span>}</li>)}</ul>}
     </div>
   );
 }

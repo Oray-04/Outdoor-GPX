@@ -61,7 +61,7 @@ function routeSection(d: jsPDF, evName: string, label: string, a: StoredAnalysis
   const crossed = crossedParcels(a), touched = touchedParcels(a), comm = communesOf(a), onP = crossed.reduce((t, p) => t + p.lengthM, 0);
   y = tiles(d, y, [["Distance", `${km(a.routeM, 1)} km`], ["Parcelles", String(crossed.length)], ["Communes", String(comm.length)], ["Sur parcelles", `${km(onP, 1)} km`], ["Hors parcelles", `${km(a.nonCadastralM, 1)} km`], ["Zonages", String(a.zones.length)]]);
   d.setFontSize(7.5); d.setTextColor(...rgb(C.mute)); d.text(T("Hors parcelles : domaine public non cadastré (routes, rues, cours d'eau…) ou limite imprécise du tracé."), 12, y - 3); d.setTextColor(...rgb(C.ink)); y += 2;
-  for (const w of a.warnings) { y = room(d, y, 8); d.setFontSize(8); d.setTextColor(...rgb(C.brassDark)); const l = d.splitTextToSize(T(`À noter : ${w}`), pageW(d) - 24); d.text(l, 12, y); y += l.length * 3.6 + 1.5; d.setTextColor(...rgb(C.ink)); }
+  for (const w of a.warnings) { y = room(d, y, 8); d.setFontSize(8); d.setTextColor(...rgb(C.sageDark)); const l = d.splitTextToSize(T(`À noter : ${w}`), pageW(d) - 24); d.text(l, 12, y); y += l.length * 3.6 + 1.5; d.setTextColor(...rgb(C.ink)); }
   y = zonesTable(d, y + 1, a.zones, false);
   y = room(d, y, 30); y = sectionTitle(d, `Communes traversées (${comm.length})`, 12, y + 2);
   y = table(d, [{ h: "Commune", w: 80 }, { h: "Code INSEE", w: 30 }, { h: "Parcelles", w: 34, align: "right" }, { h: "Distance (km)", w: 42, align: "right" }], comm.map((c) => [{ t: c.name, bold: true }, { t: c.insee }, { t: String(c.parcels) }, { t: km(c.lengthM, 3) }]), 12, y, { fontSize: 8, bottom: BOTTOM }) + 6;

@@ -74,20 +74,20 @@ export function NutritionPlanner() {
             <ol className="surface flex gap-1 overflow-x-auto p-2 lg:grid lg:overflow-visible">
               {STEPS.map(({ n, title, I }) => { const st = state(n), on = step === n, locked = n === 5 && !result; return (
                 <li key={n} className="min-w-[7.5rem] flex-1 lg:min-w-0"><button type="button" onClick={() => { if (!locked) go(n); else { setShown({ 1: true, 2: true, 3: true, 4: true }); if (firstBad) go(firstBad); } }} aria-current={on ? "step" : undefined} data-step={n}
-                  className={clsx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-ink-950 text-white shadow-lift" : "hover:bg-white/70")}>
-                  <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium", st === "ok" && !on ? "bg-pine-600 text-white" : st === "bad" ? "bg-danger text-white" : on ? "bg-brass-400 text-ink-950" : "bg-ink-100 text-ink-600")}>{locked ? <Lock className="size-4" /> : st === "ok" && !on && n < 5 ? <Check className="size-4" /> : <I className="size-3.5" />}</span>
+                  className={clsx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-pine-700 text-white shadow-card" : "hover:bg-white/70")}>
+                  <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium", st === "ok" && !on ? "bg-pine-600 text-white" : st === "bad" ? "bg-danger text-white" : on ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-600")}>{locked ? <Lock className="size-4" /> : st === "ok" && !on && n < 5 ? <Check className="size-4" /> : <I className="size-3.5" />}</span>
                   <span className="min-w-0"><span className="block text-sm font-medium">{n}. {title}</span><span className={clsx("block text-xs", on ? "text-white/70" : "text-ink-500")}>{n === 5 ? (result ? "Prêt" : "Compléter les étapes") : st === "bad" ? "À corriger" : st === "ok" ? "Complet" : "À remplir"}</span></span>
                 </button></li>); })}
             </ol>
             <button type="button" className="mt-2 hidden items-center gap-2 px-2 text-xs font-medium text-ink-500 hover:text-ink-800 lg:inline-flex" onClick={async () => { if ((await ask("Effacer toute la saisie en cours ?", { confirm: "Effacer", danger: true }))) { setV(emptyInput()); setShown({}); setStep(1); } }}><RotateCcw className="size-4" />Nouvelle saisie</button>
           </nav>
           <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:mt-0">
-            {step === 1 && <section className="rounded-2xl bg-brass-100/60 p-4 ring-1 ring-brass-200 sm:p-5" aria-label="Comment ça marche" data-guide>
+            {step === 1 && <section className="rounded-2xl bg-sage-100/60 p-4 ring-1 ring-sage-200 sm:p-5" aria-label="Comment ça marche" data-guide>
               <p className="font-medium text-ink-900">Vous débutez ? Voici comment ça marche</p>
               <ol className="mt-2 grid gap-2 text-sm text-ink-700 sm:grid-cols-3">
-                <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-950 text-xs font-medium text-white">1</span>Quelques questions sur vous, la course et la météo (2 minutes).</li>
-                <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-950 text-xs font-medium text-white">2</span>Vous cochez ce que vous emporterez : gels, barres, boisson…</li>
-                <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-950 text-xs font-medium text-white">3</span>Le site calcule quoi prendre et à quelle fréquence, prise par prise.</li>
+                <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine-700 text-xs font-medium text-white">1</span>Quelques questions sur vous, la course et la météo (2 minutes).</li>
+                <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine-700 text-xs font-medium text-white">2</span>Vous cochez ce que vous emporterez : gels, barres, boisson…</li>
+                <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine-700 text-xs font-medium text-white">3</span>Le site calcule quoi prendre et à quelle fréquence, prise par prise.</li>
               </ol>
               <p className="mt-2 text-xs text-ink-600">Repères selon la durée, l&apos;intensité et votre habitude, à tester à l&apos;entraînement. Dans le doute, gardez les réglages par défaut.</p>
             </section>}

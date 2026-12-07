@@ -34,8 +34,8 @@ export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow
           <li key={s.id} className="relative">
             {i < flow.steps.length - 1 && <span aria-hidden="true" className={clsx("absolute left-[1.45rem] top-10 h-[calc(100%-1.75rem)] w-0.5 rounded-full", s.status === "done" ? "bg-pine-500" : "bg-ink-100")} />}
             <button type="button" onClick={() => onPick(s.id)} aria-current={on ? "step" : undefined} title={locked ? s.lockedWhy : undefined} data-step={s.id} data-status={s.status}
-              className={clsx("relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-ink-950 text-white shadow-lift" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
-              <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-medium", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-4" /> : s.n}</span>
+              className={clsx("relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-pine-700 text-white shadow-card" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
+              <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-medium", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-ember-600 text-white" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-4" /> : s.n}</span>
               <span className="min-w-0"><span className="block truncate text-sm font-medium">{s.title}</span><span className={clsx("block text-xs font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span></span>
             </button>
           </li>); })}
@@ -48,9 +48,9 @@ export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow
         {flow.steps.map((s) => { const on = s.id === active, locked = s.status === "locked"; return (
           <li key={s.id} className="min-w-[8.5rem] flex-1 lg:min-w-0">
             <button type="button" onClick={() => onPick(s.id)} aria-current={on ? "step" : undefined} title={locked ? s.lockedWhy : undefined} data-step={s.id} data-status={s.status}
-              className={clsx("flex h-full w-full flex-col gap-2 rounded-xl px-3 py-3 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-ink-950 text-white shadow-lift" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
+              className={clsx("flex h-full w-full flex-col gap-2 rounded-xl px-3 py-3 text-left transition-[color,background-color,border-color,opacity,transform]", on ? "bg-pine-700 text-white shadow-card" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
               <span className="flex items-center gap-2">
-                <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-medium", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-4" /> : s.n}</span>
+                <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-medium", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-ember-600 text-white" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-4" /> : s.n}</span>
                 <span className="truncate text-sm font-medium">{s.short}</span>
               </span>
               <span className={clsx("text-xs font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span>
@@ -85,7 +85,7 @@ export function StepFrame({ step, flow, ev, save, onPick, auto, children }: { st
         <p className="eyebrow">Étape {step.n} sur {flow.steps.length}</p>
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 id="step-title" className="text-2xl">{step.title}</h2><p className="mt-1 max-w-2xl text-sm text-ink-600">{step.goal}</p></div>
           <span className={clsx("text-xs font-medium", STATUS[step.status].cls)}>{STATUS[step.status].label}</span></div>
-        {auto && <p className="mt-3 flex gap-2 rounded-xl bg-brass-100/70 px-3 py-2 text-sm text-ink-800"><Sparkles className="mt-1 size-4 shrink-0 text-brass-600" /><span><b>Automatique :</b> {auto}</span></p>}
+        {auto && <p className="mt-3 flex gap-2 rounded-xl bg-sage-100/70 px-3 py-2 text-sm text-ink-800"><Sparkles className="mt-1 size-4 shrink-0 text-sage-600" /><span><b>Automatique :</b> {auto}</span></p>}
         {step.id !== "verification" && step.items.length > 0 && (() => { const list = step.items.filter((x) => !x.validateId), left = list.filter((x) => x.state === "todo"); return (
           <details className="group mt-3" open={left.length > 0}>
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-ink-700"><ChevronDown className="size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" />{left.length ? `${left.length} point(s) à traiter dans cette étape` : "Tout est fait dans cette étape"}<span className="font-normal text-ink-500">· {list.length - left.length}/{list.length}</span></summary>
@@ -143,11 +143,11 @@ export function AnalyseRunner({ ev, save }: { ev: EventModel; save: Save }) {
     setBusy(null);
   }
   return (
-    <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift">
-      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Premier clic</p><h3 className="mt-1 text-xl font-semibold">{prep.analysedAt ? "Analyse effectuée" : "Analyser mes parcours"}</h3>
-        <p className="mt-1 max-w-xl text-sm text-white/70">Le site lit {linked.length} parcours : part de goudron et de sentiers, traversées de routes, départements. Aucune saisie.{prep.analysedAt ? ` Dernière analyse le ${new Date(prep.analysedAt).toLocaleDateString("fr-FR")}.` : ""}</p></div>
+    <div className="rounded-2xl bg-white p-5 text-ink-950 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow">Premier clic</p><h3 className="mt-1 text-xl font-semibold">{prep.analysedAt ? "Analyse effectuée" : "Analyser mes parcours"}</h3>
+        <p className="mt-1 max-w-xl text-sm text-ink-600">Le site lit {linked.length} parcours : part de goudron et de sentiers, traversées de routes, départements. Aucune saisie.{prep.analysedAt ? ` Dernière analyse le ${new Date(prep.analysedAt).toLocaleDateString("fr-FR")}.` : ""}</p></div>
         <Button size="lg" disabled={!!busy || !linked.length} onClick={run} data-action="analyser">{busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{prep.analysedAt ? "Relancer l'analyse" : "Lancer l'analyse"}</Button></div>
-      {busy && <p role="status" className="mt-3 text-sm text-white/80">{busy}</p>}
+      {busy && <p role="status" className="mt-3 text-sm text-ink-600">{busy}</p>}
       {msg && <p role="status" className={clsx("mt-3 rounded-lg px-3 py-2 text-sm", msg.kind === "ok" ? "bg-pine-600/30 text-white" : "bg-warn/25 text-white")}>{msg.text}</p>}
     </div>
   );
@@ -173,10 +173,10 @@ export function DocumentsRunner({ ev, save }: { ev: EventModel; save: Save }) {
   };
   const pdf = async () => download(`${safeName(ev.name)}-preparation.pdf`, await prepPdf(ev.name, `${ev.organizer || "Organisateur à préciser"} · ${ev.date || "date à préciser"} · ${ev.place || "lieu à préciser"}`, PREP_NOTICE, prepReport(ev, prep)), "application/pdf");
   return (
-    <div className="rounded-2xl bg-ink-950 p-5 text-white shadow-lift">
-      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Second clic</p><h3 className="mt-1 text-xl font-semibold">{prep.docsAt ? "Documents générés" : "Générer les documents"}</h3>
-        <p className="mt-1 max-w-xl text-sm text-white/70">Règlement, dossier administratif, échéancier et dossier de préparation. Ce que vous avez déjà saisi n&apos;est jamais écrasé.</p></div>
-        <div className="flex flex-wrap gap-2"><Button size="lg" onClick={run} data-action="generer"><Sparkles className="size-4" />{prep.docsAt ? "Régénérer ce qui manque" : "Tout générer"}</Button>{prep.docsAt && <Button size="lg" variant="onDark" onClick={pdf}><FileDown className="size-4" />PDF</Button>}</div></div>
+    <div className="rounded-2xl bg-white p-5 text-ink-950 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow">Second clic</p><h3 className="mt-1 text-xl font-semibold">{prep.docsAt ? "Documents générés" : "Générer les documents"}</h3>
+        <p className="mt-1 max-w-xl text-sm text-ink-600">Règlement, dossier administratif, échéancier et dossier de préparation. Ce que vous avez déjà saisi n&apos;est jamais écrasé.</p></div>
+        <div className="flex flex-wrap gap-2"><Button size="lg" onClick={run} data-action="generer"><Sparkles className="size-4" />{prep.docsAt ? "Régénérer ce qui manque" : "Tout générer"}</Button>{prep.docsAt && <Button size="lg" variant="secondary" onClick={pdf}><FileDown className="size-4" />PDF</Button>}</div></div>
       {msg && <p role="status" className="mt-3 rounded-lg bg-pine-600/30 px-3 py-2 text-sm">{msg}</p>}
     </div>
   );

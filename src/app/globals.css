@@ -4,8 +4,9 @@
 @import "@fontsource-variable/fraunces/opsz.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
-/* ───────── Direction artistique « Crête » : instrument de cartographie ─────────
-   Nuit d'altitude (encre bleu-vert très sombre), papier ivoire, sapin profond, cuivre pour l'action, laiton pour les filets.
+/* ───────── Direction artistique « Crête » : lumineuse et naturelle ─────────
+   Fonds clairs (ivoire et blanc), encre bleu-vert pour le texte, forêt pour la marque, terracotta pour l'action,
+   sauge pour les repères et fonds doux. Pas de grands aplats sombres.
    Titres en serif éditorial (Fraunces), interface en Inter, données chiffrées en Sora. */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -24,7 +25,7 @@
   --color-ink-200: #d3d9d2;
   --color-ink-100: #e7e9e1;
   --color-ink-50: #f2f2ea;
-  --color-paper: #f7f4ec;
+  --color-paper: #F6F3EA;
 
   /* Sapin : couleur de marque */
   --color-pine-900: #052a1f;
@@ -44,11 +45,12 @@
   --color-ember-700: #8d3d20;
   --color-ember-800: #722f17;
 
-  /* Laiton : filets, repères, détails précieux */
-  --color-brass-600: #8f6f33;
-  --color-brass-500: #b08d4f;
-  --color-brass-400: #cdb07a;
-  --color-brass-100: #f1e8d4;
+  /* Sauge : repères discrets, fonds doux et états « proposé » (remplace l'ancien laiton doré) */
+  --color-sage-600: #2c5a43;
+  --color-sage-500: #356a50;
+  --color-sage-400: #3f7a5c;
+  --color-sage-200: #cfdccd;
+  --color-sage-100: #e7eee4;
 
   /* Glacier : données / altitude */
   --color-glacier-600: #1f7594;
@@ -97,8 +99,8 @@ h1.font-display, h2.font-display, h2.text-xs, h2.text-sm, h2.text-base, h2.text-
 .page-title { font-family: var(--font-serif); font-weight: 500; font-size: clamp(2.25rem, 1.7rem + 1.8vw, 3.25rem); line-height: 1.05; letter-spacing: -0.02em; }
 .section-title { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.875rem, 1.45rem + 1.5vw, 2.75rem); line-height: 1.08; letter-spacing: -0.018em; }
 }
-::selection { background: var(--color-brass-400); color: var(--color-ink-950); }
-:focus-visible { outline: 2px solid var(--color-brass-500); outline-offset: 2px; }
+::selection { background: var(--color-sage-200); color: var(--color-ink-950); }
+:focus-visible { outline: 2px solid var(--color-pine-600); outline-offset: 2px; }
 .font-display { font-variant-numeric: tabular-nums; }
 h1, h2, h3 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
@@ -111,15 +113,15 @@ p, li { text-wrap: pretty; }
 aside { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent; }
 
 /* Filet laiton sous les titres de section, étiquettes « instrument » */
-.eyebrow { font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; color: var(--color-brass-600); }
+.eyebrow { font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; color: var(--color-ember-600); }
 .hairline { height: 1px; background: rgb(255 255 255 / 0.1); }
 
 /* Panneaux : profondeur douce et filet fin, sans toucher à leur structure */
 
 
-/* Champs : fond ivoire clair, focus laiton */
+/* Champs : fond blanc, focus forêt */
 input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea { transition: border-color .2s, box-shadow .2s; }
-input:not([type=range]):not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--color-brass-500); box-shadow: 0 0 0 3px rgb(176 141 79 / 0.22); }
+input:not([type=range]):not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--color-pine-600); box-shadow: 0 0 0 3px rgb(18 98 75 / 0.18); }
 input[type=range] { accent-color: var(--color-pine-600); }
 
 /* ───────── Surfaces ─────────
@@ -187,5 +189,4 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
   .surface, .glass, .ring-1, [class*="ring-ink-900/"], [class*="border-ink-900/"], [class*="divide-ink-900/"] > * + * { border-color: rgb(10 21 20 / 0.32); --tw-ring-color: rgb(10 21 20 / 0.32); }
   .glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .text-white\/55, .text-white\/60, .text-white\/70 { color: rgb(255 255 255 / 0.85); }
-  footer { --color-ink-300: #dfe5df; --color-ink-400: #c3ccc5; }
 }

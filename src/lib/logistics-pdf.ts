@@ -173,7 +173,7 @@ export async function volunteersPdf(ev: EventModel, vols: Volunteer[], routes: R
     y = sectionTitle(d, "Consignes", 12, y + 2);
     const cons = [v.instructions.trim(), p?.note.trim() ? `Poste : ${p.note.trim()}` : ""].filter(Boolean).join("\n\n") || "Aucune consigne particulière : présentez-vous au responsable de l'événement.";
     d.setFontSize(10); const cl = d.splitTextToSize(T(cons), W - 30) as string[], ch = Math.min(cl.length * 4.6 + 6, H - y - 45);
-    d.setFillColor(...rgb("#fff8ea")); d.setDrawColor(...rgb(C.brass)); d.setLineWidth(0.3); d.roundedRect(12, y - 3, W - 24, ch, 2, 2, "FD"); d.text(cl, 15, y + 2.5);
+    d.setFillColor(...rgb("#eef3ec")); d.setDrawColor(...rgb(C.sage)); d.setLineWidth(0.3); d.roundedRect(12, y - 3, W - 24, ch, 2, 2, "FD"); d.text(cl, 15, y + 2.5);
     y += ch + 5;
     // coéquipiers
     if (p) {

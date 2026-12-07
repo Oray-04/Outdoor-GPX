@@ -8,11 +8,11 @@ export interface BannerItem { label: string; value: string }
 /** Bandeau sous la carte en plein écran : valeurs clés (distance, dénivelé…). */
 export function StatBanner({ title, items }: { title?: string; items: BannerItem[] }) {
   return (
-    <div role="status" aria-label="Résumé" className="shrink-0 border-t border-brass-400/30 bg-ink-950 px-4 py-3 text-white">
-      {title && <p className="mb-1 truncate text-sm font-medium text-white">{title}</p>}
+    <div role="status" aria-label="Résumé" className="shrink-0 border-t border-ink-900/8 bg-white px-4 py-3 text-ink-950">
+      {title && <p className="mb-1 truncate text-sm font-medium text-ink-950">{title}</p>}
       <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         {items.map((i) => (
-          <div key={i.label} className="flex items-baseline gap-2"><dt className="text-xs font-medium text-brass-400">{i.label}</dt><dd className="font-display text-base font-medium text-white">{i.value}</dd></div>
+          <div key={i.label} className="flex items-baseline gap-2"><dt className="text-xs font-medium text-pine-700">{i.label}</dt><dd className="font-display text-base font-medium text-ink-950">{i.value}</dd></div>
         ))}
       </dl>
     </div>
@@ -68,7 +68,7 @@ export function MapFrame({ className, banner, children }: { className?: string; 
       <div className="relative min-h-0 flex-1">
         {children}
         <button type="button" data-fs-btn onClick={full ? exit : enter} aria-pressed={full} aria-label={full ? "Quitter le plein écran" : "Carte en plein écran"} title={full ? "Quitter le plein écran (Échap)" : "Plein écran"}
-          className={clsx("absolute bottom-9 right-2.5 z-10 flex h-10 items-center gap-2 rounded-xl text-sm font-medium shadow-md ring-1 transition-colors", full ? "bg-ink-900 px-3 text-white ring-white/20 hover:bg-ink-800" : "glass w-10 justify-center text-ink-800 ring-black/10 hover:bg-white")}>
+          className={clsx("absolute bottom-9 right-2.5 z-10 flex h-10 items-center gap-2 rounded-xl text-sm font-medium shadow-md ring-1 transition-colors", full ? "bg-pine-700 px-3 text-white ring-pine-700 hover:bg-pine-800" : "glass w-10 justify-center text-ink-800 ring-black/10 hover:bg-white")}>
           {full ? <><Minimize2 className="size-4" /><span>Quitter</span></> : <Maximize2 className="size-4" />}
         </button>
       </div>

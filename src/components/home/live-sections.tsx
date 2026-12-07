@@ -28,7 +28,7 @@ export function ReferenceHighlights() {
       <Link href={`/explorer/?itineraire=${first.id}`} className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-pine-800 p-6 text-white sm:p-8 lg:min-h-[26rem]">
         <TopoPattern />
         <Badge tone="dark" className="absolute left-6 top-6 sm:left-8 sm:top-8">{PRACTICE_LABEL[first.practice] ?? first.practice}</Badge>
-        <Mountain className="absolute right-6 top-6 size-4 text-brass-400 sm:right-8 sm:top-8" />
+        <Mountain className="absolute right-6 top-6 size-4 text-white/70 sm:right-8 sm:top-8" />
         <div className="relative">
           <h3 className="font-[family-name:var(--font-serif)] text-3xl font-normal leading-tight sm:text-4xl">{first.name}</h3>
           <p className="mt-2 text-sm text-white/75">{first.region}</p>
@@ -39,7 +39,7 @@ export function ReferenceHighlights() {
         {rest.map((e) => (
           <li key={e.id} className="border-t border-ink-900/8 first:border-0">
             <Link href={`/explorer/?itineraire=${e.id}`} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 p-5 transition-colors hover:bg-ink-50 sm:p-6">
-              <span className="relative grid size-14 place-items-center overflow-hidden rounded-xl bg-pine-700 text-brass-400"><TopoPattern /><Mountain className="relative size-4" /></span>
+              <span className="relative grid size-14 place-items-center overflow-hidden rounded-xl bg-pine-700 text-white/80"><TopoPattern /><Mountain className="relative size-4" /></span>
               <span className="min-w-0"><span className="block text-xs text-ink-500">{PRACTICE_LABEL[e.practice] ?? e.practice}</span><h3 className="mt-1 font-semibold leading-snug text-ink-900">{e.name}</h3><span className="mt-1 block truncate text-sm text-ink-500">{e.region}</span></span>
               <span className="text-right text-sm text-ink-500"><b className="block font-display font-medium text-ink-900">{fmtKm(e.distanceM)}</b>{fmtM(e.gainM)} D+</span>
             </Link>

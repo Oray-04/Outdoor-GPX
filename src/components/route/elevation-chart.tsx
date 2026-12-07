@@ -108,9 +108,9 @@ export const ElevationChart = forwardRef<SVGSVGElement, Props>(function Elevatio
         <text x={M.l} y={12} fontSize="10" fill="#9db0a7">m</text>
         <path d={geo.area} fill="#3ba6c9" opacity="0.12" />
         {sel && sel.toM > sel.fromM && (<g pointerEvents="none" data-selection="1">
-          <rect x={geo.x(sel.fromM)} y={M.t} width={Math.max(1, geo.x(sel.toM) - geo.x(sel.fromM))} height={height - M.t - M.b} fill="#cdb07a" opacity="0.28" />
-          <line x1={geo.x(sel.fromM)} x2={geo.x(sel.fromM)} y1={M.t} y2={height - M.b} stroke="#8f6f33" strokeWidth="2" />
-          <line x1={geo.x(sel.toM)} x2={geo.x(sel.toM)} y1={M.t} y2={height - M.b} stroke="#8f6f33" strokeWidth="2" />
+          <rect x={geo.x(sel.fromM)} y={M.t} width={Math.max(1, geo.x(sel.toM) - geo.x(sel.fromM))} height={height - M.t - M.b} fill="#9fc2ad" opacity="0.28" />
+          <line x1={geo.x(sel.fromM)} x2={geo.x(sel.fromM)} y1={M.t} y2={height - M.b} stroke="#3f7a5c" strokeWidth="2" />
+          <line x1={geo.x(sel.toM)} x2={geo.x(sel.toM)} y1={M.t} y2={height - M.b} stroke="#3f7a5c" strokeWidth="2" />
         </g>)}
         {geo.runs.map((r, i) => <polyline key={i} points={r.pts.join(" ")} fill="none" stroke={r.c} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />)}
         {markers.map((m, i) => (
@@ -128,7 +128,7 @@ export const ElevationChart = forwardRef<SVGSVGElement, Props>(function Elevatio
         </g>)}
       </svg>
       {selStats ? (
-        <div role="status" aria-live="polite" data-zone="1" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-brass-400/60 bg-brass-100/70 px-3 py-2 text-sm">
+        <div role="status" aria-live="polite" data-zone="1" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-sage-400/60 bg-sage-100/70 px-3 py-2 text-sm">
           <span className="font-medium text-ink-800">Zone km {(selStats.fromM / 1000).toFixed(2).replace(".", ",")} → {(selStats.toM / 1000).toFixed(2).replace(".", ",")}</span>
           <span><b className="font-display">{(selStats.distanceM / 1000).toFixed(2).replace(".", ",")} km</b></span>
           <span className="text-ember-600"><b className="font-display">+{Math.round(selStats.gainM)} m</b> D+</span>

@@ -42,7 +42,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
             <ul className="mt-2 grid gap-2">{dups.map((d) => { const key = d.variants.join("|"); const to = choice[key] ?? d.canonical; return (
               <li key={key} className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-2 text-sm" data-dup={d.canonical}>
                 <span className="min-w-0 flex-1"><b className="whitespace-pre-wrap">{d.variants.map((v) => `« ${v} »`).join(", ")}</b> → <input list="people" value={to} onChange={(e) => setChoice({ ...choice, [key]: e.target.value })} aria-label="Nom retenu" className="ml-1 h-8 w-44 rounded-md border border-ink-200 px-2" /><span className="block text-xs text-ink-500">{d.reason} · {d.tasks} tâche(s)</span></span>
-                <button type="button" disabled={!to.trim()} onClick={() => set((x) => mergeOwners(x, d.variants, to))} className="inline-flex h-8 items-center gap-1 rounded-lg bg-ink-950 px-3 text-xs font-medium text-white disabled:opacity-40" data-action="fusionner"><Merge className="size-4" />Fusionner</button>
+                <button type="button" disabled={!to.trim()} onClick={() => set((x) => mergeOwners(x, d.variants, to))} className="inline-flex h-8 items-center gap-1 rounded-lg bg-pine-700 hover:bg-pine-800 px-3 text-xs font-medium text-white disabled:opacity-40" data-action="fusionner"><Merge className="size-4" />Fusionner</button>
               </li>); })}</ul>
           </section>}
 
@@ -50,7 +50,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
             <h3 id="poles-liste" className="font-semibold">Les 8 pôles</h3>
             <div className="mt-2 grid gap-3 md:grid-cols-2">{poles.map((pl, i) => { const n = p.tasks.filter((t) => t.pole === pl.id).length; return (
               <article key={pl.id} className="grid gap-2 rounded-2xl p-3 ring-1 ring-ink-900/8" data-pole={pl.id}>
-                <div className="flex items-center gap-2"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink-950 text-xs font-medium text-white">{i + 1}</span><input value={pl.name} onChange={(e) => up(pl.id, { name: e.target.value })} aria-label={`Nom du pôle ${i + 1}`} className={clsx(inp, "font-medium")} /></div>
+                <div className="flex items-center gap-2"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-pine-700 text-xs font-medium text-white">{i + 1}</span><input value={pl.name} onChange={(e) => up(pl.id, { name: e.target.value })} aria-label={`Nom du pôle ${i + 1}`} className={clsx(inp, "font-medium")} /></div>
                 <label className="grid gap-1 text-xs font-medium text-ink-600">Responsable<input list="people" value={pl.lead ?? ""} onChange={(e) => up(pl.id, { lead: e.target.value.replace(/\s+/g, " ").trimStart() || undefined })} placeholder="Nom du responsable" className={inp} data-field="lead" /></label>
                 <NameList label="Adjoints" names={pl.deputies} onChange={(deputies) => up(pl.id, { deputies })} listId="people" />
                 <NameList label="Membres" names={pl.members} onChange={(members) => up(pl.id, { members })} listId="people" />

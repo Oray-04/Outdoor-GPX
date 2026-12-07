@@ -28,7 +28,7 @@ export function DepsPanel({ p, issues, suggestions, set, onOpen, onClose }: { p:
                 <CircleAlert className="mt-1 size-4 shrink-0" style={{ color: i.severity === "impossible" ? "#a12a21" : "#8a4b00" }} />
                 <span className="min-w-0 flex-1"><b>{i.severity === "impossible" ? "Impossible" : "Incohérente"}</b> · {i.message}</span>
                 <button type="button" onClick={() => onOpen(i.task)} className="shrink-0 text-xs font-medium text-pine-700 underline">Ouvrir</button></li>)}</ul>
-              {overlaps > 0 && <button type="button" onClick={() => set(fixConflicts)} className="mt-2 inline-flex h-9 items-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-medium text-white" data-action="recaler"><Wand2 className="size-4" />Repousser {overlaps === 1 ? "la tâche qui commence" : `les ${overlaps} tâches qui commencent`} trop tôt</button>}
+              {overlaps > 0 && <button type="button" onClick={() => set(fixConflicts)} className="mt-2 inline-flex h-9 items-center gap-2 rounded-lg bg-pine-700 hover:bg-pine-800 px-4 text-sm font-medium text-white" data-action="recaler"><Wand2 className="size-4" />Repousser {overlaps === 1 ? "la tâche qui commence" : `les ${overlaps} tâches qui commencent`} trop tôt</button>}
               <p className="mt-1 text-xs text-ink-500">Les boucles et les statuts incohérents se corrigent à la main, depuis le détail de la tâche.</p>
             </>}
           </section>

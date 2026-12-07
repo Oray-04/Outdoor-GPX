@@ -9,7 +9,7 @@ import { pdfSafe } from "./nutrition/pdf";
  * Mise en page commune des documents de logistique (cartes, fiches bénévoles, temps de passage) :
  * bandeau supérieur au nom de l'événement, pictogrammes du site, tableaux lisibles, pied de page.
  */
-export const C = { ink: "#0d1b17", ink2: "#33433d", mute: "#6b7a74", line: "#dfe5e1", zebra: "#f4f6f3", pine: "#12624b", brass: "#cdb07a", brassDark: "#8f6f33", paper: "#fbfaf6", red: "#c0362c", orange: "#d98a0b", green: "#1e7a58" };
+export const C = { ink: "#0d1b17", ink2: "#33433d", mute: "#6b7a74", line: "#dfe5e1", zebra: "#f4f6f3", pine: "#12624b", sage: "#3f7a5c", sageDark: "#2c5a43", paper: "#fbfaf6", red: "#c0362c", orange: "#d98a0b", green: "#1e7a58" };
 export const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 export const T = (s: string) => pdfSafe(s);
 
@@ -28,12 +28,12 @@ const draw = (d: jsPDF, hex: string) => d.setDrawColor(...rgb(hex));
 /** Bandeau supérieur : rubrique, nom de l'événement, informations à droite. Renvoie l'ordonnée de départ du contenu. */
 export function header(d: jsPDF, o: { kicker: string; title: string; right?: string[] }): number {
   const W = pageW(d), H = 25;
-  fill(d, C.ink); d.rect(0, 0, W, H, "F");
-  fill(d, C.brass); d.rect(0, H, W, 1.1, "F");
-  text(d, C.brass); d.setFont("helvetica", "bold"); d.setFontSize(8); d.setCharSpace(0.6); d.text(T(o.kicker.toUpperCase()), 12, 9); d.setCharSpace(0);
-  text(d, "#ffffff"); d.setFontSize(17); const maxW = W - 24 - (o.right?.length ? 85 : 0);
+  fill(d, C.paper); d.rect(0, 0, W, H, "F");
+  fill(d, C.pine); d.rect(0, H, W, 0.8, "F");
+  text(d, C.pine); d.setFont("helvetica", "bold"); d.setFontSize(8); d.setCharSpace(0.6); d.text(T(o.kicker.toUpperCase()), 12, 9); d.setCharSpace(0);
+  text(d, C.ink); d.setFontSize(17); const maxW = W - 24 - (o.right?.length ? 85 : 0);
   d.text(d.splitTextToSize(T(o.title), maxW)[0], 12, 18);
-  if (o.right?.length) { d.setFont("helvetica", "normal"); d.setFontSize(8.5); text(d, "#d7dfda"); o.right.slice(0, 3).forEach((l, i) => d.text(T(l), W - 12, 9 + i * 5, { align: "right" })); }
+  if (o.right?.length) { d.setFont("helvetica", "normal"); d.setFontSize(8.5); text(d, C.mute); o.right.slice(0, 3).forEach((l, i) => d.text(T(l), W - 12, 9 + i * 5, { align: "right" })); }
   d.setFont("helvetica", "normal"); text(d, C.ink);
   return H + 7;
 }
@@ -51,7 +51,7 @@ export function footers(d: jsPDF, left: string) {
 }
 export function sectionTitle(d: jsPDF, s: string, x: number, y: number) {
   d.setFont("helvetica", "bold"); d.setFontSize(11); text(d, C.ink); d.text(T(s), x, y);
-  fill(d, C.brass); d.rect(x, y + 1.6, 12, 0.7, "F"); d.setFont("helvetica", "normal");
+  fill(d, C.sage); d.rect(x, y + 1.6, 12, 0.7, "F"); d.setFont("helvetica", "normal");
   return y + 7;
 }
 /** Pastille d'état (complet / partiel / à pourvoir). */

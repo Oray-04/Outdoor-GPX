@@ -17,19 +17,19 @@ export function Footer() {
   if (path.startsWith("/integrer")) return null;
   const revDate = process.env.NEXT_PUBLIC_REV_DATE ? new Date(process.env.NEXT_PUBLIC_REV_DATE) : null;
   return (
-    <footer className="site-footer bg-ink-950 text-ink-300">
+    <footer className="site-footer border-t border-ink-900/8 bg-[#EEEADF] text-ink-600">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-10 border-b border-white/10 py-14 lg:grid-cols-12 lg:gap-8">
+        <div className="grid gap-10 border-b border-ink-900/10 py-14 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
-            <Logo light />
-            <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-ink-200">{SITE.tagline} Une plateforme indépendante pour traileurs, randonneurs, cyclistes et organisateurs.</p>
+            <Logo />
+            <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-ink-700">{SITE.tagline} Une plateforme indépendante pour traileurs, randonneurs, cyclistes et organisateurs.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-8">
             {cols.map((c) => (
               <div key={c.title}>
-                <h2 className="font-sans text-[0.8125rem] font-medium tracking-normal text-brass-400">{c.title}</h2>
+                <h2 className="font-sans text-[0.8125rem] font-medium tracking-normal text-ink-950">{c.title}</h2>
                 <ul className="mt-4 grid gap-3 text-sm">
-                  {c.links.map(([l, h]) => <li key={h}><Link href={h} className="transition-colors hover:text-white">{l}</Link></li>)}
+                  {c.links.map(([l, h]) => <li key={h}><Link href={h} className="transition-colors hover:text-pine-700">{l}</Link></li>)}
                 </ul>
               </div>
             ))}
@@ -38,13 +38,13 @@ export function Footer() {
         <div className="grid gap-4 py-6 text-xs lg:grid-cols-[1fr_auto] lg:items-start">
           <nav aria-label="Informations légales" data-legal-links>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {LEGAL_LINKS.map(([l, h]) => <li key={h}><Link href={h} className="transition-colors hover:text-white">{l}</Link></li>)}
-              <li><Link href="/mentions-legales#contact" className="transition-colors hover:text-white">Contact</Link></li>
+              {LEGAL_LINKS.map(([l, h]) => <li key={h}><Link href={h} className="transition-colors hover:text-pine-700">{l}</Link></li>)}
+              <li><Link href="/mentions-legales#contact" className="transition-colors hover:text-pine-700">Contact</Link></li>
             </ul>
           </nav>
-          {process.env.NEXT_PUBLIC_REV_SHA && <p className="font-mono text-ink-300 lg:text-right" data-revision>Révision {process.env.NEXT_PUBLIC_REV_N} · {process.env.NEXT_PUBLIC_REV_SHA}{revDate && !isNaN(+revDate) ? <> · mise à jour le <time dateTime={process.env.NEXT_PUBLIC_REV_DATE}>{revDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}</time></> : null}</p>}
-          <p className="text-ink-300">© {new Date().getFullYear()} {SITE.name}. Service gratuit, sans publicité ni mesure d&apos;audience. Vos parcours restent sur votre appareil tant que vous ne les publiez pas.</p>
-          <p className="text-ink-300 lg:text-right">Cartes © IGN – Géoplateforme · © contributeurs OpenStreetMap · <Link href="/licences" className="underline underline-offset-2 hover:text-white">sources</Link></p>
+          {process.env.NEXT_PUBLIC_REV_SHA && <p className="font-mono text-ink-500 lg:text-right" data-revision>Révision {process.env.NEXT_PUBLIC_REV_N} · {process.env.NEXT_PUBLIC_REV_SHA}{revDate && !isNaN(+revDate) ? <> · mise à jour le <time dateTime={process.env.NEXT_PUBLIC_REV_DATE}>{revDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}</time></> : null}</p>}
+          <p className="text-ink-500">© {new Date().getFullYear()} {SITE.name}. Service gratuit, sans publicité ni mesure d&apos;audience. Vos parcours restent sur votre appareil tant que vous ne les publiez pas.</p>
+          <p className="text-ink-500 lg:text-right">Cartes © IGN – Géoplateforme · © contributeurs OpenStreetMap · <Link href="/licences" className="underline underline-offset-2 hover:text-pine-700">sources</Link></p>
         </div>
       </div>
     </footer>

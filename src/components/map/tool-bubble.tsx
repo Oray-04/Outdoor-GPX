@@ -12,7 +12,7 @@ export function ToolTip({ label }: { label: string }) {
 export function ToolBubble({ label, onClick, disabled, on, children, tone = "default", id }: { label: string; onClick: () => void; disabled?: boolean; on?: boolean; children: ReactNode; tone?: "default" | "brand"; id?: string }) {
   return (
     <span className="group/tool relative">
-      <button type="button" data-tool={id} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className={clsx("grid size-10 place-items-center rounded-lg shadow-md ring-1 transition-[color,background-color,border-color,opacity,transform] disabled:cursor-not-allowed disabled:text-ink-300 lg:size-9", on ? (tone === "brand" ? "bg-pine-700 text-white ring-pine-800" : "bg-ink-900 text-white ring-ink-900") : "glass text-ink-800 ring-black/10 hover:bg-white")}>{children}</button>
+      <button type="button" data-tool={id} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className={clsx("grid size-10 place-items-center rounded-lg shadow-md ring-1 transition-[color,background-color,border-color,opacity,transform] disabled:cursor-not-allowed disabled:text-ink-300 lg:size-9", on ? (tone === "brand" ? "bg-pine-700 text-white ring-pine-800" : "bg-pine-700 text-white ring-ink-900") : "glass text-ink-800 ring-black/10 hover:bg-white")}>{children}</button>
       <ToolTip label={label} />
     </span>
   );

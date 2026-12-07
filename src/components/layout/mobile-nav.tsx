@@ -90,12 +90,12 @@ export function MobileNav() {
           </div>
         </div>
       )}
-      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-[70] bg-ink-900 border-t border-white/10 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-[70] border-t border-ink-900/8 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className="mx-auto grid h-14 max-w-xl grid-cols-5">
           {MAIN.map(({ href, label, icon: I }) => (
-            <li key={href}><Link href={href} aria-current={active(href) ? "page" : undefined} className={clsx("relative flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors", active(href) ? "text-white before:absolute before:top-0 before:h-0.5 before:w-8 before:rounded-full before:bg-brass-400" : "text-white/55")}><I className={clsx("size-5", active(href) && "stroke-[2.2] text-brass-400")} />{label}</Link></li>
+            <li key={href}><Link href={href} aria-current={active(href) ? "page" : undefined} className={clsx("relative flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors", active(href) ? "text-pine-700 before:absolute before:top-0 before:h-0.5 before:w-8 before:rounded-full before:bg-ember-600" : "text-ink-500")}><I className={clsx("size-[1.125rem]", active(href) && "text-pine-700")} />{label}</Link></li>
           ))}
-          <li><button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={clsx("flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors", open || moreActive ? "text-white" : "text-white/55")}><Menu className="size-4" />Plus</button></li>
+          <li><button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={clsx("flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors", open || moreActive ? "text-pine-700" : "text-ink-500")}><Menu className="size-[1.125rem]" />Plus</button></li>
         </ul>
       </nav>
     </>

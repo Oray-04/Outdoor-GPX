@@ -32,7 +32,7 @@ export function CumulativeChart({ r, metric, color, unit, label }: { r: Nutritio
         {w > 0 && <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block" role="img" aria-label={`${label} cumulés : prévu ${Math.round(cg)} ${unit} pour un objectif de ${Math.round(ct)} ${unit}`}>
           {yt.map((v) => <g key={v}><line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke="#e3e7e1" /><text x={M.l - 6} y={y(v) + 4} fontSize={fs} textAnchor="end" fill="#5f7069">{fmtV(v)}</text></g>)}
           {ticks(dur, small ? 4 : 8).map((t) => <text key={t} x={x(t)} y={H - 10} fontSize={fs} textAnchor={t === 0 ? "start" : "middle"} fill="#5f7069">{t === 0 ? "départ" : fmtDur(t).replace(" h ", "h").replace(" min", "")}</text>)}
-          {r.plan.points.slice(1, -1).map((p) => <g key={p.name + p.tMin}><line x1={x(p.tMin)} x2={x(p.tMin)} y1={M.t} y2={H - M.b} stroke="#cdb07a" strokeDasharray="3 4" /><text x={x(p.tMin) + 4} y={M.t + 12} fontSize={fs - 1} fill="#8f6f33">{small ? p.name.slice(0, 10) : p.name.slice(0, 22)}</text></g>)}
+          {r.plan.points.slice(1, -1).map((p) => <g key={p.name + p.tMin}><line x1={x(p.tMin)} x2={x(p.tMin)} y1={M.t} y2={H - M.b} stroke="#9fc2ad" strokeDasharray="3 4" /><text x={x(p.tMin) + 4} y={M.t + 12} fontSize={fs - 1} fill="#2c5a43">{small ? p.name.slice(0, 10) : p.name.slice(0, 22)}</text></g>)}
           <path d={path(target)} fill="none" stroke="#8a9a93" strokeWidth="2.5" strokeDasharray="7 5" />
           <path d={path(got)} fill="none" stroke={color} strokeWidth="3.5" strokeLinejoin="round" />
           <circle cx={x(dur)} cy={y(cg)} r="5" fill={color} />

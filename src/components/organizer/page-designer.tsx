@@ -68,7 +68,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
           <ol className="grid gap-2" data-blocks>{design.blocks.map((b, i) => (
             <li key={b.id} data-block={b.kind} className={clsx("rounded-xl border p-3", b.hidden ? "border-dashed border-ink-200 bg-ink-50/60" : "border-ink-200")}>
               <div className="flex items-center gap-2">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[11px] font-medium text-white">{i + 1}</span>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine-700 text-[11px] font-medium text-white">{i + 1}</span>
                 <p className={clsx("min-w-0 flex-1 truncate text-sm font-medium", b.hidden && "text-ink-400 line-through")}>{b.title?.trim() || BLOCKS[b.kind].label}</p>
                 <button type="button" aria-label={`Monter ${BLOCKS[b.kind].label}`} disabled={i === 0} onClick={() => set((d) => moveBlock(d, b.id, -1))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100 disabled:opacity-30"><ArrowUp className="size-4" /></button>
                 <button type="button" aria-label={`Descendre ${BLOCKS[b.kind].label}`} disabled={i === design.blocks.length - 1} onClick={() => set((d) => moveBlock(d, b.id, 1))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100 disabled:opacity-30"><ArrowDown className="size-4" /></button>
@@ -97,7 +97,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
           {note && <p role="status" className="text-xs text-pine-700">{note}</p>}
         </section>
         <div className="flex flex-wrap gap-2">
-          <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-medium text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
+          <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-pine-700 px-4 text-sm font-medium text-white hover:bg-pine-800"><ExternalLink className="size-4" />Voir la page publique</Link>
           <Button variant="ghost" onClick={async () => { if ((await ask("Revenir à la page standard ? Vos couleurs, image et blocs seront retirés.", { confirm: "Revenir", danger: false }))) save((e) => { const { page: _p, ...rest } = e; void _p; return rest as EventModel; }); }} data-action="page-standard"><RotateCcw className="size-4" />Page standard</Button>
         </div>
       </div>

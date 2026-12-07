@@ -39,14 +39,14 @@ export function OrganizerHome() {
   const ids = routes.map((r) => r.id), today = todayISO();
   return (
     <div>
-      <section className="bg-ink-950 text-white">
+      <section className="border-b border-ink-900/8 bg-white text-ink-950">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="eyebrow !text-brass-400">Organisation Trail</p>
-          <h1 className="page-title mt-2 max-w-3xl">Organisez votre trail, <span className="text-brass-400">étape par étape</span>.</h1>
-          <p className="mt-4 max-w-2xl text-white/70">Même pour une première édition : vous tracez, le site prépare analyse, documents et logistique. Vous gardez la main.</p>
-          <ol className="mt-12 grid gap-x-6 gap-y-6 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-7 lg:gap-x-4">{STEP_META.map((s, i) => { const I = ICONS[i]; return (
-            <li key={s.id} className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 lg:block"><span className="flex items-center gap-2"><span className="font-display text-sm font-medium tabular-nums text-brass-400">{String(i + 1).padStart(2, "0")}</span><I className="size-4 text-white/50" /></span><span><span className="block text-sm font-medium lg:mt-3">{s.title}</span><span className="mt-1 block text-xs leading-relaxed text-white/60">{AUTO[i]}</span></span></li>); })}</ol>
-          <p className="mt-8 flex items-center gap-2 text-sm text-white/70"><Sparkles className="size-4 text-brass-400" />Génération automatique facultative : si vous avez vos documents, passez à la logistique.</p>
+          <p className="eyebrow">Organisation Trail</p>
+          <h1 className="page-title mt-2 max-w-3xl">Organisez votre trail, <span className="text-ember-600">étape par étape</span>.</h1>
+          <p className="mt-4 max-w-2xl text-ink-600">Même pour une première édition : vous tracez, le site prépare analyse, documents et logistique. Vous gardez la main.</p>
+          <ol className="mt-12 grid gap-x-6 gap-y-6 border-t border-ink-900/10 pt-8 sm:grid-cols-2 lg:grid-cols-7 lg:gap-x-4">{STEP_META.map((s, i) => { const I = ICONS[i]; return (
+            <li key={s.id} className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 lg:block"><span className="flex items-center gap-2"><span className="font-display text-sm font-medium tabular-nums text-pine-700">{String(i + 1).padStart(2, "0")}</span><I className="size-4 text-ink-500" /></span><span><span className="block text-sm font-medium lg:mt-3">{s.title}</span><span className="mt-1 block text-xs leading-relaxed text-ink-500">{AUTO[i]}</span></span></li>); })}</ol>
+          <p className="mt-8 flex items-center gap-2 text-sm text-ink-600"><Sparkles className="size-4 text-pine-700" />Génération automatique facultative : si vous avez vos documents, passez à la logistique.</p>
         </div>
       </section>
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_24rem]">

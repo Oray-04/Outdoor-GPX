@@ -26,8 +26,8 @@ export function ShareBox({ route }: { route: SavedRoute }) {
       </div>
       {!pub ? <p className="mt-3 text-sm text-ink-600">Ce parcours est <b>privé</b> : vous seul le voyez, aucun lien ni code d'intégration n'est généré. Passez-le en public pour le partager.</p> : (<>
         <div role="tablist" className="mt-4 flex gap-1 text-sm font-medium">
-          <button role="tab" aria-selected={tab === "lien"} onClick={() => setTab("lien")} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 ${tab === "lien" ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-100"}`}><Link2 className="size-4" />Lien de partage</button>
-          <button role="tab" aria-selected={tab === "iframe"} onClick={() => setTab("iframe")} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 ${tab === "iframe" ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-100"}`}><Code2 className="size-4" />Intégrer sur un site Web</button>
+          <button role="tab" aria-selected={tab === "lien"} onClick={() => setTab("lien")} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 ${tab === "lien" ? "bg-pine-700 text-white" : "text-ink-600 hover:bg-ink-100"}`}><Link2 className="size-4" />Lien de partage</button>
+          <button role="tab" aria-selected={tab === "iframe"} onClick={() => setTab("iframe")} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 ${tab === "iframe" ? "bg-pine-700 text-white" : "text-ink-600 hover:bg-ink-100"}`}><Code2 className="size-4" />Intégrer sur un site Web</button>
         </div>
         {tab === "lien" ? (<div className="mt-3 grid gap-2">
           <p className="text-sm text-ink-600">Avec ce lien : voir, télécharger le GPX, copier. Votre original reste non modifiable.</p>
@@ -41,7 +41,7 @@ export function ShareBox({ route }: { route: SavedRoute }) {
             <label className="flex items-center gap-2">Hauteur<select className="h-8 rounded-md border border-ink-200 bg-white px-2 text-sm" value={o.height} onChange={(e) => setO({ ...o, height: +e.target.value })}>{[360, 440, 520, 640, 760].map((h) => <option key={h} value={h}>{h} px</option>)}</select></label>
           </div>
           <textarea readOnly aria-label="Code d'intégration HTML" rows={5} className={ta} value={html} onFocus={(e) => e.currentTarget.select()} />
-          <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => copy(html, "Code d'intégration")}><Copy className="size-4" />Copier le code</Button><a className="inline-flex h-9 items-center rounded-lg border border-ink-200 px-4 text-sm font-medium hover:border-brass-400" href={embedUrl(origin, BASE, code, o)} target="_blank" rel="noopener">Aperçu</a></div>
+          <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => copy(html, "Code d'intégration")}><Copy className="size-4" />Copier le code</Button><a className="inline-flex h-9 items-center rounded-lg border border-ink-200 px-4 text-sm font-medium hover:border-sage-400" href={embedUrl(origin, BASE, code, o)} target="_blank" rel="noopener">Aperçu</a></div>
         </div>)}
         <p className="mt-3 text-xs text-ink-500">Le lien et le code contiennent uniquement ce parcours (tracé allégé à {Math.min(route.coords.length, 600)} points, statistiques, POI) : aucune donnée de compte, aucun autre parcours. Ils ne se mettent pas à jour si vous modifiez le parcours : copiez-les à nouveau.</p>
       </>)}

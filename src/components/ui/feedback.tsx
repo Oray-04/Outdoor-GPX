@@ -43,7 +43,7 @@ function ToastView() {
       className={clsx("fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[120] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-ink-900 py-2 pl-4 pr-2 text-sm text-white shadow-lift transition-[opacity,translate] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:bottom-6",
         on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0")}>
       <span className="min-w-0 flex-1">{shown.text}</span>
-      {shown.undo && <button type="button" onClick={() => { shown.undo?.(); clearTimeout(timer.current); hide(); }} className="press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 font-medium text-brass-400 transition-colors hover:bg-white/10 active:bg-white/20"><Undo2 className="size-4" />Annuler</button>}
+      {shown.undo && <button type="button" onClick={() => { shown.undo?.(); clearTimeout(timer.current); hide(); }} className="press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 font-medium text-white underline decoration-white/40 underline-offset-4 transition-colors hover:bg-white/10 active:bg-white/20"><Undo2 className="size-4" />Annuler</button>}
     </div>
   );
 }
