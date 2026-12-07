@@ -36,11 +36,11 @@
   --color-pine-50: #ecf5f0;
 
   /* Cuivre : accent d'action */
-  --color-ember-600: #b34a1c;
-  --color-ember-500: #d05f2a;
+  --color-ember-600: #A94A28;
+  --color-ember-500: #C35933;
   --color-ember-400: #ee8a55;
   --color-ember-100: #f8e4d6;
-  --color-ember-700: #923c15;
+  --color-ember-700: #8d3d20;
 
   /* Laiton : filets, repères, détails précieux */
   --color-brass-600: #8f6f33;
@@ -74,7 +74,7 @@ html { scroll-behavior: smooth; }
 body { padding-bottom: var(--bnav); }
 body:has(main [data-embed]) { padding-bottom: 0; }
 body {
-  background-color: #f1f2ec;
+  background-color: #F6F3EA;
   /* courbes de niveau très discrètes : la signature cartographique du site (fond plat, sans dégradé) */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520' fill='none' stroke='%230a1514' stroke-opacity='.045' stroke-width='1'%3E%3Cpath d='M-20 130c90-60 150 40 240-10s150-90 320-20'/%3E%3Cpath d='M-20 190c100-50 160 50 250 0s170-80 310-10'/%3E%3Cpath d='M-20 260c80-30 170 60 260 10s190-70 300 10'/%3E%3Cpath d='M-20 340c110-40 150 30 250-10s160-50 310 20'/%3E%3Cpath d='M-20 420c90-50 180 40 270-10s150-40 290 30'/%3E%3Cellipse cx='380' cy='70' rx='70' ry='34'/%3E%3Cellipse cx='380' cy='70' rx='42' ry='18'/%3E%3Cellipse cx='120' cy='480' rx='80' ry='30'/%3E%3C/svg%3E");
   background-attachment: fixed;
@@ -162,3 +162,15 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 /* icônes de l'interface : un seul trait ; les marqueurs de carte gardent le leur pour rester lisibles */
 .lucide { stroke-width: 1.5; }
 .maplibregl-marker .lucide { stroke-width: 2; }
+
+/* ───── maquette « atlas » ───── */
+.atlas-marker { display: grid; place-items: center; width: 28px; height: 28px; background: none; border: 0; cursor: pointer; }
+.atlas-dot { width: 12px; height: 12px; border-radius: 9999px; background: #C35933; border: 2px solid #fff; box-shadow: 0 0 0 4px rgb(195 89 51 / .22); transition: transform .25s var(--ease-out-soft), box-shadow .25s; }
+.atlas-label { position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translate(-50%, 4px); white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: #0a1514; color: #fff; font: 500 12px/1.2 var(--font-sans); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s var(--ease-out-soft); }
+.atlas-marker:is(.is-hover, .is-sel, :focus-visible) .atlas-dot { transform: scale(1.45); box-shadow: 0 0 0 7px rgb(195 89 51 / .25); }
+.atlas-marker:is(.is-hover, :focus-visible) .atlas-label, .atlas-marker.is-sel .atlas-label { opacity: 1; transform: translate(-50%, 0); }
+.atlas-panel { animation: atlas-in .45s var(--ease-out-soft) both; }
+.atlas-peek { animation: atlas-in .25s var(--ease-out-soft) both; }
+@keyframes atlas-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.hero-line { animation: hero-in .8s var(--ease-out-soft) both; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

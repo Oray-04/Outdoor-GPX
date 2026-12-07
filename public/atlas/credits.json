@@ -1,0 +1,68 @@
+{
+ "hero": {
+  "titre": "Cirque de Gavarnie - panorama.jpg",
+  "auteur": "Eusebius",
+  "licence": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cirque_de_Gavarnie_-_panorama.jpg"
+ },
+ "bretagne-normandie": {
+  "titre": "Pointe du Raz bei Sonnenuntergang.jpg",
+  "auteur": "Stephan Sprinz",
+  "licence": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pointe_du_Raz_bei_Sonnenuntergang.jpg"
+ },
+ "hdf-idf": {
+  "titre": "Cap Blanc-Nez (vu de la plage).jpg",
+  "auteur": "JackyM59",
+  "licence": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cap_Blanc-Nez_(vu_de_la_plage).jpg"
+ },
+ "est-bfc": {
+  "titre": "Hohneck von Südosten.jpg",
+  "auteur": "Jörg Braukmann",
+  "licence": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hohneck_von_S%C3%BCdosten.jpg"
+ },
+ "aura": {
+  "titre": "Massif du Mont-Blanc from Lac de Joux Plane 03.jpg",
+  "auteur": "Krzysztof Golik",
+  "licence": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Massif_du_Mont-Blanc_from_Lac_de_Joux_Plane_03.jpg"
+ },
+ "paca": {
+  "titre": "Rougon Gorges du Verdon Point Sublime 11.jpg",
+  "auteur": "Zairon",
+  "licence": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Rougon_Gorges_du_Verdon_Point_Sublime_11.jpg"
+ },
+ "corse": {
+  "titre": "0 Aiguilles de Bavella JPG1.jpg",
+  "auteur": "Jean-Pol GRANDMONT",
+  "licence": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:0_Aiguilles_de_Bavella_JPG1.jpg"
+ },
+ "nouvelle-aquitaine": {
+  "titre": "Gentau Pic du Midi Ossau.jpg",
+  "auteur": "Myrabella",
+  "licence": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gentau_Pic_du_Midi_Ossau.jpg"
+ },
+ "occitanie": {
+  "titre": "Cirque de Gavarnie - panorama.jpg",
+  "auteur": "Eusebius",
+  "licence": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cirque_de_Gavarnie_-_panorama.jpg"
+ },
+ "centre-val-de-loire": {
+  "titre": "Amboise vue jardin loire.jpg",
+  "auteur": "Velvet",
+  "licence": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Amboise_vue_jardin_loire.jpg"
+ },
+ "pays-de-la-loire": {
+  "titre": "Sur la côte sauvage du Pouliguen (56874).jpg",
+  "auteur": "Augustin Cléchet",
+  "licence": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sur_la_c%C3%B4te_sauvage_du_Pouliguen_(56874).jpg"
+ }
+}
