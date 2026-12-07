@@ -26,7 +26,7 @@ function Photo({ id, className, sizes, priority }: { id: string; className?: str
 }
 const Credit = ({ id, light }: { id: string; light?: boolean }) => { const c = CREDITS[id]; return c ? <a href={c.source} target="_blank" rel="noreferrer" className={clsx("text-xs underline-offset-2 hover:underline", light ? "text-white/70" : "text-ink-500")}>Photo : {c.auteur} · {c.licence}</a> : null; };
 
-/** Atlas outdoor : grande carte des régions, panneau de région, contenus réels du site rattachés par leur position. */
+/** Carte des régions de l'accueil : grande carte, panneau de région, contenus réels du site rattachés par leur position. */
 export function Atlas() {
   const el = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), markers = useRef<Map<string, Marker>>(new Map());
   const [features, setFeatures] = useState<RegionFeature[]>([]);
@@ -127,8 +127,7 @@ export function Atlas() {
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-14 lg:pb-24 lg:pt-20">
         <div className="grid gap-3 sm:gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="text-[0.8125rem] font-medium text-[#A94A28]">Atlas outdoor</p>
-            <h2 id="atlas-titre" className="atlas-title mt-3 font-[family-name:var(--font-serif)] text-[2rem] font-normal leading-[1.02] tracking-[-0.02em] text-ink-950 sm:text-6xl">La France, <span className="text-[#A94A28]">territoire par territoire</span>.</h2>
+            <h2 id="atlas-titre" className="atlas-title font-[family-name:var(--font-serif)] text-[2rem] font-normal leading-[1.02] tracking-[-0.02em] text-ink-950 sm:text-6xl">La France, <span className="text-[#A94A28]">territoire par territoire</span>.</h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-ink-600 sm:text-[0.9375rem] lg:col-span-5 lg:justify-self-end">Survolez une région pour la découvrir, sélectionnez-la pour voir les parcours, itinéraires et événements réellement présents sur Crête.</p>
         </div>
