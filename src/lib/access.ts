@@ -6,5 +6,7 @@
  */
 export const SIGNUP_OPEN = process.env.NEXT_PUBLIC_SIGNUP_OPEN === "1";
 export const PRIVATE_SITE = process.env.NEXT_PUBLIC_PRIVATE === "1";
+/** NEXT_PUBLIC_LOCK = "1" : tout le site réservé aux comptes (mur de connexion). Indépendant de la non-indexation. */
+export const LOCKED_SITE = process.env.NEXT_PUBLIC_LOCK === "1";
 /** Lien d'invitation ou de réinitialisation : l'utilisateur doit choisir son mot de passe. */
 export const PASSWORD_FLAG = "crete:set-password";

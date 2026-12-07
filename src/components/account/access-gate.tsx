@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { PRIVATE_SITE } from "@/lib/access";
+import { LOCKED_SITE } from "@/lib/access";
 import { AuthForm } from "./auth-form";
 
 /** Pages consultables sans compte même en phase privée : connexion et informations légales (obligatoires). */
@@ -14,7 +14,7 @@ const OPEN = ["/connexion", "/mentions-legales", "/confidentialite", "/cookies",
  */
 export function AccessGate({ children }: { children: React.ReactNode }) {
   const auth = useAuth(), path = (usePathname() ?? "/").replace(/\/$/, "") || "/";
-  if (!PRIVATE_SITE || !auth.enabled || OPEN.some((p) => path === p || path.startsWith(`${p}/`))) return <>{children}</>;
+  if (!LOCKED_SITE || !auth.enabled || OPEN.some((p) => path === p || path.startsWith(`${p}/`))) return <>{children}</>;
   if (!auth.ready) return <p className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-ink-500" data-access-loading><Loader2 className="size-4 animate-spin" />Chargement…</p>;
   if (auth.user) return <>{children}</>;
   return (

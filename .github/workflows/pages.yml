@@ -38,6 +38,8 @@ jobs:
           # Pour ouvrir le site au public : NEXT_PUBLIC_PRIVATE "0" et NEXT_PUBLIC_SIGNUP_OPEN "1" (et réactiver l'inscription dans Supabase).
           NEXT_PUBLIC_PRIVATE: ${{ vars.NEXT_PUBLIC_PRIVATE || '1' }}
           NEXT_PUBLIC_SIGNUP_OPEN: ${{ vars.NEXT_PUBLIC_SIGNUP_OPEN || '0' }}
+          # Mur de connexion (site entier réservé aux comptes) : '1' pour le réactiver, '0' = désactivé.
+          NEXT_PUBLIC_LOCK: ${{ vars.NEXT_PUBLIC_LOCK || '0' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
