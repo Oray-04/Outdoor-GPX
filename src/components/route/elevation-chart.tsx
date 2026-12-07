@@ -128,7 +128,7 @@ export const ElevationChart = forwardRef<SVGSVGElement, Props>(function Elevatio
         </g>)}
       </svg>
       {selStats ? (
-        <div role="status" aria-live="polite" data-zone="1" className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-brass-400/60 bg-brass-100/70 px-3 py-2 text-sm">
+        <div role="status" aria-live="polite" data-zone="1" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-brass-400/60 bg-brass-100/70 px-3 py-2 text-sm">
           <span className="font-semibold text-ink-800">Zone km {(selStats.fromM / 1000).toFixed(2).replace(".", ",")} → {(selStats.toM / 1000).toFixed(2).replace(".", ",")}</span>
           <span><b className="font-display">{(selStats.distanceM / 1000).toFixed(2).replace(".", ",")} km</b></span>
           <span className="text-ember-600"><b className="font-display">+{Math.round(selStats.gainM)} m</b> D+</span>

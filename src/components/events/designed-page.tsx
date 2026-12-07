@@ -42,11 +42,11 @@ export function DesignedEventPage({ ev, design, routeOf, url, collectionId, canE
     <div style={style} className={clsx("@container", preview ? "min-h-full" : "min-h-screen")} data-event-page="custom" data-theme-bg={t.background}>
       <header style={banner} className="relative">
         <div className={preview ? "px-5 pb-8 pt-5" : "mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16"}>
-          {!preview && <Link href="/evenements" className="inline-flex items-center gap-1.5 text-sm opacity-85 hover:opacity-100"><ArrowLeft className="size-4" />Calendrier</Link>}
+          {!preview && <Link href="/evenements" className="inline-flex items-center gap-2 text-sm opacity-85 hover:opacity-100"><ArrowLeft className="size-4" />Calendrier</Link>}
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <h1 className="text-3xl font-extrabold leading-tight @xl:text-5xl" style={{ overflowWrap: "anywhere" }}>{ev.name}</h1>
-              <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 opacity-95"><span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" />{date}</span>{(ev.place || ev.region) && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" />{[ev.place, ev.region].filter(Boolean).join(", ")}</span>}</p>
+              <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 opacity-95"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4" />{date}</span>{(ev.place || ev.region) && <span className="inline-flex items-center gap-2"><MapPin className="size-4" />{[ev.place, ev.region].filter(Boolean).join(", ")}</span>}</p>
               {ev.organizer && <p className="mt-1 text-sm opacity-85">Organisé par {ev.organizer}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -97,12 +97,12 @@ function Block({ b, ev, runner, routeOf, url, collectionId, canEdit, dl, preview
         {url && <A href={url} ext className="ev-cta inline-flex h-11 items-center gap-2 rounded-xl px-5 font-semibold"><ExternalLink className="size-4" />S&apos;inscrire</A>}
       </section>);
     case "courses": return ev.races.length ? <Section title={title}>
-      {collectionId && <p className="-mt-1 mb-3"><A href={collectionHref(collectionId)} className="inline-flex items-center gap-1.5 text-sm font-semibold underline" style={{ color: "var(--ev-link)" }}><FolderOpen className="size-4" />Tous les parcours de l&apos;événement</A></p>}
+      {collectionId && <p className="-mt-1 mb-3"><A href={collectionHref(collectionId)} className="inline-flex items-center gap-2 text-sm font-semibold underline" style={{ color: "var(--ev-link)" }}><FolderOpen className="size-4" />Tous les parcours de l&apos;événement</A></p>}
       <ul className="grid gap-2">{ev.races.map((r) => { const v = routeOf(r.routeId); return (
         <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl border p-3" style={{ borderColor: "var(--ev-line)" }}>
           <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: "var(--ev-accent)" }} />
           <div className="min-w-[11rem] flex-1"><p className="font-semibold">{r.label}</p><p className="text-sm" style={{ color: "var(--ev-muted)" }}>{r.distanceKm} km · {r.gainM} m D+ · départ {r.startTime}</p></div>
-          {v ? <><A href={`#course-${r.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold" style={{ background: "var(--ev-primary)", color: "var(--ev-on-primary)" }}><RouteIcon className="size-4" />Voir le tracé</A><button type="button" disabled={preview} onClick={() => dl(v, "gpx")} className="inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold" style={{ borderColor: "var(--ev-line)" }}><Download className="size-4" />GPX</button></> : <span className="text-xs" style={{ color: "var(--ev-muted)" }}>{loadingRoutes && r.routeId ? "Chargement du tracé…" : "Tracé non disponible"}</span>}
+          {v ? <><A href={`#course-${r.id}`} className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold" style={{ background: "var(--ev-primary)", color: "var(--ev-on-primary)" }}><RouteIcon className="size-4" />Voir le tracé</A><button type="button" disabled={preview} onClick={() => dl(v, "gpx")} className="inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold" style={{ borderColor: "var(--ev-line)" }}><Download className="size-4" />GPX</button></> : <span className="text-xs" style={{ color: "var(--ev-muted)" }}>{loadingRoutes && r.routeId ? "Chargement du tracé…" : "Tracé non disponible"}</span>}
         </li>); })}</ul></Section> : preview ? <Section title={title}><Empty what="Aucune course" /></Section> : null;
     case "plan": return runner.image ? <Section title={title}><a href={preview ? undefined : runner.image} target="_blank" rel="noopener" data-runner-map-image><img src={runner.image} alt={runner.caption || "Carte de l'événement"} className="w-full rounded-xl" /></a>{runner.caption && <p className="mt-2 text-sm" style={{ color: "var(--ev-muted)" }}>{runner.caption}</p>}</Section> : preview ? <Section title={title}><Empty what="Aucune carte importée (Logistique › Carte des coureurs)" /></Section> : null;
     case "cartes": return ev.races.length ? <div className="grid gap-4">{ev.races.map((r) => <RaceCard key={r.id} race={r} route={routeOf(r.routeId)} canEdit={canEdit} eventId={ev.id} points={runner.points.filter((p) => p.raceId === r.id)} pois={poisOf(runner, r.id)} interactive={runner.interactive} dl={dl} preview={preview} loading={loadingRoutes} A={A} />)}</div> : null;
@@ -112,20 +112,20 @@ function Block({ b, ev, runner, routeOf, url, collectionId, canEdit, dl, preview
 function RaceCard({ race: r, route: v, canEdit, eventId, points, pois, interactive, dl, preview, loading, A }: { race: Race; route: RouteVM | null | undefined; canEdit: boolean; eventId: string; points: PublicPoint[]; pois: Poi[]; interactive: boolean; dl: (v: RouteVM, f: GpsFormat) => void; preview?: boolean; loading?: boolean; A: (p: LinkProps) => ReactNode }) {
   return (
     <article id={`course-${r.id}`} className="scroll-mt-24 rounded-2xl border p-5" style={card}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{r.label}</h3><span className="rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ background: "var(--ev-accent)", color: "var(--ev-on-accent)" }}>{SPORTS[r.sport].label}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{r.label}</h3><span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ background: "var(--ev-accent)", color: "var(--ev-on-accent)" }}>{SPORTS[r.sport].label}</span></div>
       <p className="mt-1 text-sm" style={{ color: "var(--ev-muted)" }}>{r.distanceKm} km · {r.gainM} m D+ · départ {r.startTime} · temps limite {r.maxHours} h{r.fee ? ` · ${r.fee}` : ""}</p>
       {v ? (
         <div className="mt-3">
           {!interactive ? null : preview ? <div className="grid h-40 place-items-center rounded-xl border border-dashed text-sm" style={{ borderColor: "var(--ev-line)", color: "var(--ev-muted)" }}>Carte du parcours « {v.name} » · {pois.length} point(s) pour les coureurs</div> : <RouteMap coords={v.coords} pois={pois} className="h-72" title={`${r.label} — ${v.name}`} />}
           <p className="mt-2 text-sm">Tracé mesuré : <b>{fmtKm(v.stats.distanceM)}</b> · D+ <b>{fmtM(v.stats.gainM)}</b> · D− <b>{fmtM(v.stats.lossM)}</b> · durée estimée {fmtDuration(v.durationMin)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2"><A href={routeHref(v.id)} className="text-sm font-semibold underline" style={{ color: "var(--ev-link)" }}>Fiche complète et profil altimétrique</A>
-            {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <button key={f} type="button" disabled={preview} onClick={() => dl(v, f)} className="inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold" style={{ borderColor: "var(--ev-line)" }}><Download className="size-3.5" />{FORMATS[f].label}</button>)}</div>
+            {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <button key={f} type="button" disabled={preview} onClick={() => dl(v, f)} className="inline-flex h-8 items-center gap-1 rounded-lg border px-3 text-xs font-semibold" style={{ borderColor: "var(--ev-line)" }}><Download className="size-3.5" />{FORMATS[f].label}</button>)}</div>
         </div>
       ) : (
-        <p className="mt-3 flex items-start gap-2 rounded-lg p-3 text-sm" style={{ background: "var(--ev-bg)", color: "var(--ev-muted)" }}><TriangleAlert className="mt-0.5 size-4 shrink-0" />
+        <p className="mt-3 flex items-start gap-2 rounded-lg p-3 text-sm" style={{ background: "var(--ev-bg)", color: "var(--ev-muted)" }}><TriangleAlert className="mt-1 size-4 shrink-0" />
           {!r.routeId ? (canEdit ? <>Aucun tracé lié. <A href={manageHref(eventId)} className="font-semibold underline" style={{ color: "var(--ev-link)" }}>Liez un parcours</A>.</> : "Aucun tracé associé à cette course.") : loading ? "Chargement du tracé…" : canEdit ? "Parcours lié introuvable sur cet appareil." : "Tracé non publié par l'organisateur."}</p>
       )}
-      {points.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs" data-runner-points>{[...points].sort((a, b) => a.km - b.km).map((p) => <li key={p.id} className="rounded-full border px-2.5 py-1" style={{ borderColor: "var(--ev-line)" }}>{POST_KINDS[p.kind].label}{p.km ? ` · km ${p.km.toFixed(1)}` : ""}{p.cutoffH != null ? ` · barrière ${p.cutoffH} h` : ""}</li>)}</ul>}
+      {points.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs" data-runner-points>{[...points].sort((a, b) => a.km - b.km).map((p) => <li key={p.id} className="rounded-full border px-3 py-1" style={{ borderColor: "var(--ev-line)" }}>{POST_KINDS[p.kind].label}{p.km ? ` · km ${p.km.toFixed(1)}` : ""}{p.cutoffH != null ? ` · barrière ${p.cutoffH} h` : ""}</li>)}</ul>}
     </article>
   );
 }

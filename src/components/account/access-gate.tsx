@@ -20,7 +20,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   return (
     <div data-access-gate>
       <div className="mx-auto mt-10 flex max-w-md items-start gap-3 rounded-2xl bg-ink-950 px-4 py-3 text-sm text-white sm:mx-auto">
-        <Lock className="mt-0.5 size-4 shrink-0 text-brass-400" />
+        <Lock className="mt-1 size-4 shrink-0 text-brass-400" />
         <p><b>Site en test privé.</b> Il est réservé aux personnes invitées : connectez-vous avec le compte que l&apos;administrateur vous a créé.</p>
       </div>
       <AuthForm />

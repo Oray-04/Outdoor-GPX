@@ -374,7 +374,7 @@ export function Editor({ routeId }: { routeId?: string }) {
     if (hoverIdx == null || !coords[hoverIdx]) { hoverMarker.current?.remove(); hoverMarker.current = null; return; }
     // survol de la carte : position glissante exacte sur le tracé ; survol du profil : sommet correspondant
     const c = hoverPos?.pt ?? [coords[hoverIdx][0], coords[hoverIdx][1]];
-    if (!hoverMarker.current) { const d = document.createElement("div"); d.className = "pointer-events-none relative size-4 rounded-full border-2 border-white bg-glacier-500 shadow-[0_0_0_5px_rgb(59_166_201/0.35)]"; d.dataset.trackHover = ""; const t = document.createElement("span"); t.className = "absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-1.5 py-0.5 text-[11px] font-semibold text-white shadow empty:hidden"; d.append(t); hoverMarker.current = new lib.Marker({ element: d }).setLngLat([c[0], c[1]]).addTo(m); }
+    if (!hoverMarker.current) { const d = document.createElement("div"); d.className = "pointer-events-none relative size-4 rounded-full border-2 border-white bg-glacier-500 shadow-[0_0_0_5px_rgb(59_166_201/0.35)]"; d.dataset.trackHover = ""; const t = document.createElement("span"); t.className = "absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white shadow empty:hidden"; d.append(t); hoverMarker.current = new lib.Marker({ element: d }).setLngLat([c[0], c[1]]).addTo(m); }
     else hoverMarker.current.setLngLat([c[0], c[1]]);
     (hoverMarker.current.getElement().firstChild as HTMLElement).textContent = hoverPos?.label ?? "";
   }, [hoverIdx, hoverPos, coords, ready, map, ml]);
@@ -554,7 +554,7 @@ export function Editor({ routeId }: { routeId?: string }) {
   const field = "w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm";
   const card = "rounded-2xl bg-ink-50/70 p-3 ring-1 ring-ink-100";
   const fold = "group/fold rounded-2xl bg-ink-50/70 ring-1 ring-ink-100 [&_summary::-webkit-details-marker]:hidden";
-  const summary = "flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-semibold";
+  const summary = "flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-semibold";
   const chev = <ChevronDown className="ml-auto size-4 text-ink-400 transition group-open/fold:rotate-180" />;
   const openSection = () => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
 
@@ -567,8 +567,8 @@ export function Editor({ routeId }: { routeId?: string }) {
         <MapFrame className="min-h-[18rem] flex-1" banner={<StatBanner title={meta.name || "Parcours en cours"} items={[{ label: "Distance", value: stats ? fmtKm(stats.distanceM) : "—" }, { label: "D+", value: stats ? fmtM(stats.gainM) : "—" }, { label: "D−", value: stats ? fmtM(stats.lossM) : "—" }, { label: "Alt. min", value: stats ? fmtM(stats.minEle) : "—" }, { label: "Alt. max", value: stats ? fmtM(stats.maxEle) : "—" }, { label: "Durée est.", value: stats ? fmtDuration(durationMin) : "—" }]} />}>
           <div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte de l'éditeur : cliquez pour ajouter des points" /></div>
           {/* Barre d'outils : petites bulles, libellés au survol */}
-          <div role="toolbar" aria-label="Outils du tracé" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-1.5 lg:max-w-[calc(100%-26rem)]" data-editor-toolbar>
-            <span className="glass flex rounded-full p-0.5 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
+          <div role="toolbar" aria-label="Outils du tracé" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-2 lg:max-w-[calc(100%-26rem)]" data-editor-toolbar>
+            <span className="glass flex rounded-full p-1 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
               {([[true, "Suivre les chemins", RouteIcon], [false, "Tracé libre (ligne droite)", MousePointer2]] as const).map(([v, l, I]) => (
                 <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-full transition lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
                   <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
@@ -582,17 +582,17 @@ export function Editor({ routeId }: { routeId?: string }) {
             <ToolBubble id="effacer" label="Nouveau parcours / effacer" onClick={reset}><Trash2 className="size-4" /></ToolBubble>
           </div>
           <LayerControl map={map} ready={ready} />
-          {refRoute && <div role="group" aria-label="Calque de référence" className="glass absolute left-3 top-[3.75rem] z-10 flex max-w-[calc(100%-4.75rem)] items-center gap-1.5 rounded-full py-1 pl-3 pr-1 text-xs shadow-md lg:max-w-[calc(100%-26rem)]">
+          {refRoute && <div role="group" aria-label="Calque de référence" className="glass absolute left-3 top-[3.75rem] z-10 flex max-w-[calc(100%-4.75rem)] items-center gap-2 rounded-full py-1 pl-3 pr-1 text-xs shadow-md lg:max-w-[calc(100%-26rem)]">
             <span className="inline-block h-1.5 w-5 shrink-0 rounded-full bg-[#1f7594]/60" aria-hidden="true" /><span className="min-w-0 truncate font-semibold">Référence : {refRoute.name}</span>
             <button type="button" onClick={() => setRefShown((v) => !v)} aria-pressed={!refShown} aria-label={refShown ? "Masquer le calque de référence" : "Afficher le calque de référence"} title={refShown ? "Masquer" : "Afficher"} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-ink-100">{refShown ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}</button>
             <button type="button" onClick={() => setRefId(null)} aria-label="Retirer le calque de référence" title="Retirer" className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-ink-100"><X className="size-3.5" /></button>
           </div>}
-          <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-col gap-1.5 lg:max-w-[calc(100%-26rem)]">
-            {busy && <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-3.5 animate-spin" />Calcul du tracé…</span>}
+          <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-col gap-2 lg:max-w-[calc(100%-26rem)]">
+            {busy && <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-3.5 animate-spin" />Calcul du tracé…</span>}
             {sectMode && <span className="w-fit rounded-full bg-pine-700 px-3 py-1 text-xs font-semibold text-white shadow">Ciseaux : cliquez sur le tracé pour placer {sect.a == null || sect.b != null ? "le point A" : "le point B"} (Échap pour quitter)</span>}
             {poiMode && <span className="w-fit rounded-full bg-ember-500 px-3 py-1 text-xs font-semibold text-white shadow">Cliquez sur la carte pour placer : {POI_TYPES[poiMode].label} (Échap pour annuler)</span>}
-            {msg && <span role="status" className={clsx("pointer-events-auto w-fit max-w-sm rounded-xl px-3 py-1.5 text-xs shadow", msg.kind === "err" ? "bg-danger text-white" : msg.kind === "warn" ? "bg-warn text-white" : "bg-pine-600 text-white")}>{msg.text}</span>}
-            {!st.waypoints.length && loaded && <span className="w-fit rounded-full bg-white/95 px-3 py-1.5 text-xs shadow">Cliquez sur la carte pour poser le départ, puis les points suivants.</span>}
+            {msg && <span role="status" className={clsx("pointer-events-auto w-fit max-w-sm rounded-xl px-3 py-2 text-xs shadow", msg.kind === "err" ? "bg-danger text-white" : msg.kind === "warn" ? "bg-warn text-white" : "bg-pine-600 text-white")}>{msg.text}</span>}
+            {!st.waypoints.length && loaded && <span className="w-fit rounded-full bg-white/95 px-3 py-2 text-xs shadow">Cliquez sur la carte pour poser le départ, puis les points suivants.</span>}
           </div>
           {ctx && (
             <div role="menu" aria-label={`Actions du point ${ctx.wi + 1}`} className="glass absolute z-30 w-56 rounded-xl p-1 text-sm" style={{ left: Math.max(8, ctx.x), top: Math.max(8, ctx.y) }} onClick={(e) => e.stopPropagation()}>
@@ -616,7 +616,7 @@ export function Editor({ routeId }: { routeId?: string }) {
       </div>
 
       <Sheet floating state={sheet} onState={setSheet} side="right" label="Propriétés du parcours" className="lg:relative lg:col-start-1 lg:row-start-1 lg:m-3 lg:w-[21rem] lg:justify-self-end" header={<div className="border-b border-ink-100">
-          <div className="flex items-center justify-between gap-2 px-3 pt-0.5 lg:pt-3">
+          <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3">
             <span className="min-w-0 truncate text-sm font-bold text-ink-900">{meta.name || "Nouveau parcours"}</span>
             <span className="flex shrink-0 items-center gap-2 text-xs">
               <span className={clsx("inline-flex items-center gap-1", dirty ? "font-semibold text-ember-600" : "text-ink-500")} aria-live="polite" data-save-state={dirty ? "dirty" : rid.current ? "saved" : "new"}>
@@ -625,32 +625,32 @@ export function Editor({ routeId }: { routeId?: string }) {
               <Button size="sm" variant={dirty ? "primary" : "secondary"} className="!h-8 !rounded-full !px-3 !text-xs" disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><SaveIcon className="size-3.5" />Enregistrer</Button>
             </span>
           </div>
-          <p className="px-3 pb-1 pt-0.5 font-display text-sm font-bold lg:hidden" aria-label="Résumé du parcours">{stats ? `${fmtKm(stats.distanceM)} · +${fmtM(stats.gainM)} · −${fmtM(stats.lossM)} · ${fmtDuration(durationMin)}` : "Posez des points sur la carte"}</p>
+          <p className="px-3 pb-1 pt-1 font-display text-sm font-bold lg:hidden" aria-label="Résumé du parcours">{stats ? `${fmtKm(stats.distanceM)} · +${fmtM(stats.gainM)} · −${fmtM(stats.lossM)} · ${fmtDuration(durationMin)}` : "Posez des points sur la carte"}</p>
           {/* Sport : bulles d'icônes, libellé au survol */}
           <div className="flex items-center gap-2 px-3 pt-2" role="group" aria-label="Type de sport">
             {([["velo", "Vélo de route", Bike], ["vtt", "VTT", MountainSnow], ["trail", "Trail", Zap], ["rando", "Randonnée", Footprints]] as const).map(([k, l, I]) => (
               <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-200 hover:text-ink-900")}><I className="size-4" /></button>
-                <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
+                <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             <span className="min-w-0 truncate text-xs text-ink-500" title={`Le tracé privilégie les ${PROFILE_HINT[routeProfile]}`}>{SPORTS[meta.sport].label}</span>
           </div>
-          <div className="mx-3 mb-2 mt-2 flex rounded-full bg-ink-100 p-0.5 text-xs font-semibold" role="tablist">
+          <div className="mx-3 mb-2 mt-2 flex rounded-full bg-ink-100 p-1 text-xs font-semibold" role="tablist">
             {([["trace", "Tracé"], ["props", "Infos"], ["poi", "POI"], ["fichiers", "Fichiers"]] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-full py-1.5 transition", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-full py-2 transition", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
             ))}
           </div>
         </div>}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3">
           {tab === "trace" && (<>
-            <dl className="grid grid-cols-3 gap-1.5" data-editor-stats>
+            <dl className="grid grid-cols-3 gap-2" data-editor-stats>
               {[["Distance", stats ? fmtKm(stats.distanceM) : "—"], ["D+", stats ? fmtM(stats.gainM) : "—"], ["D−", stats ? fmtM(stats.lossM) : "—"], ["Durée", stats ? fmtDuration(durationMin) : "—"], ["Alt. min", stats ? fmtM(stats.minEle) : "—"], ["Alt. max", stats ? fmtM(stats.maxEle) : "—"]].map(([l, v]) => (
-                <div key={l} className="rounded-xl bg-ink-50 px-2 py-1.5"><dt className="text-[10px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display text-sm font-bold">{v}</dd></div>
+                <div key={l} className="rounded-xl bg-ink-50 px-2 py-2"><dt className="text-[10px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display text-sm font-bold">{v}</dd></div>
               ))}
             </dl>
             {stats && <p className="-mt-1 text-xs text-ink-500">{DIFFICULTY_LABEL[difficultyOf(stats.distanceM, stats.gainM)]} · {closed ? "Boucle" : "Linéaire"} · durée estimée selon le sport</p>}
             <div className="lg:hidden"><ElevationChart points={profile} markers={chartMarkers} onHover={chartHover} activeIndex={hoverIdx} height={140} coords={coords} selection={zone} onSelect={onZone} /></div>
 
             <section className={card} aria-label="Points de passage" data-panel="points">
-              <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-500"><MapPin className="size-3.5" />{sel != null ? `Point ${sel + 1} sélectionné` : `Points de passage · ${st.waypoints.length}`}</p>
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-500"><MapPin className="size-3.5" />{sel != null ? `Point ${sel + 1} sélectionné` : `Points de passage · ${st.waypoints.length}`}</p>
               {sel != null ? (
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" disabled={busy} onClick={() => { const i = sel; setSel(null); run(() => E.removeWaypoint(st, i, routerRef.current)); }}><Trash2 className="size-4" />Supprimer</Button>
@@ -670,14 +670,14 @@ export function Editor({ routeId }: { routeId?: string }) {
                   <span className="flex justify-between text-[10px] font-normal text-ink-400" aria-hidden="true">{[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => <span key={v}>{v}</span>)}</span></label>
                 <dl className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">{[["Points d'origine", total], ["Conservés", kept], ["Supprimés", removed]].map(([l, v]) => <div key={l as string} className="rounded-lg bg-ink-50 p-2"><dt className="text-ink-500">{l}</dt><dd className="font-display text-base font-bold">{v}</dd></div>)}</dl>
                 {r && simpPct > 0 && <p className="mt-2 text-xs text-ink-500">Écart maximal avec le tracé d'origine : <b>{r.maxDevM.toFixed(1)} m</b>. L'aperçu est en pointillés sur la carte ; départ, arrivée, virages marqués, ruptures de pente et POI sont conservés en priorité.</p>}
-                {r?.exceeded && <div role="alert" className="mt-2 rounded-lg bg-warn/10 p-2.5 text-xs text-ink-700"><p className="flex gap-1.5"><AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" />À {simpPct} %, le tracé s'écarte de plus de {r.limitM} m de l'original : des virages sont coupés. {r.safePct > 0 ? `Réglage conseillé : ${r.safePct} % au plus.` : "Ce tracé ne peut pas être allégé sans le déformer."}</p>{r.safePct > 0 && <Button size="sm" variant="secondary" className="mt-2" onClick={() => setSimpPct(Math.floor(r.safePct / 5) * 5 || r.safePct)}>Régler sur {Math.floor(r.safePct / 5) * 5 || r.safePct} %</Button>}</div>}
+                {r?.exceeded && <div role="alert" className="mt-2 rounded-lg bg-warn/10 p-3 text-xs text-ink-700"><p className="flex gap-2"><AlertTriangle className="mt-1 size-4 shrink-0 text-warn" />À {simpPct} %, le tracé s'écarte de plus de {r.limitM} m de l'original : des virages sont coupés. {r.safePct > 0 ? `Réglage conseillé : ${r.safePct} % au plus.` : "Ce tracé ne peut pas être allégé sans le déformer."}</p>{r.safePct > 0 && <Button size="sm" variant="secondary" className="mt-2" onClick={() => setSimpPct(Math.floor(r.safePct / 5) * 5 || r.safePct)}>Régler sur {Math.floor(r.safePct / 5) * 5 || r.safePct} %</Button>}</div>}
                 <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="brand" disabled={busy || !!aligning || !r || removed <= 0} onClick={() => applySimplify()}><Wand2 className="size-4" />Appliquer ({kept} points)</Button>{simpPct > 0 && <Button size="sm" variant="ghost" onClick={() => setSimpPct(0)}>Annuler l'aperçu</Button>}</div>
               </>); })()}
               </div>
             </details>
 
             <section id="sect-tool" className={clsx(card, sectMode && "ring-2 ring-pine-600")} aria-label="Extraire une section" data-panel="section">
-              <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-500"><Scissors className="size-3.5" />Extraire une section</p>
+              <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-500"><Scissors className="size-3.5" />Extraire une section</p>
               <p className="text-xs text-ink-500">Ciseaux, puis A et B sur le tracé : la portion devient une trace exportable. Le parcours ne change pas.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Button size="sm" variant={sectMode ? "brand" : "secondary"} aria-pressed={sectMode} disabled={coords.length < 2} onClick={() => { setSectMode((v) => !v); setPoiMode(null); }}><Scissors className="size-4" />{sectMode ? "Sélection active" : "Choisir A et B"}</Button>
@@ -699,7 +699,7 @@ export function Editor({ routeId }: { routeId?: string }) {
               {others.length ? <>
                 <select aria-label="Parcours à afficher en arrière-plan" className={field} value={refId ?? ""} onChange={(e) => { setRefId(e.target.value || null); if (e.target.value) setTimeout(() => { const r = others.find((x) => x.id === e.target.value); if (r && r.coords.length > 1 && !stRef.current.waypoints.length) { const b = bboxOf(r.coords); map.current?.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 70, maxZoom: 15 }); } }, 0); }}><option value="">Aucun</option>{others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
                 {refRoute ? <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!h-8 !px-3 !text-xs" onClick={() => setRefShown((v) => !v)}>{refShown ? <><EyeOff className="size-3.5" />Masquer</> : <><Eye className="size-3.5" />Afficher</>}</Button><Button size="sm" variant="secondary" className="!h-8 !px-3 !text-xs" onClick={fitRef}>Centrer</Button><Button size="sm" variant="ghost" className="!h-8 !px-3 !text-xs" onClick={() => setRefId(null)}><X className="size-3.5" />Retirer</Button></div> : null}
-                <p className="mt-1.5 text-xs text-ink-500">Affiché en bleu transparent sous votre tracé, jamais modifié. Pour suivre sa ligne exactement : mode « Libre ».</p>
+                <p className="mt-2 text-xs text-ink-500">Affiché en bleu transparent sous votre tracé, jamais modifié. Pour suivre sa ligne exactement : mode « Libre ».</p>
               </> : <p className="text-xs text-ink-500">Enregistrez d&apos;abord un autre parcours pour l&apos;afficher en arrière-plan.</p>}
               </div>
             </details>
@@ -709,7 +709,7 @@ export function Editor({ routeId }: { routeId?: string }) {
               <div className="px-3 pb-3">
                 <p className="mb-2 text-xs text-ink-500">{SPORTS[meta.sport].label} : le tracé privilégie les <b>{PROFILE_HINT[routeProfile]}</b> (prochains tronçons).</p>
               <label className="grid gap-1 text-sm font-medium">Source des chemins<select className={field} value={engine} onChange={(e) => setEnginePref(e.target.value as Engine)}>{(Object.keys(ENGINE_LABEL) as Engine[]).map((k) => <option key={k} value={k}>{ENGINE_LABEL[k]}</option>)}</select></label>
-              <p className="mt-1.5 text-xs text-ink-500">Indépendant du fond de carte affiché. En mode automatique, un chemin absent d'une source est cherché dans l'autre.{lastSource && <> Dernier tronçon : <b>{SOURCE_LABEL[lastSource]}</b>.</>}</p>
+              <p className="mt-2 text-xs text-ink-500">Indépendant du fond de carte affiché. En mode automatique, un chemin absent d'une source est cherché dans l'autre.{lastSource && <> Dernier tronçon : <b>{SOURCE_LABEL[lastSource]}</b>.</>}</p>
               <Button size="sm" variant="secondary" className="mt-2" disabled={busy || !!aligning || st.segs.length === 0} onClick={align}><Route className="size-4" />{aligning ?? "Aligner sur les chemins"}</Button>
               </div>
             </details>
@@ -720,7 +720,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             <label className="grid gap-1 text-sm font-medium">Nom<input className={field} value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} placeholder="Ex. Boucle du lac" maxLength={120} /></label>
             <label className="grid gap-1 text-sm font-medium">Description<textarea className={field} rows={4} value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} maxLength={2000} /></label>
             <label className="grid gap-1 text-sm font-medium">Discipline<select className={field} value={meta.sport} onChange={(e) => setMeta({ ...meta, sport: e.target.value as Sport })}>{Object.entries(SPORTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
-            <fieldset><legend className="mb-1 text-sm font-medium">Types de terrain (déclarés)</legend><div className="flex flex-wrap gap-1.5">{terrains.map((t) => { const on = meta.terrain.includes(t); return <button key={t} type="button" aria-pressed={on} onClick={() => setMeta({ ...meta, terrain: on ? meta.terrain.filter((x) => x !== t) : [...meta.terrain, t] })} className={clsx("rounded-full border px-3 py-1 text-xs font-medium", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200")}>{t}</button>; })}</div></fieldset>
+            <fieldset><legend className="mb-1 text-sm font-medium">Types de terrain (déclarés)</legend><div className="flex flex-wrap gap-2">{terrains.map((t) => { const on = meta.terrain.includes(t); return <button key={t} type="button" aria-pressed={on} onClick={() => setMeta({ ...meta, terrain: on ? meta.terrain.filter((x) => x !== t) : [...meta.terrain, t] })} className={clsx("rounded-full border px-3 py-1 text-xs font-medium", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200")}>{t}</button>; })}</div></fieldset>
             <div className="grid grid-cols-2 gap-2"><label className="grid gap-1 text-sm font-medium">Région<input className={field} value={meta.region} onChange={(e) => setMeta({ ...meta, region: e.target.value })} /></label><label className="grid gap-1 text-sm font-medium">Pays<input className={field} value={meta.country} onChange={(e) => setMeta({ ...meta, country: e.target.value })} /></label></div>
             <label className="grid gap-1 text-sm font-medium">Calque<select className={field} value={meta.layer} onChange={(e) => setMeta({ ...meta, layer: e.target.value })}>{layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
             <label className="grid gap-1 text-sm font-medium">Lien source (optionnel)<input className={field} value={meta.sourceUrl} onChange={(e) => setMeta({ ...meta, sourceUrl: e.target.value })} placeholder="https://…" /></label>
@@ -731,20 +731,20 @@ export function Editor({ routeId }: { routeId?: string }) {
           {tab === "poi" && (<>
             <p className="text-sm text-ink-600">Choisissez un type puis cliquez sur la carte.</p>
             {usedBy.length > 0 && <p className="rounded-lg bg-pine-50 px-3 py-2 text-xs text-pine-800" data-shared="1">Points partagés avec la logistique de {usedBy.map((e) => `« ${e.name} »`).join(", ")} : ajoutés, déplacés ou supprimés ici, ils le sont aussi là-bas après « Enregistrer » (et inversement). Ravitaillement, eau, contrôle, secours, parking, passage (signaleur) et point de vue y deviennent des postes.</p>}
-            <div className="flex flex-wrap gap-1.5">{(Object.keys(POI_TYPES) as PoiType[]).map((t) => <button key={t} aria-pressed={poiMode === t} onClick={() => setPoiMode(poiMode === t ? null : t)} className={clsx("inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs font-medium", poiMode === t ? "border-transparent text-white" : "border-ink-200")} style={poiMode === t ? { background: POI_TYPES[t].color } : undefined}><PoiIcon decorative type={t} size={22} className={poiMode === t ? "ring-2 ring-white/70" : ""} />{POI_TYPES[t].label}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{(Object.keys(POI_TYPES) as PoiType[]).map((t) => <button key={t} aria-pressed={poiMode === t} onClick={() => setPoiMode(poiMode === t ? null : t)} className={clsx("inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-medium", poiMode === t ? "border-transparent text-white" : "border-ink-200")} style={poiMode === t ? { background: POI_TYPES[t].color } : undefined}><PoiIcon decorative type={t} size={22} className={poiMode === t ? "ring-2 ring-white/70" : ""} />{POI_TYPES[t].label}</button>)}</div>
             <ul className="grid gap-2">{st.pois.map((p) => (
               <li key={p.id} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-100")}>
                 <PoiIcon type={p.type} size={28} />
-                {p.common && <span className="shrink-0 rounded-full bg-glacier-100 px-1.5 py-0.5 text-[10px] font-semibold text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
-                <input aria-label="Nom du point" className="min-w-0 flex-1 rounded border border-transparent px-1 py-0.5 text-sm hover:border-ink-200" value={p.name} onChange={(e) => commit({ ...st, pois: st.pois.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)) })} />
+                {p.common && <span className="shrink-0 rounded-full bg-glacier-100 px-2 py-1 text-[10px] font-semibold text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
+                <input aria-label="Nom du point" className="min-w-0 flex-1 rounded border border-transparent px-1 py-1 text-sm hover:border-ink-200" value={p.name} onChange={(e) => commit({ ...st, pois: st.pois.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)) })} />
                 <button aria-label="Supprimer le point" className="grid size-7 place-items-center rounded hover:bg-ink-100" onClick={() => commit({ ...st, pois: st.pois.filter((x) => x.id !== p.id) })}><Trash2 className="size-4" /></button>
               </li>))}
               {!st.pois.length && <li className="text-sm text-ink-400">Aucun point d'intérêt.</li>}</ul>
           </>)}
 
           {tab === "fichiers" && (<>
-            <div className="rounded-xl border border-ink-100 p-3 text-sm"><p className="font-semibold">Itinérance</p><p className="mt-0.5 text-xs text-ink-500">Commerces, restauration et points d&apos;eau le long de ce tracé, depuis la fiche du parcours.</p>
-              {rid.current && !dirty ? <Link href={`${routeHref(rid.current)}#itinerance`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-pine-700 underline">Préparer l&apos;itinérance de ce parcours</Link> : <p className="mt-2 text-xs text-ember-600">{rid.current ? "Enregistrez vos modifications pour calculer l'itinérance sur le tracé à jour." : "Enregistrez d'abord le parcours."}</p>}</div>
+            <div className="rounded-xl border border-ink-100 p-3 text-sm"><p className="font-semibold">Itinérance</p><p className="mt-1 text-xs text-ink-500">Commerces, restauration et points d&apos;eau le long de ce tracé, depuis la fiche du parcours.</p>
+              {rid.current && !dirty ? <Link href={`${routeHref(rid.current)}#itinerance`} className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-pine-700 underline">Préparer l&apos;itinérance de ce parcours</Link> : <p className="mt-2 text-xs text-ember-600">{rid.current ? "Enregistrez vos modifications pour calculer l'itinérance sur le tracé à jour." : "Enregistrez d'abord le parcours."}</p>}</div>
             <input ref={fileInput} type="file" accept=".gpx,.kml,.geojson,.json,.tcx" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f, (e.currentTarget.dataset.mode as "replace" | "merge") ?? "replace"); e.target.value = ""; }} />
             <div className="grid gap-2">
               <Button variant="secondary" onClick={() => { fileInput.current!.dataset.mode = "replace"; fileInput.current!.click(); }}><Upload className="size-4" />Importer un fichier (remplace)</Button>

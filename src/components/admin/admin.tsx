@@ -27,8 +27,8 @@ export function Admin() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-extrabold sm:text-4xl">Administration</h1>
-      <div className="mt-3 flex items-start gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-warn" /><p>Cette console agit sur les données de <b>cet appareil</b>. Elle n'est protégée par aucun compte (étape 2 reportée) : ne la déployez pas publiquement en l'état.</p></div>
-      <div className="mt-4 flex overflow-x-auto border-b border-ink-100" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-2.5 text-sm font-semibold", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}</button>)}</div>
+      <div className="mt-3 flex items-start gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm"><ShieldAlert className="mt-1 size-5 shrink-0 text-warn" /><p>Cette console agit sur les données de <b>cet appareil</b>. Elle n'est protégée par aucun compte (étape 2 reportée) : ne la déployez pas publiquement en l'état.</p></div>
+      <div className="mt-4 flex overflow-x-auto border-b border-ink-100" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-3 text-sm font-semibold", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}</button>)}</div>
       <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, membres: <Members /> }[tab]}</div>
     </div>
   );

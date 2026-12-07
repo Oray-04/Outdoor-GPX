@@ -55,52 +55,52 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
 
   const legend = legendFor(overlays);
   if (!host) return null;
-  return createPortal(<div className="flex flex-col items-end gap-2.5">
+  return createPortal(<div className="flex flex-col items-end gap-3">
     <div ref={box} className="relative z-10">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Fonds de carte et surcouches" title="Fonds de carte"
         className="grid size-[29px] place-items-center rounded bg-white text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><Layers className="size-[17px]" /></button>
       {open && (
         <div role="dialog" aria-label="Fonds de carte" className="absolute right-0 top-9 max-h-[min(26rem,calc(100dvh-14rem))] w-[min(17rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white p-2 text-sm shadow-lift ring-1 ring-black/10">
-          <div className="flex items-center justify-between px-1.5 pb-1"><p className="text-xs font-bold uppercase tracking-wider text-ink-400">Fond de carte</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-6 place-items-center rounded hover:bg-ink-100"><X className="size-4" /></button></div>
+          <div className="flex items-center justify-between px-2 pb-1"><p className="text-xs font-bold uppercase tracking-wider text-ink-400">Fond de carte</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-6 place-items-center rounded hover:bg-ink-100"><X className="size-4" /></button></div>
           {groups.map(({ g, items }) => (
             <div key={g} className="mb-1">
-              <p className="px-1.5 pt-1 text-[11px] font-semibold text-ink-500">{GROUP_LABEL[g]}</p>
+              <p className="px-2 pt-1 text-[11px] font-semibold text-ink-500">{GROUP_LABEL[g]}</p>
               {items.map((b) => {
                 const locked = !!b.keyed && needsKey;
                 return (
-                  <label key={b.id} title={b.note} className={clsx("flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-ink-50", base === b.id && !locked && "bg-pine-50 font-semibold", locked && "text-ink-400")}>
+                  <label key={b.id} title={b.note} className={clsx("flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50", base === b.id && !locked && "bg-pine-50 font-semibold", locked && "text-ink-400")}>
                     <input type="radio" name="basemap" className="accent-[var(--color-pine-600)]" checked={base === b.id} onChange={() => { setBasemapPref(b.id, scope); if (!locked) setOpen(false); }} />
                     <span className="flex-1">{b.label}</span>{locked && <Lock className="size-3.5" aria-label="Clé requise" />}
                   </label>
                 );
               })}
               {g === "outdoor" && needsKey && (
-                <form className="mx-1.5 mb-1 mt-0.5 grid gap-1.5 rounded-lg bg-ink-50 p-2 text-xs" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { setThunderforestKey(draft); setDraft(""); } }}>
+                <form className="mx-2 mb-1 mt-1 grid gap-2 rounded-lg bg-ink-50 p-2 text-xs" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { setThunderforestKey(draft); setDraft(""); } }}>
                   <p>Ces fonds demandent une <b>clé gratuite</b> <a className="font-semibold text-pine-700 underline" href="https://www.thunderforest.com/pricing/" target="_blank" rel="noopener noreferrer">(à créer sur thunderforest.com)</a>. Elle reste dans votre navigateur.</p>
-                  <div className="flex gap-1.5"><input aria-label="Clé Thunderforest" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Votre clé" className="h-8 min-w-0 flex-1 rounded border border-ink-200 px-2" /><button className="h-8 rounded bg-pine-600 px-2.5 font-semibold text-white">OK</button></div>
+                  <div className="flex gap-2"><input aria-label="Clé Thunderforest" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Votre clé" className="h-8 min-w-0 flex-1 rounded border border-ink-200 px-2" /><button className="h-8 rounded bg-pine-600 px-3 font-semibold text-white">OK</button></div>
                 </form>
               )}
-              {g === "outdoor" && !needsKey && !thunderforestFromEnv && <button type="button" className="px-1.5 text-[11px] text-ink-500 underline" onClick={() => setThunderforestKey("")}>Retirer ma clé</button>}
+              {g === "outdoor" && !needsKey && !thunderforestFromEnv && <button type="button" className="px-2 text-[11px] text-ink-500 underline" onClick={() => setThunderforestKey("")}>Retirer ma clé</button>}
             </div>
           ))}
           <div className="mt-1 border-t border-ink-100 pt-1">
-            <p className="px-1.5 pt-1 text-xs font-bold uppercase tracking-wider text-ink-400">Surcouches</p>
+            <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-ink-400">Surcouches</p>
             {OVERLAYS.filter((o) => !o.env).map((o) => (
-              <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-ink-50">
+              <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50">
                 <input type="checkbox" className="accent-[var(--color-pine-600)]" checked={overlays.includes(o.id)} onChange={(e) => setOverlayPref(e.target.checked ? [...overlays, o.id] : overlays.filter((x) => x !== o.id))} /><span>{o.label}</span>
               </label>
             ))}
           </div>
           <div className="mt-1 border-t border-ink-100 pt-1">
-            <p className="px-1.5 pt-1 text-xs font-bold uppercase tracking-wider text-ink-400">Espaces naturels (France)</p>
+            <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-ink-400">Espaces naturels (France)</p>
             {ENV_OVERLAYS.map((o) => (
-              <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-ink-50">
+              <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50">
                 <input type="checkbox" className="accent-[var(--color-pine-600)]" checked={overlays.includes(o.id)} onChange={(e) => { setZones(null); setOverlayPref(e.target.checked ? [...overlays, o.id] : overlays.filter((x) => x !== o.id)); }} /><span>{o.label}</span>
               </label>
             ))}
             {envActive.length > 0 && (
-              <div className="mx-1.5 mb-1 mt-1 grid gap-1.5 rounded-lg bg-ink-50 p-2 text-xs">
-                <button type="button" disabled={zBusy} onClick={identify} className="h-8 rounded bg-pine-600 px-2.5 font-semibold text-white disabled:opacity-50">{zBusy ? "Recherche…" : "Zones au centre de la carte"}</button>
+              <div className="mx-2 mb-1 mt-1 grid gap-2 rounded-lg bg-ink-50 p-2 text-xs">
+                <button type="button" disabled={zBusy} onClick={identify} className="h-8 rounded bg-pine-600 px-3 font-semibold text-white disabled:opacity-50">{zBusy ? "Recherche…" : "Zones au centre de la carte"}</button>
                 {zErr && <p role="alert" className="text-danger">{zErr}</p>}
                 {zones && !zones.length && <p className="text-ink-600">Aucune zone des couches affichées au centre de la carte.</p>}
                 {zones?.map((z) => (
@@ -121,7 +121,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
       <div className="relative z-[9] flex flex-col items-end">
         <button type="button" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-controls="map-legend" className="flex h-[29px] items-center gap-1 rounded bg-white px-2 text-[11px] font-semibold text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><ListTree className="size-3.5" />Légende</button>
         {legendOpen && (
-          <div id="map-legend" role="region" aria-label="Légende des surcouches" className="mt-1 max-h-[min(20rem,calc(100dvh-18rem))] w-[min(16rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white/95 p-2.5 text-xs shadow-lift ring-1 ring-black/10 backdrop-blur">
+          <div id="map-legend" role="region" aria-label="Légende des surcouches" className="mt-1 max-h-[min(20rem,calc(100dvh-18rem))] w-[min(16rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white/95 p-3 text-xs shadow-lift ring-1 ring-black/10 backdrop-blur">
             {legend.map((l) => (
               <section key={l.overlayId} className="mb-2 last:mb-0">
                 <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-ink-500">{l.title}</h3>

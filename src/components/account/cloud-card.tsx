@@ -15,7 +15,7 @@ export function CloudCard() {
   const sync = useSync();
   if (!auth.enabled) return (
     <div className="flex items-start gap-3 rounded-xl bg-ink-50 p-4 text-sm text-ink-700">
-      <CloudOff className="mt-0.5 size-5 shrink-0" />
+      <CloudOff className="mt-1 size-5 shrink-0" />
       <div><p className="font-semibold">Mode local : comptes non activés</p><p className="mt-1">Données sur cet appareil uniquement. Pour les retrouver partout et publier, connectez une base Supabase : <a className="font-semibold text-pine-700 underline" href={DOC} target="_blank" rel="noopener noreferrer">guide pas à pas</a>.</p></div>
     </div>
   );
@@ -30,7 +30,7 @@ export function CloudCard() {
       <p className="flex flex-wrap items-center gap-2" aria-live="polite">
         {sync.status === "syncing" && <><Loader2 className="size-4 animate-spin" />Synchronisation…</>}
         {sync.status === "ok" && <><Check className="size-4 text-pine-600" />Synchronisé{sync.lastSync ? ` à ${new Date(sync.lastSync).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : ""} ({sync.pulled} reçu(s), {sync.pushed} envoyé(s))</>}
-        {sync.status === "error" && <span className="inline-flex items-start gap-1.5 text-danger"><AlertTriangle className="mt-0.5 size-4 shrink-0" />Échec : {sync.error}</span>}
+        {sync.status === "error" && <span className="inline-flex items-start gap-2 text-danger"><AlertTriangle className="mt-1 size-4 shrink-0" />Échec : {sync.error}</span>}
         {sync.status === "idle" && "En attente de synchronisation…"}
       </p>
       <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => { clearSyncPause(); void sync.syncNow(); }} disabled={sync.status === "syncing"}><RefreshCw className="size-4" />Synchroniser maintenant</Button><Button size="sm" variant="ghost" onClick={() => auth.signOut()}><LogOut className="size-4" />Se déconnecter</Button></div>
@@ -88,7 +88,7 @@ function PasswordForm() {
     if (error) return setMsg({ ok: false, text: error.message });
     sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setMsg({ ok: true, text: "Mot de passe enregistré : vous pourrez vous connecter avec votre e-mail et ce mot de passe." });
   }
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-1.5 font-semibold text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 font-semibold text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
   return (
     <form id="mot-de-passe" onSubmit={save} className="grid scroll-mt-24 gap-2 rounded-xl bg-ink-50 p-3" data-password-form>
       <p className="font-semibold">{needed ? "Bienvenue ! Choisissez votre mot de passe" : "Changer mon mot de passe"}</p>

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Autocomplete, type Option } from "./autocomplete";
 import { communeSuggestions, loadRegions, matchRegions, norm, type Commune, type Region } from "@/lib/communes";
 
-const req = (on?: boolean) => on && <span className="ml-0.5 text-danger" aria-hidden="true">*</span>;
+const req = (on?: boolean) => on && <span className="ml-1 text-danger" aria-hidden="true">*</span>;
 
 /**
  * Lieu (commune, par nom ou code postal) et région avec suggestions. Un code postal partagé liste toutes ses communes : rien n'est choisi à la place de l'utilisateur.

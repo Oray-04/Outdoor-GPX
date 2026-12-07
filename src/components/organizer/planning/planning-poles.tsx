@@ -6,7 +6,7 @@ import type { PlanningModel, Pole } from "@/lib/planning";
 import { assignGroupToPole, directory, mergeOwners, ownerDuplicates, patchPole, suggestPole } from "@/lib/planning-people";
 
 type SetP = (fn: (p: PlanningModel) => PlanningModel) => void;
-const inp = "h-9 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-2.5 text-sm";
+const inp = "h-9 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-3 text-sm";
 
 /** Saisie d'une liste de noms (adjoints, membres) sous forme de pastilles. */
 function NameList({ label, names, onChange, listId }: { label: string; names: string[]; onChange: (n: string[]) => void; listId: string }) {
@@ -14,7 +14,7 @@ function NameList({ label, names, onChange, listId }: { label: string; names: st
   const add = () => { const n = v.replace(/\s+/g, " ").trim(); if (n && !names.some((x) => x.toLowerCase() === n.toLowerCase())) onChange([...names, n]); setV(""); };
   return (
     <div className="grid gap-1"><span className="text-xs font-semibold text-ink-600">{label}</span>
-      <div className="flex flex-wrap gap-1">{names.map((n) => <span key={n} className="inline-flex items-center gap-1 rounded-full bg-ink-100 py-0.5 pl-2.5 pr-1 text-xs font-semibold">{n}<button type="button" aria-label={`Retirer ${n} (${label.toLowerCase()})`} onClick={() => onChange(names.filter((x) => x !== n))} className="grid size-5 place-items-center rounded-full hover:bg-ink-200"><X className="size-3" /></button></span>)}</div>
+      <div className="flex flex-wrap gap-1">{names.map((n) => <span key={n} className="inline-flex items-center gap-1 rounded-full bg-ink-100 py-1 pl-3 pr-1 text-xs font-semibold">{n}<button type="button" aria-label={`Retirer ${n} (${label.toLowerCase()})`} onClick={() => onChange(names.filter((x) => x !== n))} className="grid size-5 place-items-center rounded-full hover:bg-ink-200"><X className="size-3" /></button></span>)}</div>
       <div className="flex gap-1"><input list={listId} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="Nom" aria-label={`Ajouter : ${label.toLowerCase()}`} className={inp} /><button type="button" onClick={add} disabled={!v.trim()} aria-label={`Ajouter à ${label.toLowerCase()}`} className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink-100 disabled:opacity-40"><Plus className="size-4" /></button></div>
     </div>
   );
@@ -58,8 +58,8 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
           {groups.length > 0 && <section className="mt-5" aria-labelledby="groupes-poles">
             <h3 id="groupes-poles" className="font-bold">Rattacher les groupes aux pôles</h3>
             <p className="text-xs text-ink-600">Le pôle proposé vient du nom du groupe ; il n&apos;est appliqué qu&apos;en cliquant sur « Appliquer ». Les groupes sont conservés.</p>
-            <ul className="mt-2 grid gap-1.5">{groups.map((g) => { const cur = poleOfGroup(g), sug = suggestPole(g), key = `g:${g}`, val = choice[key] ?? (cur && cur !== "mixte" ? cur : sug ?? ""); return (
-              <li key={g} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-ink-50 pb-1.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto] sm:border-0 sm:pb-0" data-group-pole={g}>
+            <ul className="mt-2 grid gap-2">{groups.map((g) => { const cur = poleOfGroup(g), sug = suggestPole(g), key = `g:${g}`, val = choice[key] ?? (cur && cur !== "mixte" ? cur : sug ?? ""); return (
+              <li key={g} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-ink-50 pb-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto] sm:border-0 sm:pb-0" data-group-pole={g}>
                 <span className="col-span-2 truncate sm:col-span-1"><b>{g}</b> <span className="text-xs text-ink-500">· {p.tasks.filter((t) => t.group === g).length} tâche(s){cur === "mixte" ? " · pôles mélangés" : cur ? ` · ${poles.find((x) => x.id === cur)?.name ?? cur}` : ""}{!cur && sug ? " · proposé" : ""}</span></span>
                 <select value={val} onChange={(e) => setChoice({ ...choice, [key]: e.target.value })} aria-label={`Pôle du groupe ${g}`} className={inp}><option value="">Aucun pôle</option>{poles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
                 <button type="button" disabled={val === cur} onClick={() => set((x) => assignGroupToPole(x, g, val || undefined))} className="h-9 rounded-full px-3 text-xs font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40" data-action="appliquer-pole">Appliquer</button>

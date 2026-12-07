@@ -13,8 +13,8 @@ export function PlanMenu({ label, icon, items, id, dark }: { label: string; icon
   useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-200 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
-      {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-1.5 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-200 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
+      {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-2 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
             <div className="mt-4 grid gap-3 lg:grid-cols-[10rem_1fr]">
               <label className="grid content-start gap-1"><span className="font-semibold">Ligne d&apos;en-tête</span><select className="h-9 rounded-lg border border-ink-200 bg-white px-2" value={headerRow} onChange={(e) => setHeaderRow(+e.target.value)}>{grid.slice(0, 20).map((r, i) => <option key={i} value={i}>Ligne {i + 1}{r.find((c) => c?.text) ? ` — ${r.find((c) => c?.text)!.text.slice(0, 16)}` : ""}</option>)}</select></label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7" data-import-map>{(Object.keys(PFIELDS) as PField[]).map((f) => <label key={f} className="grid min-w-0 gap-1"><span className="truncate text-xs font-semibold">{PFIELDS[f]}</span>
-                <select className="h-9 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-1.5" value={map[f] ?? ""} onChange={(e) => setMap({ ...map, [f]: e.target.value === "" ? undefined : +e.target.value })} data-map={f}><option value="">—</option>{Array.from({ length: width }, (_, i) => <option key={i} value={i}>{colLetter(i)}{headerText(i) ? ` · ${headerText(i).slice(0, 18)}` : ""}</option>)}</select></label>)}</div>
+                <select className="h-9 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-2" value={map[f] ?? ""} onChange={(e) => setMap({ ...map, [f]: e.target.value === "" ? undefined : +e.target.value })} data-map={f}><option value="">—</option>{Array.from({ length: width }, (_, i) => <option key={i} value={i}>{colLetter(i)}{headerText(i) ? ` · ${headerText(i).slice(0, 18)}` : ""}</option>)}</select></label>)}</div>
             </div>
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-700" data-import-summary><span><b>{kept.length}</b> tâche(s) retenue(s) sur {rows.length}</span>{errorsN > 0 && <span className="font-semibold text-danger">{errorsN} ligne(s) en erreur (non importées)</span>}{warnN > 0 && <span className="font-semibold text-warn">{warnN} ligne(s) à vérifier</span>}
               <button type="button" onClick={report} className="font-semibold text-pine-700 underline" data-action="rapport">Télécharger le rapport</button></p>
@@ -75,22 +75,22 @@ export function PlanningImportDialog({ p, eventDate, known, onApply, onClose }: 
             <div className="relative mt-2 overflow-x-auto rounded-xl ring-1 ring-ink-100"><table className="w-full min-w-[62rem] text-sm" data-import-preview>
               <thead className="bg-ink-50 text-left text-xs uppercase tracking-wide text-ink-500"><tr><th className="w-10 px-2 py-2"><span className="sr-only">Importer</span></th><th className="px-2 py-2">Ligne</th><th className="px-2 py-2">Tâche</th><th className="px-2 py-2">Dates</th><th className="px-2 py-2">Statut</th><th className="px-2 py-2">Av.</th><th className="px-2 py-2">Responsable</th><th className="px-2 py-2">Pôle / groupe</th><th className="px-2 py-2">Erreurs et anomalies</th></tr></thead>
               <tbody>{rows.map((r) => <tr key={r.row} className={clsx("border-t border-ink-100 align-top", r.errors.length ? "bg-danger/[0.05] text-ink-500" : r.warnings.length ? "bg-warn/[0.06]" : "")} data-import-row={r.row}>
-                <td className="px-2 py-1.5"><input type="checkbox" aria-label={`Importer la ligne ${r.row}`} checked={r.include} disabled={r.errors.length > 0} onChange={(e) => setExcluded({ ...excluded, [r.row]: !e.target.checked })} className="size-4 accent-[var(--color-pine-600)]" /></td>
-                <td className="px-2 py-1.5 tabular-nums">{r.row}</td>
-                <td className="max-w-[16rem] px-2 py-1.5"><span className="line-clamp-2 font-semibold">{r.task.title || "—"}</span></td>
-                <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">{r.task.start ? `${r.task.start.split("-").reverse().join("/")}${r.task.end !== r.task.start ? ` → ${r.task.end.split("-").reverse().join("/")}` : ""}` : "—"}</td>
-                <td className="px-2 py-1.5">{STATE_LABEL[r.task.state]}{r.task.stateRaw ? <span className="block text-xs text-ink-500">« {r.task.stateRaw} »</span> : null}</td>
-                <td className="px-2 py-1.5 tabular-nums">{r.task.progress} %</td>
-                <td className="px-2 py-1.5">{r.task.owner ?? "—"}</td>
-                <td className="px-2 py-1.5">{r.task.pole ? <span className="block text-xs font-semibold">{p.poles?.find((x) => x.id === r.task.pole)?.name}</span> : null}{r.task.group ?? ""}</td>
-                <td className="px-2 py-1.5 text-xs">{r.errors.map((e, k) => <span key={`e${k}`} className="flex gap-1 font-semibold text-danger"><CircleX className="mt-0.5 size-3 shrink-0" />{e}</span>)}{r.warnings.map((w, k) => <span key={`w${k}`} className="flex gap-1 text-ink-700"><TriangleAlert className="mt-0.5 size-3 shrink-0 text-warn" />{w}</span>)}</td>
+                <td className="px-2 py-2"><input type="checkbox" aria-label={`Importer la ligne ${r.row}`} checked={r.include} disabled={r.errors.length > 0} onChange={(e) => setExcluded({ ...excluded, [r.row]: !e.target.checked })} className="size-4 accent-[var(--color-pine-600)]" /></td>
+                <td className="px-2 py-2 tabular-nums">{r.row}</td>
+                <td className="max-w-[16rem] px-2 py-2"><span className="line-clamp-2 font-semibold">{r.task.title || "—"}</span></td>
+                <td className="whitespace-nowrap px-2 py-2 tabular-nums">{r.task.start ? `${r.task.start.split("-").reverse().join("/")}${r.task.end !== r.task.start ? ` → ${r.task.end.split("-").reverse().join("/")}` : ""}` : "—"}</td>
+                <td className="px-2 py-2">{STATE_LABEL[r.task.state]}{r.task.stateRaw ? <span className="block text-xs text-ink-500">« {r.task.stateRaw} »</span> : null}</td>
+                <td className="px-2 py-2 tabular-nums">{r.task.progress} %</td>
+                <td className="px-2 py-2">{r.task.owner ?? "—"}</td>
+                <td className="px-2 py-2">{r.task.pole ? <span className="block text-xs font-semibold">{p.poles?.find((x) => x.id === r.task.pole)?.name}</span> : null}{r.task.group ?? ""}</td>
+                <td className="px-2 py-2 text-xs">{r.errors.map((e, k) => <span key={`e${k}`} className="flex gap-1 font-semibold text-danger"><CircleX className="mt-1 size-3 shrink-0" />{e}</span>)}{r.warnings.map((w, k) => <span key={`w${k}`} className="flex gap-1 text-ink-700"><TriangleAlert className="mt-1 size-3 shrink-0 text-warn" />{w}</span>)}</td>
               </tr>)}</tbody></table></div>
           </>}
         </div>
         {grid && <div className="flex flex-wrap items-center gap-3 border-t border-ink-100 px-4 py-3 text-sm">
           <div role="radiogroup" aria-label="Mode d'import" className="flex flex-wrap gap-3">
-            <label className="flex items-center gap-1.5"><input type="radio" name="pmode" checked={mode === "ajouter"} onChange={() => setMode("ajouter")} className="accent-[var(--color-pine-600)]" />Ajouter aux tâches existantes</label>
-            <label className="flex items-center gap-1.5"><input type="radio" name="pmode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="accent-[var(--color-pine-600)]" data-mode="remplacer" />Remplacer les {p.tasks.length} tâches actuelles</label>
+            <label className="flex items-center gap-2"><input type="radio" name="pmode" checked={mode === "ajouter"} onChange={() => setMode("ajouter")} className="accent-[var(--color-pine-600)]" />Ajouter aux tâches existantes</label>
+            <label className="flex items-center gap-2"><input type="radio" name="pmode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="accent-[var(--color-pine-600)]" data-mode="remplacer" />Remplacer les {p.tasks.length} tâches actuelles</label>
           </div><span className="flex-1" />
           <button type="button" onClick={onClose} className="h-10 rounded-full px-4 font-semibold hover:bg-ink-100">Annuler</button>
           <button type="button" disabled={!kept.length} onClick={apply} className="h-10 rounded-full bg-pine-600 px-5 font-semibold text-white hover:bg-pine-700 disabled:opacity-40" data-action="confirmer-import">Importer {kept.length} tâche(s)</button>

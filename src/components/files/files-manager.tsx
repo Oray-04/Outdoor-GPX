@@ -106,7 +106,7 @@ export function FilesManager() {
                 <button aria-label="Écarter" className="grid size-8 place-items-center rounded hover:bg-ink-100" onClick={() => setPending((x) => x.filter((i) => i.key !== p.key))}><X className="size-4" /></button>
               </div>
               {p.busy && <p className="flex items-center gap-2 p-4 text-sm"><Loader2 className="size-4 animate-spin" />Vérification…</p>}
-              {p.error && <p role="alert" className="flex items-start gap-2 p-4 text-sm text-danger"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{p.error}</p>}
+              {p.error && <p role="alert" className="flex items-start gap-2 p-4 text-sm text-danger"><AlertTriangle className="mt-1 size-4 shrink-0" />{p.error}</p>}
               {p.parsed && p.coords && (() => { const s = trackStats(p.coords, 3); return (
                 <div className="grid gap-4 p-4 md:grid-cols-[1fr_16rem]">
                   <RouteMap coords={p.coords} pois={p.parsed.pois} className="h-56" />
@@ -114,7 +114,7 @@ export function FilesManager() {
                     <p><b>{fmtKm(s.distanceM)}</b> · D+ <b>{fmtM(s.gainM)}</b> · D− <b>{fmtM(s.lossM)}</b></p>
                     <p>Altitude {fmtM(s.minEle)} → {fmtM(s.maxEle)} · {p.parsed.pois.length} point(s) d'intérêt</p>
                     {p.note && <p className="text-xs text-ink-500">{p.note}</p>}
-                    {p.parsed.warnings.map((w) => <p key={w} className="flex gap-1.5 text-xs text-warn"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" />{w}</p>)}
+                    {p.parsed.warnings.map((w) => <p key={w} className="flex gap-2 text-xs text-warn"><AlertTriangle className="mt-1 size-3.5 shrink-0" />{w}</p>)}
                     <label className="mt-1 grid gap-1 text-xs font-medium">Calque<select className="h-9 rounded-lg border border-ink-200 bg-white px-2 text-sm" value={p.layer} onChange={(e) => patchPending(p.key, { layer: e.target.value })}>{layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
                     <label className="grid gap-1 text-xs font-medium">Lien source (optionnel)<input className="h-9 rounded-lg border border-ink-200 px-2 text-sm" placeholder="https://…" value={p.sourceUrl} onChange={(e) => patchPending(p.key, { sourceUrl: e.target.value })} /></label>
                     <div className="mt-2 flex gap-2"><Button size="sm" variant="brand" onClick={() => save(p)}><Check className="size-4" />Enregistrer</Button><Button size="sm" variant="secondary" onClick={() => setPending((x) => x.filter((i) => i.key !== p.key))}>Écarter</Button></div>
@@ -132,12 +132,12 @@ export function FilesManager() {
           <ul className="mt-3 grid gap-3">
             {mine.map((r) => { const v = fromSaved(r); const order = picked.indexOf(r.id); return (
               <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-ink-100">
-                <label className="flex items-center gap-1.5" title="Sélectionner pour fusionner"><input type="checkbox" aria-label={`Sélectionner ${r.name}`} checked={order >= 0} onChange={() => setPicked((p) => (p.includes(r.id) ? p.filter((x) => x !== r.id) : [...p, r.id]))} className="size-4 accent-[var(--color-pine-600)]" />{order >= 0 && <span className="grid size-5 place-items-center rounded-full bg-pine-600 text-[11px] font-bold text-white">{order + 1}</span>}</label>
+                <label className="flex items-center gap-2" title="Sélectionner pour fusionner"><input type="checkbox" aria-label={`Sélectionner ${r.name}`} checked={order >= 0} onChange={() => setPicked((p) => (p.includes(r.id) ? p.filter((x) => x !== r.id) : [...p, r.id]))} className="size-4 accent-[var(--color-pine-600)]" />{order >= 0 && <span className="grid size-5 place-items-center rounded-full bg-pine-600 text-[11px] font-bold text-white">{order + 1}</span>}</label>
                 <div className="min-w-0 flex-1">
                   <Link href={routeHref(r.id)} className="block truncate font-semibold hover:text-pine-700">{r.name}</Link>
                   <p className="text-xs text-ink-500">{fmtKm(v.stats.distanceM)} · {fmtM(v.stats.gainM)} D+ · {r.coords.length} pts · <Badge tone={r.source === "import" ? "glacier" : "pine"}>{r.source === "import" ? `Importé${r.fileName ? " : " + r.fileName : ""}` : "Créé ici"}</Badge></p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   {(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => exportOne(r.id, f)} title={`Convertir et télécharger en ${FORMATS[f].label}`}><Download className="size-3.5" />{FORMATS[f].label}</Button>)}
                   <Button size="sm" variant="ghost" onClick={() => share(r.id)} aria-label="Partager"><Share2 className="size-4" /></Button>
                   <Link href={editorHref(r.id)} className="grid size-9 place-items-center rounded-lg text-ink-700 hover:bg-ink-100" aria-label="Modifier dans l'éditeur" title="Modifier"><Pencil className="size-4" /></Link>

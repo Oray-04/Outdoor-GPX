@@ -33,18 +33,18 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[24rem_minmax(0,1fr)]" data-runner-map>
       <div className="grid min-w-0 content-start gap-4">
-        <p className="flex items-start gap-2 rounded-2xl bg-pine-50 p-3 text-sm text-pine-900"><ShieldCheck className="mt-0.5 size-4 shrink-0" />Deux cartes indépendantes : la logistique garde tous ses postes ; ici, vous choisissez seulement ce que voient les coureurs.</p>
+        <p className="flex items-start gap-2 rounded-2xl bg-pine-50 p-3 text-sm text-pine-900"><ShieldCheck className="mt-1 size-4 shrink-0" />Deux cartes indépendantes : la logistique garde tous ses postes ; ici, vous choisissez seulement ce que voient les coureurs.</p>
 
         <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
           <h3 className="font-bold">Points montrés aux coureurs</h3>
-          <ul className="grid gap-1.5" aria-label="Types de points">{SETTABLE_KINDS.map((k: PostKind) => { const on = kinds.includes(k), n = posts.filter((p) => p.kind === k).length, internal = INTERNAL_KINDS.includes(k); return (
-            <li key={k}><label className={clsx("flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 ring-1", on ? "bg-white ring-ink-300" : "bg-ink-50 ring-ink-100")} data-kind={k}>
+          <ul className="grid gap-2" aria-label="Types de points">{SETTABLE_KINDS.map((k: PostKind) => { const on = kinds.includes(k), n = posts.filter((p) => p.kind === k).length, internal = INTERNAL_KINDS.includes(k); return (
+            <li key={k}><label className={clsx("flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 ring-1", on ? "bg-white ring-ink-300" : "bg-ink-50 ring-ink-100")} data-kind={k}>
               <input type="checkbox" checked={on} onChange={() => set((x) => toggleKind(x, k))} className="size-4 accent-[var(--color-pine-600)]" />
               <PostIcon kind={k} size={22} /><span className="min-w-0 flex-1 text-sm font-semibold">{POST_KINDS[k].label}</span>
-              {internal && <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-bold uppercase text-ink-600">interne</span>}
+              {internal && <span className="rounded-full bg-ink-100 px-2 py-1 text-[10px] font-bold uppercase text-ink-600">interne</span>}
               <span className="text-xs text-ink-500">{n}</span></label></li>); })}</ul>
           <p className="text-[11px] text-ink-500">Départ et arrivée sont toujours indiqués par les drapeaux du tracé. Effectifs, bénévoles et consignes ne sont jamais publiés.</p>
-          {internalShown > 0 && <p role="status" className="rounded-lg bg-warn/10 px-2 py-1.5 text-xs text-ink-700">{internalShown} point(s) interne(s) seront visibles des coureurs.</p>}
+          {internalShown > 0 && <p role="status" className="rounded-lg bg-warn/10 px-2 py-2 text-xs text-ink-700">{internalShown} point(s) interne(s) seront visibles des coureurs.</p>}
         </section>
 
         <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
@@ -58,7 +58,7 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
           {err && <p role="alert" className="text-xs text-danger">{err}</p>}
           <label className="mt-1 flex items-center gap-2 text-sm"><input type="checkbox" checked={s?.interactive !== false} onChange={(e) => set((x) => ({ ...(x ?? {}), interactive: e.target.checked }))} data-action="carte-interactive" />Afficher aussi la carte interactive de chaque course</label>
         </section>
-        <Link href={eventHref(ev.id)} className="inline-flex h-10 w-fit items-center gap-1.5 rounded-xl bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
+        <Link href={eventHref(ev.id)} className="inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
       </div>
 
       <div className="grid min-w-0 content-start gap-4">
@@ -71,11 +71,11 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
         <section className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
           <h3 className="mb-2 font-bold">Poste par poste</h3>
           {!posts.length ? <p className="text-sm text-ink-500">Aucun poste : placez-les dans « Carte et postes ».</p> :
-          <ul className="grid gap-1.5" data-runner-posts>{posts.map((p) => { const vis = isPublic(p, s); return (
-            <li key={p.id} data-post={p.id} data-visible={vis ? "1" : "0"} className={clsx("flex items-center gap-2.5 rounded-xl px-2.5 py-2 ring-1", vis ? "ring-ink-200" : "bg-ink-50 ring-ink-100")}>
+          <ul className="grid gap-2" data-runner-posts>{posts.map((p) => { const vis = isPublic(p, s); return (
+            <li key={p.id} data-post={p.id} data-visible={vis ? "1" : "0"} className={clsx("flex items-center gap-3 rounded-xl px-3 py-2 ring-1", vis ? "ring-ink-200" : "bg-ink-50 ring-ink-100")}>
               <PostIcon kind={p.kind} size={22} />
               <span className="min-w-0 flex-1"><span className={clsx("block truncate text-sm font-semibold", !vis && "text-ink-500")}>{nums.get(p.id)?.n ? `${nums.get(p.id)!.n}. ` : ""}{p.name}</span><span className="block text-xs text-ink-500">{POST_KINDS[p.kind].label} · {postRaceIds(p).map(label).join(" + ")} · km {p.km.toFixed(1)}</span></span>
-              <button type="button" onClick={() => set((x) => togglePost(x, p))} aria-pressed={vis} aria-label={vis ? `Masquer ${p.name} aux coureurs` : `Montrer ${p.name} aux coureurs`} className={clsx("inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold", vis ? "bg-pine-50 text-pine-700" : "bg-white text-ink-500 ring-1 ring-ink-200")}>{vis ? <Eye className="size-4" /> : <EyeOff className="size-4" />}{vis ? "Visible" : "Masqué"}</button>
+              <button type="button" onClick={() => set((x) => togglePost(x, p))} aria-pressed={vis} aria-label={vis ? `Masquer ${p.name} aux coureurs` : `Montrer ${p.name} aux coureurs`} className={clsx("inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold", vis ? "bg-pine-50 text-pine-700" : "bg-white text-ink-500 ring-1 ring-ink-200")}>{vis ? <Eye className="size-4" /> : <EyeOff className="size-4" />}{vis ? "Visible" : "Masqué"}</button>
             </li>); })}</ul>}
         </section>
       </div>

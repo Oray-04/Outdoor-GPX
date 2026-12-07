@@ -76,7 +76,7 @@ function Workspace({ ev }: { ev: EventModel }) {
   const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? new Date(`${ev.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <Link href="/organisateurs" className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />Organisation Trail</Link>
+      <Link href="/organisateurs" className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />Organisation Trail</Link>
       <div className="mt-3"><Dashboard ev={ev} flow={flow} routes={routes} onOpen={openOnly} /></div>
       <Consistency ev={ev} save={save} />
       {/* rubrique ouverte depuis le tableau de bord : détail complet en dessous */}

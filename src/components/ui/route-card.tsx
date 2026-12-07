@@ -17,7 +17,7 @@ export function RouteCard({ route, note, verified }: { route: RouteVM; note?: st
         <div className="relative h-36 overflow-hidden" style={{ background: `linear-gradient(135deg, hsl(${hue} 45% 22%), hsl(${hue} 55% 38%))` }}>
           <TopoPattern />
           <div className="absolute inset-x-0 bottom-0 text-white/90"><ElevationSpark values={sparkOf(route.coords)} stroke="#fff" className="h-16 w-full" /></div>
-          <div className="absolute left-3 top-3 flex gap-1.5"><Badge tone="dark">{SPORTS[route.sport].label}</Badge>{verified && <Badge tone="dark"><BadgeCheck className="size-3" />Vérifié</Badge>}</div>
+          <div className="absolute left-3 top-3 flex gap-2"><Badge tone="dark">{SPORTS[route.sport].label}</Badge>{verified && <Badge tone="dark"><BadgeCheck className="size-3" />Vérifié</Badge>}</div>
           <div className="absolute right-3 top-3 flex gap-1">
             {route.visibility === "prive" && route.origin === "mine" && <span className="grid size-7 place-items-center rounded-full bg-white/15 text-white" title="Privé"><Lock className="size-3.5" /></span>}
             {route.loop && <span className="grid size-7 place-items-center rounded-full bg-white/15 text-white" title="Parcours en boucle"><Repeat className="size-3.5" /></span>}
@@ -25,7 +25,7 @@ export function RouteCard({ route, note, verified }: { route: RouteVM; note?: st
         </div>
         <div className="p-4">
           <h3 className="text-lg font-semibold leading-snug text-ink-900">{route.name}</h3>
-          <p className="mt-0.5 text-sm text-ink-500">{[route.region, route.country].filter(Boolean).join(" · ") || "Lieu non renseigné"}{note ? ` · ${note}` : ""}</p>
+          <p className="mt-1 text-sm text-ink-500">{[route.region, route.country].filter(Boolean).join(" · ") || "Lieu non renseigné"}{note ? ` · ${note}` : ""}</p>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
             <Stat icon={<TrendingUp className="size-3.5" />} label="Distance" value={fmtKm(s.distanceM)} />
             <Stat icon={<Mountain className="size-3.5" />} label="D+" value={fmtM(s.gainM)} />
@@ -42,7 +42,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
   return (
     <div>
       <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400">{icon}{label}</dt>
-      <dd className="mt-0.5 font-display font-semibold text-ink-900">{value}</dd>
+      <dd className="mt-1 font-display font-semibold text-ink-900">{value}</dd>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Astérisque rouge des champs obligatoires (masqué aux lecteurs d'écran, qui entendent « obligatoire »). */
-export const Req = () => <><span className="ml-0.5 font-bold text-danger" aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></>;
+export const Req = () => <><span className="ml-1 font-bold text-danger" aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></>;
 
 /** Légende à placer en tête d'un formulaire qui contient des champs obligatoires. */
 export const RequiredLegend = ({ className = "" }: { className?: string }) => <p className={`text-xs text-ink-500 ${className}`}><span className="font-bold text-danger" aria-hidden="true">*</span> Champ obligatoire</p>;

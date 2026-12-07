@@ -25,19 +25,19 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
   const defaults = usePageDefaults();
   const [note, setNote] = useState<string | null>(null);
 
-  if (!allowed) return <p className="flex items-start gap-2 rounded-2xl bg-white p-4 text-sm text-ink-700 ring-1 ring-ink-100" data-page-locked><Lock className="mt-0.5 size-4 shrink-0" />Réservé aux administrateurs du trail.</p>;
+  if (!allowed) return <p className="flex items-start gap-2 rounded-2xl bg-white p-4 text-sm text-ink-700 ring-1 ring-ink-100" data-page-locked><Lock className="mt-1 size-4 shrink-0" />Réservé aux administrateurs du trail.</p>;
   const set = (fn: (d: EventPageDesign) => EventPageDesign) => save((e) => ({ ...e, page: { ...fn(normalizeDesign(e.page) ?? startingDesign()), updatedAt: Date.now() } }));
   const theme = (p: Partial<PageTheme>) => set((d) => ({ ...d, theme: { ...d.theme, ...p } }));
 
   if (!design) return (
     <div className="grid gap-3 rounded-2xl bg-white p-5 ring-1 ring-ink-100" data-page-designer="off">
       <p className="text-sm text-ink-700">Votre page utilise la mise en page standard. Personnalisez-la : couleurs, bandeau, blocs et leur ordre. Elle sera propre à cet événement.{defaults ? " Elle partira de vos réglages par défaut." : ""}</p>
-      <div className="flex flex-wrap gap-2"><Button variant="brand" onClick={() => set((d) => d)} data-action="personnaliser"><Plus className="size-4" />Personnaliser la page</Button><Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-ink-200 px-4 text-sm font-semibold hover:bg-ink-50"><ExternalLink className="size-4" />Voir la page actuelle</Link></div>
+      <div className="flex flex-wrap gap-2"><Button variant="brand" onClick={() => set((d) => d)} data-action="personnaliser"><Plus className="size-4" />Personnaliser la page</Button><Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-semibold hover:bg-ink-50"><ExternalLink className="size-4" />Voir la page actuelle</Link></div>
     </div>
   );
 
   const t = design.theme;
-  const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold transition", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
+  const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
   const routeOf = (rid?: string) => (rid ? routes.find((r) => r.id === rid) ?? null : null);
   const upload = async (f: File | undefined) => { if (!f) return; setErr(null); try { const data = await imageToDataUrl(f, { maxChars: MAX_IMAGE_CHARS }); theme({ bannerImage: data, banner: "image" }); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
 
@@ -47,8 +47,8 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
         {/* Identité visuelle */}
         <section className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
           <h3 className="font-bold">Identité visuelle</h3>
-          <div><p className="mb-1.5 text-xs font-semibold text-ink-500">Palettes</p>
-            <div className="flex flex-wrap gap-1.5">{PRESETS.map((p) => <button key={p.id} type="button" onClick={() => theme({ primary: p.primary, accent: p.accent })} aria-pressed={t.primary === p.primary && t.accent === p.accent} data-preset={p.id} className={clsx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold", t.primary === p.primary && t.accent === p.accent ? "border-ink-900" : "border-ink-200")}><i className="size-3.5 rounded-full" style={{ background: `linear-gradient(135deg, ${p.primary} 50%, ${p.accent} 50%)` }} />{p.label}</button>)}</div></div>
+          <div><p className="mb-2 text-xs font-semibold text-ink-500">Palettes</p>
+            <div className="flex flex-wrap gap-2">{PRESETS.map((p) => <button key={p.id} type="button" onClick={() => theme({ primary: p.primary, accent: p.accent })} aria-pressed={t.primary === p.primary && t.accent === p.accent} data-preset={p.id} className={clsx("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold", t.primary === p.primary && t.accent === p.accent ? "border-ink-900" : "border-ink-200")}><i className="size-3.5 rounded-full" style={{ background: `linear-gradient(135deg, ${p.primary} 50%, ${p.accent} 50%)` }} />{p.label}</button>)}</div></div>
           <div className="grid grid-cols-2 gap-2">
             {([["primary", "Couleur principale"], ["accent", "Couleur secondaire"]] as const).map(([k, l]) => <label key={k} className="grid gap-1 text-xs font-semibold text-ink-600">{l}<span className="flex h-10 items-center gap-2 rounded-lg border border-ink-200 px-2"><input type="color" value={t[k]} onChange={(e) => theme({ [k]: e.target.value })} aria-label={l} data-color={k} className="size-7 cursor-pointer rounded border-0 bg-transparent p-0" /><span className="font-mono text-xs text-ink-700">{t[k]}</span></span></label>)}
           </div>
@@ -65,8 +65,8 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
         <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
           <h3 className="font-bold">Blocs de la page</h3>
           <ol className="grid gap-2" data-blocks>{design.blocks.map((b, i) => (
-            <li key={b.id} data-block={b.kind} className={clsx("rounded-xl border p-2.5", b.hidden ? "border-dashed border-ink-200 bg-ink-50/60" : "border-ink-200")}>
-              <div className="flex items-center gap-1.5">
+            <li key={b.id} data-block={b.kind} className={clsx("rounded-xl border p-3", b.hidden ? "border-dashed border-ink-200 bg-ink-50/60" : "border-ink-200")}>
+              <div className="flex items-center gap-2">
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-[11px] font-bold text-white">{i + 1}</span>
                 <p className={clsx("min-w-0 flex-1 truncate text-sm font-semibold", b.hidden && "text-ink-400 line-through")}>{b.title?.trim() || BLOCKS[b.kind].label}</p>
                 <button type="button" aria-label={`Monter ${BLOCKS[b.kind].label}`} disabled={i === 0} onClick={() => set((d) => moveBlock(d, b.id, -1))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100 disabled:opacity-30"><ArrowUp className="size-4" /></button>
@@ -74,9 +74,9 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
                 <button type="button" aria-label={b.hidden ? `Afficher ${BLOCKS[b.kind].label}` : `Masquer ${BLOCKS[b.kind].label}`} aria-pressed={!b.hidden} onClick={() => set((d) => patchBlock(d, b.id, { hidden: !b.hidden }))} className="grid size-8 place-items-center rounded-lg hover:bg-ink-100">{b.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
                 <button type="button" aria-label={`Retirer ${BLOCKS[b.kind].label}`} onClick={() => set((d) => removeBlock(d, b.id))} className="grid size-8 place-items-center rounded-lg text-danger hover:bg-danger/10"><Trash2 className="size-4" /></button>
               </div>
-              {(b.kind === "texte" || b.kind === "inscription") && <div className="mt-2 grid gap-1.5">
+              {(b.kind === "texte" || b.kind === "inscription") && <div className="mt-2 grid gap-2">
                 <input aria-label="Titre du bloc" value={b.title ?? ""} placeholder={BLOCKS[b.kind].label} onChange={(e) => set((d) => patchBlock(d, b.id, { title: e.target.value }))} className="h-9 rounded-lg border border-ink-200 px-2 text-sm" />
-                <textarea aria-label="Texte du bloc" value={b.text ?? ""} rows={b.kind === "texte" ? 4 : 2} placeholder={b.kind === "texte" ? "Programme, partenaires, accès…" : "Message (facultatif)"} onChange={(e) => set((d) => patchBlock(d, b.id, { text: e.target.value }))} className="rounded-lg border border-ink-200 px-2 py-1.5 text-sm" />
+                <textarea aria-label="Texte du bloc" value={b.text ?? ""} rows={b.kind === "texte" ? 4 : 2} placeholder={b.kind === "texte" ? "Programme, partenaires, accès…" : "Message (facultatif)"} onChange={(e) => set((d) => patchBlock(d, b.id, { text: e.target.value }))} className="rounded-lg border border-ink-200 px-2 py-2 text-sm" />
               </div>}
               {["presentation", "pratique", "reglement"].includes(b.kind) && <p className="mt-1 pl-7 text-[11px] text-ink-500">Contenu repris de « Mon événement » et des documents.</p>}
             </li>))}</ol>
@@ -96,7 +96,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
           {note && <p role="status" className="text-xs text-pine-700">{note}</p>}
         </section>
         <div className="flex flex-wrap gap-2">
-          <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
+          <Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-950 px-4 text-sm font-semibold text-white hover:bg-ink-800"><ExternalLink className="size-4" />Voir la page publique</Link>
           <Button variant="ghost" onClick={() => { if (confirm("Revenir à la page standard ? Vos couleurs, image et blocs seront retirés.")) save((e) => { const { page: _p, ...rest } = e; void _p; return rest as EventModel; }); }} data-action="page-standard"><RotateCcw className="size-4" />Page standard</Button>
         </div>
       </div>

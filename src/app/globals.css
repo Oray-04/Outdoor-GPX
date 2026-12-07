@@ -196,7 +196,7 @@ body:has(main [data-workspace]:not([data-workspace="scroll"])) .site-footer { di
 @media (max-width: 767px) { [data-workspace="scroll"][data-fullscreen="true"], [data-workspace="scroll"]:fullscreen { overflow-y: auto; } }
 
 /* Fenêtres d'information et contrôles de la carte */
-.maplibregl-popup-content { border-radius: 14px !important; padding: 12px 30px 12px 14px !important; box-shadow: var(--shadow-lift) !important; font-family: var(--font-sans); }
+.maplibregl-popup-content { border-radius: 14px !important; padding: 12px 28px 12px 16px !important; box-shadow: var(--shadow-lift) !important; font-family: var(--font-sans); }
 .maplibregl-popup-close-button { width: 26px; height: 26px; font-size: 18px; border-radius: 8px; color: var(--color-ink-500); right: 3px !important; top: 3px !important; }
 .maplibregl-ctrl-group { border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-card) !important; }
 

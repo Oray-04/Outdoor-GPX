@@ -62,12 +62,12 @@ export function CollectionPage({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <Link href={data.mine ? "/collections#collections" : "/parcours"} className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{data.mine ? "Mes collections" : "Parcours"}</Link>
+      <Link href={data.mine ? "/collections#collections" : "/parcours"} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{data.mine ? "Mes collections" : "Parcours"}</Link>
       <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div><div className="flex flex-wrap items-center gap-2"><Badge tone="pine"><FolderOpen className="size-3" />Collection</Badge>{data.mine && <Badge>{data.vis === "public" ? <><Globe className="size-3" />Publique</> : <><Lock className="size-3" />Privée</>}</Badge>}</div>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{data.title}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-ink-600"><span className="inline-flex items-center gap-1.5"><User className="size-4" />{data.ownerId ? <Link className="font-semibold text-pine-700 underline" href={ownerHref(data.ownerId)}>{data.ownerName}</Link> : data.ownerName}</span><span>{data.routes.length} parcours · {fmtKm(km)} cumulés · {fmtM(data.routes.reduce((s, r) => s + r.stats.gainM, 0))} D+</span>
-            {ev && <Link href={eventHref(ev.id)} className="inline-flex items-center gap-1.5 font-semibold text-pine-700 underline"><CalendarDays className="size-4" />{ev.name}</Link>}</p></div>
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-ink-600"><span className="inline-flex items-center gap-2"><User className="size-4" />{data.ownerId ? <Link className="font-semibold text-pine-700 underline" href={ownerHref(data.ownerId)}>{data.ownerName}</Link> : data.ownerName}</span><span>{data.routes.length} parcours · {fmtKm(km)} cumulés · {fmtM(data.routes.reduce((s, r) => s + r.stats.gainM, 0))} D+</span>
+            {ev && <Link href={eventHref(ev.id)} className="inline-flex items-center gap-2 font-semibold text-pine-700 underline"><CalendarDays className="size-4" />{ev.name}</Link>}</p></div>
         <Button variant="brand" disabled={busy || !data.routes.length} onClick={zip}><Download className="size-4" />{busy ? "Préparation…" : "Tout télécharger (ZIP de GPX)"}</Button>
       </header>
       {msg && <p role="alert" className="mt-3 text-sm text-danger">{msg}</p>}

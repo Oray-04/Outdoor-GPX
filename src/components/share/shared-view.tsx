@@ -62,7 +62,7 @@ export function SharedView({ embed }: { embed: boolean }) {
       <div className="relative min-h-0 flex-1"><div ref={el} className="absolute inset-0" role="region" aria-label={r ? `Carte du parcours ${r.name}` : "Carte"} />
         {bad && <p className="absolute inset-0 z-10 grid place-items-center bg-white/90 p-6 text-center text-sm text-ink-600">Ce code d'intégration est incomplet ou invalide.</p>}</div>
       {r && state.profile && <div className="border-t border-ink-100 px-1 pt-1"><ElevationChart points={profile} onHover={setHover} height={120} /></div>}
-      <p className="flex items-center justify-end gap-3 border-t border-ink-100 px-3 py-1 text-[11px] text-ink-500"><a href={`${BASE}/mentions-legales/`} target="_blank" rel="noopener" className="hover:text-ink-900">Mentions légales</a><a href={`${BASE}/confidentialite/`} target="_blank" rel="noopener" className="hover:text-ink-900">Confidentialité</a><a href={`${BASE}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-ink-900"><LogoMark className="size-4" />Carte créée avec Crête</a></p>
+      <p className="flex items-center justify-end gap-3 border-t border-ink-100 px-3 py-1 text-[11px] text-ink-500"><a href={`${BASE}/mentions-legales/`} target="_blank" rel="noopener" className="hover:text-ink-900">Mentions légales</a><a href={`${BASE}/confidentialite/`} target="_blank" rel="noopener" className="hover:text-ink-900">Confidentialité</a><a href={`${BASE}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 hover:text-ink-900"><LogoMark className="size-4" />Carte créée avec Crête</a></p>
     </div>
   );
   return (
@@ -77,7 +77,7 @@ export function SharedView({ embed }: { embed: boolean }) {
         {r && <div className="mt-4 rounded-2xl bg-white p-3 ring-1 ring-ink-100"><ElevationChart points={profile} onHover={setHover} height={170} /></div>}
         {r && <div className="mt-4 flex flex-wrap gap-2"><Button onClick={gpx}><Download className="size-4" />Télécharger le GPX</Button><Button variant="secondary" disabled={!!savedId} onClick={() => save(false)}>{savedId ? <><Check className="size-4" />Dans ma bibliothèque</> : <><Save className="size-4" />Ajouter à ma bibliothèque</>}</Button><Button variant="secondary" onClick={() => save(true)}><Pencil className="size-4" />Créer mon parcours à partir de celui-ci</Button></div>}
         {msg && <p role="status" className="mt-3 rounded-lg bg-pine-50 px-3 py-2 text-sm text-pine-700">{msg}</p>}
-        {r && r.sourcePoints > r.coords.length && <p className="mt-3 flex gap-2 text-xs text-ink-500"><TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" />Tracé allégé pour tenir dans un lien : {r.coords.length} points sur {r.sourcePoints} (écart maximal {r.maxDevM} m). Distance et dénivelés sont ceux du tracé complet de l'auteur.</p>}
+        {r && r.sourcePoints > r.coords.length && <p className="mt-3 flex gap-2 text-xs text-ink-500"><TriangleAlert className="mt-1 size-4 shrink-0 text-warn" />Tracé allégé pour tenir dans un lien : {r.coords.length} points sur {r.sourcePoints} (écart maximal {r.maxDevM} m). Distance et dénivelés sont ceux du tracé complet de l'auteur.</p>}
         <p className="mt-2 text-xs text-ink-500">Copie : le parcours de l'auteur reste intact, vos modifications vont dans votre copie.</p>
       </>)}
     </div>

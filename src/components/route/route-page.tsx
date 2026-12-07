@@ -101,16 +101,16 @@ export function RoutePage({ id }: { id: string }) {
   const del = () => { if (confirm(`Supprimer « ${route.name} » ?`)) { routesRepo.remove(route.id); location.assign(withBase("/parcours/")); } };
   const upPhoto = async (f?: File) => { if (!f) return; const r = await addPhoto(route.id, f); if (!r.ok) setMsg(r.error ?? "Ajout impossible."); };
 
-  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-100"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="mt-0.5 font-display text-xl font-bold">{v}</dd></div>;
+  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-100"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="mt-1 font-display text-xl font-bold">{v}</dd></div>;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <Link href="/parcours" className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />Bibliothèque</Link>
+      <Link href="/parcours" className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />Bibliothèque</Link>
       <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap gap-1.5"><Badge tone="pine">{SPORTS[route.sport].label}</Badge>{verified.includes(route.id) && <Badge tone="glacier"><BadgeCheck className="size-3" />Officiel vérifié</Badge>}{mine && <Badge>{route.visibility === "prive" ? "Privé" : "Public (local)"}</Badge>}{route.loop && <Badge>Boucle</Badge>}{layerName && route.layer !== "mine" && <Badge tone="glacier">{layerName}</Badge>}</div>
+          <div className="flex flex-wrap gap-2"><Badge tone="pine">{SPORTS[route.sport].label}</Badge>{verified.includes(route.id) && <Badge tone="glacier"><BadgeCheck className="size-3" />Officiel vérifié</Badge>}{mine && <Badge>{route.visibility === "prive" ? "Privé" : "Public (local)"}</Badge>}{route.loop && <Badge>Boucle</Badge>}{layerName && route.layer !== "mine" && <Badge tone="glacier">{layerName}</Badge>}</div>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{route.name}</h1>
-          <p className="mt-1 flex items-center gap-1.5 text-ink-600"><MapPin className="size-4" />{[route.region, route.country].filter(Boolean).join(", ") || "Lieu non renseigné"}{reviews.length > 0 && <span className="ml-3 inline-flex items-center gap-1"><Star className="size-4 fill-ember-400 text-ember-400" />{avg.toFixed(1).replace(".", ",")} ({reviews.length})</span>}</p>
+          <p className="mt-1 flex items-center gap-2 text-ink-600"><MapPin className="size-4" />{[route.region, route.country].filter(Boolean).join(", ") || "Lieu non renseigné"}{reviews.length > 0 && <span className="ml-3 inline-flex items-center gap-1"><Star className="size-4 fill-ember-400 text-ember-400" />{avg.toFixed(1).replace(".", ",")} ({reviews.length})</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant={isFav ? "primary" : "secondary"} aria-pressed={isFav} onClick={() => toggleFavorite(route.id)}><Heart className={clsx("size-4", isFav && "fill-current")} />{isFav ? "Favori" : "Ajouter aux favoris"}</Button>
@@ -141,7 +141,7 @@ export function RoutePage({ id }: { id: string }) {
 
       <section id="itinerance" className="frost-panel mt-6 scroll-mt-24 p-5" aria-labelledby="iti-title">
         <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 id="iti-title" className="flex items-center gap-2 text-lg font-bold"><Store className="size-5 text-ember-500" />Itinérance : ravitaillement le long du parcours</h2>
-          <p className="mt-0.5 max-w-2xl text-sm text-ink-600">Commerces, points d&apos;eau et restaurants sur ce tracé, avec distance et détour, par étape.</p></div>
+          <p className="mt-1 max-w-2xl text-sm text-ink-600">Commerces, points d&apos;eau et restaurants sur ce tracé, avec distance et détour, par étape.</p></div>
           {!iti && <Button onClick={() => setIti(true)} data-action="itinerance"><Store className="size-4" />Préparer l&apos;itinérance</Button>}</div>
         {iti && <div className="mt-4"><RouteResupply route={route} editable={!!saved} /></div>}
       </section>
@@ -164,7 +164,7 @@ export function RoutePage({ id }: { id: string }) {
           <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Informations pratiques</h2>
             <dl className="mt-3 grid gap-2 text-sm"><div><dt className="text-ink-400">Départ</dt><dd className="font-medium">{start[1].toFixed(5)}, {start[0].toFixed(5)} · {fmtM(start[2])}</dd></div>{route.sourceUrl && <div><dt className="text-ink-400">Source</dt><dd className="font-medium"><a className="inline-flex items-center gap-1 text-pine-700 underline" href={route.sourceUrl} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink className="size-3.5" />Page d'origine du parcours</a></dd></div>}<div><dt className="text-ink-400">Type</dt><dd className="font-medium">{route.loop ? "Boucle" : "Aller simple"}</dd></div><div><dt className="text-ink-400">Durée estimée</dt><dd className="font-medium">{fmtDuration(route.durationMin)} (estimation, non contractuelle)</dd></div></dl>
             <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => { navigator.clipboard?.writeText(`${start[1].toFixed(5)}, ${start[0].toFixed(5)}`); setMsg("Coordonnées copiées."); }}><Copy className="size-4" />Copier</Button>
-              <a className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-ink-200 bg-white px-3.5 text-sm font-semibold hover:bg-ink-50" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/directions?to=${start[1]},${start[0]}`}><ExternalLink className="size-4" />Itinéraire d'accès</a></div></section>
+              <a className="inline-flex h-9 items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 text-sm font-semibold hover:bg-ink-50" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/directions?to=${start[1]},${start[0]}`}><ExternalLink className="size-4" />Itinéraire d'accès</a></div></section>
           <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Points d'intérêt</h2>
             {route.pois.length ? <ul className="mt-3 grid gap-2">{route.pois.map((p) => <li key={p.id} className="flex items-center gap-2 text-sm"><PoiIcon type={p.type} size={26} /><span className="flex-1">{p.name}</span><span className="text-ink-400">km {(distanceAlong(route.coords, cum, p) / 1000).toFixed(1).replace(".", ",")}</span></li>)}</ul> : <p className="mt-2 text-sm text-ink-500">Aucun point d'intérêt renseigné.</p>}</section>
           {mine && saved && <ShareBox route={saved} />}

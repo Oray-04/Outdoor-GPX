@@ -156,31 +156,31 @@ export function GeneratorPage() {
     <div data-workspace className={clsx("relative h-[calc(100dvh-4rem-var(--bnav))] overflow-hidden lg:min-h-[34rem]", PANEL_OFFSET)}>
       <MapFrame className="absolute inset-x-0 top-0 bottom-[8rem] lg:bottom-0" banner={banner}>
         <div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte : cliquez pour choisir le départ" /></div>
-        <div role="toolbar" aria-label="Outils de la carte" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-1.5 lg:max-w-[calc(100%-26rem)]" data-generator-toolbar>
+        <div role="toolbar" aria-label="Outils de la carte" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-2 lg:max-w-[calc(100%-26rem)]" data-generator-toolbar>
           <SearchBubble value={q} onChange={setQ} onSubmit={search} placeholder="Départ : adresse, village, parking…" />
           <ToolBubble id="localiser" label="Partir de ma position" onClick={locate}><LocateFixed className="size-4" /></ToolBubble>
         </div>
-        {!start && ready && <p className="pointer-events-none absolute left-3 top-[3.75rem] z-10 rounded-full bg-white/95 px-3 py-1.5 text-xs shadow">Cliquez sur la carte pour choisir le départ.</p>}
+        {!start && ready && <p className="pointer-events-none absolute left-3 top-[3.75rem] z-10 rounded-full bg-white/95 px-3 py-2 text-xs shadow">Cliquez sur la carte pour choisir le départ.</p>}
         <LayerControl map={map} ready={ready} />
       </MapFrame>
 
-      <Sheet floating state={sheet} onState={setSheet} side="right" label="Générer une boucle" className={FLOAT_RIGHT} header={<div className="border-b border-ink-100 px-3 pb-2.5 pt-0.5 lg:pt-3">
-          <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-1.5 text-sm font-bold text-ink-900"><Sparkles className="size-4 text-ember-500" />Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
-          <p className="mt-0.5 truncate text-xs text-ink-500" data-start>{start ? `Départ : ${start[1].toFixed(4)}, ${start[0].toFixed(4)} · glissez le marqueur pour l'ajuster` : "Départ : recherchez un lieu ou cliquez sur la carte"}</p>
+      <Sheet floating state={sheet} onState={setSheet} side="right" label="Générer une boucle" className={FLOAT_RIGHT} header={<div className="border-b border-ink-100 px-3 pb-3 pt-1 lg:pt-3">
+          <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-2 text-sm font-bold text-ink-900"><Sparkles className="size-4 text-ember-500" />Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
+          <p className="mt-1 truncate text-xs text-ink-500" data-start>{start ? `Départ : ${start[1].toFixed(4)}, ${start[0].toFixed(4)} · glissez le marqueur pour l'ajuster` : "Départ : recherchez un lieu ou cliquez sur la carte"}</p>
           <div className="mt-2">{busy ? <Button variant="secondary" className="w-full !rounded-full" onClick={() => ctrl.current?.abort()}><Square className="size-4" />Arrêter</Button> : <Button className="w-full !rounded-full" onClick={() => { run(); setSheet((x) => (x === "peek" ? "half" : x)); }} data-action="generer"><Sparkles className="size-4" />Générer 4 propositions</Button>}</div>
         </div>}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3">
         <section className="grid gap-3" aria-label="Critères">
           <div role="group" aria-label="Pratique" className="flex items-center gap-2">{PRACTICES.map((x) => { const I = PRACTICE_ICON[x.id] ?? Footprints; return <span key={x.id} className="group/tool relative"><button type="button" data-practice={x.id} aria-pressed={practice === x.id} aria-label={x.label} onClick={() => { setPractice(x.id); setKm(x.defKm); setProps([]); setSel(null); }} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition", practice === x.id ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-200 hover:text-ink-900")}><I className="size-4" /></button><ToolTip label={x.label} /></span>; })}<span className="min-w-0 truncate text-xs text-ink-500">{prac.label}</span></div>
           <p className="-mt-1 text-xs text-ink-500">Le moteur privilégie les <b>{PROFILE_HINT[profileForSport(prac.sport)]}</b>.</p>
-          <label className="grid gap-1 text-sm font-medium"><span className="flex justify-between"><span className="flex items-center gap-1.5"><RouteIcon className="size-4" />Distance</span><b className="font-display">{km} km</b></span>
+          <label className="grid gap-1 text-sm font-medium"><span className="flex justify-between"><span className="flex items-center gap-2"><RouteIcon className="size-4" />Distance</span><b className="font-display">{km} km</b></span>
             <input type="range" min={prac.id === "velo" ? 10 : 3} max={prac.maxKm} step={prac.stepKm} value={km} onChange={(e) => setKm(+e.target.value)} className="h-8 w-full accent-[var(--color-pine-600)]" aria-label="Distance cible en kilomètres" /></label>
           <label className={clsx("flex cursor-pointer items-start gap-3 rounded-2xl p-3 ring-1 transition-colors", maxGain ? "bg-pine-50 ring-pine-600" : "bg-ink-50/70 ring-ink-100 hover:ring-ink-300")}>
-            <input type="checkbox" checked={maxGain} onChange={(e) => { setMaxGain(e.target.checked); setProps([]); setSel(null); }} className="mt-0.5 size-4 accent-[var(--color-pine-600)]" aria-describedby="maxgain-note" />
-            <span><span className="flex items-center gap-1.5 text-sm font-semibold"><Mountain className="size-4" />Maximiser le dénivelé</span>
-              <span id="maxgain-note" className="mt-0.5 block text-xs text-ink-500">Les boucles qui montent le plus pour cette distance (relief sondé dans 24 directions, allers-retours déclassés). Distance : −15 % à +10 %.</span></span>
+            <input type="checkbox" checked={maxGain} onChange={(e) => { setMaxGain(e.target.checked); setProps([]); setSel(null); }} className="mt-1 size-4 accent-[var(--color-pine-600)]" aria-describedby="maxgain-note" />
+            <span><span className="flex items-center gap-2 text-sm font-semibold"><Mountain className="size-4" />Maximiser le dénivelé</span>
+              <span id="maxgain-note" className="mt-1 block text-xs text-ink-500">Les boucles qui montent le plus pour cette distance (relief sondé dans 24 directions, allers-retours déclassés). Distance : −15 % à +10 %.</span></span>
           </label>
-          {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-1.5"><Loader2 className="size-3.5 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-all" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
+          {busy && progress && <div role="status" aria-live="polite"><div className="flex justify-between text-xs text-ink-500"><span className="inline-flex items-center gap-2"><Loader2 className="size-3.5 animate-spin" />{PHASE[progress.phase]}…</span><span>{progress.done}/{progress.total}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-pine-500 transition-all" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} /></div></div>}
           {msg && <p role={msg.kind === "err" ? "alert" : "status"} className={clsx("rounded-lg px-3 py-2 text-sm", msg.kind === "err" ? "bg-danger/10 text-danger" : msg.kind === "warn" ? "bg-warn/10 text-ink-700" : "bg-pine-50 text-pine-700")}>{msg.text}</p>}
         </section>
 

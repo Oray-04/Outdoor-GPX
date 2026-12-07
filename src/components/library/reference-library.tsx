@@ -101,7 +101,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
     if (open) location.assign(withBase(editorHref(r.id))); else setMsg({ kind: "ok", text: "Ajouté à « Mes parcours » : vous pouvez l'ouvrir, le modifier, l'exporter, voir la météo ou le préparer hors ligne." });
   };
 
-  const chip = (on: boolean) => clsx("rounded-full border px-3 py-1.5 text-sm font-medium transition", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
+  const chip = (on: boolean) => clsx("rounded-full border px-3 py-2 text-sm font-medium transition", on ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-pine-400");
 
   return (
     <div>
@@ -111,7 +111,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
         <p className="mt-1 text-sm text-ink-500">GR, grandes traversées et véloroutes (OpenStreetMap, ODbL) avec distance, dénivelé et profil. Sélectionnez-en un pour le voir, le télécharger ou l'éditer.</p>
 
         <label className="relative mt-3 block"><span className="sr-only">Rechercher un itinéraire</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="GR 20, ViaRhôna, Loire…" className="h-10 w-full rounded-lg border border-ink-200 bg-white pl-9 pr-3 text-sm" /></label>
-        <div role="group" aria-label="Catégories" className="mt-3 flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Catégories" className="mt-3 flex flex-wrap gap-2">
           <button type="button" aria-pressed={cat === "all"} onClick={() => setCat("all")} className={chip(cat === "all")}>Tous{entries ? ` (${entries.length})` : ""}</button>
           {CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} title={c.hint} className={chip(cat === c.id)}>{c.label} ({counts[c.id] ?? 0})</button>)}
         </div>
@@ -123,8 +123,8 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
           {list.map((e) => (
             <li key={e.id}><button type="button" aria-pressed={e.id === sel} onClick={() => { setSel(e.id); if (!visible) setVisible(true); }} className={clsx("w-full rounded-xl border p-3 text-left transition", e.id === sel ? "border-pine-600 bg-pine-50" : "border-ink-100 hover:border-ink-200")}>
               <span className="block font-semibold leading-snug">{e.name}</span>
-              <span className="mt-0.5 block text-xs text-ink-500">{PRACTICE_LABEL[e.practice] ?? e.practice} · {e.region}</span>
-              <span className="mt-1.5 flex gap-4 text-sm"><span><b className="font-display">{fmtKm(e.distanceM)}</b></span><span><b className="font-display">{fmtM(e.gainM)}</b> D+</span><span><b className="font-display">{fmtM(e.lossM)}</b> D−</span></span>
+              <span className="mt-1 block text-xs text-ink-500">{PRACTICE_LABEL[e.practice] ?? e.practice} · {e.region}</span>
+              <span className="mt-2 flex gap-4 text-sm"><span><b className="font-display">{fmtKm(e.distanceM)}</b></span><span><b className="font-display">{fmtM(e.gainM)}</b> D+</span><span><b className="font-display">{fmtM(e.lossM)}</b> D−</span></span>
             </button></li>
           ))}
           {entries && !list.length && <li className="rounded-lg bg-ink-50 px-3 py-2 text-sm text-ink-600">Aucun itinéraire ne correspond.</li>}
@@ -145,15 +145,15 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
               <Button size="sm" disabled={!coords} onClick={gpx}><Download className="size-4" />Télécharger le GPX</Button>
               <Button size="sm" variant="secondary" disabled={!coords} onClick={() => save(true)}><Pencil className="size-4" />Ouvrir dans l'éditeur</Button>
               <Button size="sm" variant="secondary" disabled={!coords || !!already} onClick={() => save(false)}>{already ? <><Check className="size-4" />Déjà dans Mes parcours</> : <><Save className="size-4" />Ajouter à Mes parcours</>}</Button>
-              {already && <Link href={routeHref(already.id)} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-pine-700 underline">Fiche complète (météo, hors ligne)</Link>}
+              {already && <Link href={routeHref(already.id)} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-pine-700 underline">Fiche complète (météo, hors ligne)</Link>}
             </div>
             {msg && <p role={msg.kind === "err" ? "alert" : "status"} className={clsx("rounded-lg px-3 py-2 text-sm", msg.kind === "err" ? "bg-danger/10 text-danger" : msg.kind === "warn" ? "bg-warn/10 text-ink-700" : "bg-pine-50 text-pine-700")}>{msg.text}</p>}
             {problems.length > 0
-              ? <div role="status" className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-ink-700"><p className="flex items-center gap-1.5 font-semibold"><TriangleAlert className="size-4 text-warn" />Contrôle automatique : points d'attention</p><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
-              : coords && <p className="flex items-center gap-1.5 text-sm text-pine-700"><ShieldCheck className="size-4" />Contrôle automatique : tracé continu, sans point invalide ni trou.</p>}
+              ? <div role="status" className="rounded-lg bg-warn/10 px-3 py-2 text-sm text-ink-700"><p className="flex items-center gap-2 font-semibold"><TriangleAlert className="size-4 text-warn" />Contrôle automatique : points d'attention</p><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
+              : coords && <p className="flex items-center gap-2 text-sm text-pine-700"><ShieldCheck className="size-4" />Contrôle automatique : tracé continu, sans point invalide ni trou.</p>}
             <div className="rounded-lg border border-ink-100 p-3 text-xs text-ink-600">
               <p className="font-semibold text-ink-800">Source et licence</p>
-              <p className="mt-1">{selected.source.attribution}, licence {selected.source.license} (réutilisation avec attribution ; les bases dérivées restent sous la même licence). <a className="inline-flex items-center gap-0.5 font-medium underline" href={selected.source.url} target="_blank" rel="noreferrer noopener">Relation OSM {selected.source.relation}<ExternalLink className="size-3" /></a></p>
+              <p className="mt-1">{selected.source.attribution}, licence {selected.source.license} (réutilisation avec attribution ; les bases dérivées restent sous la même licence). <a className="inline-flex items-center gap-1 font-medium underline" href={selected.source.url} target="_blank" rel="noreferrer noopener">Relation OSM {selected.source.relation}<ExternalLink className="size-3" /></a></p>
               <p className="mt-1">Altitudes : {selected.source.elevation}. Données du {selected.source.retrieved}.</p>
               <p className="mt-1">Itinéraire non officiel : balisage, déviations et accès peuvent différer. Renseignez-vous auprès du gestionnaire.</p>
             </div>

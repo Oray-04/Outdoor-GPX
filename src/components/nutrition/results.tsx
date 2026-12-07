@@ -16,9 +16,9 @@ const NOTICE = { info: { I: Info, c: "bg-glacier-100/60 text-ink-800", ic: "text
 export function Notices({ list, compact }: { list: Notice[]; compact?: boolean }) {
   const seen = new Set<string>(), uniq = list.filter((n) => (seen.has(n.text) ? false : (seen.add(n.text), true))).sort((a, b) => ({ alert: 0, warn: 1, info: 2 })[a.level] - ({ alert: 0, warn: 1, info: 2 })[b.level]);
   if (!uniq.length) return null;
-  return <ul className={clsx("grid", compact ? "gap-1.5" : "gap-2")}>{uniq.map((n) => { const s = NOTICE[n.level]; return <li key={n.text} className={clsx("flex gap-2 rounded-xl px-3 py-2 text-sm", s.c)}><s.I className={clsx("mt-0.5 size-4 shrink-0", s.ic)} aria-label={n.level === "alert" ? "Alerte" : n.level === "warn" ? "Attention" : "Information"} /><span>{n.text}</span></li>; })}</ul>;
+  return <ul className={clsx("grid", compact ? "gap-2" : "gap-2")}>{uniq.map((n) => { const s = NOTICE[n.level]; return <li key={n.text} className={clsx("flex gap-2 rounded-xl px-3 py-2 text-sm", s.c)}><s.I className={clsx("mt-1 size-4 shrink-0", s.ic)} aria-label={n.level === "alert" ? "Alerte" : n.level === "warn" ? "Attention" : "Information"} /><span>{n.text}</span></li>; })}</ul>;
 }
-const Badge = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => <span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-semibold", ok ? "bg-pine-100 text-pine-700" : "bg-brass-100 text-brass-600")}>{children}</span>;
+const Badge = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => <span className={clsx("rounded-full px-2 py-1 text-[11px] font-semibold", ok ? "bg-pine-100 text-pine-700" : "bg-brass-100 text-brass-600")}>{children}</span>;
 
 function Kpi({ I, label, main, unit, sub, color, gap, unitTotal }: { I: typeof Wheat; label: string; main: string; unit: string; sub: string; color: string; gap?: Gap; unitTotal?: string }) {
   const bad = gap && (gap.status === "short" || gap.status === "missing");
@@ -27,11 +27,11 @@ function Kpi({ I, label, main, unit, sub, color, gap, unitTotal }: { I: typeof W
       <span className="absolute -right-4 -top-4 size-20 rounded-full opacity-15" style={{ background: color }} aria-hidden="true" />
       <p className="flex items-center gap-2 text-sm font-semibold text-ink-700"><span className="grid size-8 place-items-center rounded-xl text-white" style={{ background: color }}><I className="size-4" /></span>{label}</p>
       <p className="mt-3 font-display text-3xl font-bold leading-none">{main}<span className="ml-1 text-base font-semibold text-ink-500">{unit}</span></p>
-      <p className="mt-1.5 text-sm text-ink-600">{sub}</p>
+      <p className="mt-2 text-sm text-ink-600">{sub}</p>
       {gap && gap.target > 0 && <div className="mt-3">
         <div className="flex items-baseline justify-between text-xs font-semibold"><span className={bad ? "text-danger" : gap.status === "over" ? "text-ember-600" : "text-pine-700"}>Prévu {gap.got} {unitTotal} · {gap.pct} %</span><span className="text-ink-500">objectif {gap.target}</span></div>
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${gap.pct} % de l'objectif`}><div className={clsx("h-full rounded-full", bad ? "bg-danger" : gap.status === "over" ? "bg-ember-500" : "bg-pine-600")} style={{ width: `${Math.min(100, gap.pct)}%` }} /></div>
-        {bad && <p className="mt-2 rounded-lg bg-danger px-2.5 py-1.5 text-sm font-bold text-white">Manque {gap.gap} {unitTotal}</p>}
+        {bad && <p className="mt-2 rounded-lg bg-danger px-3 py-2 text-sm font-bold text-white">Manque {gap.gap} {unitTotal}</p>}
         {gap.status === "over" && <p className="mt-2 text-xs font-semibold text-ember-600">Au-dessus de l&apos;objectif (+{gap.got - gap.target} {unitTotal})</p>}
       </div>}
     </div>
@@ -87,7 +87,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
 
       {sf.any && <section className="rounded-2xl border-2 border-danger bg-danger/[0.06] p-4 sm:p-5" aria-labelledby="res-gaps" data-section="manques">
         <h3 id="res-gaps" className="flex items-center gap-2 text-lg font-bold text-danger"><ShieldAlert className="size-5" />Objectifs non atteints : à corriger</h3>
-        <ul className="mt-3 grid gap-2">{fixes.map((f) => <li key={f.metric} className="rounded-xl bg-white/85 p-3 text-sm"><p className="font-bold text-ink-900">{f.title} : <span className="text-danger">{f.got} {f.unit} prévus pour {f.target} {f.unit} — manque {f.gap} {f.unit} ({100 - f.pct} %)</span></p><p className="mt-0.5 text-ink-700">{f.how}</p></li>)}</ul>
+        <ul className="mt-3 grid gap-2">{fixes.map((f) => <li key={f.metric} className="rounded-xl bg-white/85 p-3 text-sm"><p className="font-bold text-ink-900">{f.title} : <span className="text-danger">{f.got} {f.unit} prévus pour {f.target} {f.unit} — manque {f.gap} {f.unit} ({100 - f.pct} %)</span></p><p className="mt-1 text-ink-700">{f.how}</p></li>)}</ul>
       </section>}
       <Notices list={[...r.warnings, ...[r.carbs, r.hydration, r.sodium, r.caffeine, p].flatMap((x) => x.notices).filter((n) => n.level === "alert")]} />
 
@@ -98,9 +98,9 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
           <li key={`${s.kind}${s.tMin}`} className={clsx("grid grid-cols-[4.6rem_minmax(0,1fr)] items-start gap-3 rounded-2xl p-3 ring-1 sm:grid-cols-[6rem_minmax(0,1fr)]", s.kind === "avant" ? "bg-brass-100/60 ring-brass-200" : s.aid ? "bg-brass-100/40 ring-brass-200" : eat ? "bg-white ring-ink-100" : "bg-white/50 ring-ink-100")} data-slot={eat ? "manger" : "boire"}>
             <div><p className="font-display text-xl font-bold leading-none">{s.clock.replace(/ \(.*\)/, "")}</p><p className="mt-1 text-xs text-ink-500">{s.kind === "avant" ? `${-s.tMin} min avant` : `${fmtDur(s.tMin)}`}{s.km != null ? ` · km ${String(s.km).replace(".", ",")}` : ""}</p></div>
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-1.5">{eat && <span className="inline-flex items-center gap-1 rounded-full bg-[#d05f2a]/10 px-2 py-0.5 text-xs font-bold text-[#a8471c]"><Wheat className="size-3.5" />Manger</span>}{(s.drinkMl || s.plainWaterMl) ? <span className="inline-flex items-center gap-1 rounded-full bg-[#1f7594]/10 px-2 py-0.5 text-xs font-bold text-[#1f7594]"><Droplets className="size-3.5" />Boire</span> : null}{(s.target.caffeineMg > 0) && <span className="inline-flex items-center gap-1 rounded-full bg-brass-100 px-2 py-0.5 text-xs font-bold text-[#5f4a1f]"><Coffee className="size-3.5" />Caféine</span>}{s.aid && <span className="rounded-full bg-brass-400/30 px-2 py-0.5 text-xs font-bold text-[#5f4a1f]">{s.aid}</span>}</p>
+              <p className="flex flex-wrap items-center gap-2">{eat && <span className="inline-flex items-center gap-1 rounded-full bg-[#d05f2a]/10 px-2 py-1 text-xs font-bold text-[#a8471c]"><Wheat className="size-3.5" />Manger</span>}{(s.drinkMl || s.plainWaterMl) ? <span className="inline-flex items-center gap-1 rounded-full bg-[#1f7594]/10 px-2 py-1 text-xs font-bold text-[#1f7594]"><Droplets className="size-3.5" />Boire</span> : null}{(s.target.caffeineMg > 0) && <span className="inline-flex items-center gap-1 rounded-full bg-brass-100 px-2 py-1 text-xs font-bold text-[#5f4a1f]"><Coffee className="size-3.5" />Caféine</span>}{s.aid && <span className="rounded-full bg-brass-400/30 px-2 py-1 text-xs font-bold text-[#5f4a1f]">{s.aid}</span>}</p>
               <p className="mt-1 text-[15px] font-semibold text-ink-900">{t.join(" · ") || "Rien à prendre"}</p>
-              {behind && <p className="mt-0.5 text-xs font-semibold text-danger">En retard sur l&apos;objectif à ce moment (voir « Objectifs non atteints »).</p>}
+              {behind && <p className="mt-1 text-xs font-semibold text-danger">En retard sur l&apos;objectif à ce moment (voir « Objectifs non atteints »).</p>}
             </div>
           </li>); })}</ol>
         {run.length > 12 && <Button variant="secondary" size="sm" className="mt-3" onClick={() => setAll((x) => !x)}>{all ? "Réduire" : `Afficher toute la course (${run.length} moments)`}</Button>}
@@ -116,7 +116,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       {/* détails : un nutriment à la fois, grand graphique */}
       <section className="frost-panel p-4 sm:p-5" aria-labelledby="res-details" data-section="details">
         <h3 id="res-details" className="text-xl font-bold">Comprendre le détail</h3>
-        <div role="tablist" aria-label="Nutriment" className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
+        <div role="tablist" aria-label="Nutriment" className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
         <div className="mt-4 grid gap-3">
           {tab === "carbsG" && <>
             <p className="text-sm text-ink-700">Les glucides (sucres des gels, barres, boissons) sont le carburant de l&apos;effort. Objectif <b>{r.carbs.gph} g/h</b>, soit <b>{r.carbs.totalG} g</b> sur la course{r.carbs.totalG !== r.carbs.flatTotalG ? ` (démarrage progressif ; ${r.carbs.flatTotalG} g sans lui)` : ""}. <Badge ok={r.carbs.source === "calcul"}>{r.carbs.source === "calcul" ? "Calculé" : "Valeur saisie"}</Badge></p>
@@ -148,13 +148,13 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
             <li key={g.index} className={clsx("rounded-xl border bg-white/60 p-3 text-sm", g.overCapacity ? "border-warn" : "border-ink-100")}>
               <p className="font-semibold">{g.from.name} → {g.to.name}<span className="ml-2 font-normal text-ink-500">{g.from.km != null && g.to.km != null ? `${(g.to.km - g.from.km).toFixed(1).replace(".", ",")} km · ` : ""}{fmtDur(g.to.tMin - g.from.tMin)}</span></p>
               <p className="mt-1 text-ink-700">{g.items.map((it) => `${it.qty} × ${it.name}`).join(" · ") || "Aucun produit"}{g.drinkPortions ? ` · ${g.drinkPortions} portion(s) de boisson` : ""}</p>
-              <p className="mt-0.5 text-xs text-ink-500">{Math.round(g.got.carbsG)} g de glucides · {g.carryWaterMl} ml de liquide{g.overCapacity ? " (au-delà de votre capacité)" : ""} · {Math.round(g.got.sodiumMg)} mg de sodium{g.got.caffeineMg ? ` · ${Math.round(g.got.caffeineMg)} mg de caféine` : ""}</p>
+              <p className="mt-1 text-xs text-ink-500">{Math.round(g.got.carbsG)} g de glucides · {g.carryWaterMl} ml de liquide{g.overCapacity ? " (au-delà de votre capacité)" : ""} · {Math.round(g.got.sodiumMg)} mg de sodium{g.got.caffeineMg ? ` · ${Math.round(g.got.caffeineMg)} mg de caféine` : ""}</p>
             </li>))}</ul>
         </section>
         <section className="frost-panel p-5" aria-labelledby="res-prod">
           <h3 id="res-prod" className="flex items-center gap-2 text-base font-bold"><Package className="size-5 text-pine-600" />Produits à préparer</h3>
-          {p.totals.items.length || p.totals.drinkPortions ? <ul className="mt-3 grid gap-2 text-sm">{p.totals.items.map((it) => { const pr = input.products.find((x) => x.id === it.productId), short = p.shortages.find((x) => x.name === it.name); return <li key={it.productId} className="flex items-center gap-3 rounded-xl bg-ink-50 p-2.5"><span className="grid min-w-10 place-items-center rounded-lg bg-white px-2 py-1 font-display text-lg font-bold shadow-sm">{it.qty}</span><span className="min-w-0"><b>{it.name}</b><span className="block text-xs text-ink-500">{pr ? `${CATEGORY_SHORT[pr.category]} · ` : ""}{Math.round(it.carbsG)} g de glucides{it.caffeineMg ? ` · ${Math.round(it.caffeineMg)} mg de caféine` : ""}</span>{short && <span className="block text-xs font-semibold text-danger">Stock insuffisant : {short.stock} pour {short.need}</span>}</span></li>; })}
-            {p.totals.drinkPortions > 0 && <li className="flex items-center gap-3 rounded-xl bg-ink-50 p-2.5"><span className="grid min-w-10 place-items-center rounded-lg bg-white px-2 py-1 font-display text-lg font-bold shadow-sm">{p.totals.drinkPortions}</span><span><b>Portions de boisson</b><span className="block text-xs text-ink-500">{input.products.find((x) => x.id === input.prefs.drinkId)?.name}</span></span></li>}
+          {p.totals.items.length || p.totals.drinkPortions ? <ul className="mt-3 grid gap-2 text-sm">{p.totals.items.map((it) => { const pr = input.products.find((x) => x.id === it.productId), short = p.shortages.find((x) => x.name === it.name); return <li key={it.productId} className="flex items-center gap-3 rounded-xl bg-ink-50 p-3"><span className="grid min-w-10 place-items-center rounded-lg bg-white px-2 py-1 font-display text-lg font-bold shadow-sm">{it.qty}</span><span className="min-w-0"><b>{it.name}</b><span className="block text-xs text-ink-500">{pr ? `${CATEGORY_SHORT[pr.category]} · ` : ""}{Math.round(it.carbsG)} g de glucides{it.caffeineMg ? ` · ${Math.round(it.caffeineMg)} mg de caféine` : ""}</span>{short && <span className="block text-xs font-semibold text-danger">Stock insuffisant : {short.stock} pour {short.need}</span>}</span></li>; })}
+            {p.totals.drinkPortions > 0 && <li className="flex items-center gap-3 rounded-xl bg-ink-50 p-3"><span className="grid min-w-10 place-items-center rounded-lg bg-white px-2 py-1 font-display text-lg font-bold shadow-sm">{p.totals.drinkPortions}</span><span><b>Portions de boisson</b><span className="block text-xs text-ink-500">{input.products.find((x) => x.id === input.prefs.drinkId)?.name}</span></span></li>}
             {p.totals.plainWaterMl > 0 && <li className="text-xs text-ink-500">+ {fmtL(p.totals.plainWaterMl)} d&apos;eau plate sur la course.</li>}
           </ul> : <p className="mt-2 text-sm text-ink-600">Aucun produit sélectionné : ajoutez vos produits à l&apos;étape 4 pour savoir quoi emporter.</p>}
         </section>
@@ -169,7 +169,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
               <td className="py-2 pr-2 font-display font-semibold">{s.clock}</td><td className="pr-2">{s.km ?? (s.kind === "avant" ? "avant" : "—")}</td>
               {(["carbsG", "waterMl", "sodiumMg"] as const).map((m) => { const k = runIdx.get(s), f = k != null ? sf.slots[k]?.[m] : undefined, u = m === "carbsG" ? "g" : m === "waterMl" ? "ml" : "mg"; return <td key={m} className={clsx("pr-2", f?.behind && "bg-danger/10 font-bold text-danger")}>{Math.round(s.got[m])} {u}</td>; })}
               <td className="pr-2">{s.target.caffeineMg ? `${Math.round(s.got.caffeineMg + s.caffeineOtherMg)} mg` : "—"}</td>
-              <td className="text-ink-700">{todo(s).join(" · ") || "—"}{s.aid && <span className="ml-1 rounded bg-brass-100 px-1.5 text-xs font-semibold">{s.aid}</span>}</td>
+              <td className="text-ink-700">{todo(s).join(" · ") || "—"}{s.aid && <span className="ml-1 rounded bg-brass-100 px-2 text-xs font-semibold">{s.aid}</span>}</td>
             </tr>))}</tbody>
           <tfoot><tr className="border-t-2 border-ink-200 font-semibold"><td className="py-2" colSpan={2}>Total prévu / objectif</td>{(["carbsG", "waterMl", "sodiumMg"] as const).map((m) => { const g = sf.totals[m], bad = g.status === "short" || g.status === "missing"; return <td key={m} className={clsx(bad && "font-extrabold text-danger")}>{m === "waterMl" ? `${fmtL(g.got)} / ${fmtL(g.target)}` : `${g.got} / ${g.target} ${m === "carbsG" ? "g" : "mg"}`}</td>; })}<td>{r.caffeine.totalMg ? `${r.caffeine.totalMg} mg` : "—"}</td><td /></tr></tfoot>
         </table></div>

@@ -25,7 +25,7 @@ function useWidth() {
   return { ref, w };
 }
 const Seg = <T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: [T, string][]; label: string }) => (
-  <div role="group" aria-label={label} className="flex rounded-full bg-ink-100 p-0.5 text-xs font-semibold">{items.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={clsx("rounded-full px-2.5 py-1 transition", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}</div>
+  <div role="group" aria-label={label} className="flex rounded-full bg-ink-100 p-1 text-xs font-semibold">{items.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={clsx("rounded-full px-3 py-1 transition", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}</div>
 );
 const Panel = ({ title, sub, controls, children, id }: { title: string; sub?: string; controls?: React.ReactNode; children: React.ReactNode; id: string }) => (
   <section aria-labelledby={id} className="min-w-0 rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-100 sm:p-5" data-budget-chart={id}>
@@ -34,7 +34,7 @@ const Panel = ({ title, sub, controls, children, id }: { title: string; sub?: st
   </section>
 );
 const Tip = ({ x, y, children, w }: { x: number; y: number; w: number; children: React.ReactNode }) => (
-  <div role="tooltip" className="pointer-events-none absolute z-10 rounded-lg bg-ink-950/95 px-2.5 py-1.5 text-xs text-white shadow-lg" style={{ left: Math.min(Math.max(8, x), w - 180), top: Math.max(0, y - 8), transform: "translateY(-100%)", width: "max-content", maxWidth: 220 }}>{children}</div>
+  <div role="tooltip" className="pointer-events-none absolute z-10 rounded-lg bg-ink-950/95 px-3 py-2 text-xs text-white shadow-lg" style={{ left: Math.min(Math.max(8, x), w - 180), top: Math.max(0, y - 8), transform: "translateY(-100%)", width: "max-content", maxWidth: 220 }}>{children}</div>
 );
 
 /** Répartition par catégorie (anneau), dépenses ou recettes, prévu ou réel. */
@@ -54,7 +54,7 @@ export function ShareChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext }) 
   const h = slices.find((s) => s.id === hi);
   return (
     <Panel id="ch-repartition" title={flow === "depense" ? "Répartition des dépenses" : "Répartition des recettes"} sub={k === "forecast" ? "Montants prévisionnels" : "Montants réels"}
-      controls={<div className="flex flex-wrap gap-1.5"><Seg label="Type" value={flow} onChange={setFlow} items={[["depense", "Dépenses"], ["recette", "Recettes"]]} /><Seg label="Montants" value={k} onChange={setK} items={[["forecast", "Prévu"], ["actual", "Réel"]]} /></div>}>
+      controls={<div className="flex flex-wrap gap-2"><Seg label="Type" value={flow} onChange={setFlow} items={[["depense", "Dépenses"], ["recette", "Recettes"]]} /><Seg label="Montants" value={k} onChange={setK} items={[["forecast", "Prévu"], ["actual", "Réel"]]} /></div>}>
       {!total ? <p className="grid h-44 place-items-center rounded-2xl bg-ink-50 text-sm text-ink-500">Aucun montant {k === "forecast" ? "prévisionnel" : "réel"} saisi.</p> : (
         <div className="grid items-center gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
           <svg viewBox="0 0 180 180" className="mx-auto w-full max-w-[180px]" role="img" aria-label={`Répartition : ${slices.map((s) => `${s.name} ${Math.round((s.value / total) * 100)} %`).join(", ")}`}>
@@ -79,7 +79,7 @@ export function CompareChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext }
   const sel = cats.find((c) => c.category.id === tip?.id);
   return (
     <Panel id="ch-comparaison" title="Prévu et réel par catégorie" sub={flow === "depense" ? "Un réel au-dessus du prévu est un dépassement" : "Un réel encaissé en dessous du prévu est un manque"} controls={<Seg label="Type" value={flow} onChange={setFlow} items={[["depense", "Dépenses"], ["recette", "Recettes"]]} />}>
-      <div className="mb-2 flex flex-wrap gap-4 text-xs text-ink-600" aria-label="Légende"><span className="inline-flex items-center gap-1.5"><i className="h-2 w-4 rounded-sm" style={{ background: FORECAST }} />Prévisionnel</span><span className="inline-flex items-center gap-1.5"><i className="h-2 w-4 rounded-sm" style={{ background: ACTUAL }} />Réel</span></div>
+      <div className="mb-2 flex flex-wrap gap-4 text-xs text-ink-600" aria-label="Légende"><span className="inline-flex items-center gap-2"><i className="h-2 w-4 rounded-sm" style={{ background: FORECAST }} />Prévisionnel</span><span className="inline-flex items-center gap-2"><i className="h-2 w-4 rounded-sm" style={{ background: ACTUAL }} />Réel</span></div>
       <div ref={ref} className="relative">
         {!cats.length ? <p className="grid h-32 place-items-center rounded-2xl bg-ink-50 text-sm text-ink-500">Aucun montant saisi.</p> : w > 0 && (
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={cats.map((c) => `${c.category.name} : prévu ${eur(c.forecast)}, réel ${eur(c.actual)}`).join(" ; ")} onMouseLeave={() => setTip(null)}>
@@ -113,7 +113,7 @@ export function TimelineChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext 
   const yt = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step), p = hv != null ? pts[hv] : null;
   return (
     <Panel id="ch-evolution" title="Évolution du budget" sub="Cumul des dépenses et recettes réelles, selon leur date ; tirets : totaux prévisionnels">
-      <div className="mb-2 flex flex-wrap gap-4 text-xs text-ink-600" aria-label="Légende"><span className="inline-flex items-center gap-1.5"><i className="h-0.5 w-4" style={{ background: ACTUAL }} />Dépenses réelles</span><span className="inline-flex items-center gap-1.5"><i className="h-0.5 w-4" style={{ background: FORECAST }} />Recettes réelles</span><span className="inline-flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-ink-400" />Prévisionnel</span></div>
+      <div className="mb-2 flex flex-wrap gap-4 text-xs text-ink-600" aria-label="Légende"><span className="inline-flex items-center gap-2"><i className="h-0.5 w-4" style={{ background: ACTUAL }} />Dépenses réelles</span><span className="inline-flex items-center gap-2"><i className="h-0.5 w-4" style={{ background: FORECAST }} />Recettes réelles</span><span className="inline-flex items-center gap-2"><i className="w-4 border-t-2 border-dashed border-ink-400" />Prévisionnel</span></div>
       <div ref={ref} className="relative">
         {pts.length === 0 ? <p className="grid h-40 place-items-center rounded-2xl bg-ink-50 p-4 text-center text-sm text-ink-500">Saisissez une date et un montant réel sur vos lignes pour suivre l&apos;évolution.</p> : w > 0 && (
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Au ${fmtD(d1)} : dépenses réelles ${eur(pts.at(-1)!.depenses)}, recettes réelles ${eur(pts.at(-1)!.recettes)}`}
@@ -129,7 +129,7 @@ export function TimelineChart({ b, ctx }: { b: BudgetModel; ctx?: BudgetContext 
           </svg>)}
         {p && <Tip x={X(Date.parse(p.date))} y={Y(Math.max(p.depenses, p.recettes))} w={W}><b>{new Date(p.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</b><br />Dépenses cumulées : {eur(p.depenses)}<br />Recettes cumulées : {eur(p.recettes)}<br />Solde : {eur(p.recettes - p.depenses)}</Tip>}
       </div>
-      {undated > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500"><TriangleAlert className="size-3.5 text-warn" />{eur(undated)} de montants réels sans date ne figurent pas dans l&apos;évolution.</p>}
+      {undated > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-500"><TriangleAlert className="size-3.5 text-warn" />{eur(undated)} de montants réels sans date ne figurent pas dans l&apos;évolution.</p>}
     </Panel>
   );
 }

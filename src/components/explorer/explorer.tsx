@@ -230,10 +230,10 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
   }
 
   const banner = compared.length ? (
-    <div role="status" aria-label="Résumé" className="shrink-0 border-t border-ink-100 bg-white px-4 py-2.5">
+    <div role="status" aria-label="Résumé" className="shrink-0 border-t border-ink-100 bg-white px-4 py-3">
       <ul className="grid gap-1">{compared.map((r, i) => (
-        <li key={r.id} className="flex flex-wrap items-baseline gap-x-5 gap-y-0.5 text-sm">
-          <span className="inline-flex items-center gap-1.5 font-semibold"><span className="inline-block size-2.5 rounded-full" style={{ background: COMPARE_COLORS[i] }} />{r.name}</span>
+        <li key={r.id} className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+          <span className="inline-flex items-center gap-2 font-semibold"><span className="inline-block size-2.5 rounded-full" style={{ background: COMPARE_COLORS[i] }} />{r.name}</span>
           <span><b className="font-display">{fmtKm(r.stats.distanceM)}</b> <span className="text-ink-400">distance</span></span>
           <span><b className="font-display">{fmtM(r.stats.gainM)}</b> <span className="text-ink-400">D+</span></span>
           <span><b className="font-display">{fmtM(r.stats.lossM)}</b> <span className="text-ink-400">D−</span></span>
@@ -242,15 +242,15 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
     </div>
   ) : <StatBanner title="Parcours visibles sur la carte" items={[{ label: "Parcours", value: String(shown.length) }, { label: "Distance cumulée", value: fmtKm(shown.reduce((a, r) => a + r.stats.distanceM, 0)) }, { label: "D+ cumulé", value: fmtM(shown.reduce((a, r) => a + r.stats.gainM, 0)) }]} />;
 
-  const chip = "rounded-full border px-3 py-1.5 text-sm font-medium transition";
+  const chip = "rounded-full border px-3 py-2 text-sm font-medium transition";
   return (
     <div data-workspace className={clsx("relative h-[calc(100dvh-4rem-var(--bnav))] overflow-hidden lg:min-h-[34rem]", PANEL_OFFSET)}>
       <h1 className="sr-only">Explorer la carte des parcours</h1>
       <Sheet floating state={sheet} onState={setSheet} label="Parcours, calques et points d'intérêt" className={FLOAT_RIGHT} header={<>
-        <div className="flex items-center justify-between gap-2 px-3 pt-0.5 lg:pt-3"><p className="text-sm font-bold text-ink-900">Explorer</p><p className="text-xs text-ink-500">{visibleRoutes.length} parcours</p></div>
-        <div className="mx-3 mb-2 mt-2 grid grid-cols-4 gap-0.5 rounded-full bg-ink-100 p-0.5 text-[11px] font-semibold" role="tablist">
+        <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3"><p className="text-sm font-bold text-ink-900">Explorer</p><p className="text-xs text-ink-500">{visibleRoutes.length} parcours</p></div>
+        <div className="mx-3 mb-2 mt-2 grid grid-cols-4 gap-1 rounded-full bg-ink-100 p-1 text-[11px] font-semibold" role="tablist">
           {([["routes", "Parcours", Filter], ["itineraires", "Itinéraires", Mountain], ["calques", "Calques", Layers3], ["layers", "POI", Layers]] as const).map(([id, l, I]) => (
-            <button key={id} role="tab" aria-selected={panel === id} onClick={() => { setPanel(id); if (id === "itineraires") setRefOn(true); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex items-center justify-center gap-1 rounded-full px-1 py-1.5 transition", panel === id ? "bg-white text-pine-700 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-3.5" />{l}</button>
+            <button key={id} role="tab" aria-selected={panel === id} onClick={() => { setPanel(id); if (id === "itineraires") setRefOn(true); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex items-center justify-center gap-1 rounded-full px-1 py-2 transition", panel === id ? "bg-white text-pine-700 shadow-sm" : "text-ink-600 hover:text-ink-900")}><I className="size-3.5" />{l}</button>
           ))}
         </div>
       </>}>
@@ -260,7 +260,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
             <div className="grid gap-4">
               <p className="text-xs text-ink-500">Un calque regroupe des parcours (les vôtres, ceux d'une organisation, un import personnel…). Affichez ou masquez-les, chacun a sa couleur.</p>
               <ul className="grid gap-2">{layerList.map((l) => { const n = l.id === "community" ? (communityCount ?? 0) : allRoutes.filter((r) => r.layer === l.id).length; const on = !layerOff.has(l.id); return (
-                <li key={l.id} className="flex items-center gap-2 rounded-xl border border-ink-100 p-2.5">
+                <li key={l.id} className="flex items-center gap-2 rounded-xl border border-ink-100 p-3">
                   <input aria-label={`Afficher ${l.name}`} type="checkbox" checked={on} onChange={() => setLayerOff((s) => { const x = new Set(s); if (x.has(l.id)) x.delete(l.id); else x.add(l.id); return x; })} className="size-4 accent-[var(--color-pine-600)]" />
                   <span className="size-3.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: l.color }} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{l.name}</span><span className="text-xs text-ink-500">{n}</span>
@@ -269,7 +269,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
               <form className="grid gap-2 rounded-xl bg-ink-50 p-3" onSubmit={(e) => { e.preventDefault(); const name = newLayer.name.trim(); if (!name) return; saveLayers([...routeLayers, { id: `c-${uid().slice(0, 8)}`, name, color: newLayer.color }]); setNewLayer({ ...newLayer, name: "" }); }}>
                 <p className="text-xs font-bold uppercase tracking-wider text-ink-400">Nouveau calque</p>
                 <div className="flex gap-2"><input aria-label="Nom du calque" className="h-10 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm" placeholder="Ex. Trails de la région" maxLength={60} value={newLayer.name} onChange={(e) => setNewLayer({ ...newLayer, name: e.target.value })} /><input aria-label="Couleur du calque" type="color" className="h-10 w-12 rounded-lg border border-ink-200 bg-white p-1" value={newLayer.color} onChange={(e) => setNewLayer({ ...newLayer, color: e.target.value })} /></div>
-                <button className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-pine-600 text-sm font-semibold text-white hover:bg-pine-700"><Plus className="size-4" />Créer le calque</button>
+                <button className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-pine-600 text-sm font-semibold text-white hover:bg-pine-700"><Plus className="size-4" />Créer le calque</button>
               </form>
               <p className="text-xs text-ink-500">Pour remplir un calque : <Link href="/fichiers/" className="font-semibold text-pine-700 underline">importez un fichier</Link> en choisissant le calque, ou changez le calque d'un parcours dans l'éditeur (onglet Infos).</p>
             </div>
@@ -291,7 +291,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
           ) : (
             <div className="grid gap-4">
               <div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {(["all", ...Object.keys(SPORTS)] as (Sport | "all")[]).map((s) => <button key={s} aria-pressed={sport === s} onClick={() => setSport(s)} className={clsx(chip, "!px-2.5 !py-1 text-xs", sport === s ? "border-pine-600 bg-pine-600 text-white" : "border-ink-200 text-ink-700")}>{s === "all" ? "Tous" : SPORTS[s].label}</button>)}
                 </div>
                 <label className="mt-3 block text-xs font-medium text-ink-600">Distance max : <b>{maxKm} km</b>
@@ -323,13 +323,13 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
       <MapFrame className="absolute inset-x-0 top-0 bottom-[8rem] lg:bottom-0" banner={banner}>
         <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte interactive" /></div>
         {/* Barre d'outils : recherche et bulles d'icônes, libellés au survol */}
-        <div role="toolbar" aria-label="Outils de la carte" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-1.5 lg:max-w-[calc(100%-26rem)]" data-explorer-toolbar>
+        <div role="toolbar" aria-label="Outils de la carte" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-2 lg:max-w-[calc(100%-26rem)]" data-explorer-toolbar>
           <SearchBubble value={q} onChange={setQ} onSubmit={search} busy={busy} />
           <ToolBubble id="localiser" label="Me géolocaliser" onClick={locate}>{geo.status === "loading" ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}</ToolBubble>
           <ToolBubble id="itineraires" label={refOn ? "Masquer les itinéraires (GR…)" : "Afficher les itinéraires (GR…)"} tone="brand" on={refOn} onClick={() => setRefOn((v) => !v)}><Mountain className="size-4" /></ToolBubble>
           <ToolBubble id="zone" label="Seulement les parcours de la zone visible" tone="brand" on={inView} onClick={() => setInView((v) => !v)}><Filter className="size-4" /></ToolBubble>
         </div>
-        {msg && <p className="absolute left-3 top-[3.75rem] z-10 max-w-[min(22rem,calc(100%-4.75rem))] rounded-full bg-white/95 px-3 py-1.5 text-xs text-ink-700 shadow" aria-live="polite">{msg}</p>}
+        {msg && <p className="absolute left-3 top-[3.75rem] z-10 max-w-[min(22rem,calc(100%-4.75rem))] rounded-full bg-white/95 px-3 py-2 text-xs text-ink-700 shadow" aria-live="polite">{msg}</p>}
         <LayerControl map={mapRef} ready={ready} scope="explorer" />
         {compared.length > 0 && (
           <div className="absolute inset-x-2 bottom-8 z-10 max-h-[55%] overflow-auto rounded-2xl bg-white/95 p-3 shadow-lift ring-1 ring-black/5 backdrop-blur lg:inset-x-auto lg:left-3 lg:w-[min(34rem,calc(100%-25rem))]">
@@ -339,11 +339,11 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
               <thead><tr className="text-left text-ink-400"><th className="pb-1 font-medium">Parcours</th><th className="font-medium">Dist.</th><th className="font-medium">D+</th><th className="font-medium">D−</th><th className="font-medium">Alt. min/max</th><th className="font-medium">Durée</th><th className="font-medium">Diff.</th></tr></thead>
               <tbody>{compared.map((r, i) => (
                 <tr key={r.id} className="border-t border-ink-100 align-middle">
-                  <td className="py-1.5 pr-2"><span className="mr-1.5 inline-block size-2.5 rounded-full" style={{ background: COMPARE_COLORS[i] }} /><b>{r.name}</b>
+                  <td className="py-2 pr-2"><span className="mr-2 inline-block size-2.5 rounded-full" style={{ background: COMPARE_COLORS[i] }} /><b>{r.name}</b>
                     <ElevationSpark values={sparkOf(r.coords)} stroke={COMPARE_COLORS[i]} className="mt-1 h-6 w-24" /></td>
                   <td>{fmtKm(r.stats.distanceM)}</td><td>{fmtM(r.stats.gainM)}</td><td>{fmtM(r.stats.lossM)}</td><td>{fmtM(r.stats.minEle)} / {fmtM(r.stats.maxEle)}</td><td>{fmtDuration(r.durationMin)}</td><td>{DIFFICULTY_LABEL[r.difficulty]}</td>
                 </tr>))}</tbody></table></div>
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-ink-400"><MapPin className="size-3" />D = départ, A = arrivée, D/A = boucle.</p>
+            <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-400"><MapPin className="size-3" />D = départ, A = arrivée, D/A = boucle.</p>
           </div>
         )}
       </MapFrame>

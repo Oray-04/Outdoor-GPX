@@ -15,7 +15,7 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-3">
       <LogoMark />
       <span className={`font-[family-name:var(--font-serif)] text-[1.45rem] font-semibold leading-none tracking-tight ${light ? "text-white" : "text-ink-900"}`}>{SITE.name}</span>
     </span>

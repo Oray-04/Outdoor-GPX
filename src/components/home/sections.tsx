@@ -33,7 +33,7 @@ export function Features() {
         <Link key={title} href={href} className="frost-panel frost-hover group rounded-[var(--radius-card)] p-6 transition hover:-translate-y-1 hover:border-pine-400 hover:shadow-card">
           <span className="grid size-11 place-items-center rounded-xl bg-pine-100 text-pine-700 transition group-hover:bg-pine-600 group-hover:text-white"><I className="size-5" /></span>
           <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{text}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-500">{text}</p>
           <Badge tone="pine" className="mt-4">Disponible</Badge>
         </Link>
       ))}

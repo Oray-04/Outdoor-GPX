@@ -38,7 +38,7 @@ export function CumulativeChart({ r, metric, color, unit, label }: { r: Nutritio
           <circle cx={x(dur)} cy={y(cg)} r="5" fill={color} />
         </svg>}
       </div>
-      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-600"><span><span className="mr-1.5 inline-block h-1 w-6 rounded align-middle" style={{ background: color }} />Prévu : {fmtV(cg)} {unit === "ml" && cg >= 1000 ? "" : unit}</span><span><span className="mr-1.5 inline-block w-6 border-t-2 border-dashed border-ink-400 align-middle" />Objectif : {fmtV(ct)} {unit === "ml" && ct >= 1000 ? "" : unit}</span></figcaption>
+      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-600"><span><span className="mr-2 inline-block h-1 w-6 rounded align-middle" style={{ background: color }} />Prévu : {fmtV(cg)} {unit === "ml" && cg >= 1000 ? "" : unit}</span><span><span className="mr-2 inline-block w-6 border-t-2 border-dashed border-ink-400 align-middle" />Objectif : {fmtV(ct)} {unit === "ml" && ct >= 1000 ? "" : unit}</span></figcaption>
     </figure>
   );
 }
