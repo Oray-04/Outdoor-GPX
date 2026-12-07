@@ -35,6 +35,8 @@ export function MobileNav() {
   const auth = useAuth();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
+  // Safari iOS n'applique l'état :active au toucher qu'en présence d'un écouteur touchstart
+  useEffect(() => { const f = () => {}; document.addEventListener("touchstart", f, { passive: true }); return () => document.removeEventListener("touchstart", f); }, []);
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
   const active = (h: string) => path.startsWith(h);
   const moreActive = MORE.some((m) => active(m.href));

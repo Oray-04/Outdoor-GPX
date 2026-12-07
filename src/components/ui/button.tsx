@@ -3,13 +3,13 @@ import clsx from "clsx";
 import type { ComponentProps } from "react";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color] duration-150 ease-out disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap";
+  "press inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color] duration-150 ease-out active:duration-0 disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap";
 const variants = {
-  primary: "bg-ember-600 text-white hover:bg-ember-700",
-  brand: "bg-pine-700 text-white hover:bg-pine-800",
-  secondary: "bg-white text-ink-900 border border-ink-900/15 hover:border-ink-900/30 hover:bg-ink-50",
-  ghost: "text-ink-700 hover:bg-ink-900/[0.06]",
-  onDark: "bg-white/10 text-white border border-white/20 hover:bg-white/15 hover:border-white/35",
+  primary: "bg-ember-600 text-white hover:bg-ember-700 active:bg-ember-800",
+  brand: "bg-pine-700 text-white hover:bg-pine-800 active:bg-pine-900",
+  secondary: "bg-white text-ink-900 border border-ink-900/15 hover:border-ink-900/30 hover:bg-ink-50 active:border-ink-900/40 active:bg-ink-100",
+  ghost: "text-ink-700 hover:bg-ink-900/[0.06] active:bg-ink-900/[0.12]",
+  onDark: "bg-white/10 text-white border border-white/20 hover:bg-white/15 hover:border-white/35 active:bg-white/25",
 } as const;
 const sizes = { sm: "h-10 px-4 text-sm lg:h-9", md: "h-11 px-5 text-[15px]", lg: "h-13 px-7 text-base" } as const;
 
