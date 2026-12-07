@@ -1,4 +1,5 @@
 "use client";
+import { liftFollow } from "@/lib/drag-lift";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { LocationFields } from "@/components/ui/location-fields";
 import { useEffect, useMemo, useState } from "react";
@@ -199,12 +200,13 @@ function Races({ ev, save }: P) {
   /** Glisser-déposer par la poignée (souris et doigt) : la course est déposée à la place de celle survolée. */
   const startDrag = (e: React.PointerEvent, id: string) => {
     e.preventDefault(); setArmed(id); let target: string | null = null;
+    const lift = liftFollow(document.querySelector<HTMLElement>(`article[data-race="${id}"]`), e.clientY);
     // défilement automatique près des bords de la fenêtre : on peut déposer sur une course hors de l'écran
     let lastY = 0, raf = 0;
     const scroll = () => { const edge = 70, v = lastY < edge ? -(edge - lastY) / 3 : lastY > innerHeight - edge ? (lastY - (innerHeight - edge)) / 3 : 0; if (v) window.scrollBy(0, v); raf = requestAnimationFrame(scroll); };
     raf = requestAnimationFrame(scroll);
-    const onMove = (m: PointerEvent) => { lastY = m.clientY; const a = (document.elementFromPoint(m.clientX, m.clientY) as HTMLElement | null)?.closest<HTMLElement>("article[data-race]"); target = a?.dataset.race && a.dataset.race !== id ? a.dataset.race : null; setOver(target); };
-    const onUp = () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); if (target) { const to = (eventsRepo.get(ev.id) ?? ev).races.findIndex((r) => r.id === target); if (to >= 0) move(id, to); } setArmed(null); setOver(null); };
+    const onMove = (m: PointerEvent) => { lastY = m.clientY; lift.move(m.clientY); const a = (document.elementFromPoint(m.clientX, m.clientY) as HTMLElement | null)?.closest<HTMLElement>("article[data-race]"); target = a?.dataset.race && a.dataset.race !== id ? a.dataset.race : null; setOver(target); };
+    const onUp = () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); if (target) { const to = (eventsRepo.get(ev.id) ?? ev).races.findIndex((r) => r.id === target); if (to >= 0) lift.drop(`article[data-race="${id}"]`, () => move(id, to)); else lift.cancel(); } else lift.cancel(); setArmed(null); setOver(null); };
     window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onUp);
   };
   const stat = (l: string, v: string) => <div><dt className="text-xs font-medium text-ink-500">{l}</dt><dd className="font-display text-base font-medium">{v}</dd></div>;

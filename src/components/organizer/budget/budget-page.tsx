@@ -1,4 +1,5 @@
 "use client";
+import { liftFollow } from "@/lib/drag-lift";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -220,9 +221,10 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
   // glisser-déposer à la souris et au doigt depuis la poignée : la ligne survolée reçoit la ligne déplacée (même catégorie ou autre)
   const startDrag = (e: React.PointerEvent, id: string) => {
     e.preventDefault(); setDrag(id); let target: string | null = null;
-    const move = (ev: PointerEvent) => { const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("tr[data-line]"); target = el?.dataset.line ?? null; setOver(target);
+    const lift = liftFollow(tableRef.current?.querySelector<HTMLElement>(`tr[data-line="${id}"]`) ?? null, e.clientY);
+    const move = (ev: PointerEvent) => { lift.move(ev.clientY); const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("tr[data-line]"); target = el?.dataset.line ?? null; setOver(target);
       if (ev.clientY < 90) window.scrollBy(0, -12); else if (ev.clientY > window.innerHeight - 60) window.scrollBy(0, 12); };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); if (target && target !== id) set((x) => dropLine(x, id, target!)); setDrag(null); setOver(null); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); if (target && target !== id) { const t = target; lift.drop(`tr[data-line="${id}"]`, () => set((x) => dropLine(x, id, t))); } else lift.cancel(); setDrag(null); setOver(null); };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   };
   const [focusId, setFocusId] = useState<string | null>(null);
