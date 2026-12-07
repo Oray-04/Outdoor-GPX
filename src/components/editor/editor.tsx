@@ -643,14 +643,14 @@ export function Editor({ routeId }: { routeId?: string }) {
           {tab === "trace" && (<>
             <dl className="grid grid-cols-3 gap-2" data-editor-stats>
               {[["Distance", stats ? fmtKm(stats.distanceM) : "—"], ["D+", stats ? fmtM(stats.gainM) : "—"], ["D−", stats ? fmtM(stats.lossM) : "—"], ["Durée", stats ? fmtDuration(durationMin) : "—"], ["Alt. min", stats ? fmtM(stats.minEle) : "—"], ["Alt. max", stats ? fmtM(stats.maxEle) : "—"]].map(([l, v]) => (
-                <div key={l} className="rounded-xl bg-ink-50 px-2 py-2"><dt className="text-[10px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display text-sm font-medium">{v}</dd></div>
+                <div key={l} className="rounded-xl bg-ink-50 px-2 py-2"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="font-display text-sm font-medium">{v}</dd></div>
               ))}
             </dl>
             {stats && <p className="-mt-1 text-xs text-ink-500">{DIFFICULTY_LABEL[difficultyOf(stats.distanceM, stats.gainM)]} · {closed ? "Boucle" : "Linéaire"} · durée estimée selon le sport</p>}
             <div className="lg:hidden"><ElevationChart points={profile} markers={chartMarkers} onHover={chartHover} activeIndex={hoverIdx} height={140} coords={coords} selection={zone} onSelect={onZone} /></div>
 
             <section className={card} aria-label="Points de passage" data-panel="points">
-              <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-500"><MapPin className="size-3.5" />{sel != null ? `Point ${sel + 1} sélectionné` : `Points de passage · ${st.waypoints.length}`}</p>
+              <p className="mb-2 flex items-center gap-2 text-xs font-medium text-ink-500"><MapPin className="size-3.5" />{sel != null ? `Point ${sel + 1} sélectionné` : `Points de passage · ${st.waypoints.length}`}</p>
               {sel != null ? (
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" disabled={busy} onClick={() => { const i = sel; setSel(null); run(() => E.removeWaypoint(st, i, routerRef.current)); }}><Trash2 className="size-4" />Supprimer</Button>
@@ -677,7 +677,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             </details>
 
             <section id="sect-tool" className={clsx(card, sectMode && "ring-2 ring-pine-600")} aria-label="Extraire une section" data-panel="section">
-              <p className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-500"><Scissors className="size-3.5" />Extraire une section</p>
+              <p className="mb-1 flex items-center gap-2 text-xs font-medium text-ink-500"><Scissors className="size-3.5" />Extraire une section</p>
               <p className="text-xs text-ink-500">Ciseaux, puis A et B sur le tracé : la portion devient une trace exportable. Le parcours ne change pas.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Button size="sm" variant={sectMode ? "brand" : "secondary"} aria-pressed={sectMode} disabled={coords.length < 2} onClick={() => { setSectMode((v) => !v); setPoiMode(null); }}><Scissors className="size-4" />{sectMode ? "Sélection active" : "Choisir A et B"}</Button>
@@ -751,10 +751,10 @@ export function Editor({ routeId }: { routeId?: string }) {
               <Button variant="secondary" disabled={!st.waypoints.length} onClick={() => { fileInput.current!.dataset.mode = "merge"; fileInput.current!.click(); }}><Plus className="size-4" />Importer et fusionner à la suite</Button>
               <p className="text-xs text-ink-400">GPX, KML, GeoJSON, TCX — 25 Mo max.</p>
             </div>
-            <div><p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-400">Exporter</p>
+            <div><p className="mb-2 text-xs font-medium text-ink-400">Exporter</p>
               <div className="grid grid-cols-2 gap-2">{(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" disabled={coords.length < 2} onClick={() => exportAs(f)}><Download className="size-4" />{FORMATS[f].label}</Button>)}</div>
             </div>
-            <div><p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-400">Fusionner avec un parcours enregistré</p>
+            <div><p className="mb-2 text-xs font-medium text-ink-400">Fusionner avec un parcours enregistré</p>
               {others.length ? <select className={field} defaultValue="" onChange={(e) => { if (e.target.value) { mergeWith(e.target.value); e.target.value = ""; } }}><option value="" disabled>Choisir…</option>{others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select> : <p className="text-sm text-ink-400">Aucun autre parcours enregistré.</p>}
               <p className="mt-1 flex items-center gap-1 text-xs text-ink-400"><Merge className="size-3" />Le parcours choisi est ajouté après l'arrivée actuelle.</p>
             </div>

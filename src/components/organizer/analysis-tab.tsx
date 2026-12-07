@@ -241,7 +241,7 @@ function ZoneList({ zones }: { zones: (StoredZone & { byRoute?: { label: string;
   return (
     <div className="grid gap-3" data-cadastre-zones>
       {(["reglementaire", "procedure", "vigilance"] as ZoneStatus[]).map((st) => { const list = zones.filter((z) => zoneStatus(z) === st); if (!list.length) return null; return (
-        <div key={st}><p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide" style={{ color: ZONE_STATUS[st].color }}><i className="inline-block size-2.5 rounded-full" style={{ background: ZONE_STATUS[st].color }} />{ZONE_STATUS[st].label}</p>
+        <div key={st}><p className="mb-2 flex items-center gap-2 text-xs font-medium" style={{ color: ZONE_STATUS[st].color }}><i className="inline-block size-2.5 rounded-full" style={{ background: ZONE_STATUS[st].color }} />{ZONE_STATUS[st].label}</p>
           <ul className="grid gap-2">{list.map((z) => <li key={z.id} className="rounded-lg bg-ink-50 p-3">
             <p className="font-medium">{z.name}</p>
             <p className="text-xs text-ink-600">{ZONE_KINDS[z.kind]?.label ?? z.nature} · {z.byRoute ? z.byRoute.map((b) => `${b.label} : ${km(b.lengthM, 2)} km`).join(" · ") : `${km(z.lengthM, 2)} km de parcours dans la zone`}</p>

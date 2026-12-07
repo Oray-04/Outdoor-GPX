@@ -121,7 +121,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
         <ul className="mt-3 grid gap-2 md:grid-cols-2">{file.map((f) => (
           <li key={f.id} className="flex gap-3 rounded-lg border border-ink-900/8 p-3 text-sm">
             {f.auto ? (f.ok ? <CircleCheck className="mt-1 size-4 shrink-0 text-pine-700" aria-label="Prêt" /> : <TriangleAlert className="mt-1 size-4 shrink-0 text-warn" aria-label="À compléter" />) : <input type="checkbox" id={`f-${f.id}`} className="mt-1 size-4 shrink-0 accent-[var(--color-pine-600)]" checked={f.ok} onChange={() => toggle(f.id)} />}
-            <label htmlFor={f.auto ? undefined : `f-${f.id}`} className="min-w-0"><span className="font-medium">{f.label}</span>{f.auto && <span className="ml-2 rounded bg-ink-50 px-1 text-[10px] font-medium uppercase text-ink-500">auto</span>}{f.detail && <span className="block text-xs text-ink-500">{f.detail}</span>}</label>
+            <label htmlFor={f.auto ? undefined : `f-${f.id}`} className="min-w-0"><span className="font-medium">{f.label}</span>{f.auto && <span className="ml-2 rounded bg-ink-50 px-1 text-xs font-medium text-ink-500">auto</span>}{f.detail && <span className="block text-xs text-ink-500">{f.detail}</span>}</label>
           </li>))}</ul>
       </section>
       </>)}

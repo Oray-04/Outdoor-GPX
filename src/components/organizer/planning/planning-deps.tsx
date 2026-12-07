@@ -33,7 +33,7 @@ export function DepsPanel({ p, issues, suggestions, set, onOpen, onClose }: { p:
             <p className="text-xs text-ink-600">Entre tâches d&apos;un même pôle (à défaut, d&apos;un même groupe), compatibles avec les dates : enchaînements types reconnus dans les titres, puis tâche précédente du pôle. Aucune n&apos;est créée sans votre accord.</p>
             {scopes.map((sc) => { const list = suggestions.filter((s) => s.scope === sc); return (
               <div key={sc} className="mt-3" data-dep-scope={sc}>
-                <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium uppercase tracking-wide text-ink-500">{scopeName(sc)}</p>
+                <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-ink-500">{scopeName(sc)}</p>
                   {list.length > 1 && <button type="button" onClick={() => { if (confirm(`Créer les ${list.length} dépendances proposées pour « ${scopeName(sc)} » ?`)) set((x) => list.reduce((m, s) => addDep(m, s.task, s.dep), x)); }} className="text-xs font-medium text-pine-700 underline">Tout ajouter</button>}</div>
                 <ul className="mt-1 grid gap-1">{list.map((s) => <li key={`${s.task}|${s.dep}`} className="flex items-center gap-2 rounded-lg px-2 py-2 ring-1 ring-ink-900/8" data-dep-suggestion>
                   <span className="min-w-0 flex-1">« {title(s.task)} » <span className="text-ink-500">après</span> « {title(s.dep)} »<span className="block text-xs text-ink-500">{s.reason}</span></span>

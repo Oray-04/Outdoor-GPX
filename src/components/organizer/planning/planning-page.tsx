@@ -133,7 +133,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
       {/* Avancement */}
       <section aria-label="Avancement" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8" data-planning-kpis>
         <div className="col-span-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-progress-card>
-          <div className="flex items-baseline justify-between gap-2"><p className="text-xs font-medium uppercase tracking-wide text-ink-500">Avancement global</p><p className="font-display text-2xl font-medium tabular-nums" data-progress>{progView === "duree" ? prog : ratio.pct} %</p></div>
+          <div className="flex items-baseline justify-between gap-2"><p className="text-xs font-medium text-ink-500">Avancement global</p><p className="font-display text-2xl font-medium tabular-nums" data-progress>{progView === "duree" ? prog : ratio.pct} %</p></div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={progView === "duree" ? prog : ratio.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Avancement global ${progView === "duree" ? prog : ratio.pct} %`}><div className="h-full rounded-full bg-pine-600 transition-colors" style={{ width: `${progView === "duree" ? prog : ratio.pct}%` }} /></div>
           <div role="group" aria-label="Mode de calcul" className="mt-2 flex rounded-full bg-ink-100 p-1 text-[11px] font-medium">{([["duree", "Pondéré par la durée"], ["ratio", `Terminées / total (${ratio.done}/${ratio.total})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={progView === k} onClick={() => setProgView(k)} className={clsx("flex-1 rounded-full px-2 py-1", progView === k ? "bg-white shadow-sm" : "text-ink-500")} data-progress-view={k}>{l}</button>)}</div>
           <p className="mt-2 text-[11px] text-ink-500" data-progress-help>{progView === "duree" ? "Moyenne de l'avancement de chaque tâche (sous-tâches cochées, sinon curseur ; terminée = 100 %), pondérée par sa durée en jours : une tâche de 10 jours pèse 10 fois plus qu'une tâche d'un jour. Les jalons comptent pour un jour." : "Nombre de tâches terminées divisé par le nombre total de tâches, jalons exclus, quelle que soit leur durée."}</p>
@@ -141,15 +141,15 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
         </div>
         {TASK_STATES.map((s) => { const on = f.states.includes(s), c = dc.byState[s]; return (
           <button key={s} type="button" aria-pressed={on} onClick={() => toggleState(s)} className={clsx("rounded-2xl p-4 text-left ring-1 transition-[color,background-color,border-color,opacity,transform]", on ? "ring-2" : "ring-ink-900/8 hover:ring-ink-300", s === "bloque" && c.n > 0 ? "bg-[#fdf0dc]" : "bg-white")} style={on ? { boxShadow: `0 0 0 2px ${STATE_COLOR[s].bar}` } : undefined} data-count={s}>
-            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide" style={{ color: STATE_COLOR[s].text }}><StateIcon s={s} />{s === "bloque" ? "Actions bloquées" : STATE_LABEL[s]}</p>
+            <p className="flex items-center gap-2 text-xs font-medium" style={{ color: STATE_COLOR[s].text }}><StateIcon s={s} />{s === "bloque" ? "Actions bloquées" : STATE_LABEL[s]}</p>
             <p className="mt-1 font-display text-2xl font-medium tabular-nums">{c.n}</p>
             <p className="text-[11px] text-ink-500">{s === "termine" ? "tâches (hors jalons)" : c.late ? <span style={{ color: STATE_COLOR.retard.text }} className="font-medium">dont {c.late} en retard</span> : "aucune en retard"}</p>
           </button>); })}
         <button type="button" aria-pressed={f.states.includes("retard")} onClick={() => toggleState("retard")} className={clsx("rounded-2xl p-4 text-left ring-1 transition-[color,background-color,border-color,opacity,transform]", f.states.includes("retard") ? "ring-2" : "ring-ink-900/8 hover:ring-ink-300", dc.late ? "bg-danger/5" : "bg-white")} style={f.states.includes("retard") ? { boxShadow: `0 0 0 2px ${STATE_COLOR.retard.bar}` } : undefined} data-count="retard">
-          <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide" style={{ color: STATE_COLOR.retard.text }}><StateIcon s="retard" />En retard</p>
+          <p className="flex items-center gap-2 text-xs font-medium" style={{ color: STATE_COLOR.retard.text }}><StateIcon s="retard" />En retard</p>
           <p className="mt-1 font-display text-2xl font-medium tabular-nums">{dc.late}</p><p className="text-[11px] text-ink-500">échéance passée, non terminées</p></button>
         <button type="button" aria-pressed={!!f.milestones} onClick={() => setF((x) => ({ ...x, milestones: !x.milestones }))} className={clsx("rounded-2xl bg-white p-4 text-left ring-1 transition-[color,background-color,border-color,opacity,transform]", f.milestones ? "ring-2 ring-ink-900" : "ring-ink-900/8 hover:ring-ink-300")} data-count="jalons">
-          <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink-600"><Diamond className="size-3.5" />Jalons</p>
+          <p className="flex items-center gap-2 text-xs font-medium text-ink-600"><Diamond className="size-3.5" />Jalons</p>
           <p className="mt-1 font-display text-2xl font-medium tabular-nums">{dc.milestones.total}</p><p className="text-[11px] text-ink-500">{dc.milestones.done} franchi(s){dc.milestones.late ? ` · ${dc.milestones.late} en retard` : ""}</p></button>
       </section>
       {f.states.length > 0 && <p className="mt-2 text-xs text-ink-500">Filtre : {f.states.filter((x) => x !== "retard").map((x) => STATE_LABEL[x]).join(" ou ") || "tous statuts"}{f.states.includes("retard") ? ", en retard uniquement" : ""}.</p>}
@@ -269,7 +269,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
         <div className="relative" style={{ width: leftW + W, height: HEAD + H }}>
           {/* en-tête des dates */}
           <div className="sticky top-0 z-20 flex" style={{ height: HEAD }}>
-            <div className="sticky left-0 z-30 flex shrink-0 items-end border-b border-r border-ink-900/8 bg-white px-3 pb-2 text-xs font-medium uppercase tracking-wide text-ink-500" style={{ width: leftW }}>Tâche</div>
+            <div className="sticky left-0 z-30 flex shrink-0 items-end border-b border-r border-ink-900/8 bg-white px-3 pb-2 text-xs font-medium text-ink-500" style={{ width: leftW }}>Tâche</div>
             <div className="relative shrink-0 border-b border-ink-900/8 bg-white" style={{ width: W }}>
               {months.map((m) => <div key={m.x} className="absolute top-0 truncate border-l border-ink-900/8 px-2 pt-2 text-xs font-medium capitalize text-ink-800" style={{ left: m.x, width: m.w }}>{m.label}</div>)}
               {ticks.map((t) => <div key={t.x} className={clsx("absolute bottom-0 text-center text-[10px]", t.weekend ? "text-ink-400" : "text-ink-600")} style={{ left: t.x, width: zoom === "jour" ? px : 7 * px, paddingBottom: 6 }}>{t.label}</div>)}
@@ -343,7 +343,7 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
   const [sort, setSort] = useState<"end" | "start" | "priority" | "state" | "owner">("end");
   const order: Record<ShownState, number> = { bloque: 0, retard: 1, "en-cours": 2, "a-faire": 3, termine: 4 };
   const sorted = [...tasks].sort((a, b) => sort === "priority" ? PRIORITY[a.priority].rank - PRIORITY[b.priority].rank || a.end.localeCompare(b.end) : sort === "state" ? order[shownState(a, today)] - order[shownState(b, today)] || a.end.localeCompare(b.end) : sort === "owner" ? (a.owner ?? "~").localeCompare(b.owner ?? "~", "fr") : sort === "start" ? a.start.localeCompare(b.start) : a.end.localeCompare(b.end));
-  const th = "whitespace-nowrap px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-white";
+  const th = "whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-white";
   return (
     <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8" data-task-list>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-3 py-2 text-xs"><span className="font-medium text-ink-500">Trier par</span>

@@ -186,7 +186,7 @@ export function GeneratorPage() {
 
         {props.length > 0 && (
           <section className="grid gap-2" aria-label="Propositions">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-ink-500">Propositions</h2>
+            <h2 className="text-xs font-medium text-ink-500">Propositions</h2>
             <ul className="grid gap-2">{props.map((p, i) => {
               const dk = p.distanceM / 1000 - km; const on = p.id === sel;
               return (

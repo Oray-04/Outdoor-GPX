@@ -19,7 +19,7 @@ export function UsagePanel() {
   if (!u) return <p className="flex items-center gap-2 text-sm text-ink-500">{err ? <><AlertTriangle className="size-4 text-danger" />{err}</> : <><Loader2 className="size-4 animate-spin" />Chargement…</>}</p>;
   const pct = (100 * u.db_bytes) / u.db_quota_bytes, alerts = usageAlerts(u);
   const Tile = ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "warn" | "danger" }) => (
-    <div className={clsx("rounded-xl p-4 ring-1", tone === "danger" ? "bg-danger/5 ring-danger/30" : tone === "warn" ? "bg-warn/10 ring-warn/30" : "bg-white ring-ink-900/8")} data-usage={label}><p className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</p><p className="mt-1 font-display text-2xl font-medium tabular-nums">{value}</p>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>);
+    <div className={clsx("rounded-xl p-4 ring-1", tone === "danger" ? "bg-danger/5 ring-danger/30" : tone === "warn" ? "bg-warn/10 ring-warn/30" : "bg-white ring-ink-900/8")} data-usage={label}><p className="text-xs font-medium text-ink-500">{label}</p><p className="mt-1 font-display text-2xl font-medium tabular-nums">{value}</p>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>);
   return (
     <div className="grid gap-5" data-usage-panel>
       <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-medium">Consommation Supabase</h2><p className="text-xs text-ink-500">Offre gratuite : en cas de dépassement, Supabase restreint le service mais ne facture rien. Relevé du {new Date(u.checked_at).toLocaleString("fr-FR")}.</p></div>

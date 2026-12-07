@@ -101,7 +101,7 @@ export function RoutePage({ id }: { id: string }) {
   const del = () => { if (confirm(`Supprimer « ${route.name} » ?`)) { routesRepo.remove(route.id); location.assign(withBase("/parcours/")); } };
   const upPhoto = async (f?: File) => { if (!f) return; const r = await addPhoto(route.id, f); if (!r.ok) setMsg(r.error ?? "Ajout impossible."); };
 
-  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="mt-1 font-display text-xl font-medium">{v}</dd></div>;
+  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="mt-1 font-display text-xl font-medium">{v}</dd></div>;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">

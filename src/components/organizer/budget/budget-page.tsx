@@ -116,7 +116,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <Kpi label="Solde prévisionnel" main={eur(t.solde.forecast)} sub="recettes − dépenses prévues" tone={t.solde.forecast < 0 ? "over" : "ok"} icon />
         <Kpi label="Solde réel" main={eur(t.solde.actual)} sub="à ce jour" tone={t.solde.actual < 0 ? "over" : "ok"} icon />
         <button type="button" onClick={() => setFilter(filter === "alertes" ? "tout" : "alertes")} aria-pressed={filter === "alertes"} className={clsx("col-span-2 rounded-2xl p-4 text-left ring-1 transition-[color,background-color,border-color,opacity,transform] lg:col-span-1", t.alerts.length ? "bg-danger/5 ring-danger/30 hover:bg-danger/10" : "bg-white ring-ink-900/8")} data-budget-alerts>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-500">Alertes</p>
+          <p className="text-xs font-medium text-ink-500">Alertes</p>
           <p className="mt-1 flex items-center gap-2 font-display text-2xl font-medium">{t.alerts.length ? <TriangleAlert className="size-5" style={{ color: STATUS.over }} /> : <Check className="size-5" style={{ color: STATUS.ok }} />}{t.alerts.length}</p>
           <p className="text-xs text-ink-500">{t.alerts.length ? `${t.alerts.filter((a) => a.kind === "depassement").length} dépassement(s), ${t.alerts.filter((a) => a.kind === "manque").length} manque(s) · ${filter === "alertes" ? "voir tout" : "les afficher"}` : "aucun dépassement"}</p>
         </button>
@@ -179,7 +179,7 @@ function Kpi({ label, main, sub, rate, tone, icon }: { label: string; main: stri
   const color = tone === "over" ? STATUS.over : tone === "ok" ? STATUS.ok : undefined;
   return (
     <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-kpi={label}>
-      <p className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</p>
+      <p className="text-xs font-medium text-ink-500">{label}</p>
       <p className="mt-1 flex items-center gap-2 font-display text-2xl font-medium tabular-nums text-ink-950">{icon && color && (tone === "over" ? <CircleAlert className="size-5" style={{ color }} /> : <Check className="size-5" style={{ color }} />)}{main}</p>
       <p className="text-xs text-ink-500">{sub}{tone === "over" && !icon ? " · dépassement" : ""}</p>
       {rate != null && <div className="mt-2"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={Math.round(rate * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} réalisées à ${Math.round(rate * 100)} %`}><div className="h-full rounded-full" style={{ width: `${Math.min(100, rate * 100)}%`, background: rate > 1.0001 && label === "Dépenses" ? STATUS.over : "#12624b" }} /></div><p className="mt-1 text-[11px] text-ink-500">{Math.round(rate * 100)} % réalisé</p></div>}
@@ -194,10 +194,10 @@ function ColumnsMenu({ b, set, onClose }: { b: BudgetModel; set: (fn: (b: Budget
       <div className="mb-2 flex items-center justify-between"><p className="font-medium">Colonnes</p><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-7 place-items-center rounded-full hover:bg-ink-100"><X className="size-4" /></button></div>
       <p className="text-xs text-ink-500">Poste, Prévisionnel, Réel et Écart sont toujours affichés.</p>
       <ul className="mt-2 grid gap-1">{(Object.keys(BUILTIN_COLUMNS) as BuiltinColumn[]).map((k) => <li key={k}><label className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-ink-50"><input type="checkbox" checked={!(b.hidden ?? []).includes(k)} onChange={() => set((x) => toggleBuiltin(x, k))} className="size-4 accent-[var(--color-pine-600)]" />{BUILTIN_COLUMNS[k]}</label></li>)}</ul>
-      {b.columns.length > 0 && <><p className="mt-3 text-xs font-medium uppercase tracking-wider text-ink-400">Vos colonnes</p>
+      {b.columns.length > 0 && <><p className="mt-3 text-xs font-medium text-ink-400">Vos colonnes</p>
         <ul className="mt-1 grid gap-1">{b.columns.map((c) => <li key={c.id} className="flex items-center gap-2"><input aria-label="Nom de la colonne" value={c.name} onChange={(e) => set((x) => renameColumn(x, c.id, e.target.value))} className="h-8 min-w-0 flex-1 rounded-lg border border-ink-200 px-2" /><span className="text-[11px] text-ink-400">{c.kind}</span><button type="button" aria-label={`Supprimer la colonne ${c.name}`} onClick={() => set((x) => removeColumn(x, c.id))} className="grid size-8 place-items-center rounded-lg text-danger hover:bg-danger/10"><Trash2 className="size-4" /></button></li>)}</ul></>}
       <form className="mt-3 grid gap-2 border-t border-ink-900/8 pt-3" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; set((x) => addColumn(x, name.trim(), kind)); setName(""); }}>
-        <p className="text-xs font-medium uppercase tracking-wider text-ink-400">Ajouter une colonne</p>
+        <p className="text-xs font-medium text-ink-400">Ajouter une colonne</p>
         <div className="flex gap-2"><input aria-label="Nom de la nouvelle colonne" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Quantité, N° de facture" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-2" />
           <select aria-label="Type de colonne" value={kind} onChange={(e) => setKind(e.target.value as "texte" | "nombre")} className="h-9 rounded-lg border border-ink-200 bg-white px-2"><option value="texte">Texte</option><option value="nombre">Nombre</option></select></div>
         <button className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-pine-600 font-medium text-white hover:bg-pine-700" data-action="ajouter-colonne"><Plus className="size-4" />Ajouter</button>
@@ -207,7 +207,7 @@ function ColumnsMenu({ b, set, onClose }: { b: BudgetModel; set: (fn: (b: Budget
 }
 
 // ───────────────────────── Tableau ─────────────────────────
-const th = "sticky top-0 z-10 whitespace-nowrap bg-ink-950 px-2 py-3 text-left text-xs font-medium uppercase tracking-wide text-white first:rounded-tl-2xl last:rounded-tr-2xl";
+const th = "sticky top-0 z-10 whitespace-nowrap bg-ink-950 px-2 py-3 text-left text-xs font-medium text-white first:rounded-tl-2xl last:rounded-tr-2xl";
 const cellIn = "h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm outline-none transition-[color,background-color,border-color,opacity,transform] hover:border-ink-200 focus:border-pine-600 focus:bg-white focus:ring-2 focus:ring-pine-600/20";
 const money = "text-right tabular-nums";
 
@@ -362,7 +362,7 @@ export function BudgetSummary({ ev, href }: { ev: EventModel; href: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="eyebrow !text-brass-400">Page dédiée</p><h3 className="mt-1 text-xl font-semibold">Pilotage budgétaire</h3>
         <p className="mt-1 max-w-xl text-sm text-white/70">Tableau des dépenses et recettes, prévisionnel et réel, alertes de dépassement et graphiques.{started ? "" : " Le budget de départ reprend vos postes et calcule les inscriptions (participants × tarif)."}</p></div>
         <Link href={href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-medium text-ink-950 hover:bg-brass-400" data-action="ouvrir-budget"><Wallet className="size-5" />Ouvrir le budget</Link></div>
-      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{([["Dépenses prévues", t.depenses.forecast], ["Recettes prévues", t.recettes.forecast], ["Solde prévisionnel", t.solde.forecast], ["Solde réel", t.solde.actual]] as const).map(([l, v]) => <div key={l} className="rounded-xl bg-white/10 p-3"><dt className="text-[11px] uppercase tracking-wide text-white/60">{l}</dt><dd className="font-display text-lg font-medium tabular-nums" style={{ color: l.startsWith("Solde") && v < 0 ? "#ff9b8f" : undefined }}>{eur(v)}</dd></div>)}</dl>
+      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{([["Dépenses prévues", t.depenses.forecast], ["Recettes prévues", t.recettes.forecast], ["Solde prévisionnel", t.solde.forecast], ["Solde réel", t.solde.actual]] as const).map(([l, v]) => <div key={l} className="rounded-xl bg-white/10 p-3"><dt className="text-xs text-white/60">{l}</dt><dd className="font-display text-lg font-medium tabular-nums" style={{ color: l.startsWith("Solde") && v < 0 ? "#ff9b8f" : undefined }}>{eur(v)}</dd></div>)}</dl>
       {top.length > 0 && <ul className="mt-3 grid gap-2" aria-label="Principales dépenses prévues">{top.map((c) => <li key={c.category.id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs"><span className="truncate text-white/80">{c.category.name}</span><span className="h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${(c.forecast / max) * 100}%`, background: categoryColor(b, c.category.id) }} /></span><b className="tabular-nums">{eur(c.forecast, true)}</b></li>)}</ul>}
       {t.alerts.length > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-danger/25 px-3 py-2 text-sm"><TriangleAlert className="size-4" />{t.alerts.length} alerte(s) : {t.alerts.slice(0, 2).map((a) => `${a.line.label || "poste sans nom"} (${a.diff > 0 ? "+" : ""}${eur(a.diff)})`).join(", ")}{t.alerts.length > 2 ? "…" : ""}</p>}
     </div>

@@ -291,7 +291,7 @@ export function Logistics({ ev, save }: P) {
   const panel = (
     <div className="grid min-w-0 content-start gap-3">
       <section aria-label="État de la logistique" className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-900/8" data-staffing>
-        <div className="flex items-end justify-between gap-2"><div><p className="text-[11px] font-medium uppercase tracking-wider text-ink-400">{race?.label ?? "Course"}{race?.participants ? ` · ${race.participants} coureurs` : ""}</p><p className="font-display text-2xl font-medium leading-none">{st.covered}<span className="text-base text-ink-400">/{st.need}</span> <span className="text-sm font-medium text-ink-600">bénévoles</span></p></div>
+        <div className="flex items-end justify-between gap-2"><div><p className="text-xs font-medium text-ink-400">{race?.label ?? "Course"}{race?.participants ? ` · ${race.participants} coureurs` : ""}</p><p className="font-display text-2xl font-medium leading-none">{st.covered}<span className="text-base text-ink-400">/{st.need}</span> <span className="text-sm font-medium text-ink-600">bénévoles</span></p></div>
           <p className="text-right text-xs text-ink-500">{st.posts} postes<br />{st.missing ? <b className="text-danger">{st.missing} place(s) à pourvoir</b> : <b className="text-pine-700">Effectif complet</b>}</p></div>
         <div className="mt-2">{seg(st.by)}</div>
         <div role="group" aria-label="Filtrer les postes" className="mt-2 flex flex-wrap gap-1">{(["tous", "vide", "partiel", "complet"] as const).map((f) => { const n = f === "tous" ? posts.length : st.by[f]; return <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={clsx("rounded-full px-3 py-1 text-[11px] font-medium ring-1 transition-[color,background-color,border-color,opacity,transform]", filter === f ? "bg-ink-950 text-white ring-ink-950" : "bg-white text-ink-700 ring-ink-900/8 hover:ring-ink-400")}>{f === "tous" ? "Tous" : POST_STATUS[f].label} · {n}</button>; })}</div>
@@ -319,7 +319,7 @@ export function Logistics({ ev, save }: P) {
             </div>); })()}
           {/* équipe : qui est affecté, coordonnées, horaires, consignes ; places libres visibles */}
           <div className="mt-2 border-t border-ink-900/8 pt-2">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-400">Équipe {p.staffNeeded > 0 ? `· ${vols.length}/${p.staffNeeded}` : ""}</p>
+            <p className="text-xs font-medium text-ink-400">Équipe {p.staffNeeded > 0 ? `· ${vols.length}/${p.staffNeeded}` : ""}</p>
             {vols.length > 0 && <ul className="mt-1 grid gap-2">{vols.map((v) => <li key={v.id} className="rounded-xl bg-pine-50/70 p-2 text-xs ring-1 ring-pine-100" data-volunteer={v.name}>
               <div className="flex items-start gap-2"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-pine-600 text-[11px] font-medium text-white" aria-hidden="true">{v.name.trim().slice(0, 1).toUpperCase()}</span>
                 <div className="min-w-0 flex-1"><p className="font-medium text-ink-900">{v.name}</p><p className="text-ink-600">{v.phone ? <a className="underline" href={`tel:${v.phone.replace(/\s/g, "")}`}>{v.phone}</a> : "pas de téléphone"}{v.from || v.to ? ` · ${v.from || "?"}–${v.to || "?"}` : ""}</p>

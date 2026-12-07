@@ -28,9 +28,9 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <Hero />
       <SportChips />
-      <Section eyebrow="Grands itinéraires" title="Des traversées qui font rêver" action={{ href: "/explorer/?itineraire=", label: "Tous les itinéraires" }}><ReferenceHighlights /></Section>
+      <Section rule eyebrow="Grands itinéraires" title="Des traversées qui font rêver" action={{ href: "/explorer/?itineraire=", label: "Tous les itinéraires" }}><ReferenceHighlights /></Section>
       <Section tone="white" eyebrow="Près de chez vous" title="Vos parcours selon votre position"><NearYou /></Section>
-      <Section eyebrow="Fonctionnalités" title="Des outils de terrain, dans le navigateur"><Features /></Section>
+      <Section rule eyebrow="Fonctionnalités" title="Des outils de terrain, dans le navigateur"><Features /></Section>
       <Section tone="white" eyebrow="Calendrier" title="Prochains événements" action={{ href: "/evenements", label: "Voir le calendrier" }}><UpcomingEvents /></Section>
       <Section eyebrow="Inspiration" title="Destinations à explorer"><Destinations /></Section>
     </>

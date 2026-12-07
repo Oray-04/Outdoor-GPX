@@ -267,7 +267,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
                   {!l.builtin && <button aria-label={`Supprimer le calque ${l.name}`} className="grid size-7 place-items-center rounded hover:bg-ink-100" onClick={() => confirm(`Supprimer le calque « ${l.name} » ? Ses parcours sont conservés dans « Mes parcours ».`) && deleteLayer(l.id)}><Trash2 className="size-4" /></button>}
                 </li>); })}</ul>
               <form className="grid gap-2 rounded-xl bg-ink-50 p-3" onSubmit={(e) => { e.preventDefault(); const name = newLayer.name.trim(); if (!name) return; saveLayers([...routeLayers, { id: `c-${uid().slice(0, 8)}`, name, color: newLayer.color }]); setNewLayer({ ...newLayer, name: "" }); }}>
-                <p className="text-xs font-medium uppercase tracking-wider text-ink-400">Nouveau calque</p>
+                <p className="text-xs font-medium text-ink-400">Nouveau calque</p>
                 <div className="flex gap-2"><input aria-label="Nom du calque" className="h-10 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm" placeholder="Ex. Trails de la région" maxLength={60} value={newLayer.name} onChange={(e) => setNewLayer({ ...newLayer, name: e.target.value })} /><input aria-label="Couleur du calque" type="color" className="h-10 w-12 rounded-lg border border-ink-200 bg-white p-1" value={newLayer.color} onChange={(e) => setNewLayer({ ...newLayer, color: e.target.value })} /></div>
                 <button className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-pine-600 text-sm font-medium text-white hover:bg-pine-700"><Plus className="size-4" />Créer le calque</button>
               </form>
@@ -275,7 +275,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
             </div>
           ) : panel === "layers" ? (
             <div className="grid gap-5">
-              <fieldset><legend className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-400">Points d'intérêt (OpenStreetMap)</legend>
+              <fieldset><legend className="mb-2 text-xs font-medium text-ink-400">Points d'intérêt (OpenStreetMap)</legend>
                 <div className="flex flex-wrap gap-2">{(Object.keys(POI_KINDS) as PoiKind[]).map((k) => {
                   const on = poiKinds.includes(k);
                   return <button key={k} aria-pressed={on} onClick={() => setPoiKinds((s) => (on ? s.filter((x) => x !== k) : [...s, k]))} className={clsx(chip, on ? "border-transparent text-white" : "border-ink-200 text-ink-700")} style={on ? { background: POI_KINDS[k].color } : undefined}>{POI_KINDS[k].label}</button>;

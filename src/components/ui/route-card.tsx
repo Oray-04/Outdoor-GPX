@@ -41,7 +41,7 @@ export function RouteCard({ route, note, verified }: { route: RouteVM; note?: st
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div>
-      <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-ink-400">{icon}{label}</dt>
+      <dt className="flex items-center gap-1 text-xs font-medium text-ink-400">{icon}{label}</dt>
       <dd className="mt-1 font-display font-medium text-ink-900">{value}</dd>
     </div>
   );

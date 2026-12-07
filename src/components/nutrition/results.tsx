@@ -163,7 +163,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       <details className="surface group p-5" data-section="tableau">
         <summary className="flex cursor-pointer list-none items-center gap-2 font-medium"><ChevronDown className="size-4 text-ink-400 transition-[color,background-color,border-color,opacity,transform] group-open:rotate-180" />Tableau détaillé (grammes, millilitres, milligrammes)</summary>
         <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[46rem] text-sm">
-          <thead><tr className="border-b border-ink-200 text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">Heure</th><th className="pr-2">Km</th><th className="pr-2">Glucides</th><th className="pr-2">Eau</th><th className="pr-2">Sodium</th><th className="pr-2">Caféine</th><th>À prendre</th></tr></thead>
+          <thead><tr className="border-b border-ink-200 text-left text-xs text-ink-500"><th className="py-2 pr-2">Heure</th><th className="pr-2">Km</th><th className="pr-2">Glucides</th><th className="pr-2">Eau</th><th className="pr-2">Sodium</th><th className="pr-2">Caféine</th><th>À prendre</th></tr></thead>
           <tbody>{run.map((s) => (
             <tr key={`${s.kind}${s.tMin}`} className={clsx("border-b border-ink-900/8 align-top last:border-0", s.aid && "bg-brass-100/40", s.kind === "avant" && "bg-brass-100/50")}>
               <td className="py-2 pr-2 font-display font-medium">{s.clock}</td><td className="pr-2">{s.km ?? (s.kind === "avant" ? "avant" : "—")}</td>

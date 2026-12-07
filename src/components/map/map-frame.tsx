@@ -12,7 +12,7 @@ export function StatBanner({ title, items }: { title?: string; items: BannerItem
       {title && <p className="mb-1 truncate text-sm font-medium text-white">{title}</p>}
       <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         {items.map((i) => (
-          <div key={i.label} className="flex items-baseline gap-2"><dt className="text-[11px] font-medium uppercase tracking-wide text-brass-400">{i.label}</dt><dd className="font-display text-base font-medium text-white">{i.value}</dd></div>
+          <div key={i.label} className="flex items-baseline gap-2"><dt className="text-xs font-medium text-brass-400">{i.label}</dt><dd className="font-display text-base font-medium text-white">{i.value}</dd></div>
         ))}
       </dl>
     </div>

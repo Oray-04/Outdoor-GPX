@@ -136,7 +136,7 @@ export function ReferencePanel({ map, ml, ready, visible, setVisible, initialId,
             <p className="text-sm text-ink-600">{selected.from && selected.to ? <>De <b>{selected.from}</b> à <b>{selected.to}</b> · </> : null}{selected.loop ? "Boucle" : "Itinéraire linéaire"} · {PRACTICE_LABEL[selected.practice] ?? selected.practice} · {selected.region}</p>
             <dl className="grid grid-cols-3 gap-2 text-sm">
               {[["Distance", stats ? fmtKm(stats.distanceM) : fmtKm(selected.distanceM)], ["D+", fmtM(stats?.gainM ?? selected.gainM)], ["D−", fmtM(stats?.lossM ?? selected.lossM)], ["Alt. min", fmtM(stats?.minEle ?? selected.minEle)], ["Alt. max", fmtM(stats?.maxEle ?? selected.maxEle)], ["Durée est.", fmtDuration(estimateMinutes(practiceSport(selected.practice), stats?.distanceM ?? selected.distanceM, stats?.gainM ?? selected.gainM))]].map(([l, v]) => (
-                <div key={l} className="rounded-lg bg-ink-50 p-2"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display font-medium">{v}</dd></div>
+                <div key={l} className="rounded-lg bg-ink-50 p-2"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="font-display font-medium">{v}</dd></div>
               ))}
             </dl>
             {loading && <p className="flex items-center gap-2 text-sm text-ink-500"><Loader2 className="size-4 animate-spin" />Chargement du tracé…</p>}

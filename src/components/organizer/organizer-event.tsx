@@ -207,7 +207,7 @@ function Races({ ev, save }: P) {
     const onUp = () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); if (target) { const to = (eventsRepo.get(ev.id) ?? ev).races.findIndex((r) => r.id === target); if (to >= 0) move(id, to); } setArmed(null); setOver(null); };
     window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onUp);
   };
-  const stat = (l: string, v: string) => <div><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-500">{l}</dt><dd className="font-display text-base font-medium">{v}</dd></div>;
+  const stat = (l: string, v: string) => <div><dt className="text-xs font-medium text-ink-500">{l}</dt><dd className="font-display text-base font-medium">{v}</dd></div>;
   const facts = (f: Pick<Race, "distanceKm" | "gainM" | "lossM" | "minEle" | "maxEle">, sport: Sport) => <dl className="flex flex-wrap gap-x-6 gap-y-2">{stat("Distance", `${String(f.distanceKm).replace(".", ",")} km`)}{stat("D+", `${f.gainM} m`)}{f.lossM != null && stat("D−", `${f.lossM} m`)}{f.minEle != null && stat("Alt. min", `${f.minEle} m`)}{f.maxEle != null && stat("Alt. max", `${f.maxEle} m`)}{stat("Durée médiane estimée", fmtDuration(estimateMinutes(sport, f.distanceKm * 1000, f.gainM)))}</dl>;
   return (
     <div className="grid gap-4">

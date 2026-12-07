@@ -61,7 +61,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
         className="grid size-[29px] place-items-center rounded bg-white text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><Layers className="size-[17px]" /></button>
       {open && (
         <div role="dialog" aria-label="Fonds de carte" className="absolute right-0 top-9 max-h-[min(26rem,calc(100dvh-14rem))] w-[min(17rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white p-2 text-sm shadow-lift ring-1 ring-black/10">
-          <div className="flex items-center justify-between px-2 pb-1"><p className="text-xs font-medium uppercase tracking-wider text-ink-400">Fond de carte</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-6 place-items-center rounded hover:bg-ink-100"><X className="size-4" /></button></div>
+          <div className="flex items-center justify-between px-2 pb-1"><p className="text-xs font-medium text-ink-400">Fond de carte</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-6 place-items-center rounded hover:bg-ink-100"><X className="size-4" /></button></div>
           {groups.map(({ g, items }) => (
             <div key={g} className="mb-1">
               <p className="px-2 pt-1 text-[11px] font-medium text-ink-500">{GROUP_LABEL[g]}</p>
@@ -84,7 +84,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
             </div>
           ))}
           <div className="mt-1 border-t border-ink-900/8 pt-1">
-            <p className="px-2 pt-1 text-xs font-medium uppercase tracking-wider text-ink-400">Surcouches</p>
+            <p className="px-2 pt-1 text-xs font-medium text-ink-400">Surcouches</p>
             {OVERLAYS.filter((o) => !o.env).map((o) => (
               <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50">
                 <input type="checkbox" className="accent-[var(--color-pine-600)]" checked={overlays.includes(o.id)} onChange={(e) => setOverlayPref(e.target.checked ? [...overlays, o.id] : overlays.filter((x) => x !== o.id))} /><span>{o.label}</span>
@@ -92,7 +92,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
             ))}
           </div>
           <div className="mt-1 border-t border-ink-900/8 pt-1">
-            <p className="px-2 pt-1 text-xs font-medium uppercase tracking-wider text-ink-400">Espaces naturels (France)</p>
+            <p className="px-2 pt-1 text-xs font-medium text-ink-400">Espaces naturels (France)</p>
             {ENV_OVERLAYS.map((o) => (
               <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50">
                 <input type="checkbox" className="accent-[var(--color-pine-600)]" checked={overlays.includes(o.id)} onChange={(e) => { setZones(null); setOverlayPref(e.target.checked ? [...overlays, o.id] : overlays.filter((x) => x !== o.id)); }} /><span>{o.label}</span>
@@ -124,7 +124,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
           <div id="map-legend" role="region" aria-label="Légende des surcouches" className="mt-1 max-h-[min(20rem,calc(100dvh-18rem))] w-[min(16rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white/95 p-3 text-xs shadow-lift ring-1 ring-black/10 backdrop-blur">
             {legend.map((l) => (
               <section key={l.overlayId} className="mb-2 last:mb-0">
-                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-500">{l.title}</h3>
+                <h3 className="mb-1 text-xs font-semibold text-ink-500">{l.title}</h3>
                 <ul className="grid gap-1">{l.items.map((it) => (
                   <li key={it.label} className="flex items-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

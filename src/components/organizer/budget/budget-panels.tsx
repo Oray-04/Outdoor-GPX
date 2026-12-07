@@ -91,7 +91,7 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
 export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: BudgetTotals; b: BudgetModel; set: SetB }) {
   const ttc = b.mode !== "ht";
   const Card = ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "over" | "ok" }) => (
-    <div className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8" data-synth={label}><p className="text-[11px] font-medium uppercase tracking-wide text-ink-500">{label}</p>
+    <div className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8" data-synth={label}><p className="text-xs font-medium text-ink-500">{label}</p>
       <p className="mt-1 flex items-center gap-1 font-display text-xl font-medium tabular-nums" style={{ color: tone === "over" ? STATUS.over : undefined }}>{tone === "over" && <TriangleAlert className="size-4" aria-hidden="true" />}{tone === "ok" && <Check className="size-4" style={{ color: STATUS.ok }} aria-hidden="true" />}{value}</p>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>);
   return (
     <section aria-labelledby="synthese-titre" className="rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-900/8" data-budget-synthesis>
@@ -108,7 +108,7 @@ export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: Budget
       </div>
       <p className="mt-2 text-xs text-ink-500">Seuil d&apos;équilibre = coûts fixes ÷ (recette moyenne d&apos;inscription par coureur − coût variable moyen par coureur). Une ligne est « variable » si elle dépend du nombre de coureurs (choix dans la colonne « Fixe / variable »).</p>
       <div className="relative mt-3 overflow-x-auto"><table className="w-full min-w-[30rem] text-sm" data-vat-table>
-        <thead><tr className="text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-1 font-medium">Totaux</th><th className="py-1 text-right font-medium">Prévu HT</th><th className="py-1 text-right font-medium">Prévu TTC</th><th className="py-1 text-right font-medium">Réel HT</th><th className="py-1 text-right font-medium">Réel TTC</th></tr></thead>
+        <thead><tr className="text-left text-xs text-ink-500"><th className="py-1 font-medium">Totaux</th><th className="py-1 text-right font-medium">Prévu HT</th><th className="py-1 text-right font-medium">Prévu TTC</th><th className="py-1 text-right font-medium">Réel HT</th><th className="py-1 text-right font-medium">Réel TTC</th></tr></thead>
         <tbody className="tabular-nums">{(["depenses", "recettes"] as const).map((k) => <tr key={k} className="border-t border-ink-200"><td className="py-2 font-medium">{k === "depenses" ? "Dépenses" : "Recettes"}</td>{[t.ht[k].forecast, t.ttc[k].forecast, t.ht[k].actual, t.ttc[k].actual].map((v, i) => <td key={i} className="py-2 text-right">{eur(v)}</td>)}</tr>)}</tbody>
       </table><p className="mt-1 text-xs text-ink-500">Converti avec le taux de TVA de chaque ligne (colonne « TVA ») ; une ligne sans taux est comptée sans TVA.</p></div>
     </section>
@@ -124,7 +124,7 @@ export function TreasuryPanel({ tr, hasDate }: { tr: { rows: TreasuryRow[]; unda
       <p className="mt-1 text-sm text-ink-600">Par période autour du jour de course : flux prévus à la date de chaque ligne, flux réels à la date de chaque versement (ou de la ligne).</p>
       {!tr ? <p className="mt-3 rounded-lg bg-warn/10 px-3 py-2 text-sm">{hasDate ? "Date de l'événement invalide." : "Renseignez la date de l'événement pour calculer le plan de trésorerie."}</p> : <>
         <div className="relative mt-3 overflow-x-auto"><table className="w-full min-w-[44rem] border-separate border-spacing-0 text-sm" data-treasury-table>
-          <thead><tr className="text-xs uppercase tracking-wide text-ink-500"><th className="py-2 text-left font-medium" rowSpan={2}>Période</th><th className="border-b border-ink-900/8 py-1 text-center font-medium" colSpan={4}>Prévu</th><th className="border-b border-ink-900/8 py-1 text-center font-medium" colSpan={4}>Réel</th></tr>
+          <thead><tr className="text-xs text-ink-500"><th className="py-2 text-left font-medium" rowSpan={2}>Période</th><th className="border-b border-ink-900/8 py-1 text-center font-medium" colSpan={4}>Prévu</th><th className="border-b border-ink-900/8 py-1 text-center font-medium" colSpan={4}>Réel</th></tr>
             <tr className="text-[11px] text-ink-500">{["Dépenses", "Recettes", "Net", "Cumul", "Dépenses", "Recettes", "Net", "Cumul"].map((h, i) => <th key={i} className={clsx("py-1 text-right font-medium", i === 4 && "pl-4")}>{h}</th>)}</tr></thead>
           <tbody className="tabular-nums">{tr.rows.map((r) => <tr key={r.key} className={clsx(r.key === "course" && "bg-pine-50")} data-period={r.key}>
             <td className="border-t border-ink-900/8 py-2 pr-2"><b>{r.label}</b><span className="block text-[11px] text-ink-500">{r.range.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3/$2/$1")}</span></td>

@@ -40,7 +40,7 @@ function Overview() {
   useEffect(() => setBytes(storageBytes()), [routes, events, acts, reports, reviews, cols]);
   const km = routes.reduce((s, r) => s + fromSaved(r).stats.distanceM, 0);
   const items = [["Parcours", routes.length], ["Distance cumulée", fmtKm(km)], ["Événements", events.length], ["Activités", acts.length], ["Avis", reviews.length], ["Collections", cols.length], ["Signalements ouverts", reports.filter((r) => r.status === "ouvert").length], ["Stockage utilisé", bytes == null ? "—" : `${(bytes / 1024).toFixed(0)} Ko`]];
-  return <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{items.map(([l, v]) => <div key={l} className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="font-display text-2xl font-medium">{v}</dd></div>)}</dl>;
+  return <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{items.map(([l, v]) => <div key={l} className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="font-display text-2xl font-medium">{v}</dd></div>)}</dl>;
 }
 
 function RoutesAdmin() {

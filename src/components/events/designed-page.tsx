@@ -83,12 +83,12 @@ function Block({ b, ev, runner, routeOf, url, collectionId, canEdit, dl, preview
     case "chiffres": {
       const k = keyFacts(ev), d = daysUntil(ev.date);
       const items = [[String(k.courses), k.courses > 1 ? "courses" : "course"], k.distances && [k.distances, "distances"], k.gain && [k.gain, "dénivelé maximal"], d != null && d >= 0 && [d === 0 ? "Aujourd'hui" : `J−${d}`, "avant le départ"], ev.place && [ev.place, "lieu"]].filter(Boolean) as [string, string][];
-      return <section aria-label={title} className="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-5">{items.map(([v, l]) => <div key={l} className="rounded-2xl p-4" style={{ background: "var(--ev-primary)", color: "var(--ev-on-primary)" }}><p className="text-xl font-medium leading-tight @md:text-2xl" style={{ overflowWrap: "anywhere" }}>{v}</p><p className="mt-1 text-xs font-medium uppercase tracking-wide opacity-85">{l}</p></div>)}</section>;
+      return <section aria-label={title} className="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-5">{items.map(([v, l]) => <div key={l} className="rounded-2xl p-4" style={{ background: "var(--ev-primary)", color: "var(--ev-on-primary)" }}><p className="text-xl font-medium leading-tight @md:text-2xl" style={{ overflowWrap: "anywhere" }}>{v}</p><p className="mt-1 text-xs font-medium opacity-85">{l}</p></div>)}</section>;
     }
     case "compte": {
       const d = daysUntil(ev.date); if (d == null) return preview ? <Section title={title}><Empty what="Date de l'événement manquante" /></Section> : null;
       return <section aria-label={title} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6" style={{ background: "var(--ev-accent)", color: "var(--ev-on-accent)" }}>
-        <div><p className="text-xs font-medium uppercase tracking-widest opacity-80">{title}</p><p className="mt-1 text-4xl font-medium @xl:text-5xl">{d > 1 ? `${d} jours` : d === 1 ? "Demain" : d === 0 ? "C'est aujourd'hui" : "Édition terminée"}</p></div>
+        <div><p className="text-xs font-medium opacity-80">{title}</p><p className="mt-1 text-4xl font-medium @xl:text-5xl">{d > 1 ? `${d} jours` : d === 1 ? "Demain" : d === 0 ? "C'est aujourd'hui" : "Édition terminée"}</p></div>
         {d > 0 && <p className="text-sm font-medium opacity-90">{d > 1 ? "avant le départ" : "Rendez-vous sur la ligne"}</p>}</section>;
     }
     case "inscription": return (

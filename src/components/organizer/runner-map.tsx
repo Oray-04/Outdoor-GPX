@@ -41,7 +41,7 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
             <li key={k}><label className={clsx("flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 ring-1", on ? "bg-white ring-ink-300" : "bg-ink-50 ring-ink-900/8")} data-kind={k}>
               <input type="checkbox" checked={on} onChange={() => set((x) => toggleKind(x, k))} className="size-4 accent-[var(--color-pine-600)]" />
               <PostIcon kind={k} size={22} /><span className="min-w-0 flex-1 text-sm font-medium">{POST_KINDS[k].label}</span>
-              {internal && <span className="rounded-full bg-ink-100 px-2 py-1 text-[10px] font-medium uppercase text-ink-600">interne</span>}
+              {internal && <span className="rounded-full bg-ink-100 px-2 py-1 text-xs font-medium text-ink-600">interne</span>}
               <span className="text-xs text-ink-500">{n}</span></label></li>); })}</ul>
           <p className="text-[11px] text-ink-500">Départ et arrivée sont toujours indiqués par les drapeaux du tracé. Effectifs, bénévoles et consignes ne sont jamais publiés.</p>
           {internalShown > 0 && <p role="status" className="rounded-lg bg-warn/10 px-2 py-2 text-xs text-ink-700">{internalShown} point(s) interne(s) seront visibles des coureurs.</p>}

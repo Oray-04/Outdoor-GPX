@@ -38,7 +38,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
       {open ? (
         <div className="grid gap-4 p-4 sm:p-5 md:grid-cols-[auto_minmax(0,1fr)_12rem_auto] md:items-center">
           <span className={clsx("grid size-12 shrink-0 place-items-center rounded-2xl", st.bubble)} aria-hidden="true">{status === "done" ? <Check className="size-6" /> : status === "locked" ? <Lock className="size-5" /> : <I className="size-6" />}</span>
-          <div className="min-w-0">{n != null && <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-400">Rubrique {n}</p>}<h2 id={`titre-${id}`} className="text-xl font-medium leading-tight sm:text-2xl">{title}</h2>{summary && <p className="mt-1 text-sm text-ink-600">{summary}</p>}</div>
+          <div className="min-w-0">{n != null && <p className="text-xs font-medium tracking-[0.14em] text-ink-400">Rubrique {n}</p>}<h2 id={`titre-${id}`} className="text-xl font-medium leading-tight sm:text-2xl">{title}</h2>{summary && <p className="mt-1 text-sm text-ink-600">{summary}</p>}</div>
           <div className="grid gap-2"><span className={clsx("w-fit rounded-full px-3 py-1 text-xs font-medium", st.chip)}>{st.label}</span>{bar}</div>
           {toggle}
         </div>
@@ -49,7 +49,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
             <span className="flex flex-col items-end gap-1">{current && <span className="rounded-full bg-ember-500/10 px-3 py-1 text-[11px] font-medium text-ember-600">Prochaine étape</span>}<span className={clsx("rounded-full px-3 py-1 text-[11px] font-medium", st.chip)} aria-label={`État : ${st.label}`}>{st.label}</span></span>
           </div>
           <div className="min-w-0">
-            {n != null && <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-400">Rubrique {n}</p>}
+            {n != null && <p className="text-xs font-medium tracking-[0.14em] text-ink-400">Rubrique {n}</p>}
             <h2 id={`titre-${id}`} className="text-xl font-medium leading-tight">{title}</h2>
             {summary && <p className={clsx("mt-1 text-sm text-ink-600", !wide && "line-clamp-3")}>{summary}</p>}
           </div>
