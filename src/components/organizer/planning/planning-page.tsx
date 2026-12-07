@@ -333,7 +333,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
                   </button>
                   <div className="relative shrink-0" style={{ width: W }}>
                     {t.milestone ? (
-                      <button type="button" onPointerDown={(e) => startDrag(e, t, "move")} className="absolute top-1/2 z-[8] size-4 -translate-y-1/2 rotate-45 rounded-[3px] shadow ring-2 ring-white" style={{ left: left + px / 2 - 8, background: c.bar, touchAction: "none" }} aria-label={`Jalon ${t.title}, ${fmt(t.end, { day: "numeric", month: "long" })}`} data-bar={t.id} />
+                      <button type="button" data-milestone-btn onPointerDown={(e) => startDrag(e, t, "move")} className="absolute top-1/2 z-[8] size-4 -translate-y-1/2 rotate-45 rounded-[3px] shadow ring-2 ring-white" style={{ left: left + px / 2 - 8, background: c.bar, touchAction: "none" }} aria-label={`Jalon ${t.title}, ${fmt(t.end, { day: "numeric", month: "long" })}`} data-bar={t.id} />
                     ) : (
                       <div className={clsx("absolute top-1/2 z-[8] flex h-6 -translate-y-1/2 cursor-grab items-center overflow-visible rounded-md shadow-sm ring-1 ring-black/5 active:cursor-grabbing", drag?.id === t.id && "ring-2 ring-ink-900")} style={{ left, width: Math.max(w, 6), background: c.soft, touchAction: "none" }}
                         onPointerDown={(e) => startDrag(e, t, "move")} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(t.id); }} aria-label={`${t.title} : du ${fmt(t.start, { day: "numeric", month: "long" })} au ${fmt(t.end, { day: "numeric", month: "long" })}, ${STATE_LABEL[st]}${t.state === "bloque" ? ` (${t.blockedReason ?? "motif à indiquer"})` : ""}, ${pr} %`} data-bar={t.id}>
