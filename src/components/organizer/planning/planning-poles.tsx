@@ -1,5 +1,5 @@
 "use client";
-import { useAnimatedClose, scrimCls, drawerCls, dialogCls } from "@/lib/presence";
+import { useAnimatedClose, scrimCls, drawerCls, dialogCls, useSwipeClose } from "@/lib/presence";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Merge, Plus, Users, X } from "lucide-react";
@@ -23,6 +23,7 @@ function NameList({ label, names, onChange, listId }: { label: string; names: st
 
 export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningModel; set: SetP; known: string[]; onClose: () => void; onFilter: (poleId: string) => void }) {
   const { shown, close } = useAnimatedClose(onClose);
+  const swipe = useSwipeClose(close);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [close]);
   const poles = p.poles ?? [], people = directory(p, known), dups = ownerDuplicates(p, known);
   const groups = [...new Set([...p.groups, ...p.tasks.map((t) => t.group).filter((g): g is string => !!g)])];
@@ -32,7 +33,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
   return (
     <div className="fixed inset-0 z-[90] flex justify-end" onClick={close}>
         <div aria-hidden="true" data-scrim className={`absolute inset-0 bg-ink-950/30 ${scrimCls(shown)}`} />
-      <div role="dialog" aria-modal="true" aria-labelledby="poles-titre" onClick={(e) => e.stopPropagation()} className={`relative flex h-full w-full max-w-3xl flex-col bg-[#ffffff] shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl ${drawerCls(shown)}`} data-poles-panel>
+      <div ref={swipe} role="dialog" aria-modal="true" aria-labelledby="poles-titre" onClick={(e) => e.stopPropagation()} className={`relative flex h-full w-full max-w-3xl flex-col bg-[#ffffff] shadow-lift sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl ${drawerCls(shown)}`} data-poles-panel>
         <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Users className="size-4 text-pine-700" /><h2 id="poles-titre" className="min-w-0 flex-1 text-xl font-medium">Pôles et responsables</h2><button type="button" aria-label="Fermer" onClick={close} className="grid size-9 place-items-center rounded-lg hover:bg-ink-100"><X className="size-4" /></button></div>
         <datalist id="people">{people.map((n) => <option key={n} value={n} />)}</datalist>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
