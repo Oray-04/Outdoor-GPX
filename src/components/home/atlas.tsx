@@ -108,16 +108,19 @@ export function Atlas() {
   useEffect(() => {
     const m = map.current; if (!m) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!region) { m.fitBounds(FRANCE, { padding: 24, duration: reduce ? 0 : 900 }); return; }
+    if (!region) { m.fitBounds(FRANCE, { padding: 24, duration: reduce ? 0 : 500 }); return; }
     const pts = features.filter((f) => region.codes.includes(f.properties.code)).flatMap((f) => (f.geometry.type === "Polygon" ? f.geometry.coordinates : f.geometry.coordinates.flat()).flat());
     if (!pts.length) return;
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    m.fitBounds([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], { padding: 48, duration: reduce ? 0 : 900 });
+    m.fitBounds([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], { padding: 48, duration: reduce ? 0 : 500 });
   }, [region, features]);
 
   useEffect(() => { const f = (e: Event) => { const [lng, lat, z] = (e as CustomEvent<[number, number, number]>).detail; const g = features.length ? regionAt([lng, lat], features) : null; if (g) setSel(g); else map.current?.flyTo({ center: [lng, lat], zoom: Math.min(z, 9) }); }; addEventListener("atlas:fly", f); return () => removeEventListener("atlas:fly", f); }, [features]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
-  const peek = ATLAS_REGIONS.find((r) => r.id === (hover ?? sel)) ?? null;
+  // vignette de survol persistante : son contenu change en place, elle apparaît et disparaît en fondu (pas de remontage)
+  const [lastPeek, setLastPeek] = useState<string | null>(null);
+  useEffect(() => { if (hover) setLastPeek(hover); }, [hover]);
+  const peek = ATLAS_REGIONS.find((r) => r.id === (hover ?? lastPeek)) ?? null, peekOn = !!hover && !sel;
 
   return (
     <section className="atlas bg-[#F6F3EA]" aria-labelledby="atlas-titre" data-atlas>
@@ -144,9 +147,9 @@ export function Atlas() {
         <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8">
           <div className="relative h-[58vh] min-h-[20rem] overflow-hidden rounded-[20px] bg-[#efe9dc] ring-1 ring-ink-900/8 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:max-h-[46rem]">
             <div ref={el} className="size-full" role="region" aria-label="Carte des régions de France métropolitaine" />
-            {peek && !sel && (
-              <div className="atlas-peek pointer-events-none absolute bottom-4 left-4 hidden w-72 overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink-900/8 sm:block">
-                <div className="aspect-[16/9]"><Photo id={peek.photo} sizes="288px" /></div>
+            {peek && (
+              <div aria-hidden={!peekOn} className={clsx("pointer-events-none absolute bottom-4 left-4 hidden w-72 overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink-900/8 transition-[opacity,translate] duration-200 ease-out sm:block", peekOn ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>
+                <div className="relative aspect-[16/9]"><div key={peek.photo} className="atlas-fade absolute inset-0"><Photo id={peek.photo} sizes="288px" /></div></div>
                 <div className="p-4"><p className="font-[family-name:var(--font-serif)] text-xl leading-tight">{peek.name}</p><p className="mt-1 text-xs text-ink-500">{peek.places.join(" · ")}</p><p className="mt-2 text-xs font-medium text-ink-800">{count(peek.id)} contenu(s) sur Crête</p></div>
               </div>
             )}
@@ -163,9 +166,9 @@ export function Atlas() {
                 </ul>
               </div>
             ) : (
-              <div key={region.id} className="atlas-panel">
+              <div className="atlas-panel">
                 <button onClick={() => setSel(null)} className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink-700 transition-colors hover:text-[#A94A28]"><ArrowLeft className="size-4" />Retour à la carte</button>
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px]"><Photo id={region.photo} sizes="(min-width:1024px) 40vw, 100vw" priority /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-5 pt-16"><p className="text-sm text-white/85">{region.caption}</p><Credit id={region.photo} light /></div></div>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-ink-100"><div key={region.photo} className="atlas-fade absolute inset-0"><Photo id={region.photo} sizes="(min-width:1024px) 40vw, 100vw" priority /></div><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-5 pt-16"><p className="text-sm text-white/85">{region.caption}</p><Credit id={region.photo} light /></div></div>
                 <h3 className="mt-6 font-[family-name:var(--font-serif)] text-4xl font-normal leading-tight text-ink-950">{region.name}</h3>
                 <p className="mt-2 text-sm text-ink-600">{region.places.join(" · ")}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
