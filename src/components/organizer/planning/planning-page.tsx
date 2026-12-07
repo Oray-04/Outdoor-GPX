@@ -382,7 +382,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
   const inp = "h-10 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-3 text-sm";
   const lab = "grid min-w-0 gap-1 text-xs font-semibold text-ink-600";
   return (
-    <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30 backdrop-blur-[1px]" onClick={onClose} data-drawer>
+    <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose} data-drawer>
       <div role="dialog" aria-modal="true" aria-label={`Tâche : ${t.title}`} onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-[30rem] flex-col bg-white shadow-2xl sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl">
         <div className="flex items-start gap-2 border-b border-ink-900/8 p-4">
           <div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-xs font-semibold" style={{ color: c.text }}><StateIcon s={st} />{STATE_LABEL[st]} · {pr} %</p>

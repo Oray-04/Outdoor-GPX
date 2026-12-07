@@ -25,7 +25,7 @@ export function Header() {
 
   if (path.startsWith("/integrer")) return null; // vue intégrable : aucune navigation du site
   return (
-    <header className={clsx("glass-dark sticky top-0 z-50 text-white transition-shadow duration-300", scrolled && "shadow-[0_1px_0_rgb(0_0_0/0.2)]")}>
+    <header className={clsx("sticky top-0 z-50 bg-ink-900 text-white transition-shadow duration-150", scrolled && "shadow-[0_1px_0_rgb(0_0_0/0.2)]")}>
       <div className="hairline absolute inset-x-0 bottom-0 opacity-60" aria-hidden="true" />
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6">
         <Link href="/" aria-label="Accueil Crête" className="transition-opacity hover:opacity-90"><Logo light /></Link>
@@ -40,7 +40,7 @@ export function Header() {
                 <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setMenu(open ? null : g.id)} onKeyDown={(e) => { if (e.key === "Escape") setMenu(null); }} className={cls}>{g.label}<ChevronDown className={clsx("size-3.5 transition-transform duration-200", open && "rotate-180")} /></button>
                 {open && (
                   <div className="absolute left-0 top-full z-50 pt-2">
-                    <ul role="menu" aria-label={g.label} className="w-80 rounded-2xl border border-white/10 bg-ink-950/95 p-2 shadow-lift backdrop-blur-xl [animation:page-in_.18s_var(--ease-out-soft)_both]">
+                    <ul role="menu" aria-label={g.label} className="w-80 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-lift">
                       {g.items.map((it) => (
                         <li key={it.href} role="none"><Link role="menuitem" href={it.href} onClick={() => setMenu(null)} className={clsx("block rounded-xl px-3 py-3 transition-colors hover:bg-white/[0.08]", path === it.href.split("?")[0].replace(/\/$/, "") || path === it.href.split("?")[0] ? "bg-white/[0.06]" : "")}>
                           <span className="block text-sm font-semibold text-white">{it.label}</span>{it.hint && <span className="block text-xs text-white/55">{it.hint}</span>}

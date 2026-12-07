@@ -23,7 +23,7 @@ const Badge = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => 
 function Kpi({ I, label, main, unit, sub, color, gap, unitTotal }: { I: typeof Wheat; label: string; main: string; unit: string; sub: string; color: string; gap?: Gap; unitTotal?: string }) {
   const bad = gap && (gap.status === "short" || gap.status === "missing");
   return (
-    <div className={clsx("frost-panel relative overflow-hidden p-4", bad && "!border-2 !border-danger")} data-gap={gap?.status}>
+    <div className={clsx("surface relative overflow-hidden p-4", bad && "!border-2 !border-danger")} data-gap={gap?.status}>
       <span className="absolute -right-4 -top-4 size-20 rounded-full opacity-15" style={{ background: color }} aria-hidden="true" />
       <p className="flex items-center gap-2 text-sm font-semibold text-ink-700"><span className="grid size-8 place-items-center rounded-xl text-white" style={{ background: color }}><I className="size-4" /></span>{label}</p>
       <p className="mt-3 font-display text-3xl font-bold leading-none">{main}<span className="ml-1 text-base font-semibold text-ink-500">{unit}</span></p>
@@ -92,7 +92,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       <Notices list={[...r.warnings, ...[r.carbs, r.hydration, r.sodium, r.caffeine, p].flatMap((x) => x.notices).filter((n) => n.level === "alert")]} />
 
       {/* planning à suivre */}
-      <section className="frost-panel p-4 sm:p-5" aria-labelledby="res-steps" data-section="planning">
+      <section className="surface p-4 sm:p-5" aria-labelledby="res-steps" data-section="planning">
         <div className="flex flex-wrap items-end justify-between gap-2"><div><h3 id="res-steps" className="text-xl font-bold">Votre course, prise par prise</h3><p className="text-sm text-ink-600">{run.filter((s) => s.kind === "course").length} moments, à l&apos;heure ou au kilomètre. Les ravitaillements sont signalés.</p></div></div>
         <ol className="mt-4 grid gap-2" aria-label="Planning">{shownSlots.map((s) => { const t = todo(s), eat = s.items.length > 0, k = runIdx.get(s), behind = k != null && (["carbsG", "waterMl", "sodiumMg"] as const).some((m) => sf.slots[k]?.[m]?.behind); return (
           <li key={`${s.kind}${s.tMin}`} className={clsx("grid grid-cols-[4.6rem_minmax(0,1fr)] items-start gap-3 rounded-2xl p-3 ring-1 sm:grid-cols-[6rem_minmax(0,1fr)]", s.kind === "avant" ? "bg-brass-100/60 ring-brass-200" : s.aid ? "bg-brass-100/40 ring-brass-200" : eat ? "bg-white ring-ink-900/8" : "bg-white/50 ring-ink-900/8")} data-slot={eat ? "manger" : "boire"}>
@@ -114,7 +114,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       </div>
 
       {/* détails : un nutriment à la fois, grand graphique */}
-      <section className="frost-panel p-4 sm:p-5" aria-labelledby="res-details" data-section="details">
+      <section className="surface p-4 sm:p-5" aria-labelledby="res-details" data-section="details">
         <h3 id="res-details" className="text-xl font-bold">Comprendre le détail</h3>
         <div role="tablist" aria-label="Nutriment" className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
         <div className="mt-4 grid gap-3">
@@ -142,7 +142,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
-        <section className="frost-panel p-5" aria-labelledby="res-seg">
+        <section className="surface p-5" aria-labelledby="res-seg">
           <h3 id="res-seg" className="text-base font-bold">Par tronçon : à emporter</h3>
           <ul className="mt-3 grid gap-2">{p.segments.map((g) => (
             <li key={g.index} className={clsx("rounded-xl border bg-white/60 p-3 text-sm", g.overCapacity ? "border-warn" : "border-ink-900/8")}>
@@ -151,7 +151,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
               <p className="mt-1 text-xs text-ink-500">{Math.round(g.got.carbsG)} g de glucides · {g.carryWaterMl} ml de liquide{g.overCapacity ? " (au-delà de votre capacité)" : ""} · {Math.round(g.got.sodiumMg)} mg de sodium{g.got.caffeineMg ? ` · ${Math.round(g.got.caffeineMg)} mg de caféine` : ""}</p>
             </li>))}</ul>
         </section>
-        <section className="frost-panel p-5" aria-labelledby="res-prod">
+        <section className="surface p-5" aria-labelledby="res-prod">
           <h3 id="res-prod" className="flex items-center gap-2 text-base font-bold"><Package className="size-5 text-pine-600" />Produits à préparer</h3>
           {p.totals.items.length || p.totals.drinkPortions ? <ul className="mt-3 grid gap-2 text-sm">{p.totals.items.map((it) => { const pr = input.products.find((x) => x.id === it.productId), short = p.shortages.find((x) => x.name === it.name); return <li key={it.productId} className="flex items-center gap-3 rounded-xl bg-ink-50 p-3"><span className="grid min-w-10 place-items-center rounded-lg bg-white px-2 py-1 font-display text-lg font-bold shadow-sm">{it.qty}</span><span className="min-w-0"><b>{it.name}</b><span className="block text-xs text-ink-500">{pr ? `${CATEGORY_SHORT[pr.category]} · ` : ""}{Math.round(it.carbsG)} g de glucides{it.caffeineMg ? ` · ${Math.round(it.caffeineMg)} mg de caféine` : ""}</span>{short && <span className="block text-xs font-semibold text-danger">Stock insuffisant : {short.stock} pour {short.need}</span>}</span></li>; })}
             {p.totals.drinkPortions > 0 && <li className="flex items-center gap-3 rounded-xl bg-ink-50 p-3"><span className="grid min-w-10 place-items-center rounded-lg bg-white px-2 py-1 font-display text-lg font-bold shadow-sm">{p.totals.drinkPortions}</span><span><b>Portions de boisson</b><span className="block text-xs text-ink-500">{input.products.find((x) => x.id === input.prefs.drinkId)?.name}</span></span></li>}
@@ -160,7 +160,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
         </section>
       </div>
 
-      <details className="frost-panel group p-5" data-section="tableau">
+      <details className="surface group p-5" data-section="tableau">
         <summary className="flex cursor-pointer list-none items-center gap-2 font-bold"><ChevronDown className="size-4 text-ink-400 transition group-open:rotate-180" />Tableau détaillé (grammes, millilitres, milligrammes)</summary>
         <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[46rem] text-sm">
           <thead><tr className="border-b border-ink-200 text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">Heure</th><th className="pr-2">Km</th><th className="pr-2">Glucides</th><th className="pr-2">Eau</th><th className="pr-2">Sodium</th><th className="pr-2">Caféine</th><th>À prendre</th></tr></thead>

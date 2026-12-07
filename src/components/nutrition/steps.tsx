@@ -44,7 +44,7 @@ export function Choice<T extends string>({ label, value, options, onChange, hint
   );
 }
 const err = (errors: FieldError[], field: string) => errors.find((e) => e.field === field)?.text;
-const Card = ({ title, children, hint }: { title: string; hint?: string; children: React.ReactNode }) => <section className="frost-panel grid gap-4 p-4 sm:p-5"><div><h2 className="text-base font-bold">{title}</h2>{hint && <p className="text-sm text-ink-500">{hint}</p>}</div>{children}</section>;
+const Card = ({ title, children, hint }: { title: string; hint?: string; children: React.ReactNode }) => <section className="surface grid gap-4 p-4 sm:p-5"><div><h2 className="text-base font-bold">{title}</h2>{hint && <p className="text-sm text-ink-500">{hint}</p>}</div>{children}</section>;
 
 export function StepProfile({ v, set, errors }: { v: V; set: SetV; errors: FieldError[] }) {
   const a = v.athlete, up = (p: Partial<V["athlete"]>) => set((x) => ({ ...x, athlete: { ...x.athlete, ...p } }));
@@ -169,7 +169,7 @@ export function StepPrefs({ v, set, errors, result }: { v: V; set: SetV; errors:
         </div>
       </>)}
     </Card>
-    <details className="frost-panel group p-5" open={p.carbOverrideGph != null || p.intakeOverrideMlH != null || p.sodiumOverrideMgH != null || p.carryMl != null || errors.length > 0}>
+    <details className="surface group p-5" open={p.carbOverrideGph != null || p.intakeOverrideMlH != null || p.sodiumOverrideMgH != null || p.carryMl != null || errors.length > 0}>
       <summary className="flex cursor-pointer list-none items-center gap-2"><ChevronDown className="size-4 text-ink-400 transition group-open:rotate-180" /><span><span className="block font-bold">Réglages avancés (facultatif)</span><span className="block text-sm text-ink-500">Si vous connaissez déjà vos besoins. Sinon, laissez vide : tout est calculé.</span></span></summary>
       <div className="mt-4 grid gap-4">
         <div className="grid gap-4 sm:grid-cols-3"><Num label="Objectif glucidique" unit="g/h" value={p.carbOverrideGph} onChange={(n) => up({ carbOverrideGph: n })} hint="Calculé si vide" error={err(errors, "carbOverrideGph")} /><Num label="Eau" unit="ml/h" value={p.intakeOverrideMlH} onChange={(n) => up({ intakeOverrideMlH: n })} hint="Calculée si vide" /><Num label="Sodium" unit="mg/h" value={p.sodiumOverrideMgH} onChange={(n) => up({ sodiumOverrideMgH: n })} hint="Calculé si vide" /></div>
@@ -177,7 +177,7 @@ export function StepPrefs({ v, set, errors, result }: { v: V; set: SetV; errors:
           <label className="flex items-center gap-2 self-end pb-3 text-sm font-medium"><input type="checkbox" className="size-4 accent-[var(--color-pine-600)]" checked={p.refillAtAid} onChange={(e) => up({ refillAtAid: e.target.checked })} />Je recharge aux ravitaillements</label></div>
       </div>
     </details>
-    <details className="frost-panel group p-5" open={!!test || !!p.sweatSodium?.value}>
+    <details className="surface group p-5" open={!!test || !!p.sweatSodium?.value}>
       <summary className="flex cursor-pointer list-none items-center gap-2"><ChevronDown className="size-4 text-ink-400 transition group-open:rotate-180" /><span><span className="block font-bold">Mesures personnelles (facultatif)</span><span className="block text-sm text-ink-500">Un test de sudation remplace les estimations et rend le plan bien plus fiable.</span></span></summary>
       <div className="mt-4 grid gap-4">
         <p className="text-xs text-ink-500">Sortie d&apos;au moins 30 min proche des conditions de course ; pesez-vous nu avant et après. Débit = (poids avant − poids après + liquide bu − urines) / durée.</p>

@@ -181,7 +181,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
   };
 
   return (
-    <div className="frost-panel grid overflow-hidden lg:h-[46rem] lg:grid-cols-[27rem_1fr]">
+    <div className="surface grid overflow-hidden lg:h-[46rem] lg:grid-cols-[27rem_1fr]">
       <aside aria-label="Recherche des lieux" className="order-2 max-h-[40rem] min-h-0 overflow-y-auto border-ink-900/8 p-4 lg:order-1 lg:max-h-none lg:border-r">
         <p className="text-sm text-ink-600">Calculé sur le tracé de « {route.name} » : où remplir les gourdes et acheter à manger, avec la distance et le détour depuis le parcours.</p>
         {route.coords.length < 2 ? <p className="mt-4 rounded-xl border border-dashed border-ink-200 p-5 text-sm text-ink-600">Ce parcours n&apos;a pas encore de tracé.</p> : (<>

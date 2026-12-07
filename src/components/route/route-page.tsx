@@ -139,7 +139,7 @@ export function RoutePage({ id }: { id: string }) {
 
       <WeatherPanel route={route} onOverlay={setWx} />
 
-      <section id="itinerance" className="frost-panel mt-6 scroll-mt-24 p-5" aria-labelledby="iti-title">
+      <section id="itinerance" className="surface mt-6 scroll-mt-24 p-5" aria-labelledby="iti-title">
         <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 id="iti-title" className="flex items-center gap-2 text-lg font-bold"><Store className="size-5 text-ember-500" />Itinérance : ravitaillement le long du parcours</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-600">Commerces, points d&apos;eau et restaurants sur ce tracé, avec distance et détour, par étape.</p></div>
           {!iti && <Button onClick={() => setIti(true)} data-action="itinerance"><Store className="size-4" />Préparer l&apos;itinérance</Button>}</div>

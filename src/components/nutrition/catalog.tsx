@@ -34,7 +34,7 @@ export function Catalog({ selected, onToggle, drinkId, onDrink }: { selected?: s
         {!open && <Button size="sm" onClick={() => { setOpen(true); setEditing(null); setD(blank); setErrs([]); }}><Plus className="size-4" />Ajouter un produit</Button>}
       </div>
       {open && (
-        <form onSubmit={save} noValidate className="frost-panel grid gap-3 p-4" aria-label={editing ? "Modifier le produit" : "Nouveau produit"}>
+        <form onSubmit={save} noValidate className="surface grid gap-3 p-4" aria-label={editing ? "Modifier le produit" : "Nouveau produit"}>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1 text-sm font-medium sm:col-span-1">Nom<input className={inp} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} maxLength={60} required /></label>
             <label className="grid gap-1 text-sm font-medium">Marque (facultatif)<input className={inp} value={d.brand} onChange={(e) => setD({ ...d, brand: e.target.value })} maxLength={40} /></label>

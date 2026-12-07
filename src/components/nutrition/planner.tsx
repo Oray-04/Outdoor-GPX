@@ -69,7 +69,7 @@ export function NutritionPlanner() {
       {tab === "plan" && (
         <div ref={top} className="mt-6 scroll-mt-24 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-6">
           <nav aria-label="Étapes" className="lg:sticky lg:top-20">
-            <ol className="frost-panel flex gap-1 overflow-x-auto p-2 lg:grid lg:overflow-visible">
+            <ol className="surface flex gap-1 overflow-x-auto p-2 lg:grid lg:overflow-visible">
               {STEPS.map(({ n, title, I }) => { const st = state(n), on = step === n, locked = n === 5 && !result; return (
                 <li key={n} className="min-w-[7.5rem] flex-1 lg:min-w-0"><button type="button" onClick={() => { if (!locked) go(n); else { setShown({ 1: true, 2: true, 3: true, 4: true }); if (firstBad) go(firstBad); } }} aria-current={on ? "step" : undefined} data-step={n}
                   className={clsx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition", on ? "bg-ink-950 text-white shadow-lift" : "hover:bg-white/70")}>
@@ -93,7 +93,7 @@ export function NutritionPlanner() {
             {step === 2 && <StepRace v={v} set={set} errors={vis(errsOf(2), 2)} />}
             {step === 3 && <StepWeather v={v} set={set} errors={vis(errsOf(3), 3)} />}
             {step === 4 && <StepPrefs v={v} set={set} errors={vis(errsOf(4), 4)} result={result} />}
-            {step === 5 && (result ? <Results input={input} r={result} onPdf={pdf} onSave={save} saved={!!savedId} /> : <div className="frost-panel p-6 text-center"><Lock className="mx-auto size-6 text-ink-400" /><p className="mt-2 font-semibold">Le plan se génère dès que les informations indispensables sont renseignées.</p><ul className="mx-auto mt-3 max-w-md text-left text-sm text-danger">{check.errors.map((e) => <li key={e.field}>Étape {e.step} : {e.text}</li>)}</ul></div>)}
+            {step === 5 && (result ? <Results input={input} r={result} onPdf={pdf} onSave={save} saved={!!savedId} /> : <div className="surface p-6 text-center"><Lock className="mx-auto size-6 text-ink-400" /><p className="mt-2 font-semibold">Le plan se génère dès que les informations indispensables sont renseignées.</p><ul className="mx-auto mt-3 max-w-md text-left text-sm text-danger">{check.errors.map((e) => <li key={e.field}>Étape {e.step} : {e.text}</li>)}</ul></div>)}
             {step < 5 && check.warnings.length > 0 && <Notices list={check.warnings} compact />}
             {step < 5 && <div className="flex flex-wrap items-center justify-between gap-3">
               {step > 1 ? <Button variant="secondary" onClick={() => go(step - 1)}><ArrowLeft className="size-4" />Retour</Button> : <span />}
@@ -108,7 +108,7 @@ export function NutritionPlanner() {
       {tab === "plans" && (
         <div className="mt-6 grid gap-3">
           {!plans.length ? <p className="rounded-2xl border border-dashed border-ink-300 bg-white/50 p-6 text-center text-sm text-ink-600">Aucun plan enregistré. Générez un plan puis cliquez sur « Enregistrer le plan ».</p> : plans.map((pl) => (
-            <div key={pl.id} className="frost-panel flex flex-wrap items-center gap-3 p-4">
+            <div key={pl.id} className="surface flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1"><p className="font-semibold">{pl.name}</p><p className="text-sm text-ink-500">{pl.input.race.distanceKm != null ? `${pl.input.race.distanceKm} km · ` : ""}{pl.input.race.durationMin ? fmtDur(pl.input.race.durationMin) : "durée ?"} · enregistré le {new Date(pl.savedAt).toLocaleDateString("fr-FR")}</p></div>
               <Button size="sm" onClick={() => { setV({ ...emptyInput(), ...pl.input }); setSavedId(pl.id); setShown({ 1: true, 2: true, 3: true, 4: true }); setTab("plan"); setStep(5); }}><FolderOpen className="size-4" />Ouvrir</Button>
               <Button size="sm" variant="ghost" aria-label={`Supprimer ${pl.name}`} onClick={() => confirm(`Supprimer le plan « ${pl.name} » ?`) && plansRepo.remove(pl.id)}><Trash2 className="size-4" /></Button>
@@ -117,10 +117,10 @@ export function NutritionPlanner() {
 
       {tab === "methode" && (
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          <section className="frost-panel p-5"><h2 className="text-lg font-bold">Recommandations établies</h2><ul className="mt-2 list-disc pl-5 text-sm text-ink-700">{ESTABLISHED.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul></section>
-          <section className="frost-panel p-5"><h2 className="text-lg font-bold">Hypothèses de calcul</h2><p className="text-sm text-ink-500">Choix du site quand la littérature ne fixe pas de valeur ; tous réglables dans les constantes du moteur.</p><ul className="mt-2 list-disc pl-5 text-sm text-ink-700">{ASSUMPTIONS.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul></section>
-          <section className="frost-panel p-5 lg:col-span-2"><h2 className="text-lg font-bold">Formules</h2><ul className="mt-2 grid gap-1 text-sm text-ink-700 sm:grid-cols-2">{["Glucides totaux = objectif horaire × durée (avec montée progressive éventuelle)", "Débit de sudation (L/h) = (poids avant − poids après + liquide bu − urines) / durée", "Pertes de sodium (mg/h) = sueur (L/h) × concentration (mg/L) ; 1 mmol/L = 23 mg/L", "Dose de caféine (mg) = poids (kg) × dose (mg/kg)", "Caféine résiduelle = Σ dose × 2^(−temps écoulé / demi-vie)", "Perte de masse prévue = (sueur − apport) × durée"].map((x) => <li key={x} className="rounded-lg bg-ink-50 px-3 py-2 font-mono text-xs">{x}</li>)}</ul></section>
-          <section className="frost-panel p-5 lg:col-span-2"><h2 className="text-lg font-bold">Références</h2><ol className="mt-2 list-decimal pl-5 text-sm text-ink-700">{REFERENCES.map((x) => <li key={x.id} className="mt-1">{x.text}</li>)}</ol><p className="mt-3 rounded-xl bg-warn/10 px-3 py-2 text-sm">{DISCLAIMER}</p></section>
+          <section className="surface p-5"><h2 className="text-lg font-bold">Recommandations établies</h2><ul className="mt-2 list-disc pl-5 text-sm text-ink-700">{ESTABLISHED.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul></section>
+          <section className="surface p-5"><h2 className="text-lg font-bold">Hypothèses de calcul</h2><p className="text-sm text-ink-500">Choix du site quand la littérature ne fixe pas de valeur ; tous réglables dans les constantes du moteur.</p><ul className="mt-2 list-disc pl-5 text-sm text-ink-700">{ASSUMPTIONS.map((x) => <li key={x} className="mt-1">{x}</li>)}</ul></section>
+          <section className="surface p-5 lg:col-span-2"><h2 className="text-lg font-bold">Formules</h2><ul className="mt-2 grid gap-1 text-sm text-ink-700 sm:grid-cols-2">{["Glucides totaux = objectif horaire × durée (avec montée progressive éventuelle)", "Débit de sudation (L/h) = (poids avant − poids après + liquide bu − urines) / durée", "Pertes de sodium (mg/h) = sueur (L/h) × concentration (mg/L) ; 1 mmol/L = 23 mg/L", "Dose de caféine (mg) = poids (kg) × dose (mg/kg)", "Caféine résiduelle = Σ dose × 2^(−temps écoulé / demi-vie)", "Perte de masse prévue = (sueur − apport) × durée"].map((x) => <li key={x} className="rounded-lg bg-ink-50 px-3 py-2 font-mono text-xs">{x}</li>)}</ul></section>
+          <section className="surface p-5 lg:col-span-2"><h2 className="text-lg font-bold">Références</h2><ol className="mt-2 list-decimal pl-5 text-sm text-ink-700">{REFERENCES.map((x) => <li key={x.id} className="mt-1">{x.text}</li>)}</ol><p className="mt-3 rounded-xl bg-warn/10 px-3 py-2 text-sm">{DISCLAIMER}</p></section>
         </div>)}
     </div>
   );

@@ -109,75 +109,17 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea
 input:not([type=range]):not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--color-brass-500); box-shadow: 0 0 0 3px rgb(176 141 79 / 0.22); }
 input[type=range] { accent-color: var(--color-pine-600); }
 
-/* ───────── Frosted Touch : verre dépoli doux et tactile ─────────
-   Panneaux translucides (flou 12 px), rebord lumineux de 1 px, rayons de 16 à 24 px, ombres larges et diffuses.
-   Appliqué aux cartes et conteneurs existants (fond blanc + filet ou ombre) sans changer leur structure. */
-:root {
-  --frost-bg: rgb(255 255 255 / 0.62);
-  --frost-bg-strong: rgb(255 255 255 / 0.8);
-  --frost-nested: rgb(255 255 255 / 0.5);
-  --frost-edge: rgb(255 255 255 / 0.62);
-  --frost-edge-hover: rgb(255 255 255 / 0.95);
-  --frost-hairline: rgb(16 40 36 / 0.07);
-  --frost-blur: blur(12px) saturate(1.45);
-  --frost-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 0 0 1px var(--frost-hairline), var(--shadow-card);
+/* ───────── Surfaces ─────────
+   Cartes : fond blanc plein, filet fin (8 %), petite ombre neutre. Le flou est réservé aux outils posés sur la carte (.glass). */
+.surface { background: #fff; border: 1px solid rgb(10 21 20 / 0.08); border-radius: 16px; box-shadow: var(--shadow-card); }
+/* Carte dans une carte : simple teinte, sans second cadre ni ombre */
+:is(.surface, .rounded-xl.bg-white, .rounded-2xl.bg-white, .rounded-3xl.bg-white) :is(.rounded-lg, .rounded-xl, .rounded-2xl).bg-white:is(.ring-1, .border, .shadow-card) {
+  background-color: var(--color-ink-50); border-color: transparent; box-shadow: none;
 }
-/* Verre des outils posés sur la carte */
-.glass { background: rgb(255 255 255 / 0.78); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); }
-.glass-dark { background: rgb(10 21 20 / 0.68); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); }
-/* Panneaux : cartes, conteneurs, formulaires, listes */
-.frost-panel,
-.rounded-2xl.bg-white, .rounded-xl.bg-white.ring-1, .rounded-xl.bg-white.shadow-card, .rounded-3xl.bg-white,
-.bg-white.shadow-card, .rounded-\[var\(--radius-card\)\].bg-white, .rounded-t-3xl.bg-paper {
-  background: var(--frost-bg) !important;
-  backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur);
-  border: 1px solid var(--frost-edge);
-  box-shadow: var(--frost-shadow);
-  border-radius: var(--radius-2xl);
-}
-.frost-panel { border-radius: var(--radius-2xl); }
-/* panneaux latéraux des espaces de travail (à côté ou au-dessus de la carte) : plus opaques pour la lecture */
-aside.bg-white, aside[aria-label].bg-white { background: var(--frost-bg-strong) !important; backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); border-color: rgb(255 255 255 / 0.7); }
-/* feuille du bas (mobile) posée sur une carte : quasi opaque pour que les contrôles de la carte ne transparaissent pas sous le texte */
-@media (max-width: 1023.98px) { aside.absolute.bottom-0.bg-white { background: rgb(255 255 255 / 0.97) !important; } }
-/* un panneau qui contient une carte (WebGL) : pas de flou d'arrière-plan, la carte est opaque et le flou serait recalculé à chaque image */
-:is(.frost-panel, .rounded-2xl.bg-white, .rounded-xl.bg-white.ring-1, .bg-white.shadow-card, aside.bg-white):has(.maplibregl-map) { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(255 255 255 / 0.9) !important; }
-/* verre dans le verre : pas de second flou (coût d'affichage), simple voile */
-:is(.frost-panel, .rounded-2xl.bg-white, aside.bg-white, .bg-white.shadow-card) :is(.rounded-2xl.bg-white, .rounded-xl.bg-white.ring-1, .rounded-xl.bg-white.shadow-card, .bg-white.shadow-card, .frost-panel) {
-  background: var(--frost-nested) !important; backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-/* tuiles discrètes (statistiques, encadrés) : voile translucide plutôt qu'aplat */
-.bg-ink-50 { background-color: rgb(242 243 236 / 0.62); }
-/* panneaux sombres (bandeaux d'action, héros) : verre fumé */
-.rounded-2xl.bg-ink-950, .rounded-2xl.bg-ink-900 { background: rgb(8 18 17 / 0.84) !important; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgb(255 255 255 / 0.12); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), var(--shadow-lift); }
-/* champs : verre clair, très lisible */
-input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]).bg-white, select.bg-white, textarea.bg-white,
-input.border-ink-200:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]), select.border-ink-200, textarea.border-ink-200 {
-  background-color: rgb(255 255 255 / 0.85); border-color: rgb(16 40 36 / 0.14);
-}
-/* micro-interactions : légère élévation, rebord qui s'illumine */
-a.rounded-2xl, a.rounded-\[var\(--radius-card\)\], .frost-hover, button.rounded-2xl.bg-white, li > a.rounded-2xl {
-  transition: transform .35s var(--ease-out-soft), box-shadow .35s var(--ease-out-soft), border-color .35s var(--ease-out-soft), background-color .35s;
-}
-a.rounded-2xl:hover, a.rounded-\[var\(--radius-card\)\]:hover, .frost-hover:hover, button.rounded-2xl.bg-white:hover {
-  transform: translateY(-3px);
-  border-color: var(--frost-edge-hover) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 28px -6px rgb(255 255 255 / 0.9), var(--shadow-lift) !important;
-}
-.rounded-2xl.bg-white:has(> a:only-child):hover, .rounded-2xl.bg-white:focus-within { border-color: var(--frost-edge-hover); }
-/* boutons secondaires : verre clair */
-.rounded-full.bg-white.border, button.rounded-full.border-ink-200.bg-white { background: rgb(255 255 255 / 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-/* menus et fenêtres posés au-dessus de la page */
-[role=menu].bg-ink-950\/95 { background: rgb(8 18 17 / 0.78) !important; border-color: rgb(255 255 255 / 0.14) !important; }
-[role=dialog] .rounded-t-3xl, [role=alertdialog].glass { border-radius: var(--radius-3xl); }
-/* sans flou disponible, ou transparence réduite demandée : panneaux opaques, lisibilité d'abord */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --frost-bg: rgb(255 255 255 / 0.95); --frost-bg-strong: #fff; --frost-nested: rgb(255 255 255 / 0.9); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root { --frost-bg: #fff; --frost-bg-strong: #fff; --frost-nested: #fbfbf7; }
-  .glass-dark, .rounded-2xl.bg-ink-950 { background: #0a1514 !important; }
-}
+/* Outils posés sur la carte : verre clair, lisible au-dessus du fond cartographique */
+.glass { background: rgb(255 255 255 / 0.86); backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3); border: 1px solid rgb(10 21 20 / 0.08); box-shadow: var(--shadow-lift); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: #fff; } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
 /* Plein écran d'un espace de travail : la carte et son panneau d'outils occupent tout l'écran, sans l'en-tête ni la barre du site */
 [data-workspace][data-fullscreen="true"] { position: fixed !important; inset: 0; z-index: 80; height: 100dvh !important; min-height: 0 !important; max-height: none; background: var(--color-paper); --bnav: 0px; overflow: hidden; }

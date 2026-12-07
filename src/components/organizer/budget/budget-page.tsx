@@ -125,7 +125,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
 
       {/* Barre d'outils du tableau (collante tant que le tableau est à l'écran) */}
       <div>
-      <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-16 items-center gap-2 rounded-2xl bg-paper/90 py-2 backdrop-blur">
+      <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-16 items-center gap-2 rounded-2xl bg-paper py-2">
         <div role="group" aria-label="Filtrer" className="flex rounded-full bg-ink-100 p-1 text-sm font-semibold">
           {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-full px-3 py-2 transition", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
         </div>
