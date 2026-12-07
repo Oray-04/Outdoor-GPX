@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, User } from "lucide-react";
 import clsx from "clsx";
 import { Logo } from "@/components/ui/logo";
@@ -10,6 +10,7 @@ import { NAV } from "@/lib/site";
 import { useAuth } from "@/lib/auth";
 
 export function Header() {
+  const leaveT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); // délai de grâce avant de fermer un menu au survol
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
   const auth = useAuth();
@@ -36,10 +37,10 @@ export function Header() {
             if (!g.items) return <Link key={g.id} href={g.href} aria-current={on ? "page" : undefined} className={cls}>{g.label}</Link>;
             const open = menu === g.id;
             return (
-              <div key={g.id} className="relative" onMouseEnter={() => setMenu(g.id)} onMouseLeave={() => setMenu((m) => (m === g.id ? null : m))} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu((m) => (m === g.id ? null : m)); }}>
+              <div key={g.id} className="relative" onMouseEnter={() => { clearTimeout(leaveT.current); setMenu(g.id); }} onMouseLeave={() => { clearTimeout(leaveT.current); leaveT.current = setTimeout(() => setMenu((m) => (m === g.id ? null : m)), 150); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu((m) => (m === g.id ? null : m)); }}>
                 <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setMenu(open ? null : g.id)} onKeyDown={(e) => { if (e.key === "Escape") setMenu(null); }} className={cls}>{g.label}<ChevronDown className={clsx("size-4 transition-transform duration-200", open && "rotate-180")} /></button>
-                {open && (
-                  <div className="absolute left-0 top-full z-50 pt-2">
+                {(
+                  <div className={clsx("absolute left-0 top-full z-50 origin-top-left pt-2 transition-[opacity,transform,visibility] duration-150 ease-out", open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1 opacity-0")} aria-hidden={!open}>
                     <ul role="menu" aria-label={g.label} className="w-80 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-lift">
                       {g.items.map((it) => (
                         <li key={it.href} role="none"><Link role="menuitem" href={it.href} onClick={() => setMenu(null)} className={clsx("block rounded-xl px-3 py-3 transition-colors hover:bg-white/[0.08]", path === it.href.split("?")[0].replace(/\/$/, "") || path === it.href.split("?")[0] ? "bg-white/[0.06]" : "")}>
