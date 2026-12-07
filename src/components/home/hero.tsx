@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, LocateFixed, Loader2, Route as RouteIcon, Compass, ArrowRight } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { BASE } from "@/lib/url";
+import { FadeImg } from "@/components/ui/fade-img";
 import { geocode } from "@/lib/geocode";
 import { useGeo } from "./geo-context";
 
@@ -33,9 +34,9 @@ export function Hero() {
   }
 
   return (
-    <section className="hero-photo relative isolate flex min-h-[34rem] items-end overflow-hidden bg-ink-950 text-white sm:min-h-[40rem] lg:min-h-[44rem]" data-hero>
+    <section className="hero-photo relative isolate flex min-h-[34rem] items-end overflow-hidden bg-[#6f7d73] text-white sm:min-h-[40rem] lg:min-h-[44rem]" data-hero>
       <div className="absolute inset-0 -z-10">
-        <img src={`${BASE}/atlas/hero-1600.webp`} srcSet={`${BASE}/atlas/hero-800.webp 800w, ${BASE}/atlas/hero-1600.webp 1600w`} sizes="100vw" alt="" fetchPriority="high" className="size-full object-cover" />
+        <FadeImg src={`${BASE}/atlas/hero-1600.webp`} srcSet={`${BASE}/atlas/hero-800.webp 800w, ${BASE}/atlas/hero-1600.webp 1600w`} sizes="100vw" alt="" fetchPriority="high" className="size-full object-cover" />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 lg:pb-20">

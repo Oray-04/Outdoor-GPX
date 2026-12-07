@@ -6,6 +6,7 @@ import type { Map as MLMap, Marker } from "maplibre-gl";
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Mountain, TrendingUp } from "lucide-react";
 import { BASEMAPS } from "@/lib/basemaps";
 import { BASE, eventHref, routeHref } from "@/lib/url";
+import { FadeImg } from "@/components/ui/fade-img";
 import { MAP_LOCALE } from "@/components/map/use-map";
 import { loadIndex, type LibEntry } from "@/lib/library";
 import { useAllRoutes } from "@/lib/route-vm";
@@ -22,7 +23,7 @@ type Credit = { titre: string; auteur: string; licence: string; source: string }
 const CREDITS = credits as Record<string, Credit>;
 
 function Photo({ id, className, sizes, priority }: { id: string; className?: string; sizes: string; priority?: boolean }) {
-  return <img src={photo(id)} srcSet={`${photo(id, 800)} 800w, ${photo(id, 1600)} 1600w`} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} decoding="async" className={clsx("size-full object-cover", className)} />;
+  return <FadeImg src={photo(id)} srcSet={`${photo(id, 800)} 800w, ${photo(id, 1600)} 1600w`} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} decoding="async" className={clsx("size-full object-cover", className)} />;
 }
 const Credit = ({ id, light }: { id: string; light?: boolean }) => { const c = CREDITS[id]; return c ? <a href={c.source} target="_blank" rel="noreferrer" className={clsx("text-xs underline-offset-2 hover:underline", light ? "text-white/70" : "text-ink-500")}>Photo : {c.auteur} · {c.licence}</a> : null; };
 
@@ -148,7 +149,7 @@ export function Atlas() {
             <div ref={el} className="size-full" role="region" aria-label="Carte des régions de France métropolitaine" />
             {peek && (
               <div aria-hidden={!peekOn} className={clsx("pointer-events-none absolute bottom-4 left-4 hidden w-72 overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink-900/8 transition-[opacity,translate] duration-200 ease-out sm:block", peekOn ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>
-                <div className="relative aspect-[16/9]"><div key={peek.photo} className="atlas-fade absolute inset-0"><Photo id={peek.photo} sizes="288px" /></div></div>
+                <div className="relative aspect-[16/9] bg-sage-100"><div key={peek.photo} className="atlas-fade absolute inset-0"><Photo id={peek.photo} sizes="288px" /></div></div>
                 <div className="p-4"><p className="font-[family-name:var(--font-serif)] text-xl leading-tight">{peek.name}</p><p className="mt-1 text-xs text-ink-500">{peek.places.join(" · ")}</p><p className="mt-2 text-xs font-medium text-ink-800">{count(peek.id)} contenu(s) sur Crête</p></div>
               </div>
             )}
@@ -157,7 +158,7 @@ export function Atlas() {
           <aside className="min-w-0" aria-live="polite">
             {!region ? (
               <div>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]"><Photo id="hero" sizes="(min-width:1024px) 40vw, 100vw" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4"><Credit id="hero" light /></div></div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-sage-100"><Photo id="hero" sizes="(min-width:1024px) 40vw, 100vw" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4"><Credit id="hero" light /></div></div>
                 <p className="mt-6 text-sm text-ink-500">Cirque de Gavarnie, Hautes-Pyrénées</p>
                 <h3 className="mt-2 font-[family-name:var(--font-serif)] text-3xl font-normal leading-tight text-ink-950">Choisissez un territoire</h3>
                 <ul className="mt-5 hidden divide-y divide-ink-900/8 border-y border-ink-900/8 lg:block">
@@ -167,7 +168,7 @@ export function Atlas() {
             ) : (
               <div>
                 <button onClick={() => setSel(null)} className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink-700 transition-colors hover:text-[#A94A28]"><ArrowLeft className="size-4" />Retour à la carte</button>
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-ink-100"><div key={region.photo} className="atlas-fade absolute inset-0"><Photo id={region.photo} sizes="(min-width:1024px) 40vw, 100vw" priority /></div><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-5 pt-16"><p className="text-sm text-white/85">{region.caption}</p><Credit id={region.photo} light /></div></div>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-sage-100"><div key={region.photo} className="atlas-fade absolute inset-0"><Photo id={region.photo} sizes="(min-width:1024px) 40vw, 100vw" priority /></div><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-5 pt-16"><p className="text-sm text-white/85">{region.caption}</p><Credit id={region.photo} light /></div></div>
                 <h3 className="mt-6 font-[family-name:var(--font-serif)] text-4xl font-normal leading-tight text-ink-950">{region.name}</h3>
                 <p className="mt-2 text-sm text-ink-600">{region.places.join(" · ")}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -178,7 +179,7 @@ export function Atlas() {
                 <ul className="mt-2 divide-y divide-ink-900/8">
                   {regionItems.map((i) => (
                     <li key={i.key}><Link href={i.href} className="group grid grid-cols-[4.5rem_minmax(0,1fr)] gap-4 py-4">
-                      <span className="relative h-16 overflow-hidden rounded-xl"><Photo id={region.photo} sizes="72px" /></span>
+                      <span className="relative h-16 overflow-hidden rounded-xl bg-sage-100"><Photo id={region.photo} sizes="72px" /></span>
                       <span className="min-w-0">
                         <span className="text-xs text-ink-500">{i.kind === "evenement" ? `Événement${i.date ? ` · ${new Date(`${i.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : ""}` : i.kind === "itineraire" ? "Itinéraire de référence" : "Parcours"}</span>
                         <span className="mt-1 block font-medium leading-snug text-ink-950 transition-colors group-hover:text-[#A94A28]">{i.name}</span>
