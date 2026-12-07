@@ -43,7 +43,7 @@ function Ring({ pct, size = 96, stroke = 9 }: { pct: number; size?: number; stro
   return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / .14)" strokeWidth={stroke} /><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-brass-400)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} /></svg>;
 }
 const Bar = ({ pct, className }: { pct: number; className: string }) => <span className="block h-1 w-full overflow-hidden rounded-full bg-ink-900/[0.08]"><span className={clsx("block h-full rounded-full", className)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></span>;
-const DOT: Record<RowState, string> = { done: "bg-pine-500", progress: "bg-ember-500", todo: "bg-ink-300", optional: "bg-glacier-500", locked: "bg-ink-200" };
+const DOT: Record<RowState, string> = { done: "bg-pine-500", progress: "bg-ember-600", todo: "bg-ink-300", optional: "bg-glacier-500", locked: "bg-ink-200" };
 
 export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: Flow; routes: SavedRoute[]; onOpen: (id: RubriqueId) => void }) {
   const today = todayISO(), step = (id: StepId) => flow.steps.find((s) => s.id === id);
@@ -69,7 +69,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       { id: "budget", label: "Budget", info: hasBudget ? `${t.solde.forecast >= 0 ? "+" : ""}${eur(t.solde.forecast)}` : "à établir", state: hasBudget ? "progress" : "optional", pct: null },
       { id: "gerer", label: "Équipe", info: `${ev.team.length} membre(s)`, state: "optional", pct: null },
     ] },
-    { n: 3, title: "Finaliser", color: "bg-ember-500", bar: "bg-ember-400", rows: [
+    { n: 3, title: "Finaliser", color: "bg-ember-600", bar: "bg-ember-400", rows: [
       { ...rowOf(step("documents"), "Documents", ev.rules.trim().length > 40 ? "règlement rédigé" : "règlement à rédiger"), id: "documents" },
       { ...rowOf(step("verification"), "Vérification", `${flow.todo.length} point(s) à compléter`), id: "verification" },
       { ...rowOf(step("analyse"), "Analyse", "cadastre, zonages"), id: "analyse" },
@@ -101,7 +101,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
             <span className="absolute right-0 top-0 text-[11px] font-bold">{fmt(ev.date)} · Jour J</span>
             <div className="absolute inset-x-0 top-[1.55rem] flex h-1.5 gap-1 overflow-hidden rounded-full">{groups.map((g, i) => <span key={g.title} className="flex-1 bg-white/10"><span className={clsx("block h-full", g.bar)} style={{ width: `${pcts[i]}%` }} /></span>)}</div>
             <span className="absolute left-0 top-[1.3rem] size-3 rounded-full border-2 border-ink-950 bg-white" />
-            <span className="absolute right-0 top-[1.3rem] size-3 rounded-full bg-ember-500" />
+            <span className="absolute right-0 top-[1.3rem] size-3 rounded-full bg-ember-600" />
             {marks.map(({ t: m, x }) => <div key={m.id} className="absolute top-[1.3rem] w-36 -translate-x-1/2 text-center" style={{ left: `${x}%` }} title={m.title}>
               <span className={clsx("inline-block size-3 rotate-45 border-2 border-ink-950", m.priority === "critique" ? "bg-ember-400" : m.milestone ? "bg-white" : "bg-brass-400")} />
               <span className="mt-1 block text-[11px] font-semibold">{fmt(m.end)}</span><span className="block truncate text-[11px] text-white/60">{m.title}</span></div>)}
@@ -116,7 +116,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
 
       {/* ── Ce qui demande mon attention ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] [&>*]:min-w-0">
-        <section aria-labelledby="dash-prio" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-100 sm:p-5" data-dash-priorities>
+        <section aria-labelledby="dash-prio" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-priorities>
           <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-ember-100 text-ember-600"><Target className="size-4" /></span><div><h2 id="dash-prio" className="font-display text-base font-bold">À faire maintenant</h2><p className="text-xs text-ink-500">{hasPlan ? `${prio.length} priorité(s)${blocked ? ` · ${blocked} bloquée(s)` : ""}` : `${flow.todo.length} point(s) à compléter`}</p></div></div>
             <Link href={planningHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-semibold text-pine-700">Planning<ArrowRight className="size-3.5" /></Link></div>
           <ul className="mt-2">{hasPlan && prio.length ? prio.map((x) => { const late = isLate(x, today), crit = x.priority === "critique" || late; return (
@@ -135,7 +135,7 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
         </section>
 
         <div className="grid grid-cols-1 content-start gap-4 [&>*]:min-w-0">
-          <section aria-labelledby="dash-budget" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-100 sm:p-5" data-dash-budget>
+          <section aria-labelledby="dash-budget" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-budget>
             <div className="flex items-center justify-between gap-3"><Link href={budgetHref(ev.id)} className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-brass-100 text-brass-600"><Wallet className="size-4" /></span><h2 id="dash-budget" className="font-display text-base font-bold">Budget</h2></Link>
               {hasBudget ? <span className={clsx("font-display text-xl font-bold", t.solde.forecast < 0 ? "text-danger" : "text-pine-700")}>{t.solde.forecast >= 0 ? "+" : ""}{eur(t.solde.forecast)}</span> : <Link href={budgetHref(ev.id)} className="text-sm font-semibold text-pine-700">Établir<ArrowRight className="ml-1 inline size-3.5" /></Link>}</div>
             {hasBudget ? <>
@@ -143,13 +143,13 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
               <p className="mt-2 text-xs text-ink-500">{eur(t.depenses.forecast)} de dépenses{t.depenses.actual ? ` (dont ${eur(t.depenses.actual)} réglés)` : ""} pour {eur(t.recettes.forecast)} de recettes{syn.breakEven != null ? ` · équilibre à ${syn.breakEven} coureurs` : ""}</p>
             </> : <p className="mt-2 text-xs text-ink-500">Dépenses, recettes et seuil d&apos;équilibre de l&apos;épreuve.</p>}
           </section>
-          <section aria-labelledby="dash-terrain" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-100 sm:p-5" data-dash-terrain>
+          <section aria-labelledby="dash-terrain" className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-dash-terrain>
             <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-glacier-100 text-glacier-600"><Mountain className="size-4" /></span><h2 id="dash-terrain" className="font-display text-base font-bold">Terrain</h2></div>
               <Link href={logisticsHref(ev.id)} className="inline-flex items-center gap-1 text-sm font-semibold text-pine-700">Carte<ArrowRight className="size-3.5" /></Link></div>
             {ev.races.length ? <ul className="mt-3 grid grid-cols-2 gap-3">{ev.races.slice(0, 4).map((r, i) => { const rt = routes.find((x) => x.id === r.routeId); return (
               <li key={r.id} className="flex min-w-0 items-center gap-2"><RouteThumb coords={(rt?.coords ?? []) as [number, number, number?][]} color={i % 2 ? "#1f7594" : "#12624b"} /><div className="min-w-0"><span className="block truncate text-sm font-bold">{r.label}</span><span className="block truncate text-[11px] text-ink-500">{r.gainM ? `D+ ${r.gainM.toLocaleString("fr-FR")} m` : `${String(r.distanceKm).replace(".", ",")} km`}</span></div></li>); })}</ul>
               : <p className="mt-2 text-xs text-ink-500">Ajoutez vos courses et leurs parcours.</p>}
-            <div className="mt-3"><p className="flex justify-between text-xs"><span className="text-ink-500">Bénévoles · {st.posts} poste(s){ravitos ? ` · ${ravitos} ravito(s)` : ""}</span><b>{st.covered} / {st.need}</b></p><span className="mt-1 block"><Bar pct={st.need ? (100 * st.covered) / st.need : 0} className="bg-ember-500" /></span></div>
+            <div className="mt-3"><p className="flex justify-between text-xs"><span className="text-ink-500">Bénévoles · {st.posts} poste(s){ravitos ? ` · ${ravitos} ravito(s)` : ""}</span><b>{st.covered} / {st.need}</b></p><span className="mt-1 block"><Bar pct={st.need ? (100 * st.covered) / st.need : 0} className="bg-ember-600" /></span></div>
           </section>
         </div>
       </div>
@@ -157,19 +157,19 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       {/* ── Toutes les rubriques en 3 étapes ── */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 [&>*]:min-w-0" data-dash-steps>
         {groups.map((g, gi) => (
-          <section key={g.title} aria-labelledby={`etape-${g.n}`} className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-100 sm:p-5" data-step-group={g.n}>
+          <section key={g.title} aria-labelledby={`etape-${g.n}`} className="rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-step-group={g.n}>
             <div className="flex items-center gap-3"><span className={clsx("grid size-7 place-items-center rounded-full font-display text-sm font-bold text-white", g.color)}>{g.n}</span><h2 id={`etape-${g.n}`} className="flex-1 font-display text-lg font-bold">{g.title}</h2><span className="font-display text-sm font-semibold text-ink-500">{pcts[gi]} %</span></div>
-            <span className="mb-1 mt-3 block"><Bar pct={pcts[gi]} className={pcts[gi] >= 100 ? "bg-pine-600" : "bg-gradient-to-r from-pine-500 to-brass-400"} /></span>
+            <span className="mb-1 mt-3 block"><Bar pct={pcts[gi]} className={pcts[gi] >= 100 ? "bg-pine-600" : "bg-pine-500"} /></span>
             <ul>{g.rows.map((r) => { const isNext = r.id === flow.current; return (
               <li key={r.id} className="border-t border-ink-900/[0.07] first:border-0">
                 <button type="button" onClick={() => onOpen(r.id)} className="flex w-full items-center gap-3 py-3 text-left hover:text-pine-700" data-rubrique={r.id}>
                   <span className={clsx("size-2 shrink-0 rounded-full", DOT[isNext ? "progress" : r.state])} />
                   <span className="min-w-0 flex-1 truncate text-sm"><b className="font-semibold">{r.label}</b><span className="text-xs text-ink-500"> · {r.info}</span></span>
-                  {isNext ? <span className="shrink-0 rounded-full bg-ember-500 px-2 py-1 text-[11px] font-bold text-white">Prochaine étape</span>
+                  {isNext ? <span className="shrink-0 rounded-full bg-ember-600 px-2 py-1 text-[11px] font-bold text-white">Prochaine étape</span>
                     : r.state === "done" ? <Check className="size-4 shrink-0 text-pine-700" aria-label="Terminé" />
                     : r.state === "locked" ? <Lock className="size-3.5 shrink-0 text-ink-400" aria-label="Verrouillé" />
                     : r.state === "optional" ? <span className="shrink-0 text-[11px] text-ink-500">facultatif</span>
-                    : <span className={clsx("shrink-0 rounded-full px-2 py-1 text-[11px] font-bold", r.state === "progress" ? "bg-ember-500 text-white" : "bg-ink-100 text-ink-700")}>{r.state === "progress" ? "En cours" : "À faire"}</span>}
+                    : <span className={clsx("shrink-0 rounded-full px-2 py-1 text-[11px] font-bold", r.state === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{r.state === "progress" ? "En cours" : "À faire"}</span>}
                   <ChevronRight className="size-4 shrink-0 text-ink-400" />
                 </button>
               </li>); })}</ul>

@@ -40,7 +40,7 @@ export function RoutesMap({ routes }: { routes: RouteVM[] }) {
 
   const km = routes.reduce((s, r) => s + r.stats.distanceM, 0), gain = routes.reduce((s, r) => s + r.stats.gainM, 0);
   return (
-    <MapFrame className="h-[70vh] min-h-[24rem] overflow-hidden rounded-2xl ring-1 ring-ink-100" banner={<StatBanner title="Parcours affichés" items={[{ label: "Parcours", value: String(routes.length) }, { label: "Distance cumulée", value: fmtKm(km) }, { label: "D+ cumulé", value: fmtM(gain) }]} />}>
+    <MapFrame className="h-[70vh] min-h-[24rem] overflow-hidden rounded-2xl ring-1 ring-ink-900/8" banner={<StatBanner title="Parcours affichés" items={[{ label: "Parcours", value: String(routes.length) }, { label: "Distance cumulée", value: fmtKm(km) }, { label: "D+ cumulé", value: fmtM(gain) }]} />}>
       <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte des parcours" /></div>
       <LayerControl map={map} ready={ready} />
     </MapFrame>

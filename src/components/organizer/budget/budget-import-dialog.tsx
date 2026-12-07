@@ -29,7 +29,7 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
   return (
     <div className="fixed inset-0 z-[95] grid place-items-center bg-ink-950/40 p-2 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="import-titre" className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[#ffffff] shadow-2xl" data-import-dialog>
-        <div className="flex items-center gap-2 border-b border-ink-100 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="import-titre" className="min-w-0 flex-1 text-lg font-bold">Importer un budget Excel / CSV</h2>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><FileSpreadsheet className="size-5 text-pine-700" /><h2 id="import-titre" className="min-w-0 flex-1 text-lg font-bold">Importer un budget Excel / CSV</h2>
           <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-ink-200 p-4 hover:border-pine-600">
@@ -44,9 +44,9 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
                 <select className="h-9 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-2" value={map[f] ?? ""} onChange={(e) => setMap({ ...map, [f]: e.target.value === "" ? undefined : +e.target.value })} data-map={f}><option value="">—</option>{Array.from({ length: width }, (_, i) => <option key={i} value={i}>{colLetter(i)}{headerText(i) ? ` · ${headerText(i).slice(0, 20)}` : ""}</option>)}</select></label>)}</div>
             </div>
             <p className="mt-3 text-ink-600"><b>{kept.length}</b> ligne(s) retenue(s) sur {rows.length} · total {eur(kept.reduce((s, r) => s + r.forecast, 0))}{flagged ? <> · <span className="font-semibold text-warn">{flagged} à vérifier</span></> : null}. Catégories proposées d&apos;après le libellé : modifiables ligne par ligne.</p>
-            <div className="relative mt-2 overflow-x-auto rounded-xl ring-1 ring-ink-100"><table className="w-full min-w-[46rem] text-sm" data-import-preview>
+            <div className="relative mt-2 overflow-x-auto rounded-xl ring-1 ring-ink-900/8"><table className="w-full min-w-[46rem] text-sm" data-import-preview>
               <thead className="bg-ink-50 text-left text-xs uppercase tracking-wide text-ink-500"><tr><th className="w-10 px-2 py-2"><span className="sr-only">Importer</span></th><th className="px-2 py-2">Ligne</th><th className="px-2 py-2">Poste</th><th className="px-2 py-2">Catégorie</th><th className="px-2 py-2 text-right">Qté</th><th className="px-2 py-2 text-right">PU</th><th className="px-2 py-2 text-right">Total</th><th className="px-2 py-2">À vérifier</th></tr></thead>
-              <tbody>{rows.map((r) => <tr key={r.row} className={clsx("border-t border-ink-100 align-top", !r.include && "text-ink-400", r.issues.length && r.include && "bg-warn/[0.06]")} data-import-row={r.row}>
+              <tbody>{rows.map((r) => <tr key={r.row} className={clsx("border-t border-ink-900/8 align-top", !r.include && "text-ink-400", r.issues.length && r.include && "bg-warn/[0.06]")} data-import-row={r.row}>
                 <td className="px-2 py-2"><input type="checkbox" aria-label={`Importer la ligne ${r.row}`} checked={r.include} onChange={(e) => setEdits({ ...edits, [r.row]: { ...edits[r.row], include: e.target.checked } })} className="size-4 accent-[var(--color-pine-600)]" /></td>
                 <td className="px-2 py-2 tabular-nums text-ink-500">{r.row}</td>
                 <td className="max-w-[16rem] px-2 py-2"><span className="line-clamp-2">{r.label}</span>{r.note && <span className="block truncate text-xs text-ink-500">{r.note}</span>}</td>
@@ -58,7 +58,7 @@ export function ImportDialog({ b, onApply, onClose }: { b: BudgetModel; onApply:
             </table></div>
           </>}
         </div>
-        {grid && <div className="flex flex-wrap items-center gap-3 border-t border-ink-100 px-4 py-3 text-sm">
+        {grid && <div className="flex flex-wrap items-center gap-3 border-t border-ink-900/8 px-4 py-3 text-sm">
           <div role="radiogroup" aria-label="Mode d'import" className="flex flex-wrap gap-3">
             <label className="flex items-center gap-2"><input type="radio" name="imode" checked={mode === "ajouter"} onChange={() => setMode("ajouter")} className="accent-[var(--color-pine-600)]" />Ajouter aux lignes existantes</label>
             <label className="flex items-center gap-2"><input type="radio" name="imode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="accent-[var(--color-pine-600)]" data-mode="remplacer" />Remplacer les {b.lines.length} lignes actuelles</label>

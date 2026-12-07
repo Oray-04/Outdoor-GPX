@@ -33,7 +33,7 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   return (
     <div role="dialog" aria-modal="false" aria-label={`Détail du poste ${line.label || "sans nom"}`} className="fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col bg-white shadow-2xl ring-1 ring-black/10" data-line-drawer>
-      <div className="flex items-center gap-2 border-b border-ink-100 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-bold">{line.label || "Poste sans nom"}</p>
+      <div className="flex items-center gap-2 border-b border-ink-900/8 px-4 py-3"><p className="min-w-0 flex-1 truncate font-display text-lg font-bold">{line.label || "Poste sans nom"}</p>
         <button type="button" aria-label="Fermer le détail" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 py-4 text-sm">
         <label className="grid gap-1"><span className="font-semibold">Poste</span><input className={field} value={line.label} onChange={(e) => p({ label: e.target.value })} /></label>
@@ -91,10 +91,10 @@ export function LineDrawer({ b, line, r, set, onClose, ctx }: { b: BudgetModel; 
 export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: BudgetTotals; b: BudgetModel; set: SetB }) {
   const ttc = b.mode !== "ht";
   const Card = ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "over" | "ok" }) => (
-    <div className="rounded-xl bg-white p-3 ring-1 ring-ink-100" data-synth={label}><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">{label}</p>
+    <div className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8" data-synth={label}><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">{label}</p>
       <p className="mt-1 flex items-center gap-1 font-display text-xl font-bold tabular-nums" style={{ color: tone === "over" ? STATUS.over : undefined }}>{tone === "over" && <TriangleAlert className="size-4" aria-hidden="true" />}{tone === "ok" && <Check className="size-4" style={{ color: STATUS.ok }} aria-hidden="true" />}{value}</p>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>);
   return (
-    <section aria-labelledby="synthese-titre" className="rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-100" data-budget-synthesis>
+    <section aria-labelledby="synthese-titre" className="rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-900/8" data-budget-synthesis>
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="synthese-titre" className="text-xl font-bold">Synthèse</h2>
         <div role="group" aria-label="Montants saisis en" className="flex items-center gap-2 text-sm"><span className="text-ink-600">Montants saisis en</span><div className="flex rounded-full bg-ink-200/70 p-1 font-semibold">{(["ttc", "ht"] as const).map((m) => <button key={m} type="button" aria-pressed={(m === "ttc") === ttc} onClick={() => set((x) => ({ ...x, mode: m === "ht" ? "ht" : undefined }))} className={clsx("rounded-full px-3 py-1", (m === "ttc") === ttc ? "bg-white shadow-sm" : "text-ink-500")} data-mode={m}>{m.toUpperCase()}</button>)}</div></div>
       </div>
@@ -119,17 +119,17 @@ export function SynthesisPanel({ s, t, b, set }: { s: BudgetSynthesis; t: Budget
 export function TreasuryPanel({ tr, hasDate }: { tr: { rows: TreasuryRow[]; undated: { planned: number; actual: number } } | null; hasDate: boolean }) {
   const signed = (v: number) => <span style={{ color: v < 0 ? STATUS.over : undefined }}>{v > 0 ? "+" : ""}{eur(v)}</span>;
   return (
-    <section aria-labelledby="treso-titre" className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-ink-100" data-budget-treasury>
+    <section aria-labelledby="treso-titre" className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-ink-900/8" data-budget-treasury>
       <h2 id="treso-titre" className="text-xl font-bold">Plan de trésorerie</h2>
       <p className="mt-1 text-sm text-ink-600">Par période autour du jour de course : flux prévus à la date de chaque ligne, flux réels à la date de chaque versement (ou de la ligne).</p>
       {!tr ? <p className="mt-3 rounded-lg bg-warn/10 px-3 py-2 text-sm">{hasDate ? "Date de l'événement invalide." : "Renseignez la date de l'événement pour calculer le plan de trésorerie."}</p> : <>
         <div className="relative mt-3 overflow-x-auto"><table className="w-full min-w-[44rem] border-separate border-spacing-0 text-sm" data-treasury-table>
-          <thead><tr className="text-xs uppercase tracking-wide text-ink-500"><th className="py-2 text-left font-semibold" rowSpan={2}>Période</th><th className="border-b border-ink-100 py-1 text-center font-semibold" colSpan={4}>Prévu</th><th className="border-b border-ink-100 py-1 text-center font-semibold" colSpan={4}>Réel</th></tr>
+          <thead><tr className="text-xs uppercase tracking-wide text-ink-500"><th className="py-2 text-left font-semibold" rowSpan={2}>Période</th><th className="border-b border-ink-900/8 py-1 text-center font-semibold" colSpan={4}>Prévu</th><th className="border-b border-ink-900/8 py-1 text-center font-semibold" colSpan={4}>Réel</th></tr>
             <tr className="text-[11px] text-ink-500">{["Dépenses", "Recettes", "Net", "Cumul", "Dépenses", "Recettes", "Net", "Cumul"].map((h, i) => <th key={i} className={clsx("py-1 text-right font-semibold", i === 4 && "pl-4")}>{h}</th>)}</tr></thead>
           <tbody className="tabular-nums">{tr.rows.map((r) => <tr key={r.key} className={clsx(r.key === "course" && "bg-pine-50")} data-period={r.key}>
-            <td className="border-t border-ink-100 py-2 pr-2"><b>{r.label}</b><span className="block text-[11px] text-ink-500">{r.range.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3/$2/$1")}</span></td>
-            <td className="border-t border-ink-100 text-right">{r.planned.dep ? eur(r.planned.dep) : "—"}</td><td className="border-t border-ink-100 text-right">{r.planned.rec ? eur(r.planned.rec) : "—"}</td><td className="border-t border-ink-100 text-right">{signed(r.planned.net)}</td><td className="border-t border-ink-100 text-right font-bold">{signed(r.planned.cum)}</td>
-            <td className="border-t border-ink-100 pl-4 text-right">{r.actual.dep ? eur(r.actual.dep) : "—"}</td><td className="border-t border-ink-100 text-right">{r.actual.rec ? eur(r.actual.rec) : "—"}</td><td className="border-t border-ink-100 text-right">{signed(r.actual.net)}</td><td className="border-t border-ink-100 text-right font-bold">{signed(r.actual.cum)}</td>
+            <td className="border-t border-ink-900/8 py-2 pr-2"><b>{r.label}</b><span className="block text-[11px] text-ink-500">{r.range.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3/$2/$1")}</span></td>
+            <td className="border-t border-ink-900/8 text-right">{r.planned.dep ? eur(r.planned.dep) : "—"}</td><td className="border-t border-ink-900/8 text-right">{r.planned.rec ? eur(r.planned.rec) : "—"}</td><td className="border-t border-ink-900/8 text-right">{signed(r.planned.net)}</td><td className="border-t border-ink-900/8 text-right font-bold">{signed(r.planned.cum)}</td>
+            <td className="border-t border-ink-900/8 pl-4 text-right">{r.actual.dep ? eur(r.actual.dep) : "—"}</td><td className="border-t border-ink-900/8 text-right">{r.actual.rec ? eur(r.actual.rec) : "—"}</td><td className="border-t border-ink-900/8 text-right">{signed(r.actual.net)}</td><td className="border-t border-ink-900/8 text-right font-bold">{signed(r.actual.cum)}</td>
           </tr>)}</tbody>
         </table></div>
         {(tr.undated.planned !== 0 || tr.undated.actual !== 0) && <p className="mt-2 text-xs text-ink-500">Sans date (hors cumul) : prévu {signed(tr.undated.planned)}, réel {signed(tr.undated.actual)}. Datez les lignes pour les placer dans le plan.</p>}

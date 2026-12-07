@@ -97,7 +97,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
       </div>
 
       {/* Parcours de l'événement : analyse individuelle ou globale */}
-      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h4 className="font-semibold">Parcours de l&apos;événement</h4><p className="text-xs text-ink-500">Parcelles, Natura 2000, parcs, réserves, ZNIEFF, forêts publiques — sources IGN et INPN.</p></div>
           <div className="flex flex-wrap gap-2">
@@ -110,7 +110,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
           {entries.map((e) => {
             const st = stateOf(e.route), a = stored.get(e.routeId), running = busy?.routeId === e.routeId;
             return (
-              <li key={e.routeId} data-cadastre-route={e.label} className={clsx("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3 py-3 ring-1", view === e.routeId ? "bg-pine-50 ring-pine-300" : "ring-ink-100")}>
+              <li key={e.routeId} data-cadastre-route={e.label} className={clsx("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3 py-3 ring-1", view === e.routeId ? "bg-pine-50 ring-pine-300" : "ring-ink-900/8")}>
                 <i className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: e.color }} />
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setView(e.routeId)}>
                   <p className="font-semibold">{e.label} <span className="font-normal text-ink-500">· {e.route.name} · {fmtKm(cumulative(e.route.coords).at(-1) ?? 0)}</span></p>
@@ -124,7 +124,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
             );
           })}
         </ul>
-        {entries.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3">
+        {entries.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-900/8 pt-3">
           <button type="button" onClick={() => setView("synthese")} className={clsx("rounded-full px-3 py-2 text-sm font-semibold", view === "synthese" ? "bg-ink-900 text-white" : "bg-ink-100 text-ink-700")} data-action="cadastre-voir-synthese">Synthèse de l&apos;événement</button>
           <span className="text-xs text-ink-500">{synth.routes.length}/{entries.length} parcours analysé(s){synth.routes.length ? ` · ${synth.totals.parcels} parcelles uniques, dont ${synth.totals.shared} communes à plusieurs parcours` : ""}</span>
           <span className="hidden flex-1 sm:block" />
@@ -132,7 +132,7 @@ export function AnalysisTab({ ev }: { ev: EventModel }) {
           <Button size="sm" variant="secondary" disabled={!synth.routes.length} onClick={() => exportSynth("csv")} data-action="synthese-csv"><Download className="size-4" />Synthèse CSV</Button>
           <Button size="sm" variant="secondary" disabled={!synth.routes.length} onClick={() => exportSynth("pdf")} data-action="synthese-pdf"><FileDown className="size-4" />Synthèse PDF</Button>
         </div>}
-        {others.length > 0 && <label className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3 text-sm text-ink-600">Autre de mes parcours (hors événement) :
+        {others.length > 0 && <label className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-900/8 pt-3 text-sm text-ink-600">Autre de mes parcours (hors événement) :
           <select className="h-9 min-w-[12rem] rounded-lg border border-ink-200 bg-white px-2 text-sm" value={isOther ? view : ""} onChange={(e) => e.target.value && setView(e.target.value)}><option value="">Choisir…</option>{others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
           {isOther && <Button size="sm" variant={stored.get(view) ? "secondary" : "brand"} disabled={!!busy} onClick={() => runOne(view)}><Search className="size-4" />{stored.get(view) ? "Relancer" : "Analyser"}</Button>}
           {isOther && stored.get(view) && <><Button size="sm" variant="secondary" onClick={() => exportRoute(view, "csv")}><Download className="size-4" />CSV</Button><Button size="sm" variant="secondary" onClick={() => exportRoute(view, "pdf")}><FileDown className="size-4" />PDF</Button></>}
@@ -192,7 +192,7 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
   const banner = <StatBanner title={`${label}${route ? ` · ${route.name}` : ""}`} items={a ? [{ label: "Parcelles", value: String(crossed.length) }, { label: "Communes", value: String(comm.length) }, { label: "Hors parcelles", value: `${km(a.nonCadastralM, 1)} km` }, { label: "Zonages", value: String(a.zones.length) }] : [{ label: "Distance", value: fmtKm(coords.length > 1 ? cumulative(coords).at(-1)! : 0) }]} />;
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_30rem]" data-cadastre-view="parcours">
-      <MapFrame className="h-[26rem] overflow-hidden rounded-2xl ring-1 ring-ink-100 lg:h-[36rem]" banner={banner}>
+      <MapFrame className="h-[26rem] overflow-hidden rounded-2xl ring-1 ring-ink-900/8 lg:h-[36rem]" banner={banner}>
         <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte de l'analyse" /></div>
         <LayerControl map={map} ready={ready} />
         {a && <ul className="absolute bottom-9 left-2 z-10 rounded-lg bg-white/95 p-2 text-[11px] shadow" aria-label="Légende">
@@ -202,8 +202,8 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
         {a && !hasGeom && <p className="absolute left-2 top-2 z-10 max-w-[16rem] rounded-lg bg-white/95 px-2 py-2 text-[11px] text-ink-600 shadow">Contours des parcelles et zones : relancez l&apos;analyse pour les afficher (les tableaux et exports sont à jour).</p>}
       </MapFrame>
 
-      <div className="min-w-0 rounded-2xl bg-white ring-1 ring-ink-100">
-        <div className="flex overflow-x-auto border-b border-ink-100 text-sm font-semibold" role="tablist">
+      <div className="min-w-0 rounded-2xl bg-white ring-1 ring-ink-900/8">
+        <div className="flex overflow-x-auto border-b border-ink-900/8 text-sm font-semibold" role="tablist">
           {([["parcelles", "Parcelles", Landmark, crossed.length], ["communes", "Communes", Building2, comm.length], ["zones", "Zonages", Trees, a?.zones.length ?? 0], ["chemins", "Chemins", Footprints, s?.itineraires.length ?? 0]] as const).map(([k, l, I, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("flex flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 py-3", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}><I className="hidden size-4 sm:block" />{l}{a && <Badge tone="neutral">{n}</Badge>}</button>)}
         </div>
         <div className="max-h-[32rem] overflow-y-auto p-3 text-sm">
@@ -213,12 +213,12 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
             <div className="mb-2 flex gap-2"><input aria-label="Filtrer les parcelles" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer (commune, section, numéro…)" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3" /><Button size="sm" variant="secondary" onClick={copyRefs}><Copy className="size-4" />Copier</Button></div>
             {msg && <p className="mb-2 text-xs text-pine-700">{msg}</p>}
             <p className="mb-2 text-xs text-ink-500">{shown.length} parcelle(s), dans l&apos;ordre du parcours. Sur parcelles : {km(a.routeM - a.nonCadastralM, 2)} km · hors parcelles (voirie, cours d&apos;eau non cadastrés…) : {km(a.nonCadastralM, 2)} km.</p>
-            <table className="w-full text-left text-xs" data-cadastre-table="parcelles"><thead><tr className="border-b border-ink-100 text-ink-500"><th className="py-1">Commune</th><th>Référence</th><th className="text-right">Entrée</th><th className="text-right">Sur parcelle</th></tr></thead>
+            <table className="w-full text-left text-xs" data-cadastre-table="parcelles"><thead><tr className="border-b border-ink-900/8 text-ink-500"><th className="py-1">Commune</th><th>Référence</th><th className="text-right">Entrée</th><th className="text-right">Sur parcelle</th></tr></thead>
               <tbody>{shown.slice(0, 400).map((p) => <tr key={p.id} className="border-b border-ink-50 align-top last:border-0"><td className="py-1 pr-1">{p.commune}{p.comAbs && <span className="text-ink-400"> (anc. {p.comAbs})</span>}</td><td><span className="font-mono">{p.ref}</span>{p.areaM2 > 0 && <span className="block text-[10px] text-ink-400">{p.areaM2.toLocaleString("fr-FR")} m²{(p.passages ?? 1) > 1 ? ` · ${p.passages} passages` : ""}</span>}{(p.zoneIds ?? []).map((id) => a.zones.find((z) => z.id === id)).filter(Boolean).map((z) => <span key={z!.id} className="mr-1 mt-1 inline-block rounded px-1 text-[10px] font-semibold text-white" style={{ background: zoneColor(z!) }} title={z!.name}>{ZONE_STATUS[zoneStatus(z!)].short} · {ZONE_KINDS[z!.kind]?.label.split(" — ")[0]}</span>)}</td><td className="text-right">{p.fromM != null ? `${km(p.fromM, 1)} km` : "—"}</td><td className="text-right font-semibold">{km(p.lengthM, 3)} km</td></tr>)}</tbody></table>
             {shown.length > 400 && <p className="mt-2 text-xs text-ink-500">Affichage limité à 400 lignes : le CSV et le PDF contiennent toutes les parcelles.</p>}
             {touched.length > 0 && <p className="mt-3 text-xs text-ink-500"><b>{touched.length} parcelle(s) en limite</b> (le tracé touche la limite sans la traverser) : {touched.slice(0, 12).map((p) => p.ref).join(", ")}{touched.length > 12 ? "…" : ""}</p>}
           </>) : tab === "communes" ? (
-            <table className="w-full text-left text-xs"><thead><tr className="border-b border-ink-100 text-ink-500"><th className="py-1">Commune</th><th>INSEE</th><th className="text-right">Parcelles</th><th className="text-right">Distance</th></tr></thead>
+            <table className="w-full text-left text-xs"><thead><tr className="border-b border-ink-900/8 text-ink-500"><th className="py-1">Commune</th><th>INSEE</th><th className="text-right">Parcelles</th><th className="text-right">Distance</th></tr></thead>
               <tbody>{comm.map((c) => <tr key={c.insee} className="border-b border-ink-50 last:border-0"><td className="py-1 font-semibold">{c.name}</td><td>{c.insee}</td><td className="text-right">{c.parcels}</td><td className="text-right">{km(c.lengthM, 2)} km</td></tr>)}</tbody></table>
           ) : tab === "zones" ? <ZoneList zones={a.zones} /> : (<div className="grid gap-4">
             <div><p className="font-semibold">Statut des chemins empruntés</p>
@@ -272,28 +272,28 @@ function SynthesisView({ entries, synth }: { entries: Entry[]; synth: ReturnType
   const banner = <StatBanner title="Synthèse de l'événement" items={[{ label: "Parcelles uniques", value: String(t.parcels) }, { label: "Parcelles communes", value: String(t.shared) }, { label: "Communes", value: String(t.communes) }, { label: "Distance cumulée", value: `${km(t.cumulM, 1)} km` }]} />;
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_32rem]" data-cadastre-view="synthese">
-      <MapFrame className="h-[26rem] overflow-hidden rounded-2xl ring-1 ring-ink-100 lg:h-[36rem]" banner={banner}>
+      <MapFrame className="h-[26rem] overflow-hidden rounded-2xl ring-1 ring-ink-900/8 lg:h-[36rem]" banner={banner}>
         <div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte de la synthèse" /></div>
         <LayerControl map={map} ready={ready} />
         <ul className="absolute bottom-9 left-2 z-10 rounded-lg bg-white/95 p-2 text-[11px] shadow" aria-label="Légende">
           {entries.map((e) => <li key={e.routeId} className="flex items-center gap-2"><i className="inline-block h-1 w-4 rounded" style={{ background: e.color }} />{e.label}</li>)}
           <li className="flex items-center gap-2"><i className="inline-block size-3 border border-purple-800 bg-purple-200" />Parcelle commune à plusieurs parcours</li></ul>
       </MapFrame>
-      <div className="min-w-0 rounded-2xl bg-white ring-1 ring-ink-100">
+      <div className="min-w-0 rounded-2xl bg-white ring-1 ring-ink-900/8">
         {!synth.routes.length ? <p className="p-4 text-sm text-ink-500">Analysez les parcours : la synthèse regroupe chaque parcelle une seule fois, avec ses parcours.</p> : <>
           {synth.missing.length > 0 && <p className="m-3 mb-0 rounded-lg bg-ember-100 px-3 py-2 text-xs text-ember-600" data-cadastre-missing>Pas encore analysé(s), absent(s) de la synthèse : {synth.missing.map((m) => m.label).join(", ")}.</p>}
-          <div className="flex border-b border-ink-100 text-sm font-semibold" role="tablist">
+          <div className="flex border-b border-ink-900/8 text-sm font-semibold" role="tablist">
             {([["parcelles", "Parcelles", Landmark, t.parcels], ["communes", "Communes", Building2, t.communes], ["zones", "Zonages", Trees, synth.zones.length]] as const).map(([k, l, I, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("flex flex-1 items-center justify-center gap-2 py-3", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}><I className="hidden size-4 sm:block" />{l}<Badge tone="neutral">{n}</Badge></button>)}
           </div>
           <div className="max-h-[32rem] overflow-y-auto p-3 text-sm">
             {tab === "parcelles" ? (<>
               <div className="mb-2 flex flex-wrap items-center gap-2"><input aria-label="Filtrer les parcelles" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer (commune, référence…)" className="h-9 min-w-[10rem] flex-1 rounded-lg border border-ink-200 px-3" /><label className="inline-flex items-center gap-2 text-xs"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} data-action="seulement-communes" />Seulement les parcelles communes</label></div>
               <p className="mb-2 text-xs text-ink-500">Chaque parcelle n&apos;apparaît qu&apos;une fois. Distance cumulée = somme des distances parcourues sur la parcelle par chaque parcours.</p>
-              <table className="w-full text-left text-xs" data-cadastre-table="synthese"><thead><tr className="border-b border-ink-100 text-ink-500"><th className="py-1">Commune · référence</th><th>Parcours concernés</th><th className="text-right">Cumul</th></tr></thead>
-                <tbody>{parcels.slice(0, 400).map((p) => <tr key={p.id} data-shared={p.byRoute.length > 1 || undefined} className={clsx("border-b border-ink-50 align-top last:border-0", p.byRoute.length > 1 && "bg-purple-50")}><td className="py-1 pr-1">{p.commune}<span className="block font-mono">{p.ref}</span></td><td>{p.byRoute.map((b) => <span key={b.routeId} className="mb-1 mr-1 inline-flex items-center gap-1 rounded-full bg-white px-2 ring-1 ring-ink-100"><i className="size-1.5 rounded-full" style={{ background: entries.find((e) => e.routeId === b.routeId)?.color }} />{b.label} · {km(b.lengthM, 3)}</span>)}</td><td className="text-right font-semibold">{km(p.totalM, 3)} km</td></tr>)}</tbody></table>
+              <table className="w-full text-left text-xs" data-cadastre-table="synthese"><thead><tr className="border-b border-ink-900/8 text-ink-500"><th className="py-1">Commune · référence</th><th>Parcours concernés</th><th className="text-right">Cumul</th></tr></thead>
+                <tbody>{parcels.slice(0, 400).map((p) => <tr key={p.id} data-shared={p.byRoute.length > 1 || undefined} className={clsx("border-b border-ink-50 align-top last:border-0", p.byRoute.length > 1 && "bg-purple-50")}><td className="py-1 pr-1">{p.commune}<span className="block font-mono">{p.ref}</span></td><td>{p.byRoute.map((b) => <span key={b.routeId} className="mb-1 mr-1 inline-flex items-center gap-1 rounded-full bg-white px-2 ring-1 ring-ink-900/8"><i className="size-1.5 rounded-full" style={{ background: entries.find((e) => e.routeId === b.routeId)?.color }} />{b.label} · {km(b.lengthM, 3)}</span>)}</td><td className="text-right font-semibold">{km(p.totalM, 3)} km</td></tr>)}</tbody></table>
               {parcels.length > 400 && <p className="mt-2 text-xs text-ink-500">Affichage limité à 400 lignes : la synthèse CSV et PDF contient toutes les parcelles.</p>}
             </>) : tab === "communes" ? (
-              <table className="w-full text-left text-xs"><thead><tr className="border-b border-ink-100 text-ink-500"><th className="py-1">Commune</th><th className="text-right">Parcelles</th><th className="text-right">dont communes</th><th className="text-right">Cumul</th><th className="pl-2">Parcours</th></tr></thead>
+              <table className="w-full text-left text-xs"><thead><tr className="border-b border-ink-900/8 text-ink-500"><th className="py-1">Commune</th><th className="text-right">Parcelles</th><th className="text-right">dont communes</th><th className="text-right">Cumul</th><th className="pl-2">Parcours</th></tr></thead>
                 <tbody>{synth.communes.map((c) => <tr key={c.insee} className="border-b border-ink-50 last:border-0"><td className="py-1 font-semibold">{c.name} <span className="font-normal text-ink-400">{c.insee}</span></td><td className="text-right">{c.parcels}</td><td className="text-right">{c.sharedParcels}</td><td className="text-right">{km(c.totalM, 2)} km</td><td className="pl-2">{c.routes.join(", ")}</td></tr>)}</tbody></table>
             ) : <ZoneList zones={synth.zones} />}
           </div>

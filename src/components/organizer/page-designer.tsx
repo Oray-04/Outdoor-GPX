@@ -25,12 +25,12 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
   const defaults = usePageDefaults();
   const [note, setNote] = useState<string | null>(null);
 
-  if (!allowed) return <p className="flex items-start gap-2 rounded-2xl bg-white p-4 text-sm text-ink-700 ring-1 ring-ink-100" data-page-locked><Lock className="mt-1 size-4 shrink-0" />Réservé aux administrateurs du trail.</p>;
+  if (!allowed) return <p className="flex items-start gap-2 rounded-2xl bg-white p-4 text-sm text-ink-700 ring-1 ring-ink-900/8" data-page-locked><Lock className="mt-1 size-4 shrink-0" />Réservé aux administrateurs du trail.</p>;
   const set = (fn: (d: EventPageDesign) => EventPageDesign) => save((e) => ({ ...e, page: { ...fn(normalizeDesign(e.page) ?? startingDesign()), updatedAt: Date.now() } }));
   const theme = (p: Partial<PageTheme>) => set((d) => ({ ...d, theme: { ...d.theme, ...p } }));
 
   if (!design) return (
-    <div className="grid gap-3 rounded-2xl bg-white p-5 ring-1 ring-ink-100" data-page-designer="off">
+    <div className="grid gap-3 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8" data-page-designer="off">
       <p className="text-sm text-ink-700">Votre page utilise la mise en page standard. Personnalisez-la : couleurs, bandeau, blocs et leur ordre. Elle sera propre à cet événement.{defaults ? " Elle partira de vos réglages par défaut." : ""}</p>
       <div className="flex flex-wrap gap-2"><Button variant="brand" onClick={() => set((d) => d)} data-action="personnaliser"><Plus className="size-4" />Personnaliser la page</Button><Link href={eventHref(ev.id)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-semibold hover:bg-ink-50"><ExternalLink className="size-4" />Voir la page actuelle</Link></div>
     </div>
@@ -45,7 +45,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]" data-page-designer="on">
       <div className="grid min-w-0 content-start gap-4">
         {/* Identité visuelle */}
-        <section className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+        <section className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8">
           <h3 className="font-bold">Identité visuelle</h3>
           <div><p className="mb-2 text-xs font-semibold text-ink-500">Palettes</p>
             <div className="flex flex-wrap gap-2">{PRESETS.map((p) => <button key={p.id} type="button" onClick={() => theme({ primary: p.primary, accent: p.accent })} aria-pressed={t.primary === p.primary && t.accent === p.accent} data-preset={p.id} className={clsx("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold", t.primary === p.primary && t.accent === p.accent ? "border-ink-900" : "border-ink-200")}><i className="size-3.5 rounded-full" style={{ background: `linear-gradient(135deg, ${p.primary} 50%, ${p.accent} 50%)` }} />{p.label}</button>)}</div></div>
@@ -62,7 +62,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
         </section>
 
         {/* Blocs */}
-        <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+        <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8">
           <h3 className="font-bold">Blocs de la page</h3>
           <ol className="grid gap-2" data-blocks>{design.blocks.map((b, i) => (
             <li key={b.id} data-block={b.kind} className={clsx("rounded-xl border p-3", b.hidden ? "border-dashed border-ink-200 bg-ink-50/60" : "border-ink-200")}>
@@ -84,7 +84,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
           {adding && <p className="text-[11px] text-ink-500">{BLOCKS[adding].hint}</p>}
         </section>
         {/* Réglages par défaut : modèle réutilisable pour vos autres événements */}
-        <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100" data-page-defaults>
+        <section className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-page-defaults>
           <h3 className="font-bold">Réglages par défaut</h3>
           <p className="text-xs text-ink-500">{defaults ? `Enregistrés le ${new Date(defaults.savedAt).toLocaleDateString("fr-FR")} : couleurs, fond, bandeau et blocs.` : "Enregistrez cette mise en page comme modèle pour vos autres événements."}</p>
           <div className="flex flex-wrap gap-2">
@@ -105,7 +105,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
       <div className="min-w-0">
         <div className="mb-2 flex items-center justify-between gap-2"><p className="text-sm font-semibold text-ink-600">Aperçu</p>
           <div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Taille de l'aperçu">{([["ordinateur", Monitor], ["mobile", Smartphone]] as const).map(([k, I]) => <button key={k} type="button" aria-pressed={device === k} aria-label={`Aperçu ${k}`} onClick={() => setDevice(k)} className={clsx("grid h-8 w-10 place-items-center rounded-lg", device === k ? "bg-white shadow" : "text-ink-500")}><I className="size-4" /></button>)}</div></div>
-        <div className="overflow-hidden rounded-2xl bg-ink-200/60 p-2 ring-1 ring-ink-100">
+        <div className="overflow-hidden rounded-2xl bg-ink-200/60 p-2 ring-1 ring-ink-900/8">
           <div className={clsx("mx-auto max-h-[44rem] overflow-y-auto overflow-x-hidden rounded-xl bg-white shadow", device === "mobile" ? "w-[23rem] max-w-full" : "w-full")} data-page-preview>
             <DesignedEventPage ev={ev} design={design} routeOf={routeOf} url={/^https?:\/\//i.test(ev.registrationUrl) ? ev.registrationUrl : null} collectionId={ev.collectionId} canEdit dl={() => {}} preview runner={runnerMap(ev, (rid) => routeOf(rid)?.pois ?? [])} />
           </div>

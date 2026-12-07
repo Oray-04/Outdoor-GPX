@@ -18,7 +18,7 @@ export function ShareBox({ route }: { route: SavedRoute }) {
   const setVis = (v: "prive" | "public") => { routesRepo.upsert({ ...route, visibility: v, updatedAt: Date.now() }); setNote(v === "public" ? "Parcours public : vous pouvez maintenant le partager et l'intégrer." : "Parcours repassé en privé. Les liens déjà copiés contiennent une copie du tracé et restent lisibles par ceux qui les ont : ne partagez que ce que vous acceptez de diffuser."); };
   const ta = "w-full rounded-lg border border-ink-200 bg-ink-50 p-2 font-mono text-[11px] leading-snug text-ink-700";
   return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100" aria-label="Partage et intégration">
+    <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8" aria-label="Partage et intégration">
       <h2 className="text-lg font-bold">Partager et intégrer</h2>
       <div role="group" aria-label="Visibilité du parcours" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1 text-sm font-semibold">
         <button type="button" aria-pressed={!pub} onClick={() => setVis("prive")} className={`flex items-center justify-center gap-2 rounded-lg py-2 ${!pub ? "bg-white shadow" : "text-ink-600"}`}><Lock className="size-4" />Privé</button>

@@ -92,7 +92,7 @@ export function StepRace({ v, set, errors }: { v: V; set: SetV; errors: FieldErr
     <Card title="Ravitaillements" hint="Facultatif : km ou heure de passage (l'heure manquante est estimée). Quantités regroupées par tronçon.">
       {!v.aid.length && <p className="text-sm text-ink-500">Aucun ravitaillement : le plan prévoit que vous emportez tout dès le départ.</p>}
       <ul className="grid gap-2">{v.aid.map((a, k) => (
-        <li key={a.id} className="grid grid-cols-2 items-end gap-2 rounded-xl border border-ink-100 bg-white/60 p-3 sm:grid-cols-[1.4fr_0.7fr_0.8fr_auto_auto]">
+        <li key={a.id} className="grid grid-cols-2 items-end gap-2 rounded-xl border border-ink-900/8 bg-white/60 p-3 sm:grid-cols-[1.4fr_0.7fr_0.8fr_auto_auto]">
           <label className="col-span-2 grid gap-1 text-xs font-medium sm:col-span-1">Nom<input className={inp} value={a.name} onChange={(e) => upAid(a.id, { name: e.target.value })} placeholder={`Ravitaillement ${k + 1}`} /></label>
           <Num label="Km" value={a.km} onChange={(n) => upAid(a.id, { km: n })} />
           <label className="grid gap-1 text-xs font-medium">Passage (h:mm de course)<input className={inp} placeholder="estimé" value={a.etaMin == null ? "" : `${Math.floor(a.etaMin / 60)}:${String(a.etaMin % 60).padStart(2, "0")}`} onChange={(e) => { const m = /^(\d{1,2}):(\d{2})$/.exec(e.target.value.trim()); upAid(a.id, { etaMin: m ? +m[1] * 60 + +m[2] : null }); }} /></label>

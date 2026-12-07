@@ -283,7 +283,7 @@ export function Editor({ routeId }: { routeId?: string }) {
     const move = (e: { lngLat: { lng: number; lat: number }; point: { x: number; y: number } }) => {
       const d = dragRef.current; if (!d) return;
       if (!d.moved) { if (Math.hypot(e.point.x - d.sx, e.point.y - d.sy) < 5) return; d.moved = true;
-        const el = document.createElement("div"); el.className = "size-6 rounded-full border-2 border-white bg-ember-500 shadow-lg ring-4 ring-ember-500/30"; el.setAttribute("aria-hidden", "true");
+        const el = document.createElement("div"); el.className = "size-6 rounded-full border-2 border-white bg-ember-600 shadow-lg ring-4 ring-ember-500/30"; el.setAttribute("aria-hidden", "true");
         d.ghost = new lib.Marker({ element: el }).setLngLat([e.lngLat.lng, e.lngLat.lat]).addTo(m); m.getCanvas().style.cursor = "grabbing"; }
       d.pos = [e.lngLat.lng, e.lngLat.lat]; d.ghost?.setLngLat(d.pos);
       const st0 = stRef.current, a = st0.waypoints[d.seg], b = st0.waypoints[d.seg + 1]; if (!a || !b) return;
@@ -552,8 +552,8 @@ export function Editor({ routeId }: { routeId?: string }) {
   const fitRef = () => { if (!refRoute || refRoute.coords.length < 2) return; const b = bboxOf(refRoute.coords); map.current?.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 70, maxZoom: 15 }); };
 
   const field = "w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm";
-  const card = "rounded-2xl bg-ink-50/70 p-3 ring-1 ring-ink-100";
-  const fold = "group/fold rounded-2xl bg-ink-50/70 ring-1 ring-ink-100 [&_summary::-webkit-details-marker]:hidden";
+  const card = "rounded-2xl bg-ink-50/70 p-3 ring-1 ring-ink-900/8";
+  const fold = "group/fold rounded-2xl bg-ink-50/70 ring-1 ring-ink-900/8 [&_summary::-webkit-details-marker]:hidden";
   const summary = "flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-semibold";
   const chev = <ChevronDown className="ml-auto size-4 text-ink-400 transition group-open/fold:rotate-180" />;
   const openSection = () => { setTab("trace"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById("sect-tool")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
@@ -590,7 +590,7 @@ export function Editor({ routeId }: { routeId?: string }) {
           <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-col gap-2 lg:max-w-[calc(100%-26rem)]">
             {busy && <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs shadow"><Loader2 className="size-3.5 animate-spin" />Calcul du tracé…</span>}
             {sectMode && <span className="w-fit rounded-full bg-pine-700 px-3 py-1 text-xs font-semibold text-white shadow">Ciseaux : cliquez sur le tracé pour placer {sect.a == null || sect.b != null ? "le point A" : "le point B"} (Échap pour quitter)</span>}
-            {poiMode && <span className="w-fit rounded-full bg-ember-500 px-3 py-1 text-xs font-semibold text-white shadow">Cliquez sur la carte pour placer : {POI_TYPES[poiMode].label} (Échap pour annuler)</span>}
+            {poiMode && <span className="w-fit rounded-full bg-ember-600 px-3 py-1 text-xs font-semibold text-white shadow">Cliquez sur la carte pour placer : {POI_TYPES[poiMode].label} (Échap pour annuler)</span>}
             {msg && <span role="status" className={clsx("pointer-events-auto w-fit max-w-sm rounded-xl px-3 py-2 text-xs shadow", msg.kind === "err" ? "bg-danger text-white" : msg.kind === "warn" ? "bg-warn text-white" : "bg-pine-600 text-white")}>{msg.text}</span>}
             {!st.waypoints.length && loaded && <span className="w-fit rounded-full bg-white/95 px-3 py-2 text-xs shadow">Cliquez sur la carte pour poser le départ, puis les points suivants.</span>}
           </div>
@@ -607,7 +607,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             </div>)}
         </MapFrame>
       </div>
-      <div className="hidden border-t border-ink-100 bg-white px-3 pb-2 pt-2 lg:col-start-1 lg:row-start-2 lg:block" data-editor-profile>
+      <div className="hidden border-t border-ink-900/8 bg-white px-3 pb-2 pt-2 lg:col-start-1 lg:row-start-2 lg:block" data-editor-profile>
         <div className="mb-1 flex items-center justify-between text-xs text-ink-500">
           <span className="flex items-center gap-3"><span className="font-semibold text-ink-700">Profil altimétrique</span>{chartMarkers.length > 0 && <span className="text-[11px]">Ravitaillements et points d&apos;eau</span>}</span>
           <span aria-live="polite">{elev === "loading" ? "Altitudes en cours de calcul…" : elev === "error" ? "Altitudes IGN indisponibles : profil à plat" : "Altitudes IGN (RGE ALTI)"}</span>
@@ -615,7 +615,7 @@ export function Editor({ routeId }: { routeId?: string }) {
         <ElevationChart ref={chartRef} points={profile} markers={chartMarkers} onHover={chartHover} activeIndex={hoverIdx} height={150} coords={coords} selection={zone} onSelect={onZone} selectionActions={zoneActions} />
       </div>
 
-      <Sheet floating state={sheet} onState={setSheet} side="right" label="Propriétés du parcours" className="lg:relative lg:col-start-1 lg:row-start-1 lg:m-3 lg:w-[21rem] lg:justify-self-end" header={<div className="border-b border-ink-100">
+      <Sheet floating state={sheet} onState={setSheet} side="right" label="Propriétés du parcours" className="lg:relative lg:col-start-1 lg:row-start-1 lg:m-3 lg:w-[21rem] lg:justify-self-end" header={<div className="border-b border-ink-900/8">
           <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3">
             <span className="min-w-0 truncate text-sm font-bold text-ink-900">{meta.name || "Nouveau parcours"}</span>
             <span className="flex shrink-0 items-center gap-2 text-xs">
@@ -629,7 +629,7 @@ export function Editor({ routeId }: { routeId?: string }) {
           {/* Sport : bulles d'icônes, libellé au survol */}
           <div className="flex items-center gap-2 px-3 pt-2" role="group" aria-label="Type de sport">
             {([["velo", "Vélo de route", Bike], ["vtt", "VTT", MountainSnow], ["trail", "Trail", Zap], ["rando", "Randonnée", Footprints]] as const).map(([k, l, I]) => (
-              <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-200 hover:text-ink-900")}><I className="size-4" /></button>
+              <span key={k} className="group/tool relative"><button type="button" data-sport={k} aria-pressed={meta.sport === k} aria-label={l} onClick={() => setMeta({ ...meta, sport: k })} className={clsx("grid size-9 place-items-center rounded-full ring-1 transition", meta.sport === k ? "bg-pine-700 text-white ring-pine-800" : "bg-white text-ink-600 ring-ink-900/8 hover:text-ink-900")}><I className="size-4" /></button>
                 <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             <span className="min-w-0 truncate text-xs text-ink-500" title={`Le tracé privilégie les ${PROFILE_HINT[routeProfile]}`}>{SPORTS[meta.sport].label}</span>
           </div>
@@ -733,7 +733,7 @@ export function Editor({ routeId }: { routeId?: string }) {
             {usedBy.length > 0 && <p className="rounded-lg bg-pine-50 px-3 py-2 text-xs text-pine-800" data-shared="1">Points partagés avec la logistique de {usedBy.map((e) => `« ${e.name} »`).join(", ")} : ajoutés, déplacés ou supprimés ici, ils le sont aussi là-bas après « Enregistrer » (et inversement). Ravitaillement, eau, contrôle, secours, parking, passage (signaleur) et point de vue y deviennent des postes.</p>}
             <div className="flex flex-wrap gap-2">{(Object.keys(POI_TYPES) as PoiType[]).map((t) => <button key={t} aria-pressed={poiMode === t} onClick={() => setPoiMode(poiMode === t ? null : t)} className={clsx("inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-medium", poiMode === t ? "border-transparent text-white" : "border-ink-200")} style={poiMode === t ? { background: POI_TYPES[t].color } : undefined}><PoiIcon decorative type={t} size={22} className={poiMode === t ? "ring-2 ring-white/70" : ""} />{POI_TYPES[t].label}</button>)}</div>
             <ul className="grid gap-2">{st.pois.map((p) => (
-              <li key={p.id} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-100")}>
+              <li key={p.id} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                 <PoiIcon type={p.type} size={28} />
                 {p.common && <span className="shrink-0 rounded-full bg-glacier-100 px-2 py-1 text-[10px] font-semibold text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
                 <input aria-label="Nom du point" className="min-w-0 flex-1 rounded border border-transparent px-1 py-1 text-sm hover:border-ink-200" value={p.name} onChange={(e) => commit({ ...st, pois: st.pois.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)) })} />
@@ -743,7 +743,7 @@ export function Editor({ routeId }: { routeId?: string }) {
           </>)}
 
           {tab === "fichiers" && (<>
-            <div className="rounded-xl border border-ink-100 p-3 text-sm"><p className="font-semibold">Itinérance</p><p className="mt-1 text-xs text-ink-500">Commerces, restauration et points d&apos;eau le long de ce tracé, depuis la fiche du parcours.</p>
+            <div className="rounded-xl border border-ink-900/8 p-3 text-sm"><p className="font-semibold">Itinérance</p><p className="mt-1 text-xs text-ink-500">Commerces, restauration et points d&apos;eau le long de ce tracé, depuis la fiche du parcours.</p>
               {rid.current && !dirty ? <Link href={`${routeHref(rid.current)}#itinerance`} className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-pine-700 underline">Préparer l&apos;itinérance de ce parcours</Link> : <p className="mt-2 text-xs text-ember-600">{rid.current ? "Enregistrez vos modifications pour calculer l'itinérance sur le tracé à jour." : "Enregistrez d'abord le parcours."}</p>}</div>
             <input ref={fileInput} type="file" accept=".gpx,.kml,.geojson,.json,.tcx" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f, (e.currentTarget.dataset.mode as "replace" | "merge") ?? "replace"); e.target.value = ""; }} />
             <div className="grid gap-2">

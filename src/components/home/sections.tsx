@@ -9,7 +9,7 @@ const SPORT_LIST: Sport[] = ["trail", "course", "rando", "marche", "vtt", "velo"
 
 export function SportChips() {
   return (
-    <div className="border-b border-ink-100 bg-white">
+    <div className="border-b border-ink-900/8 bg-white">
       <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-4 sm:px-6" role="list" aria-label="Disciplines">
         {SPORT_LIST.map((s) => (
           <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="shrink-0 rounded-full border border-ink-200 px-4 py-2 text-sm font-medium text-ink-700 transition hover:border-pine-500 hover:bg-pine-50 hover:text-pine-700">{SPORTS[s].label}</Link>
@@ -45,9 +45,8 @@ export function Destinations() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {DESTINATIONS.map((d) => (
-        <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className="group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] text-white" style={{ background: `linear-gradient(160deg, hsl(${d.hue} 50% 30%), hsl(${d.hue} 60% 14%))` }}>
+        <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className="group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] text-white" style={{ background: `hsl(${d.hue} 45% 22%)` }}>
           <TopoPattern className="transition duration-700 group-hover:scale-110" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-white/70">{d.country}</p>
             <h3 className="mt-1 text-xl font-bold">{d.name}</h3>

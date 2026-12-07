@@ -48,7 +48,7 @@ export function Catalog({ selected, onToggle, drinkId, onDrink }: { selected?: s
         </form>)}
       {!products.length ? <div className="rounded-2xl border border-dashed border-ink-300 bg-white/50 p-6 text-center text-sm text-ink-600"><Package className="mx-auto size-8 text-ink-400" /><p className="mt-2 font-semibold text-ink-800">Catalogue vide</p><p>Ajoutez vos gels, boissons, barres ou capsules : le plan indiquera combien en emporter.</p></div> : (
         <ul className="grid gap-2 md:grid-cols-2">{products.map((p) => { const on = (selected ?? []).includes(p.id); return (
-          <li key={p.id} className={clsx("rounded-2xl border bg-white/70 p-3", on ? "border-pine-500 ring-1 ring-pine-500/40" : "border-ink-100")}>
+          <li key={p.id} className={clsx("rounded-2xl border bg-white/70 p-3", on ? "border-pine-500 ring-1 ring-pine-500/40" : "border-ink-900/8")}>
             <div className="flex items-start gap-3">
               {onToggle && <input type="checkbox" className="mt-1 size-4 accent-[var(--color-pine-600)]" checked={on} onChange={() => onToggle(p.id)} aria-label={`Utiliser « ${p.name} » pendant la course`} />}
               <div className="min-w-0 flex-1"><p className="font-semibold">{p.name}{p.brand && <span className="font-normal text-ink-500"> · {p.brand}</span>}</p>

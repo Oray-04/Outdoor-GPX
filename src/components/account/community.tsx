@@ -40,7 +40,7 @@ export function Community() {
 
   const add = (e: React.FormEvent) => { e.preventDefault(); if (!name.trim()) return; collectionsRepo.upsert({ id: uid(), name: name.trim(), description: "", routeIds: [] }); setName(""); };
   const toggle = (cid: string, rid: string) => { const c = collectionsRepo.get(cid); if (c) collectionsRepo.upsert({ ...c, routeIds: c.routeIds.includes(rid) ? c.routeIds.filter((x) => x !== rid) : [...c.routeIds, rid] }); };
-  const Card = ({ id, title, icon, children }: { id?: string; title: string; icon: React.ReactNode; children: React.ReactNode }) => <section id={id} className="scroll-mt-24 rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="mb-3 flex items-center gap-2 text-xl font-bold">{icon}{title}</h2>{children}</section>;
+  const Card = ({ id, title, icon, children }: { id?: string; title: string; icon: React.ReactNode; children: React.ReactNode }) => <section id={id} className="scroll-mt-24 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="mb-3 flex items-center gap-2 text-xl font-bold">{icon}{title}</h2>{children}</section>;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">

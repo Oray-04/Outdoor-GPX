@@ -30,7 +30,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="poles-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-3xl flex-col bg-[#ffffff] shadow-2xl sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-poles-panel>
-        <div className="flex items-center gap-2 border-b border-ink-100 p-4"><Users className="size-5 text-pine-700" /><h2 id="poles-titre" className="min-w-0 flex-1 text-xl font-bold">Pôles et responsables</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Users className="size-5 text-pine-700" /><h2 id="poles-titre" className="min-w-0 flex-1 text-xl font-bold">Pôles et responsables</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <datalist id="people">{people.map((n) => <option key={n} value={n} />)}</datalist>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {dups.length > 0 && <section className="mb-5 rounded-2xl bg-warn/10 p-3" data-duplicates>
@@ -46,7 +46,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
           <section aria-labelledby="poles-liste">
             <h3 id="poles-liste" className="font-bold">Les 8 pôles</h3>
             <div className="mt-2 grid gap-3 md:grid-cols-2">{poles.map((pl, i) => { const n = p.tasks.filter((t) => t.pole === pl.id).length; return (
-              <article key={pl.id} className="grid gap-2 rounded-2xl p-3 ring-1 ring-ink-100" data-pole={pl.id}>
+              <article key={pl.id} className="grid gap-2 rounded-2xl p-3 ring-1 ring-ink-900/8" data-pole={pl.id}>
                 <div className="flex items-center gap-2"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink-950 text-xs font-bold text-white">{i + 1}</span><input value={pl.name} onChange={(e) => up(pl.id, { name: e.target.value })} aria-label={`Nom du pôle ${i + 1}`} className={clsx(inp, "font-semibold")} /></div>
                 <label className="grid gap-1 text-xs font-semibold text-ink-600">Responsable<input list="people" value={pl.lead ?? ""} onChange={(e) => up(pl.id, { lead: e.target.value.replace(/\s+/g, " ").trimStart() || undefined })} placeholder="Nom du responsable" className={inp} data-field="lead" /></label>
                 <NameList label="Adjoints" names={pl.deputies} onChange={(deputies) => up(pl.id, { deputies })} listId="people" />
@@ -62,7 +62,7 @@ export function PolesPanel({ p, set, known, onClose, onFilter }: { p: PlanningMo
               <li key={g} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-ink-50 pb-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto] sm:border-0 sm:pb-0" data-group-pole={g}>
                 <span className="col-span-2 truncate sm:col-span-1"><b>{g}</b> <span className="text-xs text-ink-500">· {p.tasks.filter((t) => t.group === g).length} tâche(s){cur === "mixte" ? " · pôles mélangés" : cur ? ` · ${poles.find((x) => x.id === cur)?.name ?? cur}` : ""}{!cur && sug ? " · proposé" : ""}</span></span>
                 <select value={val} onChange={(e) => setChoice({ ...choice, [key]: e.target.value })} aria-label={`Pôle du groupe ${g}`} className={inp}><option value="">Aucun pôle</option>{poles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-                <button type="button" disabled={val === cur} onClick={() => set((x) => assignGroupToPole(x, g, val || undefined))} className="h-9 rounded-full px-3 text-xs font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40" data-action="appliquer-pole">Appliquer</button>
+                <button type="button" disabled={val === cur} onClick={() => set((x) => assignGroupToPole(x, g, val || undefined))} className="h-9 rounded-full px-3 text-xs font-semibold ring-1 ring-ink-900/8 hover:bg-ink-50 disabled:opacity-40" data-action="appliquer-pole">Appliquer</button>
               </li>); })}</ul>
           </section>}
         </div>

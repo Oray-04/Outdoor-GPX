@@ -9,7 +9,7 @@ export default function Page() {
       <p className="mt-3 text-ink-600">Chaque étape livre une fonctionnalité testable, documentée et connectée au reste de l'application.</p>
       <ol className="mt-10 grid gap-3">
         {ROADMAP.map((s) => (
-          <li key={s.step} className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-ink-100">
+          <li key={s.step} className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-ink-900/8">
             {s.status === "done" ? <CheckCircle2 className="size-6 text-pine-600" /> : <Circle className="size-6 text-ink-300" />}
             <div className="flex-1"><p className="text-xs font-semibold uppercase tracking-wider text-ink-400">Étape {s.step}</p><p className="font-semibold">{s.title}</p></div>
             <span className={`text-sm font-medium ${s.status === "done" ? "text-pine-600" : s.status === "partial" ? "text-ember-600" : "text-ink-400"}`}>{s.status === "done" ? "Livrée" : s.status === "deferred" ? "Reportée" : "En cours"}</span>

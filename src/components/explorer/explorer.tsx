@@ -230,7 +230,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
   }
 
   const banner = compared.length ? (
-    <div role="status" aria-label="Résumé" className="shrink-0 border-t border-ink-100 bg-white px-4 py-3">
+    <div role="status" aria-label="Résumé" className="shrink-0 border-t border-ink-900/8 bg-white px-4 py-3">
       <ul className="grid gap-1">{compared.map((r, i) => (
         <li key={r.id} className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
           <span className="inline-flex items-center gap-2 font-semibold"><span className="inline-block size-2.5 rounded-full" style={{ background: COMPARE_COLORS[i] }} />{r.name}</span>
@@ -260,7 +260,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
             <div className="grid gap-4">
               <p className="text-xs text-ink-500">Un calque regroupe des parcours (les vôtres, ceux d'une organisation, un import personnel…). Affichez ou masquez-les, chacun a sa couleur.</p>
               <ul className="grid gap-2">{layerList.map((l) => { const n = l.id === "community" ? (communityCount ?? 0) : allRoutes.filter((r) => r.layer === l.id).length; const on = !layerOff.has(l.id); return (
-                <li key={l.id} className="flex items-center gap-2 rounded-xl border border-ink-100 p-3">
+                <li key={l.id} className="flex items-center gap-2 rounded-xl border border-ink-900/8 p-3">
                   <input aria-label={`Afficher ${l.name}`} type="checkbox" checked={on} onChange={() => setLayerOff((s) => { const x = new Set(s); if (x.has(l.id)) x.delete(l.id); else x.add(l.id); return x; })} className="size-4 accent-[var(--color-pine-600)]" />
                   <span className="size-3.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: l.color }} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{l.name}</span><span className="text-xs text-ink-500">{n}</span>
@@ -303,7 +303,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
                 {visibleRoutes.map((r) => {
                   const i = selected.indexOf(r.id), isH = hidden.has(r.id);
                   return (
-                    <li key={r.id} className={clsx("rounded-xl border p-3", i >= 0 ? "border-ink-300 bg-ink-50" : "border-ink-100")} style={i >= 0 ? { borderLeft: `4px solid ${COMPARE_COLORS[i]}` } : undefined}>
+                    <li key={r.id} className={clsx("rounded-xl border p-3", i >= 0 ? "border-ink-300 bg-ink-50" : "border-ink-900/8")} style={i >= 0 ? { borderLeft: `4px solid ${COMPARE_COLORS[i]}` } : undefined}>
                       <div className="flex items-start gap-2">
                         <button onClick={() => { toggleSelect(r.id); if (i < 0) fit(r); if (isMobileViewport()) setSheet("peek"); }} aria-pressed={i >= 0} className="min-w-0 flex-1 text-left">
                           <span className="block truncate text-sm font-semibold">{r.name}</span>
@@ -338,7 +338,7 @@ export function Explorer({ initial, initialRef }: { initial?: { lng: number; lat
             <div className="overflow-x-auto"><table className="w-full min-w-[28rem] text-xs">
               <thead><tr className="text-left text-ink-400"><th className="pb-1 font-medium">Parcours</th><th className="font-medium">Dist.</th><th className="font-medium">D+</th><th className="font-medium">D−</th><th className="font-medium">Alt. min/max</th><th className="font-medium">Durée</th><th className="font-medium">Diff.</th></tr></thead>
               <tbody>{compared.map((r, i) => (
-                <tr key={r.id} className="border-t border-ink-100 align-middle">
+                <tr key={r.id} className="border-t border-ink-900/8 align-middle">
                   <td className="py-2 pr-2"><span className="mr-2 inline-block size-2.5 rounded-full" style={{ background: COMPARE_COLORS[i] }} /><b>{r.name}</b>
                     <ElevationSpark values={sparkOf(r.coords)} stroke={COMPARE_COLORS[i]} className="mt-1 h-6 w-24" /></td>
                   <td>{fmtKm(r.stats.distanceM)}</td><td>{fmtM(r.stats.gainM)}</td><td>{fmtM(r.stats.lossM)}</td><td>{fmtM(r.stats.minEle)} / {fmtM(r.stats.maxEle)}</td><td>{fmtDuration(r.durationMin)}</td><td>{DIFFICULTY_LABEL[r.difficulty]}</td>

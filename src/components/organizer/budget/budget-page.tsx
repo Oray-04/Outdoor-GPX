@@ -93,7 +93,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <div className="flex flex-wrap gap-2">
           <IconBtn label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></IconBtn>
           <IconBtn label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></IconBtn>
-          <button type="button" onClick={genRegistrations} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="generer-inscriptions" title="Une ligne par course dans « Inscriptions » : participants × tarif d'inscription"><Users className="size-4" />Inscriptions depuis les courses</button>
+          <button type="button" onClick={genRegistrations} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="generer-inscriptions" title="Une ligne par course dans « Inscriptions » : participants × tarif d'inscription"><Users className="size-4" />Inscriptions depuis les courses</button>
           <Menu label="Importer" icon={<Upload className="size-4" />} id="importer" items={[
             { label: "Budget Excel / CSV…", icon: <FileSpreadsheet className="size-4" />, onClick: () => setImportOpen(true), id: "import-tableur" },
             { label: "Restaurer une sauvegarde JSON…", icon: <FileJson className="size-4" />, onClick: () => jsonRef.current?.click(), id: "import-json" },
@@ -115,7 +115,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <Kpi label="Recettes" main={eur(t.recettes.forecast)} sub={`Réel ${eur(t.recettes.actual)}`} rate={t.recettes.rate} tone="neutral" />
         <Kpi label="Solde prévisionnel" main={eur(t.solde.forecast)} sub="recettes − dépenses prévues" tone={t.solde.forecast < 0 ? "over" : "ok"} icon />
         <Kpi label="Solde réel" main={eur(t.solde.actual)} sub="à ce jour" tone={t.solde.actual < 0 ? "over" : "ok"} icon />
-        <button type="button" onClick={() => setFilter(filter === "alertes" ? "tout" : "alertes")} aria-pressed={filter === "alertes"} className={clsx("col-span-2 rounded-2xl p-4 text-left ring-1 transition lg:col-span-1", t.alerts.length ? "bg-danger/5 ring-danger/30 hover:bg-danger/10" : "bg-white ring-ink-100")} data-budget-alerts>
+        <button type="button" onClick={() => setFilter(filter === "alertes" ? "tout" : "alertes")} aria-pressed={filter === "alertes"} className={clsx("col-span-2 rounded-2xl p-4 text-left ring-1 transition lg:col-span-1", t.alerts.length ? "bg-danger/5 ring-danger/30 hover:bg-danger/10" : "bg-white ring-ink-900/8")} data-budget-alerts>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Alertes</p>
           <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold">{t.alerts.length ? <TriangleAlert className="size-5" style={{ color: STATUS.over }} /> : <Check className="size-5" style={{ color: STATUS.ok }} />}{t.alerts.length}</p>
           <p className="text-xs text-ink-500">{t.alerts.length ? `${t.alerts.filter((a) => a.kind === "depassement").length} dépassement(s), ${t.alerts.filter((a) => a.kind === "manque").length} manque(s) · ${filter === "alertes" ? "voir tout" : "les afficher"}` : "aucun dépassement"}</p>
@@ -129,14 +129,14 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
         <div role="group" aria-label="Filtrer" className="flex rounded-full bg-ink-100 p-1 text-sm font-semibold">
           {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-full px-3 py-2 transition", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
         </div>
-        <label className="flex h-9 min-w-[12rem] flex-1 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-ink-200 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher un poste</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un poste, un fournisseur…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
+        <label className="flex h-9 min-w-[12rem] flex-1 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-ink-900/8 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher un poste</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un poste, un fournisseur…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
         <span className="flex-1" />
         <div className="relative">
-          <button type="button" onClick={() => setColsOpen((v) => !v)} aria-expanded={colsOpen} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="colonnes"><Columns3 className="size-4" />Colonnes</button>
+          <button type="button" onClick={() => setColsOpen((v) => !v)} aria-expanded={colsOpen} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="colonnes"><Columns3 className="size-4" />Colonnes</button>
           {colsOpen && <ColumnsMenu b={b} set={set} onClose={() => setColsOpen(false)} />}
         </div>
-        <button type="button" onClick={() => set((x) => addCategory(x, "depense").budget)} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="cat-depense"><Plus className="size-4" />Catégorie de dépenses</button>
-        <button type="button" onClick={() => set((x) => addCategory(x, "recette").budget)} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="cat-recette"><Plus className="size-4" />Catégorie de recettes</button>
+        <button type="button" onClick={() => set((x) => addCategory(x, "depense").budget)} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="cat-depense"><Plus className="size-4" />Catégorie de dépenses</button>
+        <button type="button" onClick={() => set((x) => addCategory(x, "recette").budget)} className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="cat-recette"><Plus className="size-4" />Catégorie de recettes</button>
       </div>
 
       <BudgetTable b={b} set={set} filter={filter} q={q} ctx={ctx} onDetail={setDetail} />
@@ -160,7 +160,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
 }
 
 const IconBtn = ({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) => (
-  <span className="group/tool relative"><button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-full bg-white text-ink-700 ring-1 ring-ink-200 transition hover:bg-ink-50 disabled:text-ink-300">{children}</button>
+  <span className="group/tool relative"><button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-full bg-white text-ink-700 ring-1 ring-ink-900/8 transition hover:bg-ink-50 disabled:text-ink-300">{children}</button>
     <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{label}</span></span>
 );
 
@@ -169,7 +169,7 @@ function Menu({ label, icon, items, id, dark }: { label: string; icon: React.Rea
   useEffect(() => { if (!open) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); }; }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-200 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold", dark ? "bg-ink-950 text-white hover:bg-ink-800" : "bg-white ring-1 ring-ink-900/8 hover:bg-ink-50")} data-action={id}>{icon}{label}<ChevronDown className="size-3.5" /></button>
       {open && <div role="menu" className="absolute right-0 top-12 z-40 w-72 rounded-xl bg-[#ffffff] p-2 text-sm shadow-lift ring-1 ring-black/10">{items.map((it) => <button key={it.id} type="button" role="menuitem" onClick={() => { setOpen(false); it.onClick(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-ink-50" data-action={it.id}>{it.icon}{it.label}</button>)}</div>}
     </div>
   );
@@ -178,7 +178,7 @@ function Menu({ label, icon, items, id, dark }: { label: string; icon: React.Rea
 function Kpi({ label, main, sub, rate, tone, icon }: { label: string; main: string; sub: string; rate?: number | null; tone: "over" | "ok" | "neutral"; icon?: boolean }) {
   const color = tone === "over" ? STATUS.over : tone === "ok" ? STATUS.ok : undefined;
   return (
-    <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100" data-kpi={label}>
+    <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" data-kpi={label}>
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{label}</p>
       <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold tabular-nums text-ink-950">{icon && color && (tone === "over" ? <CircleAlert className="size-5" style={{ color }} /> : <Check className="size-5" style={{ color }} />)}{main}</p>
       <p className="text-xs text-ink-500">{sub}{tone === "over" && !icon ? " · dépassement" : ""}</p>
@@ -196,7 +196,7 @@ function ColumnsMenu({ b, set, onClose }: { b: BudgetModel; set: (fn: (b: Budget
       <ul className="mt-2 grid gap-1">{(Object.keys(BUILTIN_COLUMNS) as BuiltinColumn[]).map((k) => <li key={k}><label className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-ink-50"><input type="checkbox" checked={!(b.hidden ?? []).includes(k)} onChange={() => set((x) => toggleBuiltin(x, k))} className="size-4 accent-[var(--color-pine-600)]" />{BUILTIN_COLUMNS[k]}</label></li>)}</ul>
       {b.columns.length > 0 && <><p className="mt-3 text-xs font-bold uppercase tracking-wider text-ink-400">Vos colonnes</p>
         <ul className="mt-1 grid gap-1">{b.columns.map((c) => <li key={c.id} className="flex items-center gap-2"><input aria-label="Nom de la colonne" value={c.name} onChange={(e) => set((x) => renameColumn(x, c.id, e.target.value))} className="h-8 min-w-0 flex-1 rounded-lg border border-ink-200 px-2" /><span className="text-[11px] text-ink-400">{c.kind}</span><button type="button" aria-label={`Supprimer la colonne ${c.name}`} onClick={() => set((x) => removeColumn(x, c.id))} className="grid size-8 place-items-center rounded-lg text-danger hover:bg-danger/10"><Trash2 className="size-4" /></button></li>)}</ul></>}
-      <form className="mt-3 grid gap-2 border-t border-ink-100 pt-3" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; set((x) => addColumn(x, name.trim(), kind)); setName(""); }}>
+      <form className="mt-3 grid gap-2 border-t border-ink-900/8 pt-3" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; set((x) => addColumn(x, name.trim(), kind)); setName(""); }}>
         <p className="text-xs font-bold uppercase tracking-wider text-ink-400">Ajouter une colonne</p>
         <div className="flex gap-2"><input aria-label="Nom de la nouvelle colonne" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Quantité, N° de facture" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-2" />
           <select aria-label="Type de colonne" value={kind} onChange={(e) => setKind(e.target.value as "texte" | "nombre")} className="h-9 rounded-lg border border-ink-200 bg-white px-2"><option value="texte">Texte</option><option value="nombre">Nombre</option></select></div>
@@ -243,7 +243,7 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
   const addAfter = (catId: string, after?: string) => { let id = ""; set((x) => { const r = addLine(x, catId, after); id = r.id; return r.budget; }); setTimeout(() => setFocusId(id), 0); };
 
   return (
-    <div className="relative mt-3 overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-ink-100">
+    <div className="relative mt-3 overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-ink-900/8">
       <table ref={tableRef} onKeyDown={onKey} style={{ minWidth: `${minRem}rem` }} className="w-full border-separate border-spacing-0 text-sm" data-budget-table>
         <thead><tr>
           <th className={clsx(th, "w-8")}><span className="sr-only">Déplacer</span></th>
@@ -257,21 +257,21 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
         </tr></thead>
         {flows.map((flow) => { const tot = flow === "depense" ? t.depenses : t.recettes; const cats = b.categories.filter((c) => c.flow === flow); return (
           <tbody key={flow} data-flow={flow}>
-            <tr><td colSpan={nCols + 1} className="border-b border-ink-100 bg-ink-50 px-3 py-2"><div className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-display text-base font-bold">{FLOW_LABEL[flow].plural}</span><span className="text-xs text-ink-500">Prévu <b className="tabular-nums text-ink-900">{eur(tot.forecast)}</b> · Réel <b className="tabular-nums text-ink-900">{eur(tot.actual)}</b></span></div></td></tr>
+            <tr><td colSpan={nCols + 1} className="border-b border-ink-900/8 bg-ink-50 px-3 py-2"><div className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-display text-base font-bold">{FLOW_LABEL[flow].plural}</span><span className="text-xs text-ink-500">Prévu <b className="tabular-nums text-ink-900">{eur(tot.forecast)}</b> · Réel <b className="tabular-nums text-ink-900">{eur(tot.actual)}</b></span></div></td></tr>
             {cats.map((c, ci) => { const ct = t.categories.find((x) => x.category.id === c.id)!, lines = b.lines.filter((l) => l.categoryId === c.id && match(l)); if (filter === "alertes" && !lines.length) return null; return (
               <Fragment key={c.id}>
                 <tr data-category={c.id} className="bg-white">
-                  <td className="border-b border-ink-100" />
-                  <td className="sticky left-0 z-[5] border-b border-ink-100 bg-white px-1 py-2"><div className="flex items-center gap-2"><i className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(b, c.id) }} />
+                  <td className="border-b border-ink-900/8" />
+                  <td className="sticky left-0 z-[5] border-b border-ink-900/8 bg-white px-1 py-2"><div className="flex items-center gap-2"><i className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(b, c.id) }} />
                     <input aria-label="Nom de la catégorie" value={c.name} onChange={(e) => set((x) => renameCategory(x, c.id, e.target.value))} className={clsx(cellIn, "font-bold")} data-cat-name /></div></td>
-                  {pre.map((k) => <td key={k} className="border-b border-ink-100" />)}
-                  <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}>{eur(ct.forecast)}</td>
-                  <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}>{eur(ct.actual)}</td>
-                  <td className={clsx("border-b border-ink-100 px-2 font-semibold", money)}><Diff v={ct.diff || null} flow={flow} alert={ct.alerts > 0} /></td>
-                  {paid && <td className="border-b border-ink-100" />}
-                  {cols.map((k) => <td key={k} className="border-b border-ink-100" />)}
-                  {b.columns.map((k) => <td key={k.id} className={clsx("border-b border-ink-100 px-2 text-xs font-semibold text-ink-600", money)}>{k.kind === "nombre" && columnSum(b, k.id, c.id) ? columnSum(b, k.id, c.id).toLocaleString("fr-FR") : ""}</td>)}
-                  <td className="border-b border-ink-100 px-1"><div className="flex justify-end">
+                  {pre.map((k) => <td key={k} className="border-b border-ink-900/8" />)}
+                  <td className={clsx("border-b border-ink-900/8 px-2 font-semibold", money)}>{eur(ct.forecast)}</td>
+                  <td className={clsx("border-b border-ink-900/8 px-2 font-semibold", money)}>{eur(ct.actual)}</td>
+                  <td className={clsx("border-b border-ink-900/8 px-2 font-semibold", money)}><Diff v={ct.diff || null} flow={flow} alert={ct.alerts > 0} /></td>
+                  {paid && <td className="border-b border-ink-900/8" />}
+                  {cols.map((k) => <td key={k} className="border-b border-ink-900/8" />)}
+                  {b.columns.map((k) => <td key={k.id} className={clsx("border-b border-ink-900/8 px-2 text-xs font-semibold text-ink-600", money)}>{k.kind === "nombre" && columnSum(b, k.id, c.id) ? columnSum(b, k.id, c.id).toLocaleString("fr-FR") : ""}</td>)}
+                  <td className="border-b border-ink-900/8 px-1"><div className="flex justify-end">
                     <Act label="Monter la catégorie" onClick={() => set((x) => moveCategory(x, c.id, -1))} disabled={ci === 0}><ArrowUp className="size-3.5" /></Act>
                     <Act label="Descendre la catégorie" onClick={() => set((x) => moveCategory(x, c.id, 1))} disabled={ci === cats.length - 1}><ArrowDown className="size-3.5" /></Act>
                     <Act label="Supprimer la catégorie" danger onClick={() => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && confirm(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`)) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && confirm(`Supprimer « ${c.name} » et ses lignes ?`)) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-3.5" /></Act>
@@ -308,7 +308,7 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                       <Act label="Supprimer la ligne" danger onClick={() => set((x) => removeLine(x, l.id))}><Trash2 className="size-3.5" /></Act>
                     </div></td>
                   </tr>); })}
-                {filter !== "alertes" && <tr><td className="border-b border-ink-100" /><td colSpan={nCols} className="border-b border-ink-100 px-2 py-1"><button type="button" onClick={() => addAfter(c.id)} className="sticky left-10 z-[4] inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs font-semibold text-pine-700 hover:bg-pine-50" data-action="ajouter-ligne"><Plus className="size-3.5" />Ajouter une ligne</button></td></tr>}
+                {filter !== "alertes" && <tr><td className="border-b border-ink-900/8" /><td colSpan={nCols} className="border-b border-ink-900/8 px-2 py-1"><button type="button" onClick={() => addAfter(c.id)} className="sticky left-10 z-[4] inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs font-semibold text-pine-700 hover:bg-pine-50" data-action="ajouter-ligne"><Plus className="size-3.5" />Ajouter une ligne</button></td></tr>}
               </Fragment>); })}
             <tr className="bg-ink-50/70 font-bold" data-total={flow}><td className="border-b border-ink-200" /><td className="sticky left-0 border-b border-ink-200 bg-ink-50 px-3 py-2">Total {FLOW_LABEL[flow].plural.toLowerCase()}</td>
               {pre.map((k) => <td key={k} className="border-b border-ink-200" />)}

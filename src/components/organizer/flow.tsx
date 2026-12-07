@@ -21,21 +21,21 @@ export const todayISO = () => { const d = new Date(); return `${d.getFullYear()}
 export const useFlow = (ev: EventModel): Flow => { const routes = routesRepo.useAll(); return trailFlow(ev, routes.map((r) => r.id), todayISO()); };
 
 const STATUS: Record<FlowStep["status"], { label: string; cls: string }> = {
-  done: { label: "Terminé", cls: "bg-pine-600 text-white" }, progress: { label: "En cours", cls: "bg-ember-500 text-white" },
+  done: { label: "Terminé", cls: "bg-pine-600 text-white" }, progress: { label: "En cours", cls: "bg-ember-600 text-white" },
   todo: { label: "À faire", cls: "bg-white text-ink-700 ring-1 ring-ink-300" }, locked: { label: "Verrouillé", cls: "bg-ink-100 text-ink-400" }, optional: { label: "Facultatif", cls: "bg-glacier-100 text-glacier-600 ring-1 ring-glacier-500/30" },
 };
 
 /** Fil des six étapes : numéro, état, avancement. Une étape verrouillée dit ce qui la débloque. */
 export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow; active: StepId; onPick: (s: StepId) => void; vertical?: boolean }) {
   if (vertical) return (
-    <nav aria-label="Étapes de l'organisation" className="rounded-2xl bg-white p-2 shadow-card ring-1 ring-ink-100">
+    <nav aria-label="Étapes de l'organisation" className="rounded-2xl bg-white p-2 shadow-card ring-1 ring-ink-900/8">
       <ol className="grid gap-1">
         {flow.steps.map((s, i) => { const on = s.id === active, locked = s.status === "locked"; return (
           <li key={s.id} className="relative">
             {i < flow.steps.length - 1 && <span aria-hidden="true" className={clsx("absolute left-[1.45rem] top-10 h-[calc(100%-1.75rem)] w-0.5 rounded-full", s.status === "done" ? "bg-pine-500" : "bg-ink-100")} />}
             <button type="button" onClick={() => onPick(s.id)} aria-current={on ? "step" : undefined} title={locked ? s.lockedWhy : undefined} data-step={s.id} data-status={s.status}
               className={clsx("relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition", on ? "bg-ink-950 text-white shadow-lift" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
-              <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-bold", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-500 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-3.5" /> : s.n}</span>
+              <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-bold", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-3.5" /> : s.n}</span>
               <span className="min-w-0"><span className="block truncate text-sm font-semibold">{s.title}</span><span className={clsx("block text-[11px] font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span></span>
             </button>
           </li>); })}
@@ -43,18 +43,18 @@ export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow
     </nav>
   );
   return (
-    <nav aria-label="Étapes de l'organisation" className="rounded-2xl bg-white p-2 shadow-card ring-1 ring-ink-100">
+    <nav aria-label="Étapes de l'organisation" className="rounded-2xl bg-white p-2 shadow-card ring-1 ring-ink-900/8">
       <ol className="flex gap-1 overflow-x-auto lg:grid lg:grid-cols-7">
         {flow.steps.map((s) => { const on = s.id === active, locked = s.status === "locked"; return (
           <li key={s.id} className="min-w-[8.5rem] flex-1 lg:min-w-0">
             <button type="button" onClick={() => onPick(s.id)} aria-current={on ? "step" : undefined} title={locked ? s.lockedWhy : undefined} data-step={s.id} data-status={s.status}
               className={clsx("flex h-full w-full flex-col gap-2 rounded-xl px-3 py-3 text-left transition", on ? "bg-ink-950 text-white shadow-lift" : locked ? "text-ink-400 hover:bg-ink-50" : "text-ink-800 hover:bg-ink-50")}>
               <span className="flex items-center gap-2">
-                <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-bold", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-500 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-3.5" /> : s.n}</span>
+                <span className={clsx("grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-bold", s.status === "done" ? "bg-pine-600 text-white" : on ? "bg-brass-400 text-ink-950" : locked ? "bg-ink-100 text-ink-400" : s.status === "progress" ? "bg-ember-600 text-white" : "bg-ink-100 text-ink-700")}>{s.status === "done" ? <Check className="size-4" /> : locked ? <Lock className="size-3.5" /> : s.n}</span>
                 <span className="truncate text-sm font-semibold">{s.short}</span>
               </span>
               <span className={clsx("text-[11px] font-medium", on ? "text-white/70" : "text-ink-500")}>{locked ? "Verrouillé" : s.id === "verification" ? `${flow.todo.length + flow.toValidate.length} point(s) ouvert(s)` : `${s.done}/${s.total} · ${STATUS[s.status].label}`}</span>
-              <span className={clsx("h-1 overflow-hidden rounded-full", on ? "bg-white/15" : "bg-ink-100")}><span className={clsx("block h-full rounded-full", s.status === "done" ? "bg-pine-500" : "bg-ember-500")} style={{ width: `${s.total ? (100 * s.done) / s.total : 0}%` }} /></span>
+              <span className={clsx("h-1 overflow-hidden rounded-full", on ? "bg-white/15" : "bg-ink-100")}><span className={clsx("block h-full rounded-full", s.status === "done" ? "bg-pine-500" : "bg-ember-600")} style={{ width: `${s.total ? (100 * s.done) / s.total : 0}%` }} /></span>
             </button>
           </li>); })}
       </ol>
@@ -68,7 +68,7 @@ const ItemIcon = ({ state }: { state: FlowItem["state"] }) => state === "done" ?
 export function ValidateBox({ item, ev, save }: { item: FlowItem; ev: EventModel; save: Save }) {
   const on = (ev.prep?.validated ?? []).includes(item.validateId!), ready = item.state !== "todo";
   return (
-    <label className={clsx("flex gap-3 rounded-xl border p-3 text-sm", on ? "border-pine-200 bg-pine-50" : ready ? "border-glacier-500/40 bg-glacier-100/50" : "border-ink-100 bg-ink-50 text-ink-500")}>
+    <label className={clsx("flex gap-3 rounded-xl border p-3 text-sm", on ? "border-pine-200 bg-pine-50" : ready ? "border-glacier-500/40 bg-glacier-100/50" : "border-ink-900/8 bg-ink-50 text-ink-500")}>
       <input type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--color-pine-600)]" checked={on} disabled={!ready && !on} onChange={() => save((e) => { const v = new Set(e.prep?.validated ?? []); if (v.has(item.validateId!)) v.delete(item.validateId!); else v.add(item.validateId!); return { ...e, prep: { ...(e.prep ?? {}), validated: [...v] } }; })} />
       <span><span className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-glacier-600" />{item.label}</span><span className="mt-1 block text-xs text-ink-600">{on ? "Validé par vous." : ready ? item.hint : "Disponible quand les éléments à valider seront prêts."}</span></span>
     </label>
@@ -81,7 +81,7 @@ export function StepFrame({ step, flow, ev, save, onPick, auto, children }: { st
   const open = step.items.filter((x) => x.state === "todo"), vals = step.items.filter((x) => x.validateId);
   return (
     <section aria-labelledby="step-title" className="mt-5 lg:mt-0">
-      <header className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-100">
+      <header className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8">
         <p className="eyebrow">Étape {step.n} sur {flow.steps.length}</p>
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 id="step-title" className="text-2xl">{step.title}</h2><p className="mt-1 max-w-2xl text-sm text-ink-600">{step.goal}</p></div>
           <span className={clsx("rounded-full px-3 py-1 text-xs font-semibold", STATUS[step.status].cls)}>{STATUS[step.status].label}</span></div>
@@ -93,7 +93,7 @@ export function StepFrame({ step, flow, ev, save, onPick, auto, children }: { st
           </details>); })()}
       </header>
       <div className="mt-5 grid gap-5">{children}</div>
-      {vals.length > 0 && step.id !== "verification" && <div className="mt-5 rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-100"><h3 className="flex items-center gap-2 text-base font-bold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((v) => <ValidateBox key={v.id} item={v} ev={ev} save={save} />)}</div></div>}
+      {vals.length > 0 && step.id !== "verification" && <div className="mt-5 rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8"><h3 className="flex items-center gap-2 text-base font-bold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((v) => <ValidateBox key={v.id} item={v} ev={ev} save={save} />)}</div></div>}
       <footer className="mt-5 flex flex-wrap items-center justify-between gap-3">
         {prev ? <Button variant="secondary" onClick={() => onPick(prev.id)}><ArrowLeft className="size-4" />{prev.short}</Button> : <span />}
         {next && (next.status === "locked"
@@ -110,13 +110,13 @@ export function StepParcours({ ev }: { ev: EventModel }) {
   const used = (id: string) => ev.races.filter((r) => r.routeId === id).map((r) => r.label);
   const ways: [string, string, string, typeof PenLine][] = [["/creer", "Tracer un parcours", "Cliquez sur la carte : le tracé suit les sentiers.", PenLine], ["/fichiers", "Importer un GPX", "Reprenez une trace enregistrée avec une montre ou une autre application.", Upload], ["/generer", "Générer une boucle", "Un départ, une distance : le site propose des boucles.", Wand2], ["/explorer", "Explorer la carte", "Repérez le terrain, puis ouvrez l'éditeur.", Compass]];
   return (<>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{ways.map(([href, t, d, I]) => <Link key={href} href={href} className="group rounded-2xl bg-white p-4 shadow-card ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:shadow-lift"><span className="grid size-10 place-items-center rounded-xl bg-pine-50 text-pine-700"><I className="size-5" /></span><span className="mt-3 block font-semibold">{t}</span><span className="mt-1 block text-sm text-ink-500">{d}</span><span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-pine-700">Ouvrir<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span></Link>)}</div>
-    <div className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-100">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{ways.map(([href, t, d, I]) => <Link key={href} href={href} className="group rounded-2xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 transition hover:-translate-y-0.5 hover:shadow-lift"><span className="grid size-10 place-items-center rounded-xl bg-pine-50 text-pine-700"><I className="size-5" /></span><span className="mt-3 block font-semibold">{t}</span><span className="mt-1 block text-sm text-ink-500">{d}</span><span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-pine-700">Ouvrir<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span></Link>)}</div>
+    <div className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8">
       <h3 className="text-base font-bold">Vos parcours enregistrés ({routes.length})</h3>
       <p className="text-sm text-ink-500">Un parcours par course. Pensez à cliquer sur « Enregistrer » dans l&apos;éditeur, puis revenez ici.</p>
       {!routes.length ? <p className="mt-3 rounded-xl border border-dashed border-ink-200 p-5 text-sm text-ink-600">Aucun parcours. Tracez-en ou importez-en un : il fournit distance, dénivelé et tracé à tout le reste.</p> : (
         <ul className="mt-3 grid gap-2 md:grid-cols-2">{routes.map((r) => { const s = trackStats(r.coords, 3), u = used(r.id); return (
-          <li key={r.id} className="flex items-center gap-3 rounded-xl border border-ink-100 p-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink-50 text-ink-600"><RouteIcon className="size-4" /></span>
+          <li key={r.id} className="flex items-center gap-3 rounded-xl border border-ink-900/8 p-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink-50 text-ink-600"><RouteIcon className="size-4" /></span>
             <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name}</span><span className="block text-xs text-ink-500">{fmtKm(s.distanceM)} · {fmtM(s.gainM)} D+ · {fmtM(s.lossM)} D−{r.pois.length ? ` · ${r.pois.length} point(s) d'intérêt` : ""}</span>{u.length > 0 && <span className="mt-1 block text-xs font-medium text-pine-700">Utilisé par : {u.join(", ")}</span>}</span>
             <Link href={editorHref(r.id)} className="shrink-0 text-sm font-semibold text-pine-700 underline">Modifier</Link></li>); })}</ul>)}
     </div>
@@ -185,10 +185,10 @@ export function DocumentsRunner({ ev, save }: { ev: EventModel; save: Save }) {
 /** Étape 6 : tout l'événement en trois colonnes. */
 export function FinalCheck({ flow, ev, save, onPick }: { flow: Flow; ev: EventModel; save: Save; onPick: (s: StepId) => void }) {
   const title = (id: StepId) => flow.steps.find((s) => s.id === id)!.short;
-  const col = (t: string, hint: string, I: typeof ListChecks, tone: string, children: React.ReactNode, n: number) => <section className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-100" aria-label={t}><h3 className="flex items-center gap-2 text-base font-bold"><I className={clsx("size-5", tone)} />{t}<span className="ml-auto rounded-full bg-ink-50 px-2 py-1 font-display text-sm">{n}</span></h3><p className="text-xs text-ink-500">{hint}</p><div className="mt-3 grid gap-2">{children}</div></section>;
+  const col = (t: string, hint: string, I: typeof ListChecks, tone: string, children: React.ReactNode, n: number) => <section className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink-900/8" aria-label={t}><h3 className="flex items-center gap-2 text-base font-bold"><I className={clsx("size-5", tone)} />{t}<span className="ml-auto rounded-full bg-ink-50 px-2 py-1 font-display text-sm">{n}</span></h3><p className="text-xs text-ink-500">{hint}</p><div className="mt-3 grid gap-2">{children}</div></section>;
   const ready = !flow.todo.length && !flow.toValidate.length;
   return (<>
-    <div className={clsx("rounded-2xl p-5 shadow-card ring-1", ready ? "bg-pine-600 text-white ring-pine-600" : "bg-white ring-ink-100")} role="status">
+    <div className={clsx("rounded-2xl p-5 shadow-card ring-1", ready ? "bg-pine-600 text-white ring-pine-600" : "bg-white ring-ink-900/8")} role="status">
       <p className={clsx("eyebrow", ready && "!text-white/80")}>Bilan</p>
       <p className="mt-1 text-xl font-bold">{ready ? "Votre trail est prêt." : `${flow.percent} % prêt — ${flow.todo.length} point(s) à compléter, ${flow.toValidate.length} à valider.`}</p>
       <p className={clsx("mt-1 text-sm", ready ? "text-white/80" : "text-ink-600")}>{ready ? "Tout est renseigné et validé. Gardez un œil sur l'échéancier jusqu'au jour J." : "Chaque ligne ci-dessous renvoie à l'étape où la traiter."}</p>

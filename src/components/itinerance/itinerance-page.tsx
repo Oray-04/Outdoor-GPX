@@ -174,7 +174,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
   const gapCard = (f: ResupplyFamily, g: { fromM: number; toM: number; lengthM: number } | undefined, warnKm: number) => {
     const I = FAM_ICON[f]; if (!searched(f)) return <div key={f} className="rounded-xl border border-dashed border-ink-200 p-3 text-xs text-ink-500"><p className="flex items-center gap-2 font-semibold text-ink-700"><I className="size-4" />{FAMILY[f].label}</p><p className="mt-1">Non recherché.</p></div>;
     const n = famCount(f), long = !!g && g.lengthM / 1000 >= warnKm;
-    return <div key={f} className={clsx("rounded-xl border p-3 text-xs", n === 0 || long ? "border-warn/50 bg-warn/10" : "border-ink-100 bg-ink-50")}>
+    return <div key={f} className={clsx("rounded-xl border p-3 text-xs", n === 0 || long ? "border-warn/50 bg-warn/10" : "border-ink-900/8 bg-ink-50")}>
       <p className="flex items-center gap-2 font-semibold text-ink-800"><I className="size-4" />{FAMILY[f].label}<span className="ml-auto font-display text-base">{n}</span></p>
       {n === 0 ? <p className="mt-1 text-ink-700">Aucun lieu trouvé sur tout le parcours.</p> : g && <p className="mt-1 text-ink-700">Plus long tronçon sans : <b>{km1(g.lengthM)} km</b><br /><span className="text-ink-500">du km {km1(g.fromM)} au km {km1(g.toM)}</span></p>}
     </div>;
@@ -182,7 +182,7 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
 
   return (
     <div className="frost-panel grid overflow-hidden lg:h-[46rem] lg:grid-cols-[27rem_1fr]">
-      <aside aria-label="Recherche des lieux" className="order-2 max-h-[40rem] min-h-0 overflow-y-auto border-ink-100 p-4 lg:order-1 lg:max-h-none lg:border-r">
+      <aside aria-label="Recherche des lieux" className="order-2 max-h-[40rem] min-h-0 overflow-y-auto border-ink-900/8 p-4 lg:order-1 lg:max-h-none lg:border-r">
         <p className="text-sm text-ink-600">Calculé sur le tracé de « {route.name} » : où remplir les gourdes et acheter à manger, avec la distance et le détour depuis le parcours.</p>
         {route.coords.length < 2 ? <p className="mt-4 rounded-xl border border-dashed border-ink-200 p-5 text-sm text-ink-600">Ce parcours n&apos;a pas encore de tracé.</p> : (<>
           <div className="mt-3"><p className="mb-2 text-sm font-medium">Je cherche</p>
@@ -208,20 +208,20 @@ export function RouteResupply({ route, editable }: { route: ResupplyRoute; edita
             </div>
             <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--color-pine-600)]" checked={onRouteOnly} onChange={(e) => setOnRouteOnly(e.target.checked)} />Seulement les lieux sur le parcours (sans détour)</label>
             <p className="mt-3 flex gap-2 rounded-lg bg-warn/10 px-3 py-2 text-xs text-ink-700"><TriangleAlert className="mt-1 size-4 shrink-0 text-warn" />{RESUPPLY_NOTICE}</p>
-            {profile.length > 1 && <div className="mt-3 rounded-xl border border-ink-100 p-1"><ElevationChart points={profile} markers={chartMarkers} onHover={setHover} height={130} /></div>}
+            {profile.length > 1 && <div className="mt-3 rounded-xl border border-ink-900/8 p-1"><ElevationChart points={profile} markers={chartMarkers} onHover={setHover} height={130} /></div>}
 
             <div className="mt-3 flex flex-wrap items-center gap-2"><p className="mr-auto text-sm font-semibold">{visible.length} lieu(x) affiché(s)</p>
               {editable && <Button size="sm" variant="secondary" disabled={!visible.length} onClick={() => addPoi(visible)} title="Ajoute les lieux affichés aux points d'intérêt du parcours (80 au plus)"><Plus className="size-4" />Tout ajouter au parcours</Button>}
               <Button size="sm" variant="secondary" disabled={!visible.length} onClick={() => download(`${safeName(route?.name ?? "parcours")}-ravitaillement.csv`, "﻿" + placesCsv(visible), "text/csv;charset=utf-8")}><Download className="size-4" />CSV</Button></div>
             {!visible.length && <p className="mt-3 rounded-lg bg-ink-50 px-3 py-2 text-sm text-ink-600">Aucun lieu ne correspond à ces filtres.</p>}
             <div className="mt-3 grid gap-2">{secs.map((s) => { const open = openSec === s.index; return (
-              <section key={s.index} className="overflow-hidden rounded-xl border border-ink-100">
+              <section key={s.index} className="overflow-hidden rounded-xl border border-ink-900/8">
                 <h3><button type="button" aria-expanded={open} onClick={() => setOpenSec(open ? null : s.index)} className="flex w-full items-center gap-2 bg-ink-50 px-3 py-3 text-left text-sm font-semibold font-[family-name:var(--font-sans)]">
                   <span>Km {Math.round(s.fromM / 1000)} – {Math.round(s.toM / 1000)}</span>
                   <span className="ml-auto flex items-center gap-3 text-xs font-medium text-ink-600">{(["water", "food", "meal"] as ResupplyFamily[]).map((f) => { const I = FAM_ICON[f]; return <span key={f} className={clsx("inline-flex items-center gap-1", !s.counts[f] && "text-ink-300")} title={`${FAMILY[f].label} : ${s.counts[f]}`}><I className="size-3.5" />{s.counts[f]}</span>; })}</span>
                   <ChevronDown className={clsx("size-4 text-ink-400 transition-transform", open && "rotate-180")} /></button></h3>
                 {open && (s.places.length ? <ul className="grid gap-2 p-2">{s.places.map((p) => { const done = added.has(`${p.lng.toFixed(5)},${p.lat.toFixed(5)}`); return (
-                  <li key={p.id} id={`pl-${p.id}`} className={clsx("rounded-lg border p-3 text-sm", sel === p.id ? "border-pine-600 bg-pine-50" : "border-ink-100")}>
+                  <li key={p.id} id={`pl-${p.id}`} className={clsx("rounded-lg border p-3 text-sm", sel === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                     <div className="flex items-start gap-3"><KindIcon kind={p.kind} size={28} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2"><button type="button" className="min-w-0 flex-1 text-left font-semibold leading-snug hover:underline" onClick={() => choose(p, true)}>{p.name || <span className="italic text-ink-600">{RESUPPLY[p.kind].one} (sans nom)</span>}</button><span className="shrink-0 rounded-md bg-ink-900 px-2 py-1 font-display text-[11px] font-bold text-white">km {km1(p.atM)}</span></div>

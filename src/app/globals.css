@@ -27,6 +27,7 @@
   --color-paper: #f7f4ec;
 
   /* Sapin : couleur de marque */
+  --color-pine-800: #083829;
   --color-pine-700: #0b4a39;
   --color-pine-600: #12624b;
   --color-pine-500: #1c7d61;
@@ -39,6 +40,7 @@
   --color-ember-500: #d05f2a;
   --color-ember-400: #ee8a55;
   --color-ember-100: #f8e4d6;
+  --color-ember-700: #923c15;
 
   /* Laiton : filets, repères, détails précieux */
   --color-brass-600: #8f6f33;
@@ -60,8 +62,8 @@
   --radius-2xl: 1.375rem;
   --radius-3xl: 1.75rem;
   --radius-card: 1.375rem;
-  --shadow-card: 0 1px 2px rgb(16 40 36 / 0.05), 0 18px 48px -22px rgb(16 40 36 / 0.28);
-  --shadow-lift: 0 2px 6px rgb(16 40 36 / 0.06), 0 34px 70px -28px rgb(16 40 36 / 0.42);
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.06);
+  --shadow-lift: 0 4px 12px rgb(16 24 20 / 0.10);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -72,15 +74,9 @@ html { scroll-behavior: smooth; }
 body { padding-bottom: var(--bnav); }
 body:has(main [data-embed]) { padding-bottom: 0; }
 body {
-  background-color: #eef1ea;
-  /* courbes de niveau très discrètes : la signature cartographique du site */
-  /* dégradés pastel doux (sauge, glacier, ivoire, une touche de cuivre) sous les courbes de niveau : ils donnent sa matière au verre dépoli */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520' fill='none' stroke='%230a1514' stroke-opacity='.045' stroke-width='1'%3E%3Cpath d='M-20 130c90-60 150 40 240-10s150-90 320-20'/%3E%3Cpath d='M-20 190c100-50 160 50 250 0s170-80 310-10'/%3E%3Cpath d='M-20 260c80-30 170 60 260 10s190-70 300 10'/%3E%3Cpath d='M-20 340c110-40 150 30 250-10s160-50 310 20'/%3E%3Cpath d='M-20 420c90-50 180 40 270-10s150-40 290 30'/%3E%3Cellipse cx='380' cy='70' rx='70' ry='34'/%3E%3Cellipse cx='380' cy='70' rx='42' ry='18'/%3E%3Cellipse cx='120' cy='480' rx='80' ry='30'/%3E%3C/svg%3E"),
-    radial-gradient(60rem 42rem at 8% -6%, rgb(197 228 214 / 0.95), transparent 62%),
-    radial-gradient(52rem 40rem at 96% 8%, rgb(203 226 238 / 0.9), transparent 60%),
-    radial-gradient(46rem 36rem at 70% 104%, rgb(246 222 203 / 0.75), transparent 62%),
-    radial-gradient(40rem 34rem at 4% 96%, rgb(226 236 214 / 0.85), transparent 60%),
-    linear-gradient(160deg, #f4f6ef 0%, #eef3f0 45%, #f5f1ea 100%);
+  background-color: #f1f2ec;
+  /* courbes de niveau très discrètes : la signature cartographique du site (fond plat, sans dégradé) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520' fill='none' stroke='%230a1514' stroke-opacity='.045' stroke-width='1'%3E%3Cpath d='M-20 130c90-60 150 40 240-10s150-90 320-20'/%3E%3Cpath d='M-20 190c100-50 160 50 250 0s170-80 310-10'/%3E%3Cpath d='M-20 260c80-30 170 60 260 10s190-70 300 10'/%3E%3Cpath d='M-20 340c110-40 150 30 250-10s160-50 310 20'/%3E%3Cpath d='M-20 420c90-50 180 40 270-10s150-40 290 30'/%3E%3Cellipse cx='380' cy='70' rx='70' ry='34'/%3E%3Cellipse cx='380' cy='70' rx='42' ry='18'/%3E%3Cellipse cx='120' cy='480' rx='80' ry='30'/%3E%3C/svg%3E");
   background-attachment: fixed;
   color: var(--color-ink-900);
   font-family: var(--font-sans);
@@ -103,7 +99,7 @@ aside { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent
 
 /* Filet laiton sous les titres de section, étiquettes « instrument » */
 .eyebrow { font-family: var(--font-display); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--color-brass-600); }
-.hairline { height: 1px; background: linear-gradient(90deg, transparent, var(--color-brass-400), transparent); }
+.hairline { height: 1px; background: rgb(255 255 255 / 0.1); }
 
 /* Panneaux : profondeur douce et filet fin, sans toucher à leur structure */
 

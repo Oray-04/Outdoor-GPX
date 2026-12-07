@@ -52,7 +52,7 @@ export function MobileNav() {
                 <section key={g.title}><h2 className="eyebrow mb-2">{g.title}</h2>
                   <ul className="grid grid-cols-3 gap-2">
                     {g.items.map(({ href, label, icon: I }) => (
-                      <li key={href}><Link href={href === "/compte" && auth.enabled && !auth.user ? "/connexion" : href} className={clsx("flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl p-2 text-center text-xs font-medium", active(href) ? "bg-pine-600 text-white" : "bg-white text-ink-700 ring-1 ring-ink-100")}><I className="size-5" />{label}</Link></li>
+                      <li key={href}><Link href={href === "/compte" && auth.enabled && !auth.user ? "/connexion" : href} className={clsx("flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl p-2 text-center text-xs font-medium", active(href) ? "bg-pine-600 text-white" : "bg-white text-ink-700 ring-1 ring-ink-900/8")}><I className="size-5" />{label}</Link></li>
                     ))}
                   </ul>
                 </section>))}

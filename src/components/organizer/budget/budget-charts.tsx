@@ -28,7 +28,7 @@ const Seg = <T extends string>({ value, onChange, items, label }: { value: T; on
   <div role="group" aria-label={label} className="flex rounded-full bg-ink-100 p-1 text-xs font-semibold">{items.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={clsx("rounded-full px-3 py-1 transition", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}</div>
 );
 const Panel = ({ title, sub, controls, children, id }: { title: string; sub?: string; controls?: React.ReactNode; children: React.ReactNode; id: string }) => (
-  <section aria-labelledby={id} className="min-w-0 rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-100 sm:p-5" data-budget-chart={id}>
+  <section aria-labelledby={id} className="min-w-0 rounded-3xl bg-white p-4 shadow-card ring-1 ring-ink-900/8 sm:p-5" data-budget-chart={id}>
     <div className="mb-3 flex flex-wrap items-start justify-between gap-2"><div><h3 id={id} className="font-bold text-ink-900">{title}</h3>{sub && <p className="text-xs text-ink-500">{sub}</p>}</div>{controls}</div>
     {children}
   </section>

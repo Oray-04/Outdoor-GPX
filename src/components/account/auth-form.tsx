@@ -43,8 +43,8 @@ export function AuthForm() {
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
       <h1 className="text-3xl font-extrabold">{auth.user ? "Mon compte" : TITLES[mode]}</h1>
-      {!auth.enabled || auth.user ? <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-ink-100"><CloudCard /></div> : (
-        <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl bg-white p-5 ring-1 ring-ink-100"><RequiredLegend />
+      {!auth.enabled || auth.user ? <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><CloudCard /></div> : (
+        <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><RequiredLegend />
           <Field l="Adresse e-mail" required><input required type="email" autoComplete="email" className={inp} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           {(mode === "signin" || mode === "signup") && <Field l="Mot de passe" required hint={mode === "signup" ? "8 caractères minimum." : undefined}><input required type="password" minLength={mode === "signup" ? 8 : undefined} autoComplete={mode === "signup" ? "new-password" : "current-password"} className={inp} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>}
           {mode === "signup" && <label className="flex items-start gap-3 text-sm" data-cgu>

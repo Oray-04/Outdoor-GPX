@@ -23,7 +23,7 @@ export function WeatherPanel({ route, onOverlay }: { route: RouteVM; onOverlay: 
   useEffect(() => { setOn(readPref()); }, []);
   const toggle = (v: boolean) => { setOn(v); try { localStorage.setItem(PREF, v ? "on" : "off"); } catch { /* préférence non mémorisée */ } if (!v) onOverlay(null); };
   return (
-    <section className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5" aria-label="Météo et vent le long du parcours">
+    <section className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:p-5" aria-label="Météo et vent le long du parcours">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0"><h2 className="flex items-center gap-2 text-lg font-bold"><Wind className="size-5 text-glacier-600" />Météo et vent le long du parcours</h2>
           <p className="mt-1 text-sm text-ink-500">{on ? "Conditions prévues à l'heure où vous passerez en chaque point, et vent par rapport à votre sens de déplacement." : "Désactivée. Activez-la pour voir pluie, température et vent à l'heure de passage, et le vent sur la carte."}</p></div>
@@ -116,7 +116,7 @@ function WeatherBody({ route, onOverlay }: { route: RouteVM; onOverlay: (o: MapO
         <WeatherChart res={res} total={route.stats.distanceM} />
 
         <button type="button" className="mt-3 text-sm font-semibold text-pine-700 underline" aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>{showTable ? "Masquer" : "Afficher"} le détail point par point</button>
-        {showTable && <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[34rem] text-sm"><thead><tr className="border-b border-ink-100 text-left text-ink-500"><th className="py-2">Km</th><th>Heure</th><th>Ciel</th><th>Temp.</th><th>Vent</th><th>Par rapport à vous</th><th>Pluie</th></tr></thead>
+        {showTable && <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[34rem] text-sm"><thead><tr className="border-b border-ink-900/8 text-left text-ink-500"><th className="py-2">Km</th><th>Heure</th><th>Ciel</th><th>Temp.</th><th>Vent</th><th>Par rapport à vous</th><th>Pluie</th></tr></thead>
           <tbody>{res.points.map((p) => <tr key={p.index} className="border-b border-ink-50 last:border-0"><td className="py-2">{(p.distM / 1000).toFixed(1)}</td><td>{new Date(p.timeMs).toISOString().slice(11, 16)}</td><td>{p.w ? WMO[p.w.code] ?? "—" : "—"}</td><td>{p.w ? `${Math.round(p.w.temp)} °C` : "—"}</td><td>{p.w ? `${Math.round(p.w.wind)} km/h ${cardinal(p.w.dir)} (rafales ${Math.round(p.w.gust)})` : "—"}</td><td><span className="inline-flex items-center gap-2"><i className="inline-block size-2.5 rounded-full" style={{ background: WIND_COLOR[p.cls] }} />{WIND_LABEL[p.cls]}</span></td><td>{p.w ? `${p.w.precip.toFixed(1)} mm` : "—"}</td></tr>)}</tbody></table></div>}
       </>)}
       <p className="mt-4 flex items-start gap-2 text-xs text-ink-500"><Sun className="mt-1 size-3.5 shrink-0" />Prévisions Open-Meteo, vent à 10 m, sans effet du relief local : en montagne, le vent réel peut beaucoup différer. Indicatif : consultez les bulletins officiels.</p>

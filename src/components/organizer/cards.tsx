@@ -12,8 +12,8 @@ import { prepPdf } from "@/lib/pdf";
 export type CardStatus = FlowStep["status"];
 export const CARD_STATUS: Record<CardStatus, { label: string; chip: string; bar: string; bubble: string }> = {
   done: { label: "Terminé", chip: "bg-pine-600 text-white", bar: "bg-pine-500", bubble: "bg-pine-600 text-white" },
-  progress: { label: "En cours", chip: "bg-ember-500 text-white", bar: "bg-ember-500", bubble: "bg-ember-500 text-white" },
-  todo: { label: "À faire", chip: "bg-white text-ink-800 ring-1 ring-ink-300", bar: "bg-ember-500", bubble: "bg-ink-100 text-ink-700" },
+  progress: { label: "En cours", chip: "bg-ember-600 text-white", bar: "bg-ember-600", bubble: "bg-ember-600 text-white" },
+  todo: { label: "À faire", chip: "bg-white text-ink-800 ring-1 ring-ink-300", bar: "bg-ember-600", bubble: "bg-ink-100 text-ink-700" },
   locked: { label: "Verrouillé", chip: "bg-ink-100 text-ink-500", bar: "bg-ink-300", bubble: "bg-ink-100 text-ink-400" },
   optional: { label: "Facultatif", chip: "bg-glacier-100 text-glacier-600 ring-1 ring-glacier-500/30", bar: "bg-glacier-500", bubble: "bg-glacier-100 text-glacier-600" },
 };
@@ -32,7 +32,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
   const bar = progress && progress.total > 0 ? <div className="grid gap-1"><div className="h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${title} : ${progress.done} sur ${progress.total}`}><div className={clsx("h-full rounded-full transition-all", st.bar)} style={{ width: `${pct}%` }} /></div><span className="text-[11px] text-ink-500">{progress.done}/{progress.total} point(s) traité(s)</span></div> : null;
   return (
     <section id={`rubrique-${id}`} aria-labelledby={`titre-${id}`} data-card={id} data-status={status}
-      className={clsx("group/tile relative flex scroll-mt-24 flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 transition", open ? "col-span-full ring-2 ring-ink-900/80" : clsx(current ? "ring-2 ring-ember-500/70" : "ring-ink-100", "hover:-translate-y-0.5 hover:shadow-lift", wide && "sm:col-span-2"))} data-current={current ? "1" : undefined}>
+      className={clsx("group/tile relative flex scroll-mt-24 flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 transition", open ? "col-span-full ring-2 ring-ink-900/80" : clsx(current ? "ring-2 ring-ember-500/70" : "ring-ink-900/8", "hover:-translate-y-0.5 hover:shadow-lift", wide && "sm:col-span-2"))} data-current={current ? "1" : undefined}>
       {/* liseré d'état en haut de la tuile */}
       <span aria-hidden="true" className={clsx("absolute inset-x-0 top-0 h-1", st.bar)} />
       {open ? (
@@ -58,7 +58,7 @@ export function SectionCard({ id, n, title, icon: I, status, progress, facts, su
           <div className="mt-auto grid gap-3 pt-1">{bar}{toggle}</div>
         </div>
       )}
-      {open && <div id={`contenu-${id}`} className="grid gap-5 border-t border-ink-100 bg-paper/60 p-4 sm:p-6">{children}</div>}
+      {open && <div id={`contenu-${id}`} className="grid gap-5 border-t border-ink-900/8 bg-paper/60 p-4 sm:p-6">{children}</div>}
     </section>
   );
 }
@@ -67,11 +67,11 @@ const ItemIcon = ({ state }: { state: FlowItem["state"] }) => state === "done" ?
 /** Points de la rubrique (sans les validations humaines, présentées à part). */
 export function StepChecklist({ step }: { step: FlowStep }) {
   const list = step.items.filter((x) => !x.validateId); if (!list.length) return null;
-  return <ul className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:grid-cols-2" aria-label="Points de la rubrique">{list.map((x) => <li key={x.id} className="flex gap-2 text-sm"><ItemIcon state={x.state} /><span className={clsx(x.state === "done" && "text-ink-500")}>{x.label}{x.state === "optional" && <span className="ml-1 text-xs text-ink-400">(facultatif)</span>}{x.hint && x.state !== "done" && <span className="block text-xs text-ink-500">{x.hint}</span>}</span></li>)}</ul>;
+  return <ul className="grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:grid-cols-2" aria-label="Points de la rubrique">{list.map((x) => <li key={x.id} className="flex gap-2 text-sm"><ItemIcon state={x.state} /><span className={clsx(x.state === "done" && "text-ink-500")}>{x.label}{x.state === "optional" && <span className="ml-1 text-xs text-ink-400">(facultatif)</span>}{x.hint && x.state !== "done" && <span className="block text-xs text-ink-500">{x.hint}</span>}</span></li>)}</ul>;
 }
 export function StepValidations({ step, ev, save }: { step: FlowStep; ev: EventModel; save: Save }) {
   const vals = step.items.filter((x) => x.validateId); if (!vals.length) return null;
-  return <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100"><h3 className="flex items-center gap-2 text-base font-bold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((x) => <ValidateBox key={x.id} item={x} ev={ev} save={save} />)}</div></div>;
+  return <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/8"><h3 className="flex items-center gap-2 text-base font-bold"><ShieldCheck className="size-5 text-glacier-600" />Votre validation</h3><p className="text-sm text-ink-500">Ces décisions vous engagent : le site les prépare mais ne les prend pas à votre place.</p><div className="mt-3 grid gap-2 md:grid-cols-2">{vals.map((x) => <ValidateBox key={x.id} item={x} ev={ev} save={save} />)}</div></div>;
 }
 
 type Gen = "a-generer" | "genere" | "a-completer" | "indisponible";
@@ -101,12 +101,12 @@ export function GenerationPanel({ ev, save, flow, onOpen, afterRunners }: { ev: 
   ];
   const pdf = async () => download(`${safeName(ev.name)}-preparation.pdf`, await prepPdf(ev.name, `${ev.organizer || "Organisateur à préciser"} · ${ev.date || "date à préciser"} · ${ev.place || "lieu à préciser"}`, PREP_NOTICE, prepReport(ev, prep)), "application/pdf");
   const choice = (m: "site" | "propres", t: string, d: string, I: typeof Check) => (
-    <label className={clsx("flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 transition", mode === m ? "bg-white ring-ink-900" : "bg-white/70 ring-ink-100 hover:ring-ink-300")}>
+    <label className={clsx("flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 transition", mode === m ? "bg-white ring-ink-900" : "bg-white/70 ring-ink-900/8 hover:ring-ink-300")}>
       <input type="radio" name={`docmode-${ev.id}`} className="mt-1 size-4 accent-[var(--color-pine-600)]" checked={mode === m} onChange={() => setMode(m)} data-docmode={m} />
       <span><span className="flex items-center gap-2 font-bold"><I className="size-4 text-pine-600" />{t}</span><span className="mt-1 block text-sm text-ink-600">{d}</span></span>
     </label>);
   return (
-    <section aria-labelledby="gen-titre" className="grid gap-4 rounded-3xl bg-white p-4 ring-1 ring-ink-100 sm:p-5" data-generation>
+    <section aria-labelledby="gen-titre" className="grid gap-4 rounded-3xl bg-white p-4 ring-1 ring-ink-900/8 sm:p-5" data-generation>
       <div><p className="eyebrow">Facultatif</p><h3 id="gen-titre" className="text-xl font-bold">Génération automatique</h3><p className="text-sm text-ink-600">Le site peut préparer l&apos;analyse et les documents. Facultatif : si vous avez déjà les vôtres, passez à la logistique.</p></div>
       <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Préparation des documents">
         {choice("site", "Le site prépare mes documents", "Analyse des parcours, règlement, dossier administratif, échéancier et PDF. Ces éléments comptent alors dans votre progression.", Sparkles)}
@@ -115,8 +115,8 @@ export function GenerationPanel({ ev, save, flow, onOpen, afterRunners }: { ev: 
       {mode && <button type="button" onClick={() => setMode(undefined)} className="w-fit text-xs font-semibold text-ink-500 underline">Décider plus tard (tout reste facultatif)</button>}
       {mode === "propres" && <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-pine-50 p-3 text-sm text-pine-800"><Check className="size-4" />Vous avez vos documents : la logistique vous attend.<button type="button" className="font-semibold underline" onClick={() => onOpen("logistique")}>Aller à la logistique</button></p>}
       <ul className="grid gap-2" aria-label="Éléments générables">{rows.map((r) => (
-        <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-paper/70 p-3 ring-1 ring-ink-100" data-gen={r.id} data-gen-state={r.state}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-ink-700 ring-1 ring-ink-100"><r.icon className="size-4" /></span>
+        <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-paper/70 p-3 ring-1 ring-ink-900/8" data-gen={r.id} data-gen-state={r.state}>
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-ink-700 ring-1 ring-ink-900/8"><r.icon className="size-4" /></span>
           <span className="min-w-0 flex-1"><span className="block font-semibold">{r.title}</span><span className="block text-xs text-ink-500">{r.what}{r.detail ? ` · ${r.detail}` : ""}</span></span>
           <span className={clsx("rounded-full px-3 py-1 text-xs font-bold", GEN[r.state].cls)}>{GEN[r.state].label}</span>
           {r.id === "pdf" && prep.docsAt ? <button type="button" onClick={pdf} className="text-sm font-semibold text-pine-700 underline">Télécharger</button> : null}

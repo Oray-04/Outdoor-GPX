@@ -101,7 +101,7 @@ export function RoutePage({ id }: { id: string }) {
   const del = () => { if (confirm(`Supprimer « ${route.name} » ?`)) { routesRepo.remove(route.id); location.assign(withBase("/parcours/")); } };
   const upPhoto = async (f?: File) => { if (!f) return; const r = await addPhoto(route.id, f); if (!r.ok) setMsg(r.error ?? "Ajout impossible."); };
 
-  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-100"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="mt-1 font-display text-xl font-bold">{v}</dd></div>;
+  const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{l}</dt><dd className="mt-1 font-display text-xl font-bold">{v}</dd></div>;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -130,7 +130,7 @@ export function RoutePage({ id }: { id: string }) {
 
       <div className="mt-6"><RouteMap coords={route.coords} pois={route.pois} activeIndex={hover} onTrackHover={setHover} className="h-[26rem]" title={route.name} overlay={wx} selection={zone} /></div>
 
-      <section className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-ink-100" aria-label="Profil altimétrique">
+      <section className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-ink-900/8" aria-label="Profil altimétrique">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">Profil altimétrique</h2>
           <div className="flex gap-2"><Button size="sm" variant="secondary" onClick={() => exportChart("png")}><ImageDown className="size-4" />Image</Button><Button size="sm" variant="secondary" onClick={() => exportChart("pdf")}><FileText className="size-4" />PDF</Button></div></div>
         <ElevationChart ref={chartRef} points={profile} markers={markers} onHover={setHover} activeIndex={hover} height={260} coords={route.coords} selection={zone} onSelect={setZone} />
@@ -148,12 +148,12 @@ export function RoutePage({ id }: { id: string }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="grid content-start gap-6">
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Description</h2><p className="mt-2 whitespace-pre-line text-ink-700">{route.description || "Aucune description."}</p></section>
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><div className="flex items-center justify-between"><h2 className="text-lg font-bold">Photographies</h2>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-bold">Description</h2><p className="mt-2 whitespace-pre-line text-ink-700">{route.description || "Aucune description."}</p></section>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><div className="flex items-center justify-between"><h2 className="text-lg font-bold">Photographies</h2>
             {mine && <><input ref={fileIn} type="file" accept="image/*" hidden onChange={(e) => { upPhoto(e.target.files?.[0]); e.target.value = ""; }} /><Button size="sm" variant="secondary" onClick={() => fileIn.current?.click()}><Camera className="size-4" />Ajouter</Button></>}</div>
             {photos.length ? <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{photos.map((p, i) => <li key={i} className="group relative overflow-hidden rounded-lg">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p} alt={`Photo ${i + 1} de ${route.name}`} className="aspect-[4/3] w-full object-cover" />{mine && <button aria-label="Supprimer la photo" onClick={() => removePhoto(route.id, i)} className="absolute right-1 top-1 grid size-7 place-items-center rounded bg-black/60 text-white opacity-0 focus:opacity-100 group-hover:opacity-100"><Trash2 className="size-4" /></button>}</li>)}</ul>
               : <p className="mt-2 text-sm text-ink-500">{mine ? "Ajoutez vos photos (stockées sur cet appareil)." : "Pas de photographie pour ce parcours."}</p>}</section>
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Avis et notes</h2>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-bold">Avis et notes</h2>
             <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button key={n} role="radio" aria-checked={rating === n} aria-label={`${n} étoile${n > 1 ? "s" : ""}`} onClick={() => setRating(n)}><Star className={clsx("size-7", n <= rating ? "fill-ember-400 text-ember-400" : "text-ink-300")} /></button>)}</div>
             <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Votre commentaire (optionnel)" rows={3} maxLength={1000} className="mt-3 w-full rounded-lg border border-ink-200 p-3 text-sm" />
             <Button className="mt-2" size="sm" variant="brand" onClick={sendReview}>Publier mon avis</Button>
@@ -161,15 +161,15 @@ export function RoutePage({ id }: { id: string }) {
             <p className="mt-2 text-xs text-ink-400">Les avis sont enregistrés sur cet appareil.</p></section>
         </div>
         <div className="grid content-start gap-6">
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Informations pratiques</h2>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-bold">Informations pratiques</h2>
             <dl className="mt-3 grid gap-2 text-sm"><div><dt className="text-ink-400">Départ</dt><dd className="font-medium">{start[1].toFixed(5)}, {start[0].toFixed(5)} · {fmtM(start[2])}</dd></div>{route.sourceUrl && <div><dt className="text-ink-400">Source</dt><dd className="font-medium"><a className="inline-flex items-center gap-1 text-pine-700 underline" href={route.sourceUrl} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink className="size-3.5" />Page d'origine du parcours</a></dd></div>}<div><dt className="text-ink-400">Type</dt><dd className="font-medium">{route.loop ? "Boucle" : "Aller simple"}</dd></div><div><dt className="text-ink-400">Durée estimée</dt><dd className="font-medium">{fmtDuration(route.durationMin)} (estimation, non contractuelle)</dd></div></dl>
             <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => { navigator.clipboard?.writeText(`${start[1].toFixed(5)}, ${start[0].toFixed(5)}`); setMsg("Coordonnées copiées."); }}><Copy className="size-4" />Copier</Button>
               <a className="inline-flex h-9 items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 text-sm font-semibold hover:bg-ink-50" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/directions?to=${start[1]},${start[0]}`}><ExternalLink className="size-4" />Itinéraire d'accès</a></div></section>
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Points d'intérêt</h2>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-bold">Points d'intérêt</h2>
             {route.pois.length ? <ul className="mt-3 grid gap-2">{route.pois.map((p) => <li key={p.id} className="flex items-center gap-2 text-sm"><PoiIcon type={p.type} size={26} /><span className="flex-1">{p.name}</span><span className="text-ink-400">km {(distanceAlong(route.coords, cum, p) / 1000).toFixed(1).replace(".", ",")}</span></li>)}</ul> : <p className="mt-2 text-sm text-ink-500">Aucun point d'intérêt renseigné.</p>}</section>
           {mine && saved && <ShareBox route={saved} />}
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100"><h2 className="text-lg font-bold">Télécharger</h2><div className="mt-3 grid grid-cols-2 gap-2">{(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => exp(f)}><Download className="size-4" />{FORMATS[f].label}</Button>)}</div></section>
-          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-100">
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-bold">Télécharger</h2><div className="mt-3 grid grid-cols-2 gap-2">{(Object.keys(FORMATS) as GpsFormat[]).map((f) => <Button key={f} size="sm" variant="secondary" onClick={() => exp(f)}><Download className="size-4" />{FORMATS[f].label}</Button>)}</div></section>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8">
             <Button size="sm" variant="ghost" onClick={() => setReporting(!reporting)}><Flag className="size-4" />Signaler une erreur</Button>
             {reporting && <div className="mt-2 grid gap-2"><Field l="Description du problème" required error={reportErr && !report.trim() ? "Décrivez le problème avant d'envoyer." : null}><textarea required aria-invalid={reportErr && !report.trim()} value={report} onChange={(e) => setReport(e.target.value)} rows={3} placeholder="Tracé, point, description…" className="rounded-lg border border-ink-200 p-3 text-sm font-normal" /></Field><Button size="sm" variant="brand" onClick={sendReport}>Envoyer</Button></div>}
             {mine && <Button size="sm" variant="ghost" className="text-danger" onClick={del}><Trash2 className="size-4" />Supprimer ce parcours</Button>}

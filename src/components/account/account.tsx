@@ -16,7 +16,7 @@ import { fmtKm, fmtM } from "@/lib/geo";
 import { manageHref } from "@/lib/url";
 
 const Section = ({ id, title, children, action }: { id: string; title: string; children: React.ReactNode; action?: React.ReactNode }) => (
-  <section id={id} className="scroll-mt-24 rounded-2xl bg-white p-5 ring-1 ring-ink-100"><div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{title}</h2>{action}</div>{children}</section>
+  <section id={id} className="scroll-mt-24 rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{title}</h2>{action}</div>{children}</section>
 );
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl border border-dashed border-ink-200 p-5 text-sm text-ink-500">{children}</p>;
 const fmtDur = (s: number) => `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;

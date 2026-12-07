@@ -101,7 +101,7 @@ export function OfflinePage() {
   }
   const prepareRoute = (id: string) => { setMode("routes"); setPicked([id]); form.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
-  const card = "rounded-2xl bg-white p-5 ring-1 ring-ink-100";
+  const card = "rounded-2xl bg-white p-5 ring-1 ring-ink-900/8";
   const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -146,7 +146,7 @@ export function OfflinePage() {
           <p className="mt-3 text-xs text-ink-500">Cartes IGN, France, usage personnel et raisonnable. Les autres fonds ne sont pas téléchargeables (conditions d'utilisation).</p>
         </section>
 
-        <div className="relative h-[22rem] overflow-hidden rounded-2xl ring-1 ring-ink-100 lg:h-auto lg:min-h-[28rem]"><div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte de cadrage de la zone" /></div></div>
+        <div className="relative h-[22rem] overflow-hidden rounded-2xl ring-1 ring-ink-900/8 lg:h-auto lg:min-h-[28rem]"><div className="absolute inset-0"><div ref={el} className="size-full" role="region" aria-label="Carte de cadrage de la zone" /></div></div>
       </div>
 
       <section className={clsx(card, "mt-6")} aria-label="Mes téléchargements">

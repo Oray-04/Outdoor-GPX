@@ -83,7 +83,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
               {g === "outdoor" && !needsKey && !thunderforestFromEnv && <button type="button" className="px-2 text-[11px] text-ink-500 underline" onClick={() => setThunderforestKey("")}>Retirer ma clé</button>}
             </div>
           ))}
-          <div className="mt-1 border-t border-ink-100 pt-1">
+          <div className="mt-1 border-t border-ink-900/8 pt-1">
             <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-ink-400">Surcouches</p>
             {OVERLAYS.filter((o) => !o.env).map((o) => (
               <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50">
@@ -91,7 +91,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
               </label>
             ))}
           </div>
-          <div className="mt-1 border-t border-ink-100 pt-1">
+          <div className="mt-1 border-t border-ink-900/8 pt-1">
             <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-ink-400">Espaces naturels (France)</p>
             {ENV_OVERLAYS.map((o) => (
               <label key={o.id} title={o.note} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 hover:bg-ink-50">
@@ -104,7 +104,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
                 {zErr && <p role="alert" className="text-danger">{zErr}</p>}
                 {zones && !zones.length && <p className="text-ink-600">Aucune zone des couches affichées au centre de la carte.</p>}
                 {zones?.map((z) => (
-                  <div key={z.overlayId + z.name + z.zone} className="rounded-md bg-white p-2 ring-1 ring-ink-100">
+                  <div key={z.overlayId + z.name + z.zone} className="rounded-md bg-white p-2 ring-1 ring-ink-900/8">
                     <p className="font-semibold">{z.name}{z.zone ? ` (${z.zone})` : ""}</p>
                     <p className="text-ink-600">{z.kind}{z.areaHa ? ` · ${Math.round(z.areaHa).toLocaleString("fr-FR")} ha` : ""}{z.created ? ` · créé en ${z.created}` : ""}</p>
                     {z.manager && <p className="text-ink-500">Gestionnaire : {z.manager}</p>}

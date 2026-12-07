@@ -30,7 +30,7 @@ function Kpi({ I, label, main, unit, sub, color, gap, unitTotal }: { I: typeof W
       <p className="mt-2 text-sm text-ink-600">{sub}</p>
       {gap && gap.target > 0 && <div className="mt-3">
         <div className="flex items-baseline justify-between text-xs font-semibold"><span className={bad ? "text-danger" : gap.status === "over" ? "text-ember-600" : "text-pine-700"}>Prévu {gap.got} {unitTotal} · {gap.pct} %</span><span className="text-ink-500">objectif {gap.target}</span></div>
-        <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${gap.pct} % de l'objectif`}><div className={clsx("h-full rounded-full", bad ? "bg-danger" : gap.status === "over" ? "bg-ember-500" : "bg-pine-600")} style={{ width: `${Math.min(100, gap.pct)}%` }} /></div>
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${gap.pct} % de l'objectif`}><div className={clsx("h-full rounded-full", bad ? "bg-danger" : gap.status === "over" ? "bg-ember-600" : "bg-pine-600")} style={{ width: `${Math.min(100, gap.pct)}%` }} /></div>
         {bad && <p className="mt-2 rounded-lg bg-danger px-3 py-2 text-sm font-bold text-white">Manque {gap.gap} {unitTotal}</p>}
         {gap.status === "over" && <p className="mt-2 text-xs font-semibold text-ember-600">Au-dessus de l&apos;objectif (+{gap.got - gap.target} {unitTotal})</p>}
       </div>}
@@ -95,7 +95,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       <section className="frost-panel p-4 sm:p-5" aria-labelledby="res-steps" data-section="planning">
         <div className="flex flex-wrap items-end justify-between gap-2"><div><h3 id="res-steps" className="text-xl font-bold">Votre course, prise par prise</h3><p className="text-sm text-ink-600">{run.filter((s) => s.kind === "course").length} moments, à l&apos;heure ou au kilomètre. Les ravitaillements sont signalés.</p></div></div>
         <ol className="mt-4 grid gap-2" aria-label="Planning">{shownSlots.map((s) => { const t = todo(s), eat = s.items.length > 0, k = runIdx.get(s), behind = k != null && (["carbsG", "waterMl", "sodiumMg"] as const).some((m) => sf.slots[k]?.[m]?.behind); return (
-          <li key={`${s.kind}${s.tMin}`} className={clsx("grid grid-cols-[4.6rem_minmax(0,1fr)] items-start gap-3 rounded-2xl p-3 ring-1 sm:grid-cols-[6rem_minmax(0,1fr)]", s.kind === "avant" ? "bg-brass-100/60 ring-brass-200" : s.aid ? "bg-brass-100/40 ring-brass-200" : eat ? "bg-white ring-ink-100" : "bg-white/50 ring-ink-100")} data-slot={eat ? "manger" : "boire"}>
+          <li key={`${s.kind}${s.tMin}`} className={clsx("grid grid-cols-[4.6rem_minmax(0,1fr)] items-start gap-3 rounded-2xl p-3 ring-1 sm:grid-cols-[6rem_minmax(0,1fr)]", s.kind === "avant" ? "bg-brass-100/60 ring-brass-200" : s.aid ? "bg-brass-100/40 ring-brass-200" : eat ? "bg-white ring-ink-900/8" : "bg-white/50 ring-ink-900/8")} data-slot={eat ? "manger" : "boire"}>
             <div><p className="font-display text-xl font-bold leading-none">{s.clock.replace(/ \(.*\)/, "")}</p><p className="mt-1 text-xs text-ink-500">{s.kind === "avant" ? `${-s.tMin} min avant` : `${fmtDur(s.tMin)}`}{s.km != null ? ` · km ${String(s.km).replace(".", ",")}` : ""}</p></div>
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2">{eat && <span className="inline-flex items-center gap-1 rounded-full bg-[#d05f2a]/10 px-2 py-1 text-xs font-bold text-[#a8471c]"><Wheat className="size-3.5" />Manger</span>}{(s.drinkMl || s.plainWaterMl) ? <span className="inline-flex items-center gap-1 rounded-full bg-[#1f7594]/10 px-2 py-1 text-xs font-bold text-[#1f7594]"><Droplets className="size-3.5" />Boire</span> : null}{(s.target.caffeineMg > 0) && <span className="inline-flex items-center gap-1 rounded-full bg-brass-100 px-2 py-1 text-xs font-bold text-[#5f4a1f]"><Coffee className="size-3.5" />Caféine</span>}{s.aid && <span className="rounded-full bg-brass-400/30 px-2 py-1 text-xs font-bold text-[#5f4a1f]">{s.aid}</span>}</p>
@@ -145,7 +145,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
         <section className="frost-panel p-5" aria-labelledby="res-seg">
           <h3 id="res-seg" className="text-base font-bold">Par tronçon : à emporter</h3>
           <ul className="mt-3 grid gap-2">{p.segments.map((g) => (
-            <li key={g.index} className={clsx("rounded-xl border bg-white/60 p-3 text-sm", g.overCapacity ? "border-warn" : "border-ink-100")}>
+            <li key={g.index} className={clsx("rounded-xl border bg-white/60 p-3 text-sm", g.overCapacity ? "border-warn" : "border-ink-900/8")}>
               <p className="font-semibold">{g.from.name} → {g.to.name}<span className="ml-2 font-normal text-ink-500">{g.from.km != null && g.to.km != null ? `${(g.to.km - g.from.km).toFixed(1).replace(".", ",")} km · ` : ""}{fmtDur(g.to.tMin - g.from.tMin)}</span></p>
               <p className="mt-1 text-ink-700">{g.items.map((it) => `${it.qty} × ${it.name}`).join(" · ") || "Aucun produit"}{g.drinkPortions ? ` · ${g.drinkPortions} portion(s) de boisson` : ""}</p>
               <p className="mt-1 text-xs text-ink-500">{Math.round(g.got.carbsG)} g de glucides · {g.carryWaterMl} ml de liquide{g.overCapacity ? " (au-delà de votre capacité)" : ""} · {Math.round(g.got.sodiumMg)} mg de sodium{g.got.caffeineMg ? ` · ${Math.round(g.got.caffeineMg)} mg de caféine` : ""}</p>
@@ -165,7 +165,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
         <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[46rem] text-sm">
           <thead><tr className="border-b border-ink-200 text-left text-xs uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">Heure</th><th className="pr-2">Km</th><th className="pr-2">Glucides</th><th className="pr-2">Eau</th><th className="pr-2">Sodium</th><th className="pr-2">Caféine</th><th>À prendre</th></tr></thead>
           <tbody>{run.map((s) => (
-            <tr key={`${s.kind}${s.tMin}`} className={clsx("border-b border-ink-100 align-top last:border-0", s.aid && "bg-brass-100/40", s.kind === "avant" && "bg-brass-100/50")}>
+            <tr key={`${s.kind}${s.tMin}`} className={clsx("border-b border-ink-900/8 align-top last:border-0", s.aid && "bg-brass-100/40", s.kind === "avant" && "bg-brass-100/50")}>
               <td className="py-2 pr-2 font-display font-semibold">{s.clock}</td><td className="pr-2">{s.km ?? (s.kind === "avant" ? "avant" : "—")}</td>
               {(["carbsG", "waterMl", "sodiumMg"] as const).map((m) => { const k = runIdx.get(s), f = k != null ? sf.slots[k]?.[m] : undefined, u = m === "carbsG" ? "g" : m === "waterMl" ? "ml" : "mg"; return <td key={m} className={clsx("pr-2", f?.behind && "bg-danger/10 font-bold text-danger")}>{Math.round(s.got[m])} {u}</td>; })}
               <td className="pr-2">{s.target.caffeineMg ? `${Math.round(s.got.caffeineMg + s.caffeineOtherMg)} mg` : "—"}</td>

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { Search, LocateFixed, Loader2, Route as RouteIcon, Compass } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TopoPattern } from "@/components/ui/route-card";
 import { HeroMap, type HeroMapHandle } from "./hero-map";
@@ -35,7 +35,6 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-ink-950 text-white">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_15%_-10%,rgb(18_98_75/0.55),transparent_60%),radial-gradient(40rem_24rem_at_100%_110%,rgb(176_141_79/0.16),transparent_60%)]" aria-hidden="true" />
       <TopoPattern className="!opacity-[0.07] scale-150" />
       
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
@@ -54,7 +53,7 @@ export function Hero() {
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville, massif, adresse…" className="h-13 w-full rounded-full border border-white/15 bg-white/95 pl-12 pr-4 text-base text-ink-900 placeholder:text-ink-400" />
             </label>
-            <button type="submit" disabled={busy} className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-ember-400 to-ember-600 px-7 font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.28)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60">
+            <button type="submit" disabled={busy} className={buttonClass("primary", "lg")}>
               {busy ? <Loader2 className="size-5 animate-spin" /> : "Rechercher"}
             </button>
           </form>

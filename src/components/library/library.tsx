@@ -84,7 +84,7 @@ export function Library({ initialSport }: { initialSport?: string }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr]">
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <button className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white py-3 text-sm font-semibold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal className="size-4" />Filtres{dirty && " (actifs)"}</button>
-          <div className={clsx("rounded-2xl bg-white p-4 ring-1 ring-ink-100", !open && "hidden lg:block")}>{panel}</div>
+          <div className={clsx("rounded-2xl bg-white p-4 ring-1 ring-ink-900/8", !open && "hidden lg:block")}>{panel}</div>
         </aside>
         <section aria-live="polite">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

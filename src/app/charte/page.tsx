@@ -19,7 +19,7 @@ export default function Page() {
       <h1 className="text-4xl font-extrabold">Charte graphique</h1>
       <p className="mt-3 max-w-2xl text-ink-600">Système de design de Crête : couleurs, typographies, boutons et composants réutilisables. Les jetons sont définis dans <code>globals.css</code>.</p>
 
-      <Block title="Logo"><div className="flex flex-wrap gap-6"><div className="rounded-xl bg-white p-6 ring-1 ring-ink-100"><Logo /></div><div className="rounded-xl bg-ink-900 p-6"><Logo light /></div></div></Block>
+      <Block title="Logo"><div className="flex flex-wrap gap-6"><div className="rounded-xl bg-white p-6 ring-1 ring-ink-900/8"><Logo /></div><div className="rounded-xl bg-ink-900 p-6"><Logo light /></div></div></Block>
 
       <Block title="Couleurs">
         <div className="grid gap-5">{palettes.map(([n, cs]) => (
@@ -48,5 +48,5 @@ export default function Page() {
   );
 }
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="mt-12"><h2 className="mb-4 border-b border-ink-100 pb-2 text-xl font-bold">{title}</h2>{children}</section>;
+  return <section className="mt-12"><h2 className="mb-4 border-b border-ink-900/8 pb-2 text-xl font-bold">{title}</h2>{children}</section>;
 }

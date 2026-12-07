@@ -100,8 +100,8 @@ export function FilesManager() {
         <section className="mt-8 grid gap-4" aria-label="Fichiers à valider">
           <h2 className="text-xl font-bold">À valider</h2>
           {pending.map((p) => (
-            <article key={p.key} className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100">
-              <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-4 py-3">
+            <article key={p.key} className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-900/8">
+              <div className="flex items-center justify-between gap-3 border-b border-ink-900/8 px-4 py-3">
                 <div className="min-w-0"><p className="truncate font-semibold">{p.parsed?.name ?? p.file}</p><p className="truncate text-xs text-ink-500">{p.file}{p.parsed && <> · {FORMATS[p.parsed.format].label} · {p.parsed.coords.length.toLocaleString("fr-FR")} points</>}</p></div>
                 <button aria-label="Écarter" className="grid size-8 place-items-center rounded hover:bg-ink-100" onClick={() => setPending((x) => x.filter((i) => i.key !== p.key))}><X className="size-4" /></button>
               </div>
@@ -131,7 +131,7 @@ export function FilesManager() {
         {!mine.length ? <p className="mt-3 rounded-xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">Aucun parcours enregistré. Importez un fichier ou <Link className="font-semibold text-pine-700 underline" href="/creer">créez un parcours</Link>.</p> : (
           <ul className="mt-3 grid gap-3">
             {mine.map((r) => { const v = fromSaved(r); const order = picked.indexOf(r.id); return (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-ink-100">
+              <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-ink-900/8">
                 <label className="flex items-center gap-2" title="Sélectionner pour fusionner"><input type="checkbox" aria-label={`Sélectionner ${r.name}`} checked={order >= 0} onChange={() => setPicked((p) => (p.includes(r.id) ? p.filter((x) => x !== r.id) : [...p, r.id]))} className="size-4 accent-[var(--color-pine-600)]" />{order >= 0 && <span className="grid size-5 place-items-center rounded-full bg-pine-600 text-[11px] font-bold text-white">{order + 1}</span>}</label>
                 <div className="min-w-0 flex-1">
                   <Link href={routeHref(r.id)} className="block truncate font-semibold hover:text-pine-700">{r.name}</Link>

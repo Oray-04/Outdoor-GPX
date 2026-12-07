@@ -15,7 +15,7 @@ export function DepsPanel({ p, issues, suggestions, set, onOpen, onClose }: { p:
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-ink-950/30" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="deps-titre" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-2xl flex-col bg-[#ffffff] shadow-2xl sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-3xl" data-deps-panel>
-        <div className="flex items-center gap-2 border-b border-ink-100 p-4"><Link2 className="size-5 text-pine-700" /><h2 id="deps-titre" className="min-w-0 flex-1 text-xl font-bold">Dépendances</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
+        <div className="flex items-center gap-2 border-b border-ink-900/8 p-4"><Link2 className="size-5 text-pine-700" /><h2 id="deps-titre" className="min-w-0 flex-1 text-xl font-bold">Dépendances</h2><button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-ink-100"><X className="size-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
           <section aria-labelledby="deps-issues">
             <h3 id="deps-issues" className="font-bold">À vérifier ({issues.length})</h3>
@@ -35,9 +35,9 @@ export function DepsPanel({ p, issues, suggestions, set, onOpen, onClose }: { p:
               <div key={sc} className="mt-3" data-dep-scope={sc}>
                 <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wide text-ink-500">{scopeName(sc)}</p>
                   {list.length > 1 && <button type="button" onClick={() => { if (confirm(`Créer les ${list.length} dépendances proposées pour « ${scopeName(sc)} » ?`)) set((x) => list.reduce((m, s) => addDep(m, s.task, s.dep), x)); }} className="text-xs font-semibold text-pine-700 underline">Tout ajouter</button>}</div>
-                <ul className="mt-1 grid gap-1">{list.map((s) => <li key={`${s.task}|${s.dep}`} className="flex items-center gap-2 rounded-lg px-2 py-2 ring-1 ring-ink-100" data-dep-suggestion>
+                <ul className="mt-1 grid gap-1">{list.map((s) => <li key={`${s.task}|${s.dep}`} className="flex items-center gap-2 rounded-lg px-2 py-2 ring-1 ring-ink-900/8" data-dep-suggestion>
                   <span className="min-w-0 flex-1">« {title(s.task)} » <span className="text-ink-500">après</span> « {title(s.dep)} »<span className="block text-xs text-ink-500">{s.reason}</span></span>
-                  <button type="button" onClick={() => set((x) => addDep(x, s.task, s.dep))} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-action="ajouter-dependance"><Plus className="size-3.5" />Ajouter</button></li>)}</ul>
+                  <button type="button" onClick={() => set((x) => addDep(x, s.task, s.dep))} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="ajouter-dependance"><Plus className="size-3.5" />Ajouter</button></li>)}</ul>
               </div>); })}
           </section>
         </div>

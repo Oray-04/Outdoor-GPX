@@ -3,15 +3,18 @@ import clsx from "clsx";
 import type { ComponentProps } from "react";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[-0.005em] transition-[background-color,border-color,box-shadow,transform,color] duration-200 ease-out active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,color] duration-150 ease-out disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap";
 const variants = {
-  primary: "bg-gradient-to-b from-ember-400 to-ember-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),0_8px_20px_-8px_rgb(179_74_28/0.75)] hover:brightness-[1.06] hover:-translate-y-px",
-  brand: "bg-gradient-to-b from-pine-500 to-pine-700 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_8px_20px_-10px_rgb(11_74_57/0.8)] hover:brightness-110 hover:-translate-y-px",
-  secondary: "bg-white/90 text-ink-900 border border-ink-200 shadow-[0_1px_0_rgb(255_255_255/0.8)_inset] hover:border-brass-400 hover:bg-white",
+  primary: "bg-ember-600 text-white hover:bg-ember-700",
+  brand: "bg-pine-700 text-white hover:bg-pine-800",
+  secondary: "bg-white text-ink-900 border border-ink-900/15 hover:border-ink-900/30 hover:bg-ink-50",
   ghost: "text-ink-700 hover:bg-ink-900/[0.06]",
-  onDark: "bg-white/10 text-white border border-white/20 hover:bg-white/20 hover:border-brass-400/70 backdrop-blur",
+  onDark: "bg-white/10 text-white border border-white/20 hover:bg-white/15 hover:border-white/35",
 } as const;
 const sizes = { sm: "h-10 px-4 text-sm lg:h-9", md: "h-11 px-5 text-[15px]", lg: "h-13 px-7 text-base" } as const;
+
+/** Classes d'un bouton, pour les éléments qui ne peuvent pas utiliser le composant (ex. bouton d'un formulaire existant). */
+export const buttonClass = (variant: keyof typeof variants = "primary", size: keyof typeof sizes = "md", extra?: string) => clsx(base, variants[variant], sizes[size], extra);
 
 type Props = { variant?: keyof typeof variants; size?: keyof typeof sizes; className?: string };
 

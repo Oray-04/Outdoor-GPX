@@ -14,7 +14,7 @@ import type { LL } from "@/lib/types";
 import { EMERGENCY_NUMBERS, EMERGENCY_PROCEDURE, PREP_NOTICE, SITE_SIGNS, adminFile, ageCategories, classify, departmentsAlong, logisticsChecks, mandatoryGear, medicalPlan, prepReport, raceDay, rulesDraft, timeline, type Prep } from "@/lib/race-prep";
 
 const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
-const card = "rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:p-5";
+const card = "rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:p-5";
 const frDate = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "—");
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const LEVEL = { ok: { I: CircleCheck, c: "text-pine-700" }, warn: { I: TriangleAlert, c: "text-warn" }, info: { I: Info, c: "text-glacier-600" } } as const;
@@ -107,7 +107,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
         <h2 id="prep-time" className="text-lg font-bold">Échéancier</h2>
         {!/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <p className="mt-1 text-sm text-ink-500">Saisissez la date de l&apos;épreuve (onglet Infos) pour dater chaque étape.</p>}
         <ul className="mt-3 grid gap-2">{tasks.map((t) => { const id = `t:${t.id}`, ok = done.has(id), late = !ok && !!t.due && t.due < today; return (
-          <li key={t.id} className={clsx("flex gap-3 rounded-xl border p-3 text-sm", ok ? "border-ink-100 bg-ink-50 text-ink-500" : late ? "border-warn/50 bg-warn/10" : "border-ink-100")}>
+          <li key={t.id} className={clsx("flex gap-3 rounded-xl border p-3 text-sm", ok ? "border-ink-900/8 bg-ink-50 text-ink-500" : late ? "border-warn/50 bg-warn/10" : "border-ink-900/8")}>
             <input type="checkbox" id={`chk-${t.id}`} className="mt-1 size-4 shrink-0 accent-[var(--color-pine-600)]" checked={ok} onChange={() => toggle(id)} />
             <label htmlFor={`chk-${t.id}`} className="min-w-0 flex-1 cursor-pointer"><span className="block text-xs font-semibold text-ink-500">{t.due ? frDate(t.due) : t.when}{t.due && ` · ${t.when}`}{t.indicative && " · date indicative"}{late && <b className="text-warn"> · échéance dépassée</b>}</span><span className={clsx("font-medium", ok && "line-through")}>{t.label}</span>{t.detail && <span className="block text-xs text-ink-500">{t.detail}</span>}</label>
           </li>); })}</ul>
@@ -119,7 +119,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
         <h2 id="prep-file" className="text-lg font-bold">Dossier administratif</h2>
         <p className="text-sm text-ink-500">{file.filter((f) => f.ok).length} pièce(s) sur {file.length} prêtes. Les lignes « auto » se mettent à jour d&apos;après vos saisies ; cochez les autres vous-même.</p>
         <ul className="mt-3 grid gap-2 md:grid-cols-2">{file.map((f) => (
-          <li key={f.id} className="flex gap-3 rounded-lg border border-ink-100 p-3 text-sm">
+          <li key={f.id} className="flex gap-3 rounded-lg border border-ink-900/8 p-3 text-sm">
             {f.auto ? (f.ok ? <CircleCheck className="mt-1 size-4 shrink-0 text-pine-700" aria-label="Prêt" /> : <TriangleAlert className="mt-1 size-4 shrink-0 text-warn" aria-label="À compléter" />) : <input type="checkbox" id={`f-${f.id}`} className="mt-1 size-4 shrink-0 accent-[var(--color-pine-600)]" checked={f.ok} onChange={() => toggle(f.id)} />}
             <label htmlFor={f.auto ? undefined : `f-${f.id}`} className="min-w-0"><span className="font-medium">{f.label}</span>{f.auto && <span className="ml-2 rounded bg-ink-50 px-1 text-[10px] font-semibold uppercase text-ink-500">auto</span>}{f.detail && <span className="block text-xs text-ink-500">{f.detail}</span>}</label>
           </li>))}</ul>
