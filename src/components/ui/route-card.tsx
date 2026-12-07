@@ -12,8 +12,8 @@ const diffTone = { facile: "pine", modere: "glacier", difficile: "ember", expert
 export function RouteCard({ route, note, verified }: { route: RouteVM; note?: string; verified?: boolean }) {
   const s = route.stats, hue = hueOf(route.id);
   return (
-    <Link href={routeHref(route.id)} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-card ring-1 ring-ink-900/8 transition-[color,background-color,border-color,opacity,transform] hover:ring-ink-900/20">
-      <article>
+    <Link href={routeHref(route.id)} className="group block h-full overflow-hidden rounded-[var(--radius-card)] bg-white shadow-card ring-1 ring-ink-900/8 transition-[color,background-color,border-color,opacity,transform] hover:ring-ink-900/20">
+      <article className="flex h-full flex-col">
         <div className="relative h-36 overflow-hidden" style={{ background: `hsl(${hue} 40% 28%)` }}>
           <TopoPattern />
           <div className="absolute inset-x-0 bottom-0 text-white/90"><ElevationSpark values={sparkOf(route.coords)} stroke="#fff" className="h-16 w-full" /></div>
@@ -23,7 +23,7 @@ export function RouteCard({ route, note, verified }: { route: RouteVM; note?: st
             {route.loop && <span className="grid size-7 place-items-center text-white/85" title="Parcours en boucle"><Repeat className="size-3.5" /></span>}
           </div>
         </div>
-        <div className="p-4">
+        <div className="flex flex-1 flex-col p-4">
           <h3 className="text-lg font-semibold leading-snug text-ink-900">{route.name}</h3>
           <p className="mt-1 text-sm text-ink-500">{[route.region, route.country].filter(Boolean).join(" · ") || "Lieu non renseigné"}{note ? ` · ${note}` : ""}</p>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
@@ -31,7 +31,7 @@ export function RouteCard({ route, note, verified }: { route: RouteVM; note?: st
             <Stat icon={<Mountain className="size-3.5" />} label="D+" value={fmtM(s.gainM)} />
             <Stat icon={<Clock className="size-3.5" />} label="Durée" value={fmtDuration(route.durationMin)} />
           </dl>
-          <div className="mt-4"><Badge tone={diffTone[route.difficulty]} className={route.difficulty === "expert" ? "!text-ink-900" : ""}>{DIFFICULTY_LABEL[route.difficulty]}</Badge></div>
+          <div className="mt-auto pt-4"><Badge tone={diffTone[route.difficulty]} className={route.difficulty === "expert" ? "!text-ink-900" : ""}>{DIFFICULTY_LABEL[route.difficulty]}</Badge></div>
         </div>
       </article>
     </Link>

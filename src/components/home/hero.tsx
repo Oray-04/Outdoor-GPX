@@ -2,7 +2,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Search, LocateFixed, Loader2, Route as RouteIcon, Compass } from "lucide-react";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { TopoPattern } from "@/components/ui/route-card";
 import { HeroMap, type HeroMapHandle } from "./hero-map";
 import { geocode } from "@/lib/geocode";
@@ -39,7 +38,7 @@ export function Hero() {
       
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
         <div>
-          <Badge tone="dark" className=""><Compass className="size-3.5" />Plateforme outdoor indépendante</Badge>
+          <p className="flex items-center gap-2 text-sm text-ink-200"><Compass className="size-4" strokeWidth={1.5} />Plateforme outdoor indépendante</p>
           <h1 className="mt-6 text-[2.6rem] font-medium leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
             Chaque sortie commence par <span className="text-brass-400">une trace</span>.
           </h1>
@@ -51,7 +50,7 @@ export function Hero() {
             <label className="relative flex-1">
               <span className="sr-only">Rechercher un lieu</span>
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville, massif, adresse…" className="h-13 w-full rounded-full border border-white/15 bg-white/95 pl-12 pr-4 text-base text-ink-900 placeholder:text-ink-400" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville, massif, adresse…" className="h-13 w-full rounded-lg border border-white/15 bg-white pl-12 pr-4 text-base text-ink-900 placeholder:text-ink-400" />
             </label>
             <button type="submit" disabled={busy} className={buttonClass("primary", "lg")}>
               {busy ? <Loader2 className="size-5 animate-spin" /> : "Rechercher"}

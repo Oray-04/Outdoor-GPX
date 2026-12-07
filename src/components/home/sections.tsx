@@ -12,7 +12,7 @@ export function SportChips() {
     <div className="border-b border-ink-900/8 bg-white">
       <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-4 sm:px-6" role="list" aria-label="Disciplines">
         {SPORT_LIST.map((s) => (
-          <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="shrink-0 rounded-lg border border-ink-200 px-4 py-2 text-sm font-medium text-ink-700 transition-[color,background-color,border-color,opacity,transform] hover:border-pine-500 hover:bg-pine-50 hover:text-pine-700">{SPORTS[s].label}</Link>
+          <Link role="listitem" key={s} href={`/parcours?sport=${s}`} className="inline-flex h-10 shrink-0 items-center rounded-lg border border-ink-200 px-4 text-sm font-medium text-ink-700 transition-colors hover:border-pine-500 hover:bg-pine-50 hover:text-pine-700">{SPORTS[s].label}</Link>
         ))}
       </div>
     </div>
@@ -30,11 +30,11 @@ export function Features() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {features.map(({ icon: I, title, text, href }) => (
-        <Link key={title} href={href} className="surface group rounded-[var(--radius-card)] p-6 transition-[color,background-color,border-color,opacity,transform] hover:border-pine-400">
+        <Link key={title} href={href} className="surface group flex flex-col rounded-[var(--radius-card)] p-6 transition-[color,background-color,border-color,opacity,transform] hover:border-pine-400">
           <span className="grid size-11 place-items-center rounded-xl bg-pine-100 text-pine-700 transition-[color,background-color,border-color,opacity,transform] group-hover:bg-pine-600 group-hover:text-white"><I className="size-5" /></span>
           <h3 className="mt-4 text-lg font-semibold">{title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-ink-500">{text}</p>
-          <Badge tone="pine" className="mt-4">Disponible</Badge>
+          <Badge tone="pine" className="mt-auto pt-4">Disponible</Badge>
         </Link>
       ))}
     </div>
@@ -46,11 +46,11 @@ export function Destinations() {
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {DESTINATIONS.map((d) => (
         <Link key={d.id} href={`/explorer?lng=${d.center[0]}&lat=${d.center[1]}`} className="group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] text-white" style={{ background: `hsl(${d.hue} 45% 22%)` }}>
-          <TopoPattern className="transition-[color,background-color,border-color,opacity,transform]" />
+          <TopoPattern />
           <div className="absolute inset-x-0 bottom-0 p-5">
             <p className="text-xs font-medium text-white/70">{d.country}</p>
             <h3 className="mt-1 text-xl font-semibold">{d.name}</h3>
-            <p className="mt-1 text-sm text-white/80">{d.blurb}</p>
+            <p className="mt-1 line-clamp-2 min-h-10 text-sm text-white/80">{d.blurb}</p>
           </div>
         </Link>
       ))}
