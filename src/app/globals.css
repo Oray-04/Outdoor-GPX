@@ -147,6 +147,12 @@ input[type=range] { accent-color: var(--color-pine-600); }
 /* Outils posés sur la carte : verre clair, lisible au-dessus du fond cartographique */
 .glass { background: rgb(255 255 255 / 0.86); backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3); border: 1px solid rgb(10 21 20 / 0.08); box-shadow: var(--shadow-lift); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: #fff; } }
+/* fenêtre flottante des écrans cartographiques (explorateur, générateur, éditeur) : verre sur ordinateur,
+   opaque si le système demande moins de transparence ou un contraste renforcé, ou si le navigateur ne gère pas le flou */
+@media (min-width: 1024px) {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .sheet-float { background: #fff !important; } }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sheet-float { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+}
 @media (prefers-reduced-transparency: reduce) { .glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
 /* Plein écran d'un espace de travail : la carte et son panneau d'outils occupent tout l'écran, sans l'en-tête ni la barre du site */

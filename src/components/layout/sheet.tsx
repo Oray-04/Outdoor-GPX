@@ -121,7 +121,7 @@ export function Sheet({ state, onState, header, children, className, label = "Pa
   return (
     <aside ref={el} data-s={state} aria-label={label}
       className={clsx("absolute inset-x-0 bottom-0 z-30 flex h-[calc(100%-0.75rem)] flex-col rounded-t-2xl bg-white shadow-[0_-2px_8px_rgb(16_24_20/0.10)] will-change-transform lg:will-change-auto",
-        floating ? "lg:z-20 lg:!h-auto lg:min-h-0 lg:overflow-hidden lg:rounded-3xl lg:bg-white lg:shadow-[0_4px_12px_rgb(16_24_20/0.12)] lg:ring-1 lg:ring-ink-900/8"
+        floating ? "sheet-float lg:z-20 lg:!h-auto lg:min-h-0 lg:overflow-hidden lg:rounded-3xl lg:bg-white/85 lg:shadow-[0_16px_40px_-12px_rgb(16_24_20/0.30)] lg:ring-1 lg:ring-ink-900/10 lg:backdrop-blur-xl lg:backdrop-saturate-150"
           : clsx("lg:static lg:z-auto lg:!h-auto lg:min-h-0 lg:shrink-0 lg:rounded-none lg:border-ink-900/8 lg:shadow-none", side === "left" ? "lg:w-[23rem] lg:border-r" : "lg:w-[22rem] lg:border-l"), className)}>
       <div className="shrink-0 touch-pan-x lg:touch-auto" onPointerDown={onPointerDown}
         onClickCapture={(e) => { if (swallowClick.current) { e.stopPropagation(); e.preventDefault(); } }}>
