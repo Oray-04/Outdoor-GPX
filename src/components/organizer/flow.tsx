@@ -44,7 +44,7 @@ export function Stepper({ flow, active, onPick, vertical = false }: { flow: Flow
   );
   return (
     <nav aria-label="Étapes de l'organisation" className="rounded-2xl bg-white p-2 shadow-card ring-1 ring-ink-900/8">
-      <ol className="flex gap-1 overflow-x-auto lg:grid lg:grid-cols-7">
+      <ol className="flex gap-1 overflow-x-auto lg:grid lg:grid-cols-6">
         {flow.steps.map((s) => { const on = s.id === active, locked = s.status === "locked"; return (
           <li key={s.id} className="min-w-[8.5rem] flex-1 lg:min-w-0">
             <button type="button" onClick={() => onPick(s.id)} aria-current={on ? "step" : undefined} title={locked ? s.lockedWhy : undefined} data-step={s.id} data-status={s.status}

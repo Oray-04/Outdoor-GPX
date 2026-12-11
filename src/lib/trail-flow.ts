@@ -9,7 +9,7 @@ import { isLate, planningOf } from "./planning";
  * Tout est déduit des données de l'événement : aucun état d'avancement n'est saisi à la main, sauf les validations
  * humaines (documents officiels, décisions de sécurité), qui ne peuvent pas être automatisées.
  */
-export type StepId = "evenement" | "parcours" | "trail" | "logistique" | "analyse" | "documents" | "verification";
+export type StepId = "evenement" | "trail" | "logistique" | "analyse" | "documents" | "verification";
 export type ItemState = "done" | "todo" | "validate" | "optional";
 export interface FlowItem { id: string; step: StepId; label: string; state: ItemState; hint?: string; /** validation humaine : identifiant à cocher */ validateId?: string }
 export interface FlowStep { id: StepId; n: number; title: string; short: string; goal: string; status: "locked" | "todo" | "progress" | "done" | "optional"; /** rubrique facultative (génération automatique non choisie) */ optional?: boolean; lockedWhy?: string; items: FlowItem[]; done: number; total: number }
@@ -17,8 +17,7 @@ export interface Flow { steps: FlowStep[]; current: StepId; percent: number; tod
 
 export const STEP_META: { id: StepId; title: string; short: string; goal: string }[] = [
   { id: "evenement", title: "Mon événement", short: "Événement", goal: "Nom, date, lieu, organisateur et présentation de votre trail." },
-  { id: "parcours", title: "Parcours", short: "Parcours", goal: "Tracez ou importez le parcours de chaque course et enregistrez-le." },
-  { id: "trail", title: "Votre trail", short: "Trail", goal: "Vos courses, chacune avec son parcours, et le nombre de participants attendus." },
+  { id: "trail", title: "Votre trail", short: "Trail", goal: "Vos courses, chacune avec son parcours (tracé, importé ou généré), et le nombre de participants attendus." },
   { id: "logistique", title: "Logistique", short: "Logistique", goal: "Départ, arrivée, ravitaillements, secours, parkings et bénévoles : placés et vérifiés sur la carte, partagés avec les points d'intérêt du parcours." },
   { id: "analyse", title: "Analyse", short: "Analyse", goal: "Facultatif : le site lit vos parcours (routes traversées, départements, dispositif médical) et peut générer vos documents." },
   { id: "documents", title: "Documents", short: "Documents", goal: "Règlement, dossier administratif et échéancier : générés par le site ou fournis par vous." },
@@ -54,8 +53,8 @@ export function trailFlow(ev: EventModel, routeIds: string[], today: string): Fl
   const opt = (its: FlowItem[]) => (genOptional ? its.map((x) => (x.state === "todo" || x.state === "validate" ? { ...x, state: "optional" as ItemState } : x)) : its);
   const items: Record<StepId, FlowItem[]> = {
     evenement: [item("evenement", "t:infos", "Nom, date, lieu et organisateur", Boolean(ev.name && isDate(ev.date) && ev.place && ev.organizer), "Renseignez les informations de l'événement.")],
-    parcours: [item("parcours", "p:route", "Au moins un parcours enregistré", routeIds.length > 0 || linked.length > 0, "Créez un parcours dans l'éditeur ou importez un fichier GPX.")],
     trail: [
+      item("trail", "p:route", "Au moins un parcours enregistré", routeIds.length > 0 || linked.length > 0, "Tracez, générez ou importez un parcours (ci-dessous, « Les parcours »)."),
       item("trail", "t:course", "Au moins une course", ev.races.length > 0, "Ajoutez une course en choisissant son parcours."),
       item("trail", "t:liees", "Chaque course a son parcours", allLinked, ev.races.length ? "Une course n'a pas ou plus de parcours : choisissez-en un." : undefined),
       item("trail", "t:effectif", "Participants prévus pour chaque course", ev.races.length > 0 && (ev.races.every((r) => (r.participants ?? 0) > 0) || (!ev.races.some((r) => r.participants) && (prep.participants ?? 0) > 0)), "Indiquez l'effectif de chaque course : il dimensionne les secours, le dossier administratif et les besoins de chaque poste."),
@@ -96,8 +95,8 @@ export function trailFlow(ev: EventModel, routeIds: string[], today: string): Fl
   // chaque étape ouvre la suivante
   const gate: Record<StepId, string | undefined> = {
     evenement: undefined,
-    parcours: undefined,
-    trail: routeIds.length > 0 || linked.length > 0 ? undefined : "Enregistrez d'abord un parcours.",
+    // les parcours se créent dans « Courses » : la rubrique reste ouverte même sans parcours
+    trail: undefined,
     logistique: !ev.races.length ? "Ajoutez d'abord une course à votre trail." : !allLinked ? "Associez un parcours à chaque course." : undefined,
     analyse: undefined, // facultative : jamais un passage obligé
     documents: undefined,
@@ -105,6 +104,8 @@ export function trailFlow(ev: EventModel, routeIds: string[], today: string): Fl
   };
   // événement déjà préparé avant l'existence du parcours guidé (postes ou bénévoles saisis) : rien de ce qui existe n'est verrouillé
   if (ev.posts.length > 0 || ev.volunteers.length > 0) { gate.logistique = undefined; gate.verification = undefined; }
+  // sans aucun parcours, la logistique et la suite attendent un parcours (comme avant la fusion des rubriques Parcours et Courses)
+  if (!(routeIds.length > 0 || linked.length > 0)) gate.logistique = "Enregistrez d'abord un parcours (rubrique « Votre trail »).";
   let blocked: string | undefined; const steps: FlowStep[] = [];
   STEP_META.forEach((m, i) => {
     if (m.id !== "analyse" && m.id !== "documents") blocked = blocked ?? gate[m.id];

@@ -16,8 +16,8 @@ import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { LocationFields } from "@/components/ui/location-fields";
 import { todayISO } from "./flow";
 
-const ICONS = [Flag, RouteIcon, Users, MapPinned, ScanSearch, FileText, ClipboardCheck];
-const AUTO = ["Nom, date, lieu.", "Vous tracez ou importez.", "Distance et dénivelés repris du parcours.", "Vous placez et ajustez sur la carte.", "Facultatif : le site lit vos parcours.", "Facultatif : générés, ou les vôtres.", "Vous validez ce qui vous engage."];
+const ICONS = [Flag, Users, MapPinned, ScanSearch, FileText, ClipboardCheck];
+const AUTO = ["Nom, date, lieu.", "Vos courses et leurs parcours : tracés, générés ou importés.", "Vous placez et ajustez sur la carte.", "Facultatif : le site lit vos parcours.", "Facultatif : générés, ou les vôtres.", "Vous validez ce qui vous engage."];
 
 export function OrganizerHome() {
   const events = eventsRepo.useAll(), routes = routesRepo.useAll();
@@ -44,7 +44,7 @@ export function OrganizerHome() {
           <p className="eyebrow">Organisation Trail</p>
           <h1 className="page-title mt-2 max-w-3xl">Organisez votre trail, <span className="text-ember-600">étape par étape</span>.</h1>
           <p className="mt-4 max-w-2xl text-ink-600">Même pour une première édition : vous tracez, le site prépare analyse, documents et logistique. Vous gardez la main.</p>
-          <ol className="mt-12 grid gap-x-6 gap-y-6 border-t border-ink-900/10 pt-8 sm:grid-cols-2 lg:grid-cols-7 lg:gap-x-4">{STEP_META.map((s, i) => { const I = ICONS[i]; return (
+          <ol className="mt-12 grid gap-x-6 gap-y-6 border-t border-ink-900/10 pt-8 sm:grid-cols-2 lg:grid-cols-6 lg:gap-x-4">{STEP_META.map((s, i) => { const I = ICONS[i]; return (
             <li key={s.id} className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 lg:block"><span className="flex items-center gap-2"><span className="font-display text-sm font-medium tabular-nums text-pine-700">{String(i + 1).padStart(2, "0")}</span><I className="size-4 text-ink-500" /></span><span><span className="block text-sm font-medium lg:mt-3">{s.title}</span><span className="mt-1 block text-xs leading-relaxed text-ink-500">{AUTO[i]}</span></span></li>); })}</ol>
           <p className="mt-8 flex items-center gap-2 text-sm text-ink-600"><Sparkles className="size-4 text-pine-700" />Génération automatique facultative : si vous avez vos documents, passez à la logistique.</p>
         </div>

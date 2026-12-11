@@ -12,9 +12,9 @@ let k = 0; const newId = () => `p${++k}`;
 const st = (ev: EventModel, routes: string[] = ["rt"]) => { const f = trailFlow(ev, routes, "2026-11-15"); return { f, by: Object.fromEntries(f.steps.map((s) => [s.id, s.status])) }; };
 
 describe("organisation par rubriques : génération automatique facultative", () => {
-  it("sans parcours : l'événement et les parcours sont ouverts, le reste attend un parcours", () => {
-    const { f, by } = st(event(), []); expect(by).toEqual({ evenement: "done", parcours: "todo", trail: "locked", logistique: "locked", analyse: "locked", documents: "locked", verification: "locked" });
-    expect(f.current).toBe("parcours"); expect(f.steps.find((s) => s.id === "trail")!.lockedWhy).toMatch(/Enregistrez d'abord un parcours/); expect(f.percent).toBeLessThan(25);
+  it("sans parcours : l'événement et les courses (où se créent les parcours) sont ouverts, le reste attend un parcours", () => {
+    const { f, by } = st(event(), []); expect(by).toEqual({ evenement: "done", trail: "todo", logistique: "locked", analyse: "locked", documents: "locked", verification: "locked" });
+    expect(f.current).toBe("trail"); expect(f.steps.find((s) => s.id === "trail")!.items.some((x) => x.id === "p:route" && x.state === "todo")).toBe(true); expect(f.percent).toBeLessThan(25);
   });
   it("organisateur expérimenté : de la course à la logistique puis à la vérification, sans analyse ni génération", () => {
     let ev = event(); const step = (id: string) => st(ev).f.steps.find((s) => s.id === id)!;

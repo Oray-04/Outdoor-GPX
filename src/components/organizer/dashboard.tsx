@@ -61,7 +61,6 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
     { n: 1, title: "Préparer", color: "bg-pine-500", bar: "bg-pine-400", rows: [
       rowOf(step("evenement"), "Mon événement", [ISO.test(ev.date) ? fmt(ev.date) : "date à préciser", ev.place].filter(Boolean).join(" · ")),
       { ...rowOf(step("trail"), "Courses", ev.races.length ? ev.races.map((r) => r.label).join(" · ") : "aucune course"), id: "trail" },
-      { ...rowOf(step("parcours"), "Parcours", `${new Set(ev.races.map((r) => r.routeId).filter(Boolean)).size} tracé(s)`), id: "parcours" },
     ] },
     { n: 2, title: "Organiser", color: "bg-glacier-500", bar: "bg-glacier-500", rows: [
       { ...rowOf(step("logistique"), "Logistique", st.need ? `${st.covered}/${st.need} bénévoles` : `${st.posts} poste(s)`), id: "logistique" },
@@ -70,9 +69,9 @@ export function Dashboard({ ev, flow, routes, onOpen }: { ev: EventModel; flow: 
       { id: "gerer", label: "Équipe", info: `${ev.team.length} membre(s)`, state: "optional", pct: null },
     ] },
     { n: 3, title: "Finaliser", color: "bg-ember-600", bar: "bg-ember-400", rows: [
+      { ...rowOf(step("analyse"), "Analyse", "cadastre, zonages"), id: "analyse" },
       { ...rowOf(step("documents"), "Documents", ev.rules.trim().length > 40 ? "règlement rédigé" : "règlement à rédiger"), id: "documents" },
       { ...rowOf(step("verification"), "Vérification", `${flow.todo.length} point(s) à compléter`), id: "verification" },
-      { ...rowOf(step("analyse"), "Analyse", "cadastre, zonages"), id: "analyse" },
       { id: "page", label: "Page publique", info: ev.page ? "personnalisée" : "standard", state: "optional", pct: null },
     ] },
   ];
