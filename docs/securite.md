@@ -22,7 +22,11 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   - anti-intégration : dans un cadre sur un autre site, le site est masqué (sauf `/integrer`, faite pour être intégrée) ;
   - textes saisis affichés comme du texte, liens limités à `http(s)`, couleurs et images des pages d'événement filtrées.
 - **Connexion** : prise en charge du CAPTCHA gratuit Cloudflare Turnstile (inactif tant qu'aucune clé n'est fournie).
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 76 vérifications, dont le mode privé et le mode public).
+- **Fonctions internes** (quotas, statut admin, suppression de compte…) : rangées dans le schéma `private`, non exposé par
+  l'API, avec `search_path` vide ; seuls 4 points d'entrée sans pouvoir propre restent dans `public` pour les comptes connectés.
+  Toutes les règles d'accès ont un rôle explicite (`to anon` / `to authenticated`)
+  (migration `20261211020000_security_private_schema.sql`, appliquée le 11/12/2026).
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 85 vérifications, dont le mode privé et le mode public).
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
 
