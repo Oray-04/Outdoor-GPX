@@ -143,3 +143,18 @@ set role anon; select set_config('request.jwt.claim.sub', '', false);
 select chk('visiteur : aucune écriture possible', public.t_try($$insert into public.documents (owner_id, kind, id, data) values ('bbbbbbbb-0000-0000-0000-000000000002', 'routes', 'x', '{}')$$) = '42501');
 select chk('visiteur : tableau de consommation refusé', public.t_try($$select public.admin_usage()$$) = '42501');
 reset role;
+
+-- Durcissement (schéma private, search_path vide, rôles explicites, contrôles validés)
+select chk('aucune fonction SECURITY DEFINER dans public', not exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prosecdef));
+select chk('fonctions private : search_path vide', not exists (select 1 from pg_proc where pronamespace = 'private'::regnamespace and not coalesce(proconfig @> array['search_path=""'], false)));
+select chk('toutes les règles ont un rôle explicite', not exists (select 1 from pg_policies where schemaname = 'public' and 'public' = any(roles)));
+select chk('aucun contrôle NOT VALID restant', not exists (select 1 from pg_constraint where connamespace = 'public'::regnamespace and not convalidated));
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select chk('visiteur : statut admin non appelable', public.t_try($$select public.is_admin()$$) = '42501');
+select chk('visiteur : fonctions internes non appelables', public.t_try($$select private.app_limit('docs_per_user')$$) = '42501' and public.t_try($$select private.admin_usage()$$) = '42501');
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('connecté : fonctions internes non appelables', public.t_try($$select private.app_limit('docs_per_user')$$) = '42501' and public.t_try($$select private.guard_write(1, true)$$) = '42501');
+select chk('connecté : statut admin via le point d''entrée', public.t_scalar($$select public.is_admin()$$) = 'false');
+select chk('connecté : publication et suppression d''un parcours (règles + garde-fous)', public.t_try($$insert into public.public_routes (id, owner_id, name, sport, distance_m, geom) values ('route-hard', auth.uid(), 'x', 'trail', 1, 'SRID=4326;LINESTRING Z (0 0 0, 1 1 1)')$$) = 'ok' and public.t_rows($$delete from public.public_routes where id = 'route-hard'$$) = 1);
+reset role;
