@@ -1,6 +1,7 @@
 import type { EventModel } from "./events";
 import { postsOfRace, volunteersAt } from "./events";
-import { adminFile, classify, timeline, type Prep } from "./race-prep";
+import { adminFile, classify, type Prep } from "./race-prep";
+import { isLate, planningOf } from "./planning";
 
 /**
  * Organisation d'un trail en rubriques : l'événement, les parcours, les courses, la logistique, puis — facultatives —
@@ -43,7 +44,8 @@ export function trailFlow(ev: EventModel, routeIds: string[], today: string): Fl
   const staffed = ev.posts.filter((p) => p.staffNeeded > 0), covered = staffed.filter((p) => volunteersAt(ev, p.id).length >= p.staffNeeded).length;
   const autoLeft = ev.posts.filter((p) => p.auto).length;
   const file = adminFile(ev, prep), fileOk = file.filter((f) => f.ok).length;
-  const late = isDate(ev.date) ? timeline(ev.date, !!prep.multiDept).filter((t) => t.due && t.due < today && t.due < ev.date && !(prep.done ?? []).includes(`t:${t.id}`)).length : 0;
+  // échéances : suivies dans le Planning (qui reprend l'échéancier de la préparation et ce qui y avait été coché)
+  const late = isDate(ev.date) ? planningOf(ev).tasks.filter((t) => !t.milestone && isLate(t, today)).length : 0;
   const pavedBad = linked.filter((r) => { const p = prep.paved?.[r.id]; return p != null && !classify(r.distanceKm, p).pavedOk; });
   const ultraNoCut = linked.filter((r) => classify(r.distanceKm).id === "ultra" && !postsOfRace(ev.posts, r.id).some((p) => p.cutoffH != null));
 
@@ -70,14 +72,14 @@ export function trailFlow(ev: EventModel, routeIds: string[], today: string): Fl
       // l'organisateur a ses propres documents : il confirme seulement qu'ils sont prêts ; l'échéancier reste un repère facultatif
       { ...val("v:reglement", true), label: "Votre règlement est prêt et validé", hint: "Le vôtre : vérifiez simplement qu'il mentionne vos courses, l'assurance et la certification médicale." },
       { ...val("v:dossier", true), label: "Votre dossier administratif est prêt", hint: "Déclaration ou autorisation selon la manifestation : délais à confirmer auprès de la mairie ou de la préfecture." },
-      item("documents", "d:echeancier", late ? `Échéancier : ${late} échéance(s) dépassée(s)` : "Échéancier à jour", late === 0, "Repère facultatif : les échéances habituelles avant le jour J.", true),
+      item("documents", "d:echeancier", late ? `Planning : ${late} tâche(s) en retard` : "Planning à jour", late === 0, "Repère facultatif : traitez les tâches en retard dans le Planning.", true),
     ] : opt([
       item("documents", "d:generes", "Documents générés", !!prep.docsAt, "Un clic : règlement, dossier, échéancier et logistique proposée."),
       item("documents", "d:reglement", "Règlement rédigé", ev.rules.trim().length > 40, "Il est généré à partir de vos courses."),
       val("v:reglement", ev.rules.trim().length > 40),
       item("documents", "d:dossier", `Dossier administratif : ${fileOk} pièce(s) prête(s) sur ${file.length}`, fileOk === file.length, "Complétez les pièces signalées dans l'étape Documents."),
       val("v:dossier", fileOk >= file.length - 3),
-      item("documents", "d:echeancier", late ? `Échéancier : ${late} échéance(s) dépassée(s)` : "Échéancier à jour", late === 0, "Cochez les étapes faites ou traitez celles en retard."),
+      item("documents", "d:echeancier", late ? `Planning : ${late} tâche(s) en retard` : "Planning à jour", late === 0, "Marquez les tâches faites ou traitez celles en retard dans le Planning."),
     ]),
     logistique: [
       item("logistique", "l:depart", "Départ et arrivée placés", kinds("depart").length > 0 && kinds("arrivee").length > 0, "Pris aux extrémités de chaque parcours : déplacez-les sur la carte si besoin."),

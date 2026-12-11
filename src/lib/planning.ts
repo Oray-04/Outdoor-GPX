@@ -223,7 +223,7 @@ export function defaultPlanning(ev: Pick<EventModel, "date" | "prep">): Planning
     const end = s.due, start = s.id === "jour" ? end : addDays(end, -((LEAD[s.id] ?? 3) - 1)), d = toDay(end) - day;
     const group = d > 0 ? DEFAULT_GROUPS[3] : d === 0 ? DEFAULT_GROUPS[2] : d >= -30 ? DEFAULT_GROUPS[1] : DEFAULT_GROUPS[0];
     const note = [s.when, s.detail, s.indicative ? "Date indicative : seul l'ordre des étapes est donné par le guide." : ""].filter(Boolean).join("\n");
-    tasks.push({ id, title: s.label, ...(note ? { comments: [{ id: `${id}-note`, text: note }] } : {}), start, end, state: "a-faire", priority: s.id === "dossier" || s.id === "secours" || s.id === "jour" ? "critique" : s.id === "autorisations" || s.id === "balisage" ? "haute" : "normale", progress: 0, group, milestone: s.id === "jour", deps: [], subtasks: [] });
+    tasks.push({ id, title: s.label, ...(note ? { comments: [{ id: `${id}-note`, text: note }] } : {}), start, end, state: ev.prep?.done?.includes(`t:${s.id}`) ? "termine" : "a-faire", priority: s.id === "dossier" || s.id === "secours" || s.id === "jour" ? "critique" : s.id === "autorisations" || s.id === "balisage" ? "haute" : "normale", progress: 0, group, milestone: s.id === "jour", deps: [], subtasks: [] });
   }
   for (const [t, dep] of LINKS) { const a = tasks.find((x) => x.id === idOf.get(t)), b = idOf.get(dep); if (a && b) a.deps.push(b); }
   // le jour J est déjà un jalon : on ne crée pas de doublon

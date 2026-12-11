@@ -1,6 +1,5 @@
 "use client";
 import { undoable, ask } from "@/components/ui/feedback";
-import { budgetHref } from "@/lib/url";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { TriangleAlert, CircleCheck, Info, FileDown, Copy, FilePlus2, Loader2, Ruler, Siren } from "lucide-react";
@@ -12,12 +11,11 @@ import { download, safeName } from "@/lib/formats";
 import { prepPdf } from "@/lib/pdf";
 import { totalParticipants, type EventModel } from "@/lib/events";
 import type { LL } from "@/lib/types";
-import { EMERGENCY_NUMBERS, EMERGENCY_PROCEDURE, PREP_NOTICE, SITE_SIGNS, adminFile, ageCategories, classify, departmentsAlong, logisticsChecks, mandatoryGear, medicalPlan, prepReport, raceDay, rulesDraft, timeline, type Prep } from "@/lib/race-prep";
+import { EMERGENCY_NUMBERS, EMERGENCY_PROCEDURE, PREP_NOTICE, SITE_SIGNS, adminFile, ageCategories, classify, departmentsAlong, logisticsChecks, mandatoryGear, medicalPlan, prepReport, raceDay, rulesDraft, type Prep } from "@/lib/race-prep";
 
 const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
 const card = "rounded-2xl bg-white p-4 ring-1 ring-ink-900/8 sm:p-5";
 const frDate = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "—");
-const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const LEVEL = { ok: { I: CircleCheck, c: "text-pine-700" }, warn: { I: TriangleAlert, c: "text-warn" }, info: { I: Info, c: "text-glacier-600" } } as const;
 
 export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => void; part: "params" | "analyse" | "documents" }) {
@@ -31,12 +29,10 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
   const [copied, setCopied] = useState(false);
   const year = /^\d{4}/.test(ev.date) ? +ev.date.slice(0, 4) : new Date().getFullYear();
   const maxKm = Math.max(0, ...ev.races.map((r) => r.distanceKm));
-  const tasks = useMemo(() => timeline(ev.date, !!prep.multiDept), [ev.date, prep.multiDept]);
   const file = adminFile(ev, prep);
   const draft = useMemo(() => rulesDraft(ev, prep), [ev, prep]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = totalParticipants(ev), perRace = ev.races.some((r) => (r.participants ?? 0) > 0);
   const med = total ? medicalPlan(total, maxKm) : null;
-  const today = todayISO();
   const linked = ev.races.filter((r) => r.routeId && routes.some((x) => x.id === r.routeId));
 
   const insertRules = async () => { if (ev.rules.trim() && !(await ask("Un règlement est déjà enregistré. Le remplacer par ce projet ?", { confirm: "Confirmer", danger: false }))) return; save((e) => ({ ...e, rules: draft })); setMsg({ kind: "ok", text: "Projet enregistré comme règlement : relisez-le et complétez les mentions entre crochets." }); };
@@ -103,17 +99,6 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
       </section>
       </>)}
 
-      {part === "documents" && (<>
-      <section className={card} aria-labelledby="prep-time">
-        <h2 id="prep-time" className="text-lg font-medium">Échéancier</h2>
-        {!/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <p className="mt-1 text-sm text-ink-500">Saisissez la date de l&apos;épreuve (onglet Infos) pour dater chaque étape.</p>}
-        <ul className="mt-3 grid gap-2">{tasks.map((t) => { const id = `t:${t.id}`, ok = done.has(id), late = !ok && !!t.due && t.due < today; return (
-          <li key={t.id} className={clsx("flex gap-3 rounded-xl border p-3 text-sm", ok ? "border-ink-900/8 bg-ink-50 text-ink-500" : late ? "border-warn/50 bg-warn/10" : "border-ink-900/8")}>
-            <input type="checkbox" id={`chk-${t.id}`} className="mt-1 size-4 shrink-0 accent-[var(--color-pine-600)]" checked={ok} onChange={() => toggle(id)} />
-            <label htmlFor={`chk-${t.id}`} className="min-w-0 flex-1 cursor-pointer"><span className="block text-xs font-medium text-ink-500">{t.due ? frDate(t.due) : t.when}{t.due && ` · ${t.when}`}{t.indicative && " · date indicative"}{late && <b className="text-warn"> · échéance dépassée</b>}</span><span className={clsx("font-medium", ok && "line-through")}>{t.label}</span>{t.detail && <span className="block text-xs text-ink-500">{t.detail}</span>}</label>
-          </li>); })}</ul>
-      </section>
-      </>)}
 
       {part === "documents" && (<>
       <section className={card} aria-labelledby="prep-file">
@@ -127,13 +112,6 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
       </section>
       </>)}
 
-      {part === "documents" && (<>
-      <section className={card} aria-labelledby="prep-budget">
-        <h2 id="prep-budget" className="text-lg font-medium">Budget</h2>
-        <p className="text-sm text-ink-600">Le budget a désormais sa propre page : tableau des dépenses et recettes, prévisionnel et réel, alertes et graphiques. Vos montants déjà saisis y sont repris.</p>
-        <Link href={budgetHref(ev.id)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-pine-700 px-4 text-sm font-medium text-white hover:bg-pine-800">Ouvrir le budget</Link>
-      </section>
-      </>)}
 
       {part === "documents" && (<>
       <section className={card} aria-labelledby="prep-rules">
