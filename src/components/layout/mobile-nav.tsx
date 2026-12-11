@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PRESENCE_MS, scrimCls, useDialogFocus, useMergedRef } from "@/lib/presence";
 import { prefersReducedMotion, project, rubberband, spring, velocityOf } from "@/lib/spring";
-import { Compass, PenLine, Sparkles, Route as RouteIcon, Menu, X, CalendarDays, FileUp, WifiOff, User, Briefcase, Apple, FolderHeart } from "lucide-react";
+import { Compass, PenLine, Route as RouteIcon, Menu, X, CalendarDays, FileUp, WifiOff, User, Briefcase, Apple, FolderHeart } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/lib/auth";
 
@@ -18,7 +18,6 @@ const MAIN = [
 /** Menu « Plus », rangé par univers. */
 const MORE_GROUPS: { title: string; items: { href: string; label: string; icon: typeof User }[] }[] = [
   { title: "Parcours", items: [
-    { href: "/generer", label: "Générer", icon: Sparkles },
     { href: "/fichiers", label: "Fichiers GPS", icon: FileUp },
     { href: "/hors-ligne", label: "Hors ligne", icon: WifiOff },
   ] },

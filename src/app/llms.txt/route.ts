@@ -15,7 +15,7 @@ Public : sportifs (traileurs, randonneurs, cyclistes) et organisateurs d'événe
 
 - [Explorer la carte](${u("/explorer/")}) : parcours, itinéraires de grande randonnée et points d'intérêt sur une carte.
 - [Créer un parcours](${u("/creer/")}) : tracer un itinéraire qui suit les chemins, importer et modifier un GPX, extraire une section, profil altimétrique.
-- [Générer une boucle](${u("/generer/")}) : propositions de boucles selon un départ, une distance et un dénivelé.
+- [Générer un parcours](${u("/creer/?mode=generer")}) : dans « Créer un parcours », propositions de boucles selon un départ, une distance et un dénivelé.
 - [Événements](${u("/evenements/")}) : calendrier des événements publiés par des organisateurs.
 - [Organisation Trail](${u("/organisateurs/")}) : préparer un trail étape par étape (courses, logistique, bénévoles, analyse cadastrale et réglementaire, documents, page publique).
 - [Planificateur nutritionnel](${u("/nutrition/")}) : quoi manger et boire pendant une course, prise par prise.

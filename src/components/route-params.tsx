@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { EventsList } from "@/components/events/events-list";
 import { Explorer } from "./explorer/explorer";
 import { Editor } from "./editor/editor";
+import { GeneratorPage } from "./generator/generator-page";
+import { CreateModeSwitch } from "./create-mode";
 import { Library } from "./library/library";
 import { RoutePage } from "./route/route-page";
 import { EventPage } from "./events/event-page";
@@ -28,7 +30,12 @@ function ExplorerInner() {
 }
 export const ExplorerRoute = () => <Wrap><ExplorerInner /></Wrap>;
 
-function EditorInner() { const id = validId(useSearchParams().get("id")); return <Editor routeId={id} />; }
+function EditorInner() {
+  const sp = useSearchParams(), id = validId(sp.get("id"));
+  if (!id && sp.get("mode") === "generer") return <GeneratorPage modeSwitch={<CreateModeSwitch mode="generer" />} />;
+  // modifier un parcours existant : pas de choix de méthode (c'est l'éditeur)
+  return <Editor routeId={id} modeSwitch={id ? undefined : <CreateModeSwitch mode="tracer" />} />;
+}
 export const EditorRoute = () => <Wrap><EditorInner /></Wrap>;
 
 

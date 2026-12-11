@@ -34,7 +34,7 @@ interface Meta { name: string; description: string; sport: Sport; visibility: Vi
 const DEFAULT_META: Meta = { name: "", description: "", sport: "trail", visibility: "prive", terrain: [], region: "", country: "", layer: "mine", sourceUrl: "" };
 const SEG_COLOR = "#f0612b";
 
-export function Editor({ routeId }: { routeId?: string }) {
+export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?: React.ReactNode }) {
   const terrains = useTerrains();
   const layers = useLayers();
   const { el, map, ml, ready } = useMap();
@@ -618,6 +618,7 @@ export function Editor({ routeId }: { routeId?: string }) {
       </div>
 
       <Sheet floating state={sheet} onState={setSheet} side="right" label="Propriétés du parcours" className="lg:relative lg:col-start-1 lg:row-start-1 lg:m-3 lg:w-[21rem] lg:justify-self-end" header={<div className="border-b border-ink-900/8">
+          {modeSwitch && <div className="px-3 pt-1 lg:pt-3">{modeSwitch}</div>}
           <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3">
             <span className="min-w-0 truncate text-sm font-medium text-ink-900">{meta.name || "Nouveau parcours"}</span>
             <span className="flex shrink-0 items-center gap-2 text-xs">

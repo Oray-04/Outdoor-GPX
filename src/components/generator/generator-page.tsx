@@ -35,7 +35,7 @@ const PRACTICES: { id: Practice; label: string; sport: Sport; maxKm: number; ste
 const COLORS = ["#f0612b", "#3ba6c9", "#7a4bd1", "#1e7a58", "#c98a0b", "#d4202a"];
 const PHASE: Record<Progress["phase"], string> = { relief: "Mesure du relief autour du départ", tracé: "Calcul des boucles", altitudes: "Mesure des dénivelés", analyse: "Analyse des chemins" };
 
-export function GeneratorPage() {
+export function GeneratorPage({ modeSwitch }: { modeSwitch?: React.ReactNode } = {}) {
   const { el, map, ml, ready } = useMap();
   const [start, setStart] = useState<LL | null>(null);
   const [practice, setPractice] = useState<Practice>("trail");
@@ -165,6 +165,7 @@ export function GeneratorPage() {
       </MapFrame>
 
       <Sheet floating state={sheet} onState={setSheet} side="right" label="Générer une boucle" className={FLOAT_RIGHT} header={<div className="border-b border-ink-900/8 px-3 pb-3 pt-1 lg:pt-3">
+          {modeSwitch && <div className="mb-3">{modeSwitch}</div>}
           <div className="flex items-center justify-between gap-2"><h1 className="flex items-center gap-2 text-sm font-medium text-ink-900">Générer une boucle</h1><span className="text-xs text-ink-500">{km} km{maxGain ? " · D+ max" : ""}</span></div>
           <p className="mt-1 truncate text-xs text-ink-500" data-start>{start ? `Départ : ${start[1].toFixed(4)}, ${start[0].toFixed(4)} · glissez le marqueur pour l'ajuster` : "Départ : recherchez un lieu ou cliquez sur la carte"}</p>
           <div className="mt-2">{busy ? <Button variant="secondary" className="w-full !rounded-lg" onClick={() => ctrl.current?.abort()}><Square className="size-4" />Arrêter</Button> : <Button className="w-full !rounded-lg" onClick={() => { run(); setSheet((x) => (x === "peek" ? "half" : x)); }} data-action="generer"><Sparkles className="size-4" />Générer 4 propositions</Button>}</div>
