@@ -107,6 +107,10 @@ p, li { text-wrap: pretty; }
 /* retour à l'appui : instantané, dès le contact (les boutons « .press » ont leur propre teinte d'appui) */
 :where(a, button, [role="button"], [role="tab"], summary, label:has(> input[type="checkbox"], > input[type="radio"])) { -webkit-tap-highlight-color: transparent; }
 :where(a[href], button, [role="button"], [role="tab"], summary):not(.press, :disabled, [aria-disabled="true"], .maplibregl-marker, .maplibregl-marker *, .atlas-marker):active { opacity: 0.72; transition: opacity 0s; }
+/* accueil : voile flou derrière les textes du hero, fondu sur ses bords (pas de cadre visible) */
+.hero-veil { -webkit-mask-image: radial-gradient(ellipse 70% 65% at 35% 55%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 70% 65% at 35% 55%, #000 45%, transparent 100%); }
+@media (prefers-reduced-transparency: reduce) { .hero-veil { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(0 0 0 / 0.28); } }
+
 /* anti-intégration : site masqué s'il est chargé dans un cadre sur un autre site (voir layout.tsx) */
 html[data-framed] body { visibility: hidden; }
 

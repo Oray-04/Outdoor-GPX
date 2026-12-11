@@ -40,7 +40,9 @@ export function Hero() {
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 lg:pb-20">
-        <div className="max-w-3xl">
+        <div className="relative max-w-3xl">
+          {/* voile flou très léger derrière les textes : bords fondus, aucun encadré, l'image reste visible */}
+          <div aria-hidden="true" className="hero-veil pointer-events-none absolute -inset-x-10 -inset-y-10 -z-10 bg-black/10 backdrop-blur-[6px] sm:-inset-x-16" />
           <p className="flex items-center gap-2 text-sm text-white/80"><Compass className="size-4" strokeWidth={1.5} />Plateforme outdoor indépendante</p>
           <h1 className="mt-5 font-[family-name:var(--font-serif)] text-[2.9rem] font-normal leading-[0.98] tracking-[-0.012em] sm:text-7xl lg:text-[5.5rem]">
             Chaque sortie commence par <span className="text-[#F0B79C]">une trace</span>.
