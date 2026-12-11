@@ -9,6 +9,8 @@ import { FeedbackHost } from "@/components/ui/feedback";
 import { TabKeys } from "@/components/ui/tab-keys";
 import { OfflineBoot } from "@/components/offline/offline-boot";
 import { CSP } from "@/lib/csp";
+
+const ANTI_FRAME = `(function(){var d=document.documentElement;try{if(window.top!==window.self&&!/\\/integrer(\\/|$)/.test(location.pathname)){var same=false;try{same=window.top.location.origin===location.origin}catch(e){}if(!same)d.setAttribute("data-framed","")}}catch(e){d.setAttribute("data-framed","")}})();`;
 import { GeoProvider } from "@/components/home/geo-context";
 import { AuthProvider } from "@/lib/auth";
 import { AccessGate } from "@/components/account/access-gate";
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Crête", locale: "fr_FR", title: "Crête — parcours GPS, trail, randonnée, vélo", description: "Créez, explorez et partagez vos parcours ; préparez votre nutrition ; organisez votre trail. Gratuit, sans publicité." },
   twitter: { card: "summary", title: "Crête — parcours GPS, trail, randonnée, vélo", description: "Créez, explorez et partagez vos parcours ; organisez votre trail. Gratuit, sans publicité." },
 };
-export const viewport: Viewport = { themeColor: "#0d1b17", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -33,6 +35,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
+        {/* anti-intégration (clickjacking) : l'hébergement statique ne permet pas l'en-tête X-Frame-Options ;
+            dans un cadre sur un autre site, le site est masqué — sauf la page /integrer, faite pour être intégrée */}
+        <script dangerouslySetInnerHTML={{ __html: ANTI_FRAME }} />
       </head>
       <body>
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:m-2 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Aller au contenu</a>

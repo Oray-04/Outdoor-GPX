@@ -10,10 +10,11 @@ interface AuthCtx {
   ready: boolean;
   user: User | null;
   isAdmin: boolean;
-  signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (email: string, password: string) => Promise<string | null>;
-  magicLink: (email: string) => Promise<string | null>;
-  resetPassword: (email: string) => Promise<string | null>;
+  /** captcha : jeton Turnstile, exigé par Supabase quand la protection CAPTCHA est activée */
+  signIn: (email: string, password: string, captcha?: string) => Promise<string | null>;
+  signUp: (email: string, password: string, captcha?: string) => Promise<string | null>;
+  magicLink: (email: string, captcha?: string) => Promise<string | null>;
+  resetPassword: (email: string, captcha?: string) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 const Ctx = createContext<AuthCtx | null>(null);
@@ -26,6 +27,8 @@ const fr = (m: string) =>
   /password should be at least/i.test(m) ? "Mot de passe trop court (8 caractères minimum)." :
   /email not confirmed/i.test(m) ? "Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail." :
   /rate limit|too many/i.test(m) ? "Trop de tentatives : patientez quelques minutes." :
+  /captcha/i.test(m) ? "Vérification anti-robot échouée ou expirée : recommencez la vérification." :
+  /weak|pwned|leaked/i.test(m) ? "Mot de passe trop faible ou déjà divulgué : choisissez-en un autre." :
   /failed to fetch|network|fetch failed/i.test(m) ? "Service injoignable : vérifiez votre connexion internet et la configuration Supabase." : m;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -58,11 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthCtx>(() => ({
     enabled: cloudEnabled, ready, user, isAdmin,
-    signIn: (email, password) => wrap(() => cloud()!.auth.signInWithPassword({ email, password })),
-    signUp: (email, password) => wrap(() => cloud()!.auth.signUp({ email, password, options: { emailRedirectTo: redirect() } })),
+    signIn: (email, password, captcha) => wrap(() => cloud()!.auth.signInWithPassword({ email, password, options: { captchaToken: captcha } })),
+    signUp: (email, password, captcha) => wrap(() => cloud()!.auth.signUp({ email, password, options: { emailRedirectTo: redirect(), captchaToken: captcha } })),
     // lien de connexion : comptes existants uniquement (la création passe par l'inscription, où les CGU sont acceptées)
-    magicLink: (email) => wrap(() => cloud()!.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect(), shouldCreateUser: false } })),
-    resetPassword: (email) => wrap(() => cloud()!.auth.resetPasswordForEmail(email, { redirectTo: redirect() })),
+    magicLink: (email, captcha) => wrap(() => cloud()!.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect(), shouldCreateUser: false, captchaToken: captcha } })),
+    resetPassword: (email, captcha) => wrap(() => cloud()!.auth.resetPasswordForEmail(email, { redirectTo: redirect(), captchaToken: captcha })),
     signOut: async () => { await cloud()?.auth.signOut(); },
   }), [ready, user, isAdmin, wrap]);
 

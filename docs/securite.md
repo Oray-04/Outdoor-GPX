@@ -1,0 +1,59 @@
+# Sécurité de Crête
+
+Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité côté serveur repose sur Supabase
+(règles d'accès de la base, fonctions, réglages d'authentification).
+
+## Ce qui est en place dans le code et la base
+
+- **Données privées** (parcours, activités, événements, planning, budget synchronisés) : lisibles et modifiables
+  uniquement par leur propriétaire (table `documents`, règle `documents_owner`).
+- **Contenus publiés** (parcours, événements, collections) et **profils** : interrupteur `public_read`
+  (migration `20261211000000_public_read_switch.sql`).
+  - `0` (actuel) : lisibles seulement par les comptes connectés, même par appel direct à l'API.
+  - `1` : lisibles par tous (site public).
+- **Écriture** : chaque contenu n'est modifiable que par son propriétaire ; suppression aussi par un administrateur.
+- **Administrateur** : la colonne `is_admin` n'est ni lisible ni modifiable par les utilisateurs ; les fonctions
+  d'administration refusent les non-administrateurs.
+- **Limites anti-abus** : débit d'écriture, nombre et taille des contenus par compte, mode économie quand la base se remplit
+  (voir `docs/couts.md`). Longueur maximale de tous les champs publiés.
+- **Navigateur** :
+  - politique de sécurité du contenu (`src/lib/csp.ts`) : seuls les services listés dans `src/lib/third-parties.ts`
+    peuvent être contactés ; aucun script externe, aucun objet, formulaires vers le site seulement ;
+  - anti-intégration : dans un cadre sur un autre site, le site est masqué (sauf `/integrer`, faite pour être intégrée) ;
+  - textes saisis affichés comme du texte, liens limités à `http(s)`, couleurs et images des pages d'événement filtrées.
+- **Connexion** : prise en charge du CAPTCHA gratuit Cloudflare Turnstile (inactif tant qu'aucune clé n'est fournie).
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 76 vérifications, dont le mode privé et le mode public).
+
+## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
+
+Authentication :
+1. **Sign In / Providers** : « Allow new users to sign up » désactivé tant que le site est sur invitation ;
+   « Confirm email » activé.
+2. **Sign In / Providers → Email** : longueur minimale du mot de passe **8** ; exiger lettres et chiffres.
+3. **Rate Limits** : e-mails 2 à 4 / heure ; connexions et vérifications ≤ 30 / 5 min par adresse IP.
+4. **URL Configuration** : « Site URL » = adresse du site ; « Redirect URLs » limitées à cette adresse
+   (`https://oray-04.github.io/Outdoor-GPX/**`). Aucune adresse générique.
+5. **Emails** : délai d'expiration des liens (lien magique, réinitialisation) **1 heure** au plus.
+6. **Attack Protection → CAPTCHA** : fournisseur **Turnstile**, clé secrète Cloudflare (gratuite). Puis renseigner la
+   **clé de site** dans GitHub : Settings → Secrets and variables → Actions → Variables → `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+   Activer les deux en même temps (sinon la connexion échoue : Supabase exige un jeton que le site n'envoie pas).
+
+Non activé, volontairement : **protection contre les mots de passe divulgués** (HaveIBeenPwned). Supabase la réserve aux
+offres payantes ; elle n'est pas activée, conformément à la règle « aucune dépense sans accord ».
+
+## Le jour de l'ouverture au public
+
+1. Base (SQL Editor) : `update public.app_limits set value = 1 where key = 'public_read';`
+2. GitHub (Variables) : `NEXT_PUBLIC_LOCK` = `0`, `NEXT_PUBLIC_PRIVATE` = `0` (indexation), et, si l'inscription est libre,
+   `NEXT_PUBLIC_SIGNUP_OPEN` = `1`.
+3. Supabase : « Allow new users to sign up » activé si l'inscription est libre ; garder « Confirm email » et le CAPTCHA.
+4. Relancer le déploiement (Actions → Pages → Run workflow).
+
+Retour en privé : faire l'inverse (`public_read` = 0, `NEXT_PUBLIC_LOCK` = 1).
+
+## Points restants, sans risque immédiat
+
+- Les signalements d'erreur des visiteurs restent sur leur appareil : l'administrateur ne les reçoit pas. Pour un site
+  public avec beaucoup de contributeurs, prévoir un signalement partagé (modération).
+- La lecture des contenus publics ne peut pas être limitée par adresse IP dans la base ; la bande passante gratuite
+  (5 Go / mois) peut être consommée par un tiers (voir `docs/couts.md`).

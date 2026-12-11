@@ -107,6 +107,9 @@ p, li { text-wrap: pretty; }
 /* retour à l'appui : instantané, dès le contact (les boutons « .press » ont leur propre teinte d'appui) */
 :where(a, button, [role="button"], [role="tab"], summary, label:has(> input[type="checkbox"], > input[type="radio"])) { -webkit-tap-highlight-color: transparent; }
 :where(a[href], button, [role="button"], [role="tab"], summary):not(.press, :disabled, [aria-disabled="true"], .maplibregl-marker, .maplibregl-marker *, .atlas-marker):active { opacity: 0.72; transition: opacity 0s; }
+/* anti-intégration : site masqué s'il est chargé dans un cadre sur un autre site (voir layout.tsx) */
+html[data-framed] body { visibility: hidden; }
+
 /* zones de toucher d'au moins 40 px autour des petits boutons-icônes (le dessin ne change pas) */
 @media (pointer: coarse) {
   :is(button, a, [role="button"]):is([class*="size-5"], [class*="size-6"], [class*="size-7"], [class*="size-8"], [class*="size-9"]):not([class*="absolute"], [class*="fixed"], .maplibregl-marker *) { position: relative; }

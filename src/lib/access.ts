@@ -10,3 +10,8 @@ export const PRIVATE_SITE = process.env.NEXT_PUBLIC_PRIVATE === "1";
 export const LOCKED_SITE = process.env.NEXT_PUBLIC_LOCK === "1";
 /** Lien d'invitation ou de réinitialisation : l'utilisateur doit choisir son mot de passe. */
 export const PASSWORD_FLAG = "crete:set-password";
+/**
+ * Clé de site Cloudflare Turnstile (CAPTCHA gratuit, sans suivi publicitaire). Vide = pas de CAPTCHA.
+ * À activer en même temps dans Supabase (Authentication > Attack Protection > CAPTCHA, fournisseur Turnstile, clé secrète).
+ */
+export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";

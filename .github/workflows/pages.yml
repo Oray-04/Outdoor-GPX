@@ -42,6 +42,8 @@ jobs:
           NEXT_PUBLIC_SIGNUP_OPEN: ${{ vars.NEXT_PUBLIC_SIGNUP_OPEN || '0' }}
           # Mur de connexion (site entier réservé aux comptes) : '1' = activé, '0' pour le désactiver.
           NEXT_PUBLIC_LOCK: ${{ vars.NEXT_PUBLIC_LOCK || '1' }}
+          # CAPTCHA Cloudflare Turnstile (gratuit) : clé de site publique ; vide = désactivé. Voir docs/securite.md.
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -43,6 +43,19 @@ select chk('bob voit le parcours publié d''alice', (select count(*) from public
 select chk('bob ne modifie pas le parcours d''alice', public.t_rows($$update public.public_routes set name = 'piraté' where id = 'route-alice-1'$$) = 0);
 select chk('bob ne supprime pas le parcours d''alice', public.t_rows($$delete from public.public_routes where id = 'route-alice-1'$$) = 0);
 
+-- ───── Anonyme : site privé (réglage par défaut) ─────
+reset role; set role anon; select set_config('request.jwt.claim.sub', '', false);
+select chk('site privé : un visiteur ne lit pas les parcours publiés', (select count(*) from public.public_routes) = 0);
+select chk('site privé : un visiteur ne lit pas les événements ni les collections', (select count(*) from public.public_events) + (select count(*) from public.public_collections) = 0);
+select chk('site privé : un visiteur ne lit pas les profils', (select count(*) from public.profiles) = 0);
+select chk('site privé : un visiteur ne récupère aucune trace par les fonctions publiques', (select count(*) from public.public_routes_in_bbox(-180, -90, 180, 90)) = 0);
+reset role; set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('site privé : un compte connecté lit les parcours publiés', (select count(*) from public.public_routes) = 1);
+select chk('site privé : un compte connecté lit les profils', (select count(*) from public.profiles) >= 3);
+select chk('un utilisateur ne peut pas ouvrir le site au public', public.t_try($$update public.app_limits set value = 1 where key = 'public_read'$$) = '42501');
+-- ouverture au public (réglage de l'administrateur) : la suite des tests vérifie le comportement du site public
+reset role; update public.app_limits set value = 1 where key = 'public_read';
+
 -- ───── Anonyme ─────
 reset role; set role anon; select set_config('request.jwt.claim.sub', '', false);
 select chk('anonyme : documents interdits', public.t_try($$select * from public.documents$$) = '42501');
@@ -83,6 +96,9 @@ reset role;
 delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select chk('suppression d''un compte supprime ses documents et parcours', (select count(*) from public.documents) = 0 and (select count(*) from public.public_routes) = 0);
 
+reset role; set role authenticated; select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+select chk('champ publié trop long refusé (région de 5 000 caractères)', public.t_try($$insert into public.public_routes (id, owner_id, name, sport, region, distance_m, geom) values ('route-long', auth.uid(), 'x', 'trail', repeat('a', 5000), 1, 'SRID=4326;LINESTRING Z (0 0 0, 1 1 1)')$$) = '23514');
+reset role;
 -- ───── Suppression de son compte (droit à l'effacement) ─────
 insert into auth.users (id, email) values ('dddddddd-0000-0000-0000-000000000004', 'dana@example.org');
 insert into public.documents (owner_id, kind, id, data) values ('dddddddd-0000-0000-0000-000000000004', 'routes', 'd1', '{}');
