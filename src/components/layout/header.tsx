@@ -52,7 +52,7 @@ export function Header() {
         </nav>
         <div className="ml-auto hidden items-center gap-1 md:flex lg:gap-2">
           {auth.enabled && !auth.user && <Link href="/connexion" className="inline-flex h-10 items-center px-2 text-sm font-medium text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline lg:h-9">Connexion</Link>}
-          <ButtonLink href="/compte" variant="ghost" size="sm"><User className="size-4" /><span className="max-lg:sr-only">{auth.user ? (auth.user.email ?? "Mon espace").split("@")[0] : "Mon espace"}</span></ButtonLink>
+          <ButtonLink href="/compte" variant="ghost" size="sm"><User className="size-4" /><span className="max-lg:sr-only">{auth.user ? auth.name ?? "Mon espace" : "Mon espace"}</span></ButtonLink>
           <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>
         </div>
         <div className="ml-auto flex items-center gap-1 md:hidden"><Link href={auth.enabled && !auth.user ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-lg text-ink-800 hover:bg-ink-50"><User className="size-4" /></Link></div>

@@ -5,8 +5,12 @@ import { CloudOff, RefreshCw, LogOut, Check, AlertTriangle, Loader2, Trash2, Key
 import { PASSWORD_FLAG } from "@/lib/access";
 import { cloud } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth";
+import { fr, useAuth } from "@/lib/auth";
 import { clearSyncPause, useSync } from "@/lib/sync";
+import { PasswordInput } from "@/components/ui/password-input";
+import { confirmState, passwordOk } from "@/lib/identity";
+import { IdentityForm } from "./identity-form";
+import { PasswordChecklist } from "./auth-form";
 
 const DOC = "https://github.com/Oray-04/Outdoor-GPX/blob/claude/etape-1-interface/docs/supabase.md";
 
@@ -25,7 +29,8 @@ export function CloudCard() {
   );
   return (
     <div className="grid gap-3 text-sm">
-      <p>Connecté : <b>{auth.user.email}</b>{auth.isAdmin && " · administrateur"}</p>
+      <p data-connected-as>Connecté{auth.name ? <> en tant que <b>{auth.name}</b></> : ""}{auth.isAdmin && " · administrateur"}</p>
+      <IdentityForm />
       <PasswordForm />
       <p className="flex flex-wrap items-center gap-2" aria-live="polite">
         {sync.status === "syncing" && <><Loader2 className="size-4 animate-spin" />Synchronisation…</>}
@@ -76,24 +81,29 @@ function DeleteAccount() {
 
 /** Choisir ou changer son mot de passe (indispensable après une invitation ou un « mot de passe oublié »). */
 function PasswordForm() {
+  const auth = useAuth();
   const [needed] = useState(() => typeof window !== "undefined" && !!sessionStorage.getItem(PASSWORD_FLAG));
-  const [open, setOpen] = useState(needed), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(needed), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [busy, setBusy] = useState(false), [tried, setTried] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
+  const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm aria-[invalid=true]:border-danger";
+  const ctx = { username: auth.identity?.username ?? "", email: auth.user?.email ?? "" };
+  const conf = confirmState(pw, pw2, tried);
   async function save(e: React.FormEvent) {
-    e.preventDefault(); setMsg(null);
-    if (pw.length < 8) return setMsg({ ok: false, text: "Mot de passe trop court (8 caractères minimum)." });
-    if (pw !== pw2) return setMsg({ ok: false, text: "Les deux mots de passe sont différents." });
+    e.preventDefault(); setMsg(null); setTried(true);
+    if (!passwordOk(pw, ctx)) return setMsg({ ok: false, text: "Le mot de passe ne respecte pas toutes les exigences." });
+    if (pw !== pw2) return setMsg({ ok: false, text: "Les deux mots de passe ne correspondent pas." });
     setBusy(true); const { error } = await cloud()!.auth.updateUser({ password: pw }); setBusy(false);
-    if (error) return setMsg({ ok: false, text: error.message });
-    sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setMsg({ ok: true, text: "Mot de passe enregistré : vous pourrez vous connecter avec votre e-mail et ce mot de passe." });
+    if (error) return setMsg({ ok: false, text: fr(error.message) });
+    sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setTried(false); setMsg({ ok: true, text: `Mot de passe enregistré : connectez-vous avec ${auth.identity?.username ? "votre identifiant ou " : ""}votre e-mail et ce mot de passe.` });
   }
   if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 font-medium text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
   return (
-    <form id="mot-de-passe" onSubmit={save} className="grid scroll-mt-24 gap-2 rounded-xl bg-ink-50 p-3" data-password-form>
+    <form id="mot-de-passe" onSubmit={save} noValidate className="grid scroll-mt-24 gap-3 rounded-xl bg-ink-50 p-4" data-password-form>
       <p className="font-medium">{needed ? "Bienvenue ! Choisissez votre mot de passe" : "Changer mon mot de passe"}</p>
-      <input type="password" autoComplete="new-password" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (8 caractères minimum)" value={pw} onChange={(e) => setPw(e.target.value)} className={inp} />
-      <input type="password" autoComplete="new-password" aria-label="Confirmer le mot de passe" placeholder="Confirmer le mot de passe" value={pw2} onChange={(e) => setPw2(e.target.value)} className={inp} />
+      <label className="grid gap-1 text-sm font-medium">Nouveau mot de passe<PasswordInput autoComplete="new-password" maxLength={72} value={pw} onChange={(e) => setPw(e.target.value)} className={inp} invalid={tried && !passwordOk(pw, ctx)} /></label>
+      <PasswordChecklist pw={pw} username={ctx.username} email={ctx.email} />
+      <label className="grid gap-1 text-sm font-medium">Confirmation du mot de passe<PasswordInput autoComplete="new-password" maxLength={72} value={pw2} onChange={(e) => setPw2(e.target.value)} className={inp} invalid={conf === "mismatch"} /></label>
+      <p className="min-h-4 text-xs" aria-live="polite">{conf === "ok" && <span className="text-pine-700">Les mots de passe correspondent.</span>}{conf === "mismatch" && <span className="text-danger">Les deux mots de passe ne correspondent pas.</span>}</p>
       <div className="flex gap-2"><Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Enregistrer</Button>{!needed && <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>}</div>
       {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-pine-700" : "text-danger"}>{msg.text}</p>}
     </form>

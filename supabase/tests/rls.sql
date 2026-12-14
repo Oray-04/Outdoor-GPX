@@ -5,9 +5,9 @@ create function public.t_rows(q text) returns int language plpgsql as $$
 declare n int; begin execute q; get diagnostics n = row_count; return n; exception when others then return -1; end $$;
 create function public.t_scalar(q text) returns text language plpgsql as $$
 declare r text; begin execute q into r; return r; exception when others then return 'ERR:' || sqlstate; end $$;
-grant execute on function public.t_try(text), public.t_rows(text), public.t_scalar(text) to anon, authenticated;
+grant execute on function public.t_try(text), public.t_rows(text), public.t_scalar(text) to anon, authenticated, service_role;
 create function public.chk(name text, ok boolean) returns text language sql as $$ select case when ok then 'PASS ' || name else 'FAIL ' || name end $$;
-grant execute on function public.chk(text, boolean) to anon, authenticated;
+grant execute on function public.chk(text, boolean) to anon, authenticated, service_role;
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'alice@example.org'),
@@ -157,4 +157,36 @@ set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-000
 select chk('connecté : fonctions internes non appelables', public.t_try($$select private.app_limit('docs_per_user')$$) = '42501' and public.t_try($$select private.guard_write(1, true)$$) = '42501');
 select chk('connecté : statut admin via le point d''entrée', public.t_scalar($$select public.is_admin()$$) = 'false');
 select chk('connecté : publication et suppression d''un parcours (règles + garde-fous)', public.t_try($$insert into public.public_routes (id, owner_id, name, sport, distance_m, geom) values ('route-hard', auth.uid(), 'x', 'trail', 1, 'SRID=4326;LINESTRING Z (0 0 0, 1 1 1)')$$) = 'ok' and public.t_rows($$delete from public.public_routes where id = 'route-hard'$$) = 1);
+reset role;
+
+-- Identité des comptes : prénom, nom, identifiant unique, connexion par identifiant
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values ('eeeeeeee-0000-0000-0000-000000000005', 'eve@test.fr', '{"first_name":"  Ève ","last_name":"Martin","username":"Eve.Martin"}');
+select chk('inscription : prénom, nom et identifiant enregistrés (normalisés)', (select first_name = 'Ève' and last_name = 'Martin' and username = 'eve.martin' from public.profiles where id = 'eeeeeeee-0000-0000-0000-000000000005'));
+select chk('inscription : identifiant déjà pris (casse différente) refusé', public.t_try($$insert into auth.users (id, email, raw_user_meta_data) values ('eeeeeeee-0000-0000-0000-000000000006', 'eve2@test.fr', '{"first_name":"Eve","username":"EVE.MARTIN"}')$$) = '23505');
+select chk('inscription : identifiant invalide refusé', public.t_try($$insert into auth.users (id, email, raw_user_meta_data) values ('eeeeeeee-0000-0000-0000-000000000007', 'x@test.fr', '{"first_name":"X","username":"a@b"}')$$) = '23514');
+select chk('inscription : identifiant réservé refusé', public.t_try($$insert into auth.users (id, email, raw_user_meta_data) values ('eeeeeeee-0000-0000-0000-000000000008', 'y@test.fr', '{"username":"admin"}')$$) = '23514');
+select chk('inscription refusée : aucun compte créé', not exists (select 1 from auth.users where id in ('eeeeeeee-0000-0000-0000-000000000006', 'eeeeeeee-0000-0000-0000-000000000007', 'eeeeeeee-0000-0000-0000-000000000008')));
+select chk('ancien compte sans identifiant conservé', (select username is null and first_name is null from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000002'));
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select chk('visiteur : disponibilité d''un identifiant', public.t_scalar($$select public.username_available('Eve.Martin')$$) = 'false' and public.t_scalar($$select public.username_available('nouveau_nom')$$) = 'true' and public.t_scalar($$select public.username_available('x')$$) = 'false');
+select chk('visiteur : e-mail d''un identifiant introuvable', public.t_try($$select public.login_email('eve.martin')$$) = '42501' and public.t_try($$select private.login_email('eve.martin')$$) = '42501');
+select chk('visiteur : identité d''autrui illisible', public.t_try($$select first_name from public.profiles$$) = '42501' and public.t_try($$select * from public.my_profile()$$) = '42501');
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub', 'eeeeeeee-0000-0000-0000-000000000005', false);
+select chk('connecté : lit sa propre identité', public.t_scalar($$select first_name || '|' || username from public.my_profile()$$) = 'Ève|eve.martin');
+select chk('connecté : son propre identifiant reste « disponible » pour lui', public.t_scalar($$select public.username_available('eve.martin')$$) = 'true');
+select chk('connecté : ne lit pas le prénom des autres', public.t_try($$select first_name from public.profiles$$) = '42501');
+select chk('connecté : e-mail d''un identifiant introuvable', public.t_try($$select public.login_email('eve.martin')$$) = '42501');
+select chk('connecté : modifie son prénom et son identifiant', public.t_rows($$update public.profiles set first_name = 'Eva', username = 'Eva_M' where id = auth.uid()$$) = 1 and public.t_scalar($$select first_name || '|' || username from public.my_profile()$$) = 'Eva|eva_m');
+select chk('connecté : ne modifie pas l''identité d''un autre', public.t_rows($$update public.profiles set first_name = 'Pirate' where id = 'bbbbbbbb-0000-0000-0000-000000000002'$$) = 0);
+select chk('connecté : reprend son ancien identifiant libéré', public.t_try($$update public.profiles set username = 'eve.martin' where id = auth.uid()$$) = 'ok');
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('connecté : identifiant déjà pris refusé', public.t_try($$update public.profiles set username = 'EVE.MARTIN' where id = auth.uid()$$) = '23505');
+select chk('connecté : prénom trop long refusé', public.t_try($$update public.profiles set first_name = repeat('a', 61) where id = auth.uid()$$) = '23514');
+reset role;
+set role service_role;
+select chk('serveur : e-mail retrouvé par identifiant (casse ignorée)', public.t_scalar($$select public.login_email('  EVE.MARTIN ')$$) = 'eve@test.fr');
+select chk('serveur : identifiant inconnu → rien', public.t_scalar($$select coalesce(public.login_email('personne'), 'null')$$) = 'null');
+select chk('serveur : au-delà de 10 essais en 15 min, refus (HTTP 429)', (select bool_and(public.t_try($$select public.login_email('cible')$$) = 'ok') from generate_series(1, 10)) and public.t_try($$select public.login_email('cible')$$) = 'PT429');
 reset role;

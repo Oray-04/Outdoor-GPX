@@ -26,9 +26,23 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   l'API, avec `search_path` vide ; seuls 4 points d'entrée sans pouvoir propre restent dans `public` pour les comptes connectés.
   Toutes les règles d'accès ont un rôle explicite (`to anon` / `to authenticated`)
   (migration `20261211020000_security_private_schema.sql`, appliquée le 11/12/2026).
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 85 vérifications, dont le mode privé et le mode public).
+- **Identité des comptes** (migration `20261214000000_account_identity.sql`) : prénom, nom et identifiant unique,
+  facultatifs pour les comptes existants. Contrôlés par la base (format, longueur, identifiants réservés, unicité sans
+  tenir compte des majuscules) ; lisibles uniquement par leur titulaire (`my_profile()`), jamais publiés.
+- **Connexion par identifiant** : fonction Edge `login` (`supabase/functions/login`). Elle retrouve l'e-mail côté serveur,
+  puis connecte via Supabase Auth (mêmes règles, même CAPTCHA). L'e-mail n'est jamais renvoyé au navigateur ; un
+  identifiant inconnu donne la même réponse qu'un mauvais mot de passe ; 10 essais maximum par identifiant et par quart d'heure.
+  Seul le site (https://oray-04.github.io) peut l'appeler.
+- **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
+  (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 106 vérifications, dont le mode privé, le mode public
+  et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
+
+- **Authentication → Sign In / Providers → Email → Password requirements** : longueur minimale 8 et
+  « Lowercase, uppercase letters and digits ». C'est ce réglage qui applique les exigences du mot de passe côté serveur
+  (gratuit).
 
 Authentication :
 1. **Sign In / Providers** : « Allow new users to sign up » désactivé tant que le site est sur invitation ;

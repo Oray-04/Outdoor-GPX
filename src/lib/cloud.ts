@@ -7,6 +7,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const cloudEnabled = Boolean(URL && KEY);
+/** Adresse du projet et clé publique (appel direct des fonctions Edge, ex. connexion par identifiant). */
+export const cloudConfig = { url: URL ?? "", key: KEY ?? "" };
 
 let client: SupabaseClient | null = null;
 /** À appeler côté navigateur uniquement (effets, gestionnaires d'événements). */

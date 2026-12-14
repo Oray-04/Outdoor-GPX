@@ -2,6 +2,8 @@
 import { undoable, ask } from "@/components/ui/feedback";
 import Link from "next/link";
 import { useMemo } from "react";
+import { useAuth } from "@/lib/auth";
+import { displayNameOf } from "@/lib/identity";
 import { Trash2, Download, Footprints, FileText, Users } from "lucide-react";
 import { RouteCard } from "@/components/ui/route-card";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +32,8 @@ export function Account() {
   const cols = collectionsRepo.useAll();
   const events = eventsRepo.useAll();
   const profile = useProfile();
+  const auth = useAuth();
+  const hello = auth.user ? auth.name ?? displayNameOf(null, profile.name) : displayNameOf(null, profile.name);
   const mine = routes.filter((r) => r.origin === "mine");
   const priv = mine.filter((r) => r.visibility === "prive");
   const favRoutes = routes.filter((r) => favs.includes(r.id));
@@ -41,7 +45,7 @@ export function Account() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="page-title">{profile.name ? `Bonjour ${profile.name}` : "Mon espace"}</h1>
+      <h1 className="page-title">{hello ? `Bonjour ${hello}` : "Mon espace"}</h1>
       <p className="mt-2 text-ink-600">Vos données sont enregistrées sur cet appareil (navigateur). Pensez à exporter vos parcours importants.</p>
       <div className="mt-8 grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
       <nav aria-label="Sections" className="sticky top-16 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-ink-900/8 bg-paper px-4 py-2 lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0">{nav.map(([id, l]) => <a key={id} href={`#${id}`} className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-900/5 hover:text-ink-900">{l}</a>)}</nav>
