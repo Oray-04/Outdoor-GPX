@@ -41,13 +41,11 @@ export function Hero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 lg:pb-20">
         <div className="relative max-w-3xl">
-          {/* voile flou très léger derrière les textes : bords fondus, aucun encadré, l'image reste visible */}
-          <div aria-hidden="true" className="hero-veil pointer-events-none absolute -inset-x-10 -inset-y-10 -z-10 bg-black/10 backdrop-blur-[6px] sm:-inset-x-16" />
-          <p className="flex items-center gap-2 text-sm text-white/80"><Compass className="size-4" strokeWidth={1.5} />Plateforme outdoor indépendante</p>
-          <h1 className="mt-5 font-[family-name:var(--font-serif)] text-[2.9rem] font-normal leading-[0.98] tracking-[-0.012em] sm:text-7xl lg:text-[5.5rem]">
+          <p className="hero-shadow flex items-center gap-2 text-sm text-white/80"><Compass className="size-4" strokeWidth={1.5} />Plateforme outdoor indépendante</p>
+          <h1 className="hero-shadow mt-5 font-[family-name:var(--font-serif)] text-[2.9rem] font-normal leading-[0.98] tracking-[-0.012em] sm:text-7xl lg:text-[5.5rem]">
             Chaque sortie commence par <span className="text-[#F0B79C]">une trace</span>.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
+          <p className="hero-shadow mt-6 max-w-xl text-lg leading-relaxed text-white/85">
             Créez vos itinéraires, explorez des parcours de trail, de randonnée et de vélo, préparez vos événements.
           </p>
           <form onSubmit={search} role="search" className="mt-8 flex max-w-xl flex-col gap-2 rounded-xl bg-white p-2 shadow-lift sm:flex-row sm:items-center">
@@ -58,14 +56,14 @@ export function Hero() {
             </label>
             <button type="submit" disabled={busy} className={buttonClass("primary", "md", "h-12 px-6")}>{busy ? <Loader2 className="size-4 animate-spin" /> : "Rechercher"}</button>
           </form>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm" aria-live="polite">
+          <div className="hero-shadow mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm" aria-live="polite">
             <button onClick={locate} disabled={geo.status === "loading"} className="inline-flex min-h-10 items-center gap-2 font-medium text-white/90 transition-colors hover:text-white disabled:opacity-60">{geo.status === "loading" ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}Autour de moi</button>
             <Link href="/creer" className="inline-flex min-h-10 items-center gap-2 font-medium text-white/90 transition-colors hover:text-white"><RouteIcon className="size-4" />Créer un parcours</Link>
             <a href="#atlas-titre" className="inline-flex min-h-10 items-center gap-2 font-medium text-white/90 transition-colors hover:text-white">Explorer les itinéraires<ArrowRight className="size-4" /></a>
             {msg && <span className="line-clamp-1 text-white/70">{msg}</span>}
           </div>
         </div>
-        <p className="mt-10 text-right text-xs text-white/75">Cirque de Gavarnie · photo Eusebius, CC BY 3.0</p>
+        <p className="hero-shadow mt-10 text-right text-xs text-white/75">Cirque de Gavarnie · photo Eusebius, CC BY 3.0</p>
       </div>
     </section>
   );
