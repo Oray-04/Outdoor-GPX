@@ -26,10 +26,10 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   l'API, avec `search_path` vide ; seuls 4 points d'entrée sans pouvoir propre restent dans `public` pour les comptes connectés.
   Toutes les règles d'accès ont un rôle explicite (`to anon` / `to authenticated`)
   (migration `20261211020000_security_private_schema.sql`, appliquée le 11/12/2026).
-- **Identité des comptes** (migration `20261214000000_account_identity.sql`) : prénom, nom et identifiant unique,
+- **Identité des comptes** (migration `20261214000000_account_identity.sql`, appliquée le 14/12/2026) : prénom, nom et identifiant unique,
   facultatifs pour les comptes existants. Contrôlés par la base (format, longueur, identifiants réservés, unicité sans
   tenir compte des majuscules) ; lisibles uniquement par leur titulaire (`my_profile()`), jamais publiés.
-- **Connexion par identifiant** : fonction Edge `login` (`supabase/functions/login`). Elle retrouve l'e-mail côté serveur,
+- **Connexion par identifiant** : fonction Edge `login` (`supabase/functions/login`, déployée le 14/12/2026, `verify_jwt` désactivé car appelée avant la connexion). Elle retrouve l'e-mail côté serveur,
   puis connecte via Supabase Auth (mêmes règles, même CAPTCHA). L'e-mail n'est jamais renvoyé au navigateur ; un
   identifiant inconnu donne la même réponse qu'un mauvais mot de passe ; 10 essais maximum par identifiant et par quart d'heure.
   Seul le site (https://oray-04.github.io) peut l'appeler.
