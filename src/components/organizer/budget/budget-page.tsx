@@ -243,10 +243,59 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
     const col = el.dataset.col, rows = [...(tableRef.current?.querySelectorAll<HTMLElement>("tr[data-line]") ?? [])], i = rows.findIndex((r) => r.contains(el));
     const next = rows[i + (e.shiftKey ? -1 : 1)]?.querySelector<HTMLElement>(`[data-col="${col}"]`); (next ?? el).focus(); if (next instanceof HTMLInputElement) next.select();
   };
+  const delCategory = async (c: BudgetModel["categories"][number], cats: BudgetModel["categories"]) => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && (await ask(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`, { confirm: "Supprimer", danger: true }))) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && (await ask(`Supprimer « ${c.name} » et ses lignes ?`, { confirm: "Supprimer", danger: true }))) set((x) => removeCategory(x, c.id)); };
   const addAfter = (catId: string, after?: string) => { let id = ""; set((x) => { const r = addLine(x, catId, after); id = r.id; return r.budget; }); setTimeout(() => setFocusId(id), 0); };
 
-  return (
-    <div className="relative mt-3 overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-ink-900/8">
+  const cardIn = "h-10 w-full min-w-0 rounded-lg border border-ink-200 bg-white px-2 text-sm";
+  return (<>
+    {/* téléphone : une carte par ligne (mêmes saisies et actions ; le reste dans « Détail ») au lieu d'un tableur à défiler */}
+    <div className="mt-3 grid gap-4 md:hidden" data-budget-cards>
+      {flows.map((flow) => { const tot = flow === "depense" ? t.depenses : t.recettes; const cats = b.categories.filter((c) => c.flow === flow); return (
+        <section key={flow} className="overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink-900/8" data-flow-cards={flow}>
+          <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 bg-ink-50 px-4 py-3"><h3 className="font-display text-lg font-medium">{FLOW_LABEL[flow].plural}</h3><p className="text-xs tabular-nums text-ink-600">Prévu <b className="text-ink-900">{eur(tot.forecast)}</b> · Réel <b className="text-ink-900">{eur(tot.actual)}</b></p></header>
+          {cats.map((c, ci) => { const ct = t.categories.find((x) => x.category.id === c.id)!, lines = b.lines.filter((l) => l.categoryId === c.id && match(l)); if (filter === "alertes" && !lines.length) return null; return (
+            <div key={c.id} className="border-t border-ink-900/8 px-3 pb-3 pt-2" data-category-card={c.id}>
+              <div className="flex items-center gap-1"><i className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: categoryColor(b, c.id) }} />
+                <input aria-label="Nom de la catégorie" value={c.name} onChange={(e) => set((x) => renameCategory(x, c.id, e.target.value))} className={clsx(cellIn, "min-w-0 flex-1 font-medium")} />
+                <Act label="Monter la catégorie" onClick={() => set((x) => moveCategory(x, c.id, -1))} disabled={ci === 0}><ArrowUp className="size-4" /></Act>
+                <Act label="Descendre la catégorie" onClick={() => set((x) => moveCategory(x, c.id, 1))} disabled={ci === cats.length - 1}><ArrowDown className="size-4" /></Act>
+                <Act label="Supprimer la catégorie" danger onClick={() => delCategory(c, cats)}><Trash2 className="size-4" /></Act></div>
+              <p className="mb-2 ml-3 flex flex-wrap gap-x-2 text-xs tabular-nums text-ink-600">Prévu {eur(ct.forecast)} · Réel {eur(ct.actual)} · Écart <Diff v={ct.diff || null} flow={flow} alert={ct.alerts > 0} /></p>
+              <ul className="grid gap-2">{lines.map((l, li) => { const r = R.get(l.id)!, alert = r.alert; return (
+                <li key={l.id} className={clsx("grid gap-2 rounded-xl p-3 ring-1 ring-ink-900/8 [&_input]:h-10 [&_input]:rounded-lg [&_input]:border [&_input]:border-ink-200 [&_input]:bg-white", alert === "depassement" && "bg-danger/[0.04]", alert === "manque" && "bg-warn/[0.06]")} data-line-card={l.id}>
+                  <input aria-label="Poste" value={l.label} placeholder={`Nouvelle ${FLOW_LABEL[flow].one}`} onChange={(e) => set((x) => patchLine(x, l.id, { label: e.target.value }))} className={clsx(cardIn, "font-medium")} />
+                  {pre.length > 0 && !l.formula && <div className="grid grid-cols-2 gap-2">{pre.map((k) => <div key={k} className="grid gap-1 text-xs text-ink-500"><span>{k === "qty" ? "Quantité" : "Prix unitaire"}</span><OptNum label={k === "qty" ? "Quantité" : "Prix unitaire"} value={k === "qty" ? l.qty : l.unitPrice} euro={k === "unitPrice"} col={k} onChange={(v) => set((x) => patchLine(x, l.id, k === "qty" ? { qty: v } : { unitPrice: v }))} /></div>)}</div>}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="grid gap-1 text-xs text-ink-500"><span>Prévisionnel</span>{r.computed
+                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-10 items-center justify-end rounded-lg bg-pine-50 px-2 text-sm font-medium text-pine-800", money)} aria-label={`Prévisionnel calculé ${eur(r.forecast)} : voir le calcul`}>{eur(r.forecast)}</button>
+                      : <NumIn label="Prévisionnel" value={l.forecast} onChange={(v) => set((x) => patchLine(x, l.id, { forecast: v }))} col="forecast" />}</div>
+                    <div className="grid gap-1 text-xs text-ink-500"><span>Réel</span>{l.payments?.length
+                      ? <button type="button" onClick={() => onDetail(l.id)} className={clsx("flex h-10 items-center justify-end rounded-lg bg-ink-50 px-2 text-sm", money)} aria-label={`Réel ${eur(r.actual)} : ${l.payments.length} versement(s), voir le détail`}>{eur(r.actual)}</button>
+                      : <NumIn label="Réel" value={l.actual} onChange={(v) => set((x) => patchLine(x, l.id, { actual: v }))} col="actual" />}</div>
+                  </div>
+                  {b.columns.length > 0 && <div className="grid grid-cols-2 gap-2">{b.columns.map((k) => <div key={k.id} className="grid gap-1 text-xs text-ink-500"><span className="truncate">{k.name || "Colonne"}</span>{k.kind === "nombre"
+                    ? <NumIn label={k.name} value={typeof l.extra?.[k.id] === "number" ? (l.extra[k.id] as number) : 0} onChange={(v) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: v } }))} col={k.id} plain />
+                    : <input aria-label={k.name} value={String(l.extra?.[k.id] ?? "")} onChange={(e) => set((x) => patchLine(x, l.id, { extra: { ...(l.extra ?? {}), [k.id]: e.target.value } }))} className={cellIn} />}</div>)}</div>}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600">
+                    <span className="inline-flex items-center gap-1">Écart <Diff v={r.diff} flow={flow} alert={!!alert} kind={alert} /></span>
+                    <span>{STATUS_LABEL[flow][l.status ?? "prevu"]}{l.date ? ` · ${new Date(l.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}` : ""}{paid && r.paidPct != null ? ` · ${Math.round(r.paidPct * 100)} % réglé` : ""}</span>
+                  </div>
+                  <div className="-mb-1 flex items-center justify-between border-t border-ink-900/8 pt-1">
+                    <button type="button" onClick={() => onDetail(l.id)} className="inline-flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-medium text-pine-700" data-action="detail-ligne"><SlidersHorizontal className="size-4" />Détail</button>
+                    <div className="flex">
+                      <Act label="Monter" onClick={() => set((x) => moveLine(x, l.id, -1))} disabled={li === 0}><ArrowUp className="size-4" /></Act>
+                      <Act label="Descendre" onClick={() => set((x) => moveLine(x, l.id, 1))} disabled={li === lines.length - 1}><ArrowDown className="size-4" /></Act>
+                      <Act label="Dupliquer" onClick={() => set((x) => duplicateLine(x, l.id))}><Copy className="size-4" /></Act>
+                      <Act label="Supprimer la ligne" danger onClick={() => set((x) => removeLine(x, l.id))}><Trash2 className="size-4" /></Act>
+                    </div>
+                  </div>
+                </li>); })}</ul>
+              {filter !== "alertes" && <button type="button" onClick={() => addAfter(c.id)} className="mt-2 inline-flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-medium text-pine-700"><Plus className="size-4" />Ajouter une ligne</button>}
+            </div>); })}
+        </section>); })}
+      {flows.length === 2 && <p className="flex items-baseline justify-between rounded-2xl bg-pine-50 px-4 py-3 font-medium ring-1 ring-pine-700/20" data-solde-card><span>Solde (recettes − dépenses)</span><span className="text-right tabular-nums">{eur(t.solde.forecast)}<span className="block text-xs font-normal text-ink-600">réel {eur(t.solde.actual)}</span></span></p>}
+    </div>
+    <div className="relative mt-3 hidden overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-ink-900/8 md:block">
       <table ref={tableRef} onKeyDown={onKey} style={{ minWidth: `${minRem}rem` }} className="w-full border-separate border-spacing-0 text-sm" data-budget-table>
         <thead><tr>
           <th className={clsx(th, "w-8")}><span className="sr-only">Déplacer</span></th>
@@ -277,7 +326,7 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
                   <td className="border-b border-ink-900/8 px-1"><div className="flex justify-end">
                     <Act label="Monter la catégorie" onClick={() => set((x) => moveCategory(x, c.id, -1))} disabled={ci === 0}><ArrowUp className="size-4" /></Act>
                     <Act label="Descendre la catégorie" onClick={() => set((x) => moveCategory(x, c.id, 1))} disabled={ci === cats.length - 1}><ArrowDown className="size-4" /></Act>
-                    <Act label="Supprimer la catégorie" danger onClick={async () => { const others = cats.filter((x) => x.id !== c.id); const has = b.lines.some((l) => l.categoryId === c.id); if (!has) { set((x) => removeCategory(x, c.id)); return; } if (others.length && (await ask(`Supprimer « ${c.name} » ? Ses lignes seront déplacées dans « ${others[0].name} ».`, { confirm: "Supprimer", danger: true }))) set((x) => removeCategory(x, c.id, others[0].id)); else if (!others.length && (await ask(`Supprimer « ${c.name} » et ses lignes ?`, { confirm: "Supprimer", danger: true }))) set((x) => removeCategory(x, c.id)); }}><Trash2 className="size-4" /></Act>
+                    <Act label="Supprimer la catégorie" danger onClick={() => delCategory(c, cats)}><Trash2 className="size-4" /></Act>
                   </div></td>
                 </tr>
                 {lines.map((l, li) => { const r = R.get(l.id)!, alert = r.alert; return (
@@ -325,7 +374,7 @@ function BudgetTable({ b, set, filter, q, ctx, onDetail }: { b: BudgetModel; set
           <td colSpan={after + (paid ? 1 : 0)} className="rounded-br-2xl border-t-2 border-pine-700 bg-pine-50" /></tr></tfoot>}
       </table>
     </div>
-  );
+  </>);
 }
 
 function NumIn({ label, value, onChange, col, plain }: { label: string; value: number; onChange: (v: number) => void; col: string; plain?: boolean }) {

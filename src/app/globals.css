@@ -130,6 +130,26 @@ html[data-framed] body { visibility: hidden; }
 }
 /* cibles tactiles : les pastilles et petits boutons gardent une hauteur confortable au doigt */
 @media (pointer: coarse) { button.rounded-lg:not([class*="size-"]), a.rounded-lg:not([class*="size-"]), select { min-height: 2.5rem; } .maplibregl-marker :is(button, a) { min-height: 0; } }
+/* Tactile, règle générale : toute commande plus basse que le doigt reçoit une zone de toucher invisible
+   (~8 px au-dessus et au-dessous) ; le dessin et la mise en page ne bougent pas. Exclusions : éléments positionnés,
+   pseudo-éléments déjà utilisés, petites icônes (règle « size-* » ci-dessus), marqueurs de carte. */
+@media (pointer: coarse) {
+  :is(button, a[href], [role="button"], [role="tab"], summary):not([class*="absolute"], [class*="fixed"], [class*="sticky"], [class*="after:"], [class*="size-"], .sr-only, .maplibregl-ctrl *, .maplibregl-marker *, [data-handle], [data-milestone-btn], .no-tap) { position: relative; }
+  :is(button, a[href], [role="button"], [role="tab"], summary):not([class*="absolute"], [class*="fixed"], [class*="sticky"], [class*="after:"], [class*="size-"], .sr-only, .maplibregl-ctrl *, .maplibregl-marker *, [data-handle], [data-milestone-btn], .no-tap)::after { content: ""; position: absolute; inset: -8px -2px; }
+  /* commandes de carte (zoom, boussole, calques) : 40 px au doigt au lieu de 29 */
+  .maplibregl-ctrl-group button, .maplibregl-ctrl .map-ctrl-btn { width: 40px !important; height: 40px !important; }
+  .maplibregl-ctrl-group button .maplibregl-ctrl-icon { background-size: 24px; }
+}
+/* Tactile : cases à cocher, boutons radio et curseurs plus grands ; une ligne « case + libellé » fait au moins 40 px de haut */
+@media (pointer: coarse) {
+  input[type="checkbox"], input[type="radio"] { min-width: 1.25rem; min-height: 1.25rem; }
+  label:has(> input[type="checkbox"]:not(.sr-only)), label:has(> input[type="radio"]:not(.sr-only)) { min-height: 2.5rem; }
+  input[type="range"] { min-height: 2rem; }
+}
+/* défilement horizontal (onglets, pastilles) : bord droit fondu pour montrer qu'il y a une suite */
+.scroll-row { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
+.scroll-row::-webkit-scrollbar { display: none; }
+.scroll-row[data-end] { -webkit-mask-image: none; mask-image: none; }
 /* panneaux d'outils : barre de défilement fine */
 aside { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent; }
 

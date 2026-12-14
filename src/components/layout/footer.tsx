@@ -28,8 +28,8 @@ export function Footer() {
             {cols.map((c) => (
               <div key={c.title}>
                 <h2 className="font-sans text-[0.8125rem] font-medium tracking-normal text-ink-950">{c.title}</h2>
-                <ul className="mt-4 grid gap-3 text-sm">
-                  {c.links.map(([l, h]) => <li key={h}><Link href={h} className="transition-colors hover:text-pine-700">{l}</Link></li>)}
+                <ul className="mt-2 grid text-sm sm:mt-4 sm:gap-3">
+                  {c.links.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex min-h-11 items-center transition-colors hover:text-pine-700 sm:min-h-0">{l}</Link></li>)}
                 </ul>
               </div>
             ))}
@@ -37,9 +37,9 @@ export function Footer() {
         </div>
         <div className="grid gap-4 py-6 text-xs lg:grid-cols-[1fr_auto] lg:items-start">
           <nav aria-label="Informations légales" data-legal-links>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {LEGAL_LINKS.map(([l, h]) => <li key={h}><Link href={h} className="transition-colors hover:text-pine-700">{l}</Link></li>)}
-              <li><Link href="/mentions-legales#contact" className="transition-colors hover:text-pine-700">Contact</Link></li>
+            <ul className="flex flex-wrap gap-x-5 text-sm sm:gap-y-2">
+              {LEGAL_LINKS.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex min-h-11 items-center transition-colors hover:text-pine-700 sm:min-h-0">{l}</Link></li>)}
+              <li><Link href="/mentions-legales#contact" className="inline-flex min-h-11 items-center transition-colors hover:text-pine-700 sm:min-h-0">Contact</Link></li>
             </ul>
           </nav>
           {process.env.NEXT_PUBLIC_REV_SHA && <p className="font-mono text-ink-500 lg:text-right" data-revision>Révision {process.env.NEXT_PUBLIC_REV_N} · {process.env.NEXT_PUBLIC_REV_SHA}{revDate && !isNaN(+revDate) ? <> · mise à jour le <time dateTime={process.env.NEXT_PUBLIC_REV_DATE}>{revDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}</time></> : null}</p>}

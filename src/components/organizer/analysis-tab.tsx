@@ -1,4 +1,5 @@
 "use client";
+import { useScrollFade } from "@/components/ui/scroll-row";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource } from "maplibre-gl";
 import { Loader2, Square, Download, FileDown, Copy, ShieldAlert, Trees, Footprints, Landmark, Search, Layers, Building2, ExternalLink, RefreshCw } from "lucide-react";
@@ -170,6 +171,7 @@ function useAnalysisMap() {
 const zoneColor = (z: StoredZone) => ZONE_STATUS[zoneStatus(z)].color;
 
 function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; label: string; a: StoredAnalysis | null; stale: boolean }) {
+  const tabsRef = useScrollFade<HTMLDivElement>();
   const { el, map, ready, set } = useAnalysisMap();
   const [tab, setTab] = useState<"parcelles" | "communes" | "zones" | "chemins">("parcelles");
   const [q, setQ] = useState(""); const [msg, setMsg] = useState<string | null>(null);
@@ -203,7 +205,7 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
       </MapFrame>
 
       <div className="min-w-0 rounded-2xl bg-white ring-1 ring-ink-900/8">
-        <div className="flex overflow-x-auto border-b border-ink-900/8 text-sm font-medium" role="tablist">
+        <div ref={tabsRef} className="scroll-row flex border-b border-ink-900/8 text-sm font-medium" role="tablist">
           {([["parcelles", "Parcelles", Landmark, crossed.length], ["communes", "Communes", Building2, comm.length], ["zones", "Zonages", Trees, a?.zones.length ?? 0], ["chemins", "Chemins", Footprints, s?.itineraires.length ?? 0]] as const).map(([k, l, I, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("flex flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 py-3", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}><I className="hidden size-4 sm:block" />{l}{a && <Badge tone="neutral">{n}</Badge>}</button>)}
         </div>
         <div className="max-h-[32rem] overflow-y-auto p-3 text-sm">

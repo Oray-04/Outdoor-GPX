@@ -1,4 +1,5 @@
 "use client";
+import { useScrollFade } from "@/components/ui/scroll-row";
 import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { RunnerMapPanel } from "./runner-map";
@@ -30,7 +31,8 @@ export type P = { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => v
 
 /** Sous-onglets : mêmes pastilles partout. */
 export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: [T, string][]; label: string }) {
-  return <div role="tablist" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-ink-100 p-1">{items.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={value === k} onClick={() => onChange(k)} className={clsx("shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>;
+  const ref = useScrollFade<HTMLDivElement>();
+  return <div ref={ref} role="tablist" aria-label={label} className="scroll-row flex w-fit max-w-full gap-1 rounded-lg bg-ink-100 p-1">{items.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={value === k} onClick={() => onChange(k)} className={clsx("shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>;
 }
 
 /**
@@ -73,6 +75,7 @@ export function Logistics({ ev, save }: P) {
   const hasRoute = !!route && route.coords.length > 1;
   const palette = (Object.keys(POST_KINDS) as PostKind[]).filter((k) => !hasRoute || !isEndpoint(k));
   const [kind, setKind] = useState<PostKind>("ravito");
+  const kindsRef = useScrollFade<HTMLDivElement>();
   const [msg, setMsg] = useState<string | null>(null);
   const posts = useMemo(() => (race ? postsOfRace(ev.posts, race.id) : []).sort((a, b) => a.km - b.km), [ev.posts, race]); // y compris les postes communs à plusieurs parcours
   const { el, map, ml, ready } = useMap({ preserveBuffer: true });
@@ -272,7 +275,7 @@ export function Logistics({ ev, save }: P) {
   const tools = (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <select aria-label="Course" className="h-10 rounded-lg border border-ink-200 bg-white px-3 text-sm font-medium" value={race?.id} onChange={(e) => { setRaceId(e.target.value); setSel(null); }}>{ev.races.map((r) => <option key={r.id} value={r.id}>{r.label}{r.participants ? ` · ${r.participants} coureurs` : ""}</option>)}</select>
-      <div role="group" aria-label="Type de poste à placer" className="-mx-1 flex w-full min-w-0 gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">{palette.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={clsx("inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border py-1 pl-1 pr-3 text-xs font-medium transition-[color,background-color,border-color,opacity,transform]", kind === k ? "border-pine-700 bg-pine-700 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-ink-400")}><PostIcon kind={k} size={22} />{POST_KINDS[k].label}</button>)}</div>
+      <div ref={kindsRef} role="group" aria-label="Type de poste à placer" className="scroll-row -mx-1 flex w-full min-w-0 gap-2 px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">{palette.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={clsx("inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border py-1 pl-1 pr-3 text-xs font-medium transition-[color,background-color,border-color,opacity,transform]", kind === k ? "border-pine-700 bg-pine-700 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-ink-400")}><PostIcon kind={k} size={22} />{POST_KINDS[k].label}</button>)}</div>
     </div>
   );
   const actions = (
@@ -372,8 +375,8 @@ export function Logistics({ ev, save }: P) {
       {(candidates.length > 0 || onTrack.length > 0) && <section aria-label="Postes communs détectés" className="rounded-2xl border border-glacier-500/40 bg-glacier-100/60 p-3" data-candidates>
         <p className="flex items-center gap-2 text-sm font-medium text-ink-900"><Users className="size-4 text-glacier-600" />{candidates.length + onTrack.length} poste(s) commun(s) possible(s) entre vos courses</p>
         <p className="text-xs text-ink-600">Mutualisez-les : une seule équipe de bénévoles, comptée une fois dans les effectifs, visible sur chaque parcours.</p>
-        <ul className="mt-2 grid gap-2">{candidates.map((g) => <li key={g.map((p) => p.id).join()} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs ring-1 ring-ink-900/8"><PostIcon kind={g[0].kind} size={22} /><span className="min-w-0 flex-1"><b>{g[0].name}</b> — {g.map((p) => `${ev.races.find((r) => r.id === p.raceId)?.label} (${p.staffNeeded})`).join(" · ")} <span className="text-ink-500">= {g.reduce((s2, p) => s2 + p.staffNeeded, 0)} bénévoles comptés</span></span><Button size="sm" onClick={() => mutualise(g)} data-action="mutualiser">Mutualiser · {Math.max(...g.map((p) => p.staffNeeded))} bénévoles</Button></li>)}
-          {onTrack.map((c) => <li key={c.post.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs ring-1 ring-ink-900/8"><PostIcon kind={c.post.kind} size={22} /><span className="min-w-0 flex-1"><b>{c.post.name}</b> ({postRaceIds(c.post).map((id) => ev.races.find((r) => r.id === id)?.label).join(", ")}) est aussi sur le tracé de <b>{c.raceIds.map((id) => ev.races.find((r) => r.id === id)?.label).join(", ")}</b></span><Button size="sm" variant="secondary" onClick={() => shareOnTracks(c)} data-action="rendre-commun">Rendre commun</Button></li>)}</ul>
+        <ul className="mt-2 grid gap-2">{candidates.map((g) => <li key={g.map((p) => p.id).join()} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs ring-1 ring-ink-900/8"><PostIcon kind={g[0].kind} size={22} /><span className="min-w-0 flex-1 basis-48"><b>{g[0].name}</b> — {g.map((p) => `${ev.races.find((r) => r.id === p.raceId)?.label} (${p.staffNeeded})`).join(" · ")} <span className="text-ink-500">= {g.reduce((s2, p) => s2 + p.staffNeeded, 0)} bénévoles comptés</span></span><Button size="sm" onClick={() => mutualise(g)} data-action="mutualiser">Mutualiser · {Math.max(...g.map((p) => p.staffNeeded))} bénévoles</Button></li>)}
+          {onTrack.map((c) => <li key={c.post.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs ring-1 ring-ink-900/8"><PostIcon kind={c.post.kind} size={22} /><span className="min-w-0 flex-1 basis-48"><b>{c.post.name}</b> ({postRaceIds(c.post).map((id) => ev.races.find((r) => r.id === id)?.label).join(", ")}) est aussi sur le tracé de <b>{c.raceIds.map((id) => ev.races.find((r) => r.id === id)?.label).join(", ")}</b></span><Button size="sm" variant="secondary" onClick={() => shareOnTracks(c)} data-action="rendre-commun">Rendre commun</Button></li>)}</ul>
       </section>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">

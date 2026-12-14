@@ -5,7 +5,7 @@ import { prefersReducedMotion, rubberband, spring, scrollBehavior } from "@/lib/
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
+import { ArrowLeft, SlidersHorizontal, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
@@ -80,6 +80,9 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
 
   const today = todayISO();
   const [view, setView] = useState<"gantt" | "liste">("gantt");
+  // téléphone : la liste (en cartes) est plus lisible que le Gantt ; le Gantt reste accessible d'un geste
+  useEffect(() => { if (matchMedia("(max-width: 767px)").matches) setView("liste"); }, []);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [f, setF] = useState<Filters>(NO_FILTER);
   const [open, setOpen] = useState<string | null>(null);
   const dc = detailedCounts(p, today), prog = overallProgress(p), ratio = completionRatio(p);
@@ -172,12 +175,15 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
           {([["gantt", "Gantt", GanttChart], ["liste", "Liste détaillée", ListChecks]] as const).map(([k, l, I]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-2 transition-[color,background-color,border-color,opacity,transform]", view === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")} data-view={k}><I className="size-4" />{l}</button>)}
         </div>
         <label className="flex h-9 min-w-[11rem] flex-1 items-center gap-2 rounded-lg bg-white px-3 ring-1 ring-ink-900/8 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher une tâche</span><input value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Rechercher une tâche…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
+        <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} className={clsx("inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium ring-1 md:hidden", filtersOpen ? "bg-ink-900 text-white ring-ink-900" : "bg-white ring-ink-900/8")} data-action="filtres"><SlidersHorizontal className="size-4" />Filtres{[f.priority, f.owner, f.pole, f.group, f.raceWeek].filter(Boolean).length ? ` (${[f.priority, f.owner, f.pole, f.group, f.raceWeek].filter(Boolean).length})` : ""}</button>
+        <div className={clsx("contents", !filtersOpen && "max-md:hidden")} data-planning-filters>
         <Sel label="Priorité" value={f.priority} onChange={(v) => setF({ ...f, priority: v as Priority | "" })} options={[["", "Toutes priorités"], ...(Object.keys(PRIORITY) as Priority[]).map((k) => [k, PRIORITY[k].label] as [string, string])]} />
         <Sel label="Responsable" value={f.owner} onChange={(v) => setF({ ...f, owner: v })} options={[["", "Tous responsables"], ["—", "Sans responsable"], ...owners.map((o) => [o, o] as [string, string])]} />
         <Sel label="Pôle" value={f.pole ?? ""} onChange={(v) => setF({ ...f, pole: v || undefined })} options={[["", "Tous pôles"], ...(p.poles ?? []).map((x, i) => [x.id, `${i + 1}. ${x.name}`] as [string, string]), ["—", "Sans pôle"]]} />
         <Sel label="Groupe" value={f.group} onChange={(v) => setF({ ...f, group: v })} options={[["", "Tous groupes"], ...p.groups.map((g) => [g, g] as [string, string]), ["—", "Sans groupe"]]} />
         {/^\d{4}-\d{2}-\d{2}$/.test(ev.date) && <button type="button" aria-pressed={!!f.raceWeek} onClick={() => setF((x) => ({ ...x, raceWeek: !x.raceWeek || undefined }))} className={clsx("inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium ring-1", f.raceWeek ? "bg-pine-600 text-white ring-pine-600" : "bg-white ring-ink-900/8 hover:bg-ink-50")} title={`Du ${fmt(addDays(ev.date, -7))} au ${fmt(ev.date)}`} data-action="semaine-course"><Flag className="size-4" />Semaine de course</button>}
         <button type="button" onClick={() => setDepsOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-sm font-medium ring-1 ring-ink-900/8 hover:bg-ink-50" data-action="dependances"><Link2 className="size-4" />Dépendances{issues.length || suggestions.length ? <span className="text-xs font-normal text-ink-500">{issues.length ? `${issues.length} à vérifier` : ""}{issues.length && suggestions.length ? " · " : ""}{suggestions.length ? `${suggestions.length} proposée(s)` : ""}</span> : null}</button>
+        </div>
         {filtered && <button type="button" onClick={() => setF(NO_FILTER)} className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-ink-600 hover:bg-ink-100"><X className="size-4" />Effacer les filtres</button>}
         <span className="ml-auto text-xs text-ink-500">{visible.length}/{p.tasks.length} tâche(s)</span>
       </div>
@@ -228,7 +234,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   const [zoom, setZoom] = useState<Zoom>("semaine"); const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [drag, setDrag] = useState<{ id: string; mode: "move" | "start" | "end"; delta: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null); const [leftW, setLeftW] = useState(300);
-  useEffect(() => { const r = () => setLeftW(window.innerWidth < 640 ? 150 : window.innerWidth < 1024 ? 220 : 300); r(); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
+  useEffect(() => { const r = () => setLeftW(window.innerWidth < 640 ? 150 : window.innerWidth < 1024 ? 260 : 300); r(); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
   const px = ZOOMS[zoom].px, evDay = /^\d{4}-\d{2}-\d{2}$/.test(ev.date) ? toDay(ev.date) : null;
   const all = p.tasks.length ? p.tasks : tasks;
   // période affichée bornée aux années plausibles : une date aberrante (ex. 2207) ne fait pas exploser le diagramme
@@ -367,6 +373,16 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   );
 }
 
+
+/** Changer l'état d'une tâche (motif obligatoire pour « bloquée ») : même commande en tableau et en cartes. */
+function StateSelect({ t, st, set }: { t: PlanTask; st: ShownState; set: (fn: (p: PlanningModel) => PlanningModel) => void }) {
+  const c = STATE_COLOR[st];
+  return (
+    <label className="relative inline-flex items-center"><span className="sr-only">État de {t.title}</span><span className="pointer-events-none absolute left-2" style={{ color: c.text }}><StateIcon s={st} /></span>
+                <select value={t.state} onChange={(e) => { const v = e.target.value as TaskState; if (v === "bloque") { const r = prompt(`Motif du blocage de « ${t.title} » (obligatoire)`, t.blockedReason ?? ""); if (r?.trim()) set((x) => setState(x, t.id, "bloque", r)); return; } set((x) => setState(x, t.id, v)); }} className="h-8 cursor-pointer appearance-none rounded-lg pl-7 pr-3 text-xs font-medium" style={{ background: c.soft, color: c.text }} data-state-select>{TASK_STATES.map((s) => <option key={s} value={s}>{st === "retard" && s === t.state ? `${STATE_LABEL[s]} (en retard)` : STATE_LABEL[s]}</option>)}</select></label>
+  );
+}
+
 // ───────────────────────── Liste détaillée ─────────────────────────
 function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: PlanTask[]; set: (fn: (p: PlanningModel) => PlanningModel) => void; onOpen: (id: string) => void; today: string }) {
   const [sort, setSort] = useState<"end" | "start" | "priority" | "state" | "owner">("end");
@@ -377,13 +393,24 @@ function TaskList({ p, tasks, set, onOpen, today }: { p: PlanningModel; tasks: P
     <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8" data-task-list>
       <div className="flex items-center gap-2 border-b border-ink-900/8 px-3 py-2 text-xs"><span className="font-medium text-ink-500">Trier par</span>
         <Sel label="Tri" value={sort} onChange={(v) => setSort(v as typeof sort)} options={[["end", "Échéance"], ["start", "Début"], ["priority", "Priorité"], ["state", "État"], ["owner", "Responsable"]]} /></div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[56rem] border-separate border-spacing-0 text-sm">
+      {/* téléphone : une carte par tâche, toutes les informations du tableau, sans défilement horizontal */}
+      <ul className="divide-y divide-ink-900/8 md:hidden" data-task-cards>{sorted.map((t) => { const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t), pole = t.pole ? p.poles?.find((x) => x.id === t.pole)?.name ?? t.pole : null; return (
+        <li key={t.id} className="grid gap-2 px-4 py-3" data-card={t.id}>
+          <div className="flex items-center justify-between gap-2"><StateSelect t={t} st={st} set={set} /><span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: t.priority === "critique" ? "#a12a21" : t.priority === "haute" ? "#8a5a12" : "#55655e" }}><Flag className="size-4" />{PRIORITY[t.priority].label}</span></div>
+          <button type="button" onClick={() => onOpen(t.id)} className="grid gap-1 text-left" aria-label={`Ouvrir la tâche ${t.title || "sans titre"}`}>
+            <span className="font-medium leading-snug text-ink-900">{t.milestone && <Diamond className="mr-1 inline size-4 text-ink-500" />}{t.title || "Sans titre"}</span>
+            {t.state === "bloque" && <span className="text-xs font-medium" style={{ color: STATE_COLOR.bloque.text }}><Ban className="mr-1 inline size-4" />{t.blockedReason || "Motif à indiquer"}</span>}
+            <span className="text-xs text-ink-600">{[pole, t.group, t.owner].filter(Boolean).join(" · ") || "Sans pôle ni responsable"}</span>
+            <span className="text-xs tabular-nums text-ink-600">{fmt(t.start)} → <span className={st === "retard" ? "font-medium" : ""} style={st === "retard" ? { color: c.text } : undefined}>{fmt(t.end, { day: "numeric", month: "short", year: "numeric" })}</span> · {duration(t)} j{t.subtasks.length ? ` · ${t.subtasks.filter((x) => x.done).length}/${t.subtasks.length} sous-tâches` : ""}</span>
+            <span className="flex items-center gap-2"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100"><span className="block h-full rounded-full" style={{ width: `${pr}%`, background: c.bar }} /></span><span className="w-11 shrink-0 text-right text-xs tabular-nums text-ink-600">{pr} %</span></span>
+          </button>
+        </li>); })}</ul>
+      <div className="hidden overflow-x-auto md:block"><table className="w-full min-w-[56rem] border-separate border-spacing-0 text-sm">
         <thead><tr className="bg-[#F1EFE7]"><th className={th}>État</th><th className={clsx(th, "min-w-[16rem]")}>Tâche</th><th className={th}>Pôle / groupe</th><th className={th}>Responsable</th><th className={th}>Priorité</th><th className={th}>Début</th><th className={th}>Échéance</th><th className={clsx(th, "text-right")}>Durée</th><th className={clsx(th, "w-40")}>Avancement</th></tr></thead>
         <tbody>{sorted.map((t) => { const st = shownState(t, today), c = STATE_COLOR[st], pr = progressOf(t); return (
           <tr key={t.id} onClick={() => onOpen(t.id)} className="cursor-pointer hover:bg-ink-50" data-row={t.id}>
             <td className="border-b border-ink-50 px-3 py-2" onClick={(e) => e.stopPropagation()}>
-              <label className="relative inline-flex items-center"><span className="sr-only">État de {t.title}</span><span className="pointer-events-none absolute left-2" style={{ color: c.text }}><StateIcon s={st} /></span>
-                <select value={t.state} onChange={(e) => { const v = e.target.value as TaskState; if (v === "bloque") { const r = prompt(`Motif du blocage de « ${t.title} » (obligatoire)`, t.blockedReason ?? ""); if (r?.trim()) set((x) => setState(x, t.id, "bloque", r)); return; } set((x) => setState(x, t.id, v)); }} className="h-8 cursor-pointer appearance-none rounded-lg pl-7 pr-3 text-xs font-medium" style={{ background: c.soft, color: c.text }} data-state-select>{TASK_STATES.map((s) => <option key={s} value={s}>{st === "retard" && s === t.state ? `${STATE_LABEL[s]} (en retard)` : STATE_LABEL[s]}</option>)}</select></label></td>
+              <StateSelect t={t} st={st} set={set} /></td>
             <td className="border-b border-ink-50 px-3 py-2"><p className="font-medium">{t.milestone && <Diamond className="mr-1 inline size-4 text-ink-500" />}{t.title || "Sans titre"}</p>{t.state === "bloque" && <p className="text-xs font-medium" style={{ color: STATE_COLOR.bloque.text }} data-blocked-reason><Ban className="mr-1 inline size-4" />{t.blockedReason || "Motif à indiquer"}</p>}{(t.subtasks.length > 0 || t.deps.length > 0) && <p className="text-xs text-ink-500">{t.subtasks.length ? `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length} sous-tâches` : ""}{t.subtasks.length && t.deps.length ? " · " : ""}{t.deps.length ? `dépend de ${t.deps.length} tâche(s)` : ""}</p>}</td>
             <td className="border-b border-ink-50 px-3 py-2 text-ink-600">{t.pole && <span className="block text-xs font-medium text-ink-800" data-pole-cell>{p.poles?.find((x) => x.id === t.pole)?.name ?? t.pole}</span>}{t.group ?? (t.pole ? "" : "—")}</td>
             <td className="border-b border-ink-50 px-3 py-2">{t.owner ? <span className="inline-flex items-center gap-2"><span className="grid size-6 place-items-center rounded-full bg-pine-700 text-[10px] font-medium text-white">{initials(t.owner)}</span>{t.owner}</span> : <span className="text-ink-400">—</span>}</td>

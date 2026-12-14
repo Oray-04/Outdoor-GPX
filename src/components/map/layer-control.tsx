@@ -58,7 +58,7 @@ export function LayerControl({ map, ready, scope }: { map: { current: MLMap | nu
   return createPortal(<div className="flex flex-col items-end gap-3">
     <div ref={box} className="relative z-10">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Fonds de carte et surcouches" title="Fonds de carte"
-        className="grid size-[29px] place-items-center rounded bg-white text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><Layers className="size-[17px]" /></button>
+        className="map-ctrl-btn grid size-[29px] place-items-center rounded bg-white text-ink-800 shadow ring-1 ring-black/10 hover:bg-ink-50"><Layers className="size-[17px]" /></button>
       {open && (
         <div role="dialog" aria-label="Fonds de carte" className="absolute right-0 top-9 max-h-[min(26rem,calc(100dvh-14rem))] w-[min(17rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white p-2 text-sm shadow-lift ring-1 ring-black/10">
           <div className="flex items-center justify-between px-2 pb-1"><p className="text-xs font-medium text-ink-400">Fond de carte</p><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="grid size-6 place-items-center rounded hover:bg-ink-100"><X className="size-4" /></button></div>
