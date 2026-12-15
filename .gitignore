@@ -1,7 +1,10 @@
 node_modules
 .next
 out
-.env*.local
+# secrets locaux : aucun fichier .env n'est suivi, sauf le modèle sans valeur
+.env
+.env.*
+!.env.example
 *.tsbuildinfo
 next-env.d.ts
 public/maplibre

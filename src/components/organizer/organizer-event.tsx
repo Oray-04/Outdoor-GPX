@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { collectionsRepo, eventsRepo, routesRepo } from "@/lib/repo";
 import { cloudEnabled } from "@/lib/cloud";
 import { collectionHref, editorHref } from "@/lib/url";
-import { ROLES, moveRace, raceFactsFromRoute, staffing, totalParticipants, type EventModel, type Member, type Race, type Role } from "@/lib/events";
+import { ROLES, httpsUrl, moveRace, raceFactsFromRoute, staffing, totalParticipants, type EventModel, type Member, type Race, type Role } from "@/lib/events";
 import { SPORTS, estimateMinutes, type Sport } from "@/lib/sports";
 import { fmtDuration } from "@/lib/geo";
 import { uid } from "@/lib/types";
@@ -138,7 +138,7 @@ function Infos({ ev, save }: P) {
       <Field l="Organisateur" required error={err("organizer", "L'organisateur")}><input required aria-invalid={!!err("organizer", "")} className={inp} value={d.organizer} onChange={(e) => edit("organizer", e.target.value)} /></Field>
       <Field l="Date" required error={err("date", "La date")}><input required aria-invalid={!!err("date", "")} type="date" className={inp} value={d.date} onChange={(e) => edit("date", e.target.value)} /></Field>
       <LocationFields place={d.place} region={ev.region} onChange={(v) => { if (v.region !== ev.region) set("region", v.region); edit("place", v.place); }} placeRequired placeError={err("place", "Le lieu")} />
-      <Field l="Lien d'inscription (https://…)"><input className={inp} value={ev.registrationUrl} onChange={(e) => set("registrationUrl", e.target.value)} placeholder="https://" /></Field>
+      <Field l="Lien d'inscription (https://…)" error={ev.registrationUrl.trim() && !httpsUrl(ev.registrationUrl) ? "Adresse non retenue : seul un lien sécurisé commençant par https:// est accepté (il ne sera ni affiché ni publié)." : null}><input type="url" inputMode="url" className={inp} value={ev.registrationUrl} onChange={(e) => set("registrationUrl", e.target.value)} placeholder="https://" aria-invalid={!!ev.registrationUrl.trim() && !httpsUrl(ev.registrationUrl)} /></Field>
       <div className="md:col-span-2"><Field l="Description"><textarea rows={4} className="rounded-lg border border-ink-200 p-3 text-sm" value={ev.description} onChange={(e) => set("description", e.target.value)} /></Field></div>
       <Field l="Informations pratiques"><textarea rows={5} className="rounded-lg border border-ink-200 p-3 text-sm" value={ev.practical} onChange={(e) => set("practical", e.target.value)} placeholder="Retrait des dossards, parkings, douches…" /></Field>
       <p className="text-xs text-ink-500 md:col-span-2">Enregistrement automatique sur cet appareil.</p>

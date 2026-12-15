@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CloudOff, RefreshCw, LogOut, Check, AlertTriangle, Loader2, Trash2, KeyRound } from "lucide-react";
-import { PASSWORD_FLAG } from "@/lib/access";
+import { PASSWORD_FLAG, TURNSTILE_SITE_KEY } from "@/lib/access";
+import { Turnstile, type TurnstileHandle } from "./turnstile";
 import { cloud } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
 import { fr, useAuth } from "@/lib/auth";
@@ -51,11 +52,20 @@ function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState(""); const [wipe, setWipe] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null); const [done, setDone] = useState(false);
+  // réauthentification exigée par la base (moins de 10 min) : mot de passe ressaisi ici, ou lien de connexion par e-mail
+  const [pw, setPw] = useState(""); const [mailSent, setMailSent] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null); const turnstile = useRef<TurnstileHandle>(null);
   const run = async () => {
     const c = cloud(); if (!c || word.trim().toUpperCase() !== "SUPPRIMER") return;
     setBusy(true); setErr(null);
+    if (pw) {
+      const { error: e } = await c.auth.signInWithPassword({ email: auth.user?.email ?? "", password: pw, options: { captchaToken: captcha ?? undefined } });
+      turnstile.current?.reset();
+      if (e) { setBusy(false); setErr(/invalid login/i.test(e.message) ? "Mot de passe incorrect : le compte n'a pas été supprimé." : fr(e.message)); return; }
+    }
     const { error } = await c.rpc("delete_my_account");
-    if (error) { setBusy(false); setErr(`Suppression impossible : ${error.message}. Réessayez ou écrivez-nous (page Mentions légales).`); return; }
+    if (error) { setBusy(false); setErr(/réauthentification/i.test(error.message) ? "Pour confirmer, saisissez votre mot de passe actuel (ou utilisez le lien envoyé par e-mail, puis revenez ici dans les 10 minutes)." : `Suppression impossible : ${error.message}. Réessayez ou écrivez-nous (page Mentions légales).`); return; }
+    setPw("");
     await auth.signOut();
     if (wipe) {
       try { for (const k of Object.keys(localStorage)) if (k.startsWith("crete:") || k.startsWith("sb-")) localStorage.removeItem(k); sessionStorage.clear(); } catch { /* stockage indisponible */ }
@@ -71,6 +81,11 @@ function DeleteAccount() {
           <p className="font-medium text-danger">Supprimer définitivement mon compte</p>
           <p className="text-xs text-ink-600">Le compte, toutes vos données synchronisées et vos contenus publiés (parcours, événements, collections) sont effacés de la base. Action irréversible : exportez vos données avant si besoin (page Administration, « Exporter tout »).</p>
           <label className="grid gap-1 text-xs font-medium">Tapez SUPPRIMER pour confirmer<input value={word} onChange={(e) => setWord(e.target.value)} className="h-9 rounded-lg border border-ink-200 px-2 text-sm" autoComplete="off" /></label>
+          <label className="grid gap-1 text-xs font-medium">Mot de passe actuel<PasswordInput autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="h-10 w-full rounded-lg border border-ink-200 bg-white px-2 text-sm" data-reauth-password /></label>
+          <p className="text-xs text-ink-500">Par sécurité, la suppression exige une connexion récente.{" "}
+            {mailSent ? <span className="text-pine-700">Lien envoyé : ouvrez-le, puis revenez ici dans les 10 minutes (le mot de passe n&apos;est alors plus demandé).</span>
+              : <button type="button" className="font-medium text-pine-700 underline" onClick={async () => { const e = await auth.magicLink(auth.user?.email ?? "", captcha ?? undefined); turnstile.current?.reset(); if (e) setErr(e); else setMailSent(true); }} data-action="lien-reauth">Pas de mot de passe ? Recevoir un lien de confirmation par e-mail</button>}</p>
+          {TURNSTILE_SITE_KEY && <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setCaptcha} />}
           <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={wipe} onChange={(e) => setWipe(e.target.checked)} className="size-4 accent-[var(--color-danger)]" />Effacer aussi toutes les données de cet appareil</label>
           {err && <p role="alert" className="text-xs text-danger">{err}</p>}
           <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="!bg-danger !text-white disabled:!opacity-50" disabled={busy || word.trim().toUpperCase() !== "SUPPRIMER"} onClick={run} data-action="supprimer-compte">{busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}Supprimer mon compte</Button><Button size="sm" variant="ghost" onClick={() => { setOpen(false); setWord(""); setErr(null); }}>Annuler</Button></div>

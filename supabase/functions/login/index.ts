@@ -11,6 +11,8 @@ Deno.serve(makeLoginHandler({
   url: Deno.env.get("SUPABASE_URL")!,
   publishable: key(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"), Deno.env.get("SUPABASE_ANON_KEY")),
   secret: key(Deno.env.get("SUPABASE_SECRET_KEYS"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")),
-  origins: ["https://oray-04.github.io", "http://localhost:3000"],
+  // production : le site publié uniquement. En développement local, ajouter des origines via la variable
+  // LOGIN_DEV_ORIGINS (ex. « http://localhost:3000 » dans supabase/functions/.env, jamais définie en production).
+  origins: ["https://oray-04.github.io", ...(Deno.env.get("LOGIN_DEV_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter((o) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o))],
   fetch,
 }));

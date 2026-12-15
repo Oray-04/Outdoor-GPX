@@ -10,7 +10,7 @@ import { onLocalChange, setSingleMeta, singleMeta, tombKey, withApplying } from 
 import { readStore, writeStore } from "./store";
 import { thin, trackStats } from "./geo";
 import type { SavedRoute } from "./types";
-import type { EventModel } from "./events";
+import { httpsUrl, type EventModel } from "./events";
 import type { Collection } from "./repo";
 
 const LIST_KEYS = ["routes", "activities", "collections", "reviews", "reports", "events"] as const;
@@ -95,7 +95,7 @@ export function toPublicEvent(uid: string, ev: EventModel) {
   return {
     id: ev.id, owner_id: uid, name: ev.name.slice(0, 160) || "Événement", organizer: ev.organizer.slice(0, 160), date: ev.date, place: ev.place.slice(0, 160), region: ev.region.slice(0, 120),
     description: ev.description.slice(0, 5000), rules: ev.rules.slice(0, 10000), practical: ev.practical.slice(0, 5000),
-    registration_url: /^https?:\/\//i.test(ev.registrationUrl) ? ev.registrationUrl : "",
+    registration_url: httpsUrl(ev.registrationUrl) ?? "", // https uniquement (même règle que la base)
     races: ev.races.slice(0, 30).map((r) => ({ id: r.id, label: r.label, sport: r.sport, distanceKm: r.distanceKm, gainM: r.gainM, startTime: r.startTime, maxHours: r.maxHours, routeId: r.routeId, fee: r.fee })),
     collection_id: ev.collectionId ?? null, page: normalizeDesign(ev.page) ?? null,
     // seuls les points destinés aux coureurs quittent l'appareil (jamais les postes internes, bénévoles ni consignes)

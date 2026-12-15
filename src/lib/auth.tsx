@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       options: { emailRedirectTo: redirect(), captchaToken: captcha, data: { first_name: d.firstName.trim(), last_name: d.lastName.trim() || null, username: normalizeUsername(d.username) } },
     })),
     usernameAvailable: async (u) => {
-      try { const { data, error } = await cloud()!.rpc("username_available", { candidate: normalizeUsername(u) }); return error ? null : data === true; } catch { return null; }
+      try { const { data, error } = await cloud()!.rpc("username_available", { candidate: normalizeUsername(u) }); return error || typeof data !== "boolean" ? null : data; /* null : plafond atteint ou service indisponible → vérification à l'envoi */ } catch { return null; }
     },
     updateIdentity: async (patch) => {
       const c = cloud(); if (!c || !user) return "Connectez-vous d'abord.";
