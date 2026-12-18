@@ -5,7 +5,7 @@ import { prefersReducedMotion, rubberband, spring, scrollBehavior } from "@/lib/
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, SlidersHorizontal, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
+import { ArrowLeft, FileText, SlidersHorizontal, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
@@ -95,6 +95,14 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
   const [importOpen, setImportOpen] = useState(false); const [notice, setNotice] = useState<string | null>(null); const jsonRef = useRef<HTMLInputElement>(null);
   const fileBase = `${safeName(ev.name)}-planning`;
   const exportXlsx = async () => { const blob = await xlsxBlob(planningSheets(p)); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${fileBase}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const [pdfBusy, setPdfBusy] = useState(false);
+  // document PDF (A4 paysage) : frise puis liste détaillée ; bibliothèque chargée seulement à la demande
+  const exportPdf = async () => {
+    setPdfBusy(true);
+    try { const [{ planningPdf }, { saveBlob }] = await Promise.all([import("@/lib/planning-pdf"), import("@/lib/report-pdf")]); saveBlob(await planningPdf({ event: { name: ev.name, date: ev.date, place: [ev.place, ev.region && `(${ev.region})`].filter(Boolean).join(" ") }, planning: p }), `${fileBase}.pdf`); }
+    catch { setNotice("Le document PDF n'a pas pu être créé. Réessayez."); }
+    finally { setPdfBusy(false); }
+  };
   const restoreJson = async (file: File) => {
     try { const r = readPlanningBackup(await file.text()); if (!(await ask(`Remplacer le planning actuel (${p.tasks.length} tâches) par la sauvegarde${r.event?.name ? ` « ${r.event.name} »` : ""} (${r.planning.tasks.length} tâches) ? Annulable avec Ctrl+Z.`, { confirm: "Remplacer", danger: true }))) return; set(() => r.planning); setNotice(`Sauvegarde restaurée : ${r.planning.tasks.length} tâches, ${r.planning.groups.length} groupes. Ctrl+Z pour revenir en arrière.`); }
     catch (e) { setNotice((e as Error).message); }
@@ -124,6 +132,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
             { label: "Restaurer une sauvegarde JSON…", icon: <FileJson className="size-4" />, onClick: () => jsonRef.current?.click(), id: "import-json" },
           ]} />
           <PlanMenu label="Exporter" icon={<Download className="size-4" />} id="exporter" items={[
+            { label: pdfBusy ? "Création du PDF…" : "Document PDF (A4 paysage)", icon: <FileText className="size-4" />, onClick: () => void exportPdf(), id: "export-pdf" },
             { label: "Classeur Excel (.xlsx)", icon: <FileSpreadsheet className="size-4" />, onClick: () => void exportXlsx(), id: "export-xlsx" },
             { label: "Tableau CSV", icon: <Download className="size-4" />, onClick: () => download(`${fileBase}.csv`, planningCsv(p), "text/csv;charset=utf-8"), id: "export-csv" },
             { label: "Sauvegarde complète (JSON)", icon: <FileJson className="size-4" />, onClick: () => download(`${fileBase}-sauvegarde.json`, planningBackup({ id: ev.id, name: ev.name, date: ev.date }, p), "application/json"), id: "export-json" },

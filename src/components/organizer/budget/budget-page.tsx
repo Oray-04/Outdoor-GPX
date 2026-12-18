@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
-import { ArrowLeft, ArrowDown, ArrowUp, Calculator, ChevronDown, Columns3, Copy, Download, FileJson, FileSpreadsheet, GripVertical, Info, ListChecks, Plus, Redo2, Search, SlidersHorizontal, Trash2, TriangleAlert, Undo2, Upload, Users, X, Check, CircleAlert, Wallet } from "lucide-react";
+import { ArrowLeft, FileText, ArrowDown, ArrowUp, Calculator, ChevronDown, Columns3, Copy, Download, FileJson, FileSpreadsheet, GripVertical, Info, ListChecks, Plus, Redo2, Search, SlidersHorizontal, Trash2, TriangleAlert, Undo2, Upload, Users, X, Check, CircleAlert, Wallet } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
 import { manageHref } from "@/lib/url";
 import { download, safeName } from "@/lib/formats";
@@ -69,6 +69,14 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
   const jsonRef = useRef<HTMLInputElement>(null);
   const backup = () => download(`${safeName(ev.name)}-budget-sauvegarde.json`, budgetBackup(ev, b), "application/json");
   const exportXlsx = async () => { const blob = await budgetXlsx({ name: ev.name, date: ev.date, budget: b, ctx }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${safeName(ev.name)}-budget.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const [pdfBusy, setPdfBusy] = useState(false);
+  // document PDF (A4) : synthèse, détail des lignes, trésorerie ; bibliothèque chargée seulement à la demande
+  const exportPdf = async () => {
+    setPdfBusy(true);
+    try { const [{ budgetPdf }, { saveBlob }] = await Promise.all([import("@/lib/budget-pdf"), import("@/lib/report-pdf")]); saveBlob(await budgetPdf({ event: { name: ev.name, date: ev.date, place: [ev.place, ev.region && `(${ev.region})`].filter(Boolean).join(" ") }, budget: b, ctx }), `${safeName(ev.name)}-budget.pdf`); }
+    catch { setNotice({ text: "Le document PDF n'a pas pu être créé. Réessayez." }); }
+    finally { setPdfBusy(false); }
+  };
   const genRegistrations = () => {
     if (!ev.races.length) { setNotice({ text: "Aucune course sur la fiche événement : ajoutez des courses (participants et tarif d'inscription) pour générer les recettes.", tone: "warn" }); return; }
     const r = syncRegistrations(bRef.current, ev.races); set(() => r.budget);
@@ -101,6 +109,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
             { label: "Restaurer une sauvegarde JSON…", icon: <FileJson className="size-4" />, onClick: () => jsonRef.current?.click(), id: "import-json" },
           ]} />
           <Menu label="Exporter" icon={<Download className="size-4" />} id="exporter" dark items={[
+            { label: pdfBusy ? "Création du PDF…" : "Document PDF (A4)", icon: <FileText className="size-4" />, onClick: () => void exportPdf(), id: "budget-pdf" },
             { label: "Classeur Excel (.xlsx, formules)", icon: <FileSpreadsheet className="size-4" />, onClick: () => void exportXlsx(), id: "budget-xlsx" },
             { label: "Tableau CSV", icon: <Download className="size-4" />, onClick: () => download(`${safeName(ev.name)}-budget.csv`, budgetCsv(b, ctx), "text/csv;charset=utf-8"), id: "budget-csv" },
             { label: "Sauvegarde JSON", icon: <FileJson className="size-4" />, onClick: backup, id: "budget-json" },
