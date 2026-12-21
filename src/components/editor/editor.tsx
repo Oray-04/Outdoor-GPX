@@ -3,8 +3,9 @@ import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Marker, GeoJSONSource } from "maplibre-gl";
-import { Eye, EyeOff, X, Undo2, Redo2, Route, Route as RouteIcon, MousePointer2, ArrowLeftRight, Repeat, Trash2, Copy, Scissors, Flag, Upload, Download, MapPin, Loader2, Check, AlertTriangle, Plus, Merge, LocateFixed, Wand2, Save as SaveIcon, Bike, MountainSnow, Zap, Footprints, ChevronDown, Layers } from "lucide-react";
+import { Eye, EyeOff, X, Undo2, Redo2, Route, Route as RouteIcon, ArrowLeftRight, Repeat, Trash2, Copy, Scissors, Flag, Upload, Download, MapPin, Loader2, Check, AlertTriangle, Plus, Merge, LocateFixed, Wand2, Save as SaveIcon, Bike, MountainSnow, Zap, Footprints, ChevronDown, Layers } from "lucide-react";
 import clsx from "clsx";
+import { StraightSegment } from "./trace-mode-icons";
 import { useMap } from "@/components/map/use-map";
 import { LayerControl } from "@/components/map/layer-control";
 import { ToolBubble, PANEL_OFFSET } from "@/components/map/tool-bubble";
@@ -570,10 +571,18 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
           <div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte de l'éditeur : cliquez pour ajouter des points" /></div>
           {/* Barre d'outils : petites bulles, libellés au survol */}
           <div role="toolbar" aria-label="Outils du tracé" className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-4.75rem)] flex-wrap items-center gap-2 lg:max-w-[calc(100%-26rem)]" data-editor-toolbar>
-            <span className="glass flex rounded-lg p-1 shadow-md ring-1 ring-black/10" role="group" aria-label="Mode de tracé">
-              {([[true, "Suivre les chemins", RouteIcon], [false, "Tracé libre (ligne droite)", MousePointer2]] as const).map(([v, l, I]) => (
-                <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={auto === v} aria-label={l} onClick={() => setAuto(v)} className={clsx("grid size-9 place-items-center rounded-lg transition-[color,background-color,border-color,opacity,transform] lg:size-8", auto === v ? "bg-pine-700 text-white" : "text-ink-700 hover:bg-white")}><I className="size-4" /></button>
-                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-xs font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
+            {/* Mode de tracé : deux options bien distinctes (vert = suit les chemins, brique = ligne droite), état choisi en couleur pleine */}
+            <span className="flex gap-1 rounded-xl bg-white p-1 shadow-md ring-1 ring-ink-900/15" role="group" aria-label="Mode de tracé" data-trace-modes>
+              {([[true, "Suivre les chemins", "Chemins", RouteIcon], [false, "Tracé libre (ligne droite)", "Ligne droite", StraightSegment]] as const).map(([v, l, short, I]) => {
+                const on = auto === v;
+                return (
+                <span key={String(v)} className="group/tool relative"><button type="button" data-tool={v ? "chemins" : "libre"} aria-pressed={on} aria-label={l} onClick={() => setAuto(v)}
+                  className={clsx("flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium transition-[color,background-color,box-shadow] lg:h-8 lg:min-w-8",
+                    on ? (v ? "bg-pine-600 text-white shadow-sm" : "bg-ember-600 text-white shadow-sm")
+                      : (v ? "bg-pine-50 text-pine-800 ring-1 ring-inset ring-pine-600/25 hover:bg-pine-100" : "bg-ember-100/70 text-ember-800 ring-1 ring-inset ring-ember-600/25 hover:bg-ember-100"))}>
+                  <I className="size-4 shrink-0" /><span className="hidden sm:inline">{short}</span></button>
+                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-xs font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>);
+              })}
             </span>
             <ToolBubble id="annuler" label="Annuler (Ctrl+Z)" onClick={undo} disabled={hi === 0 || busy}><Undo2 className="size-4" /></ToolBubble>
             <ToolBubble id="retablir" label="Rétablir (Ctrl+Y)" onClick={redo} disabled={hi >= hist.length - 1 || busy}><Redo2 className="size-4" /></ToolBubble>
