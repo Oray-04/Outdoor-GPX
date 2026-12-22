@@ -190,3 +190,58 @@ select chk('serveur : e-mail retrouvé par identifiant (casse ignorée)', public
 select chk('serveur : identifiant inconnu → rien', public.t_scalar($$select coalesce(public.login_email('personne'), 'null')$$) = 'null');
 select chk('serveur : au-delà de 10 essais en 15 min, refus (HTTP 429)', (select bool_and(public.t_try($$select public.login_email('cible')$$) = 'ok') from generate_series(1, 10)) and public.t_try($$select public.login_email('cible')$$) = 'PT429');
 reset role;
+
+-- Hook d'inscription (Before User Created) : canaux, adresses bannies, plafonds
+reset role;
+grant execute on function public.t_try(text), public.t_rows(text), public.t_scalar(text), public.chk(text, boolean) to supabase_auth_admin;
+-- appelle le hook comme Supabase Auth ; renvoie « ok » ou le code HTTP du refus
+create function public.t_hook(mail text, provider text, ip text) returns text language sql as $$
+  select coalesce(private.before_user_created(jsonb_build_object('metadata', jsonb_build_object('ip_address', ip),
+    'user', jsonb_build_object('email', mail, 'app_metadata', jsonb_build_object('provider', provider)))) #>> '{error,http_code}', 'ok') $$;
+grant execute on function public.t_hook(text, text, text) to supabase_auth_admin, anon, authenticated;
+set role supabase_auth_admin;
+select chk('hook : inscription par e-mail acceptée', public.t_hook('un@gmail.com', 'email', '192.0.2.1') = 'ok');
+select chk('hook : Google fermé par défaut', public.t_hook('deux@gmail.com', 'google', '192.0.2.2') = '403');
+select chk('hook : fournisseur inconnu ou absent refusé', public.t_hook('trois@gmail.com', 'github', '192.0.2.3') = '403' and public.t_hook('trois@gmail.com', null, '192.0.2.3') = '403');
+select chk('hook : le service d''authentification ne lit pas les tables internes', public.t_try($$select * from private.signup_log$$) = '42501' and public.t_try($$select private.block_signup('ip', '192.0.2.9')$$) = '42501');
+reset role;
+update public.app_limits set value = 0 where key = 'signup_email'; update public.app_limits set value = 1 where key = 'signup_google';
+set role supabase_auth_admin;
+select chk('hook : e-mail fermé, Google resté ouvert', public.t_hook('quatre@gmail.com', 'email', '192.0.2.4') = '403' and public.t_hook('quatre@gmail.com', 'google', '192.0.2.4') = 'ok');
+reset role;
+update public.app_limits set value = 1 where key = 'signup_email';
+select private.block_signup('email', 'Jean.Dupont@gmail.com', 'test') = 'jeandupont@gmail.com' as x \gset
+select private.block_signup('domain', 'Jetable.example', 'test') as x \gset
+select private.block_signup('ip', '198.51.100.7', 'test') as x \gset
+select private.block_signup('ip', '2001:db8:1:2::1', 'test') as x \gset
+select chk('hook : valeur bannie illisible refusée', public.t_try($$select private.block_signup('ip', 'pas une ip')$$) = '22023' and public.t_try($$select private.block_signup('autre', 'x')$$) = '23514');
+set role supabase_auth_admin;
+select chk('hook : adresse bannie refusée, variantes Gmail comprises', public.t_hook('jeandupont@gmail.com', 'google', '192.0.2.5') = '403' and public.t_hook('J.E.A.N.dupont+2@googlemail.com', 'email', '192.0.2.5') = '403');
+select chk('hook : domaine banni et sous-domaines refusés, domaine voisin accepté', public.t_hook('a@jetable.example', 'email', '192.0.2.6') = '403' and public.t_hook('a@x.jetable.example', 'email', '192.0.2.6') = '403' and public.t_hook('a@nonjetable.example', 'email', '192.0.2.6') = 'ok');
+select chk('hook : IP bannie refusée (IPv4, et réseau /64 en IPv6)', public.t_hook('b@gmail.com', 'email', '198.51.100.7') = '403' and public.t_hook('b@gmail.com', 'email', '2001:db8:1:2:ffff::9') = '403' and public.t_hook('b@gmail.com', 'email', '2001:db8:1:3::1') = 'ok');
+reset role; truncate private.signup_log;
+set role supabase_auth_admin;
+select chk('hook : 5 inscriptions par heure et par IP, la 6e refusée', (select bool_and(public.t_hook('ip' || g || '@gmail.com', 'email', '203.0.113.1') = 'ok') from generate_series(1, 5) g) and public.t_hook('ip6@gmail.com', 'email', '203.0.113.1') = '429');
+select chk('hook : 5 par heure et par domaine peu courant, la 6e refusée', (select bool_and(public.t_hook('d' || g || '@asso.example', 'email', '203.0.113.' || (10 + g)) = 'ok') from generate_series(1, 5) g) and public.t_hook('d6@asso.example', 'email', '203.0.113.20') = '429');
+select chk('hook : IP illisible → plafond général toujours appliqué', public.t_hook('sansip@gmail.com', 'email', 'inconnue') = 'ok');
+select chk('hook : 30 inscriptions par heure au total, la 31e refusée', (select bool_and(public.t_hook('t' || g || '@gmail.com', 'email', '203.0.113.' || (100 + g)) = 'ok') from generate_series(1, 19) g) and public.t_hook('t20@gmail.com', 'email', '203.0.113.200') = '429');
+reset role;
+select chk('hook : 36 comptes tentés, 30 créés au plus dans l''heure', (select count(*) from private.signup_log) = 30);
+select chk('hook : refus comptés par motif, sans une ligne par tentative', (select n from private.signup_refusals where reason = 'plafond par IP') = 1 and (select count(*) from private.signup_refusals) <= 8);
+update private.signup_log set at = now() - interval '61 minutes';
+set role supabase_auth_admin;
+select chk('hook : une heure plus tard, les inscriptions reprennent', public.t_hook('apres@gmail.com', 'email', '203.0.113.1') = 'ok');
+reset role;
+update private.signup_log set at = now() - interval '31 days';
+set role supabase_auth_admin; select public.t_hook('purge@gmail.com', 'email', '203.0.113.1') as x \gset
+reset role;
+select chk('hook : journal purgé après 30 jours', (select count(*) from private.signup_log) = 1);
+delete from public.app_limits where key = 'signups_per_hour';
+set role supabase_auth_admin;
+select chk('hook : réglage manquant → inscription refusée', public.t_hook('regle@gmail.com', 'email', '203.0.113.50') = '429');
+reset role;
+set role anon;
+select chk('visiteur : ne peut ni appeler le hook, ni lire le journal', public.t_try($$select private.before_user_created('{}')$$) = '42501' and public.t_try($$select * from private.signup_log$$) = '42501');
+reset role; set role authenticated;
+select chk('connecté : ne peut ni appeler le hook, ni lever une interdiction', public.t_try($$select private.before_user_created('{}')$$) = '42501' and public.t_try($$delete from private.signup_blocklist$$) = '42501');
+reset role;

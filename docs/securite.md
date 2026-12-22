@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 106 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 126 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -58,6 +58,27 @@ Authentication :
 
 Non activé, volontairement : **protection contre les mots de passe divulgués** (HaveIBeenPwned). Supabase la réserve aux
 offres payantes ; elle n'est pas activée, conformément à la règle « aucune dépense sans accord ».
+
+## Contrôle des inscriptions (hook « Before User Created »)
+
+Migration `20261222000000_signup_hook.sql` — **écrite, non appliquée**. Fonction appelée par Supabase Auth juste avant la
+création d'un compte ; elle ne concerne ni les connexions, ni les comptes existants.
+
+| Réglage (`app_limits`) | Départ | Effet |
+|---|---|---|
+| `signup_email` | 1 | inscription par e-mail ouverte (1) ou fermée (0) |
+| `signup_google` | 0 | inscription avec Google ouverte (1) ou fermée (0) |
+| `signups_per_hour` | 30 | plafond général par heure |
+| `signups_per_ip_hour` | 5 | plafond par adresse IP |
+| `signups_per_domain_hour` | 5 | plafond par domaine d'e-mail, hors grandes messageries |
+
+Mise en service, dans cet ordre : appliquer la migration ; vérifier les réglages ; activer le hook dans Authentication → Hooks →
+Before User Created (Postgres, schéma `private`, fonction `before_user_created`) ; créer un compte de test. Pour arrêter le
+contrôle : désactiver le hook **avant** de supprimer la fonction. Les commandes (fermer un canal, bannir) sont en tête de la migration.
+Suivi : `select * from private.signup_refusals order by hour desc;`
+
+Le réglage général « Allow new users to sign up » reste prioritaire. Un attaquant peut consommer le plafond général et bloquer
+les inscriptions légitimes pendant une heure : le CAPTCHA reste nécessaire.
 
 ## Le jour de l'ouverture au public
 
