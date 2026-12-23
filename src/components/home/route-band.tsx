@@ -13,18 +13,28 @@ export interface BandItem {
 }
 
 const WIDE = 768;
-/** Dimensions selon la largeur : carte, pas entre deux cartes, creux de la courbe aux bords, inclinaison, vitesse (px/s). */
-const dims = (w: number) => (w < WIDE ? { card: 224, step: 240, drop: 34, tilt: 4, speed: 20 } : { card: 256, step: 278, drop: 62, tilt: 5.5, speed: 26 });
+const GAP = 22, INSET = 16; // INSET : place pour l'inclinaison des cartes aux bords
+/**
+ * Dimensions pour `n` cartes : largeur, pas entre deux cartes, creux de la courbe aux bords, inclinaison.
+ * Au téléphone, la bande glisse et la carte suivante dépasse. Au-delà, `fit` cartes entières tiennent exactement dans la largeur.
+ */
+const dims = (w: number, n: number) => {
+  if (w < WIDE) return { card: 224, step: 240, drop: 34, tilt: 4, fit: 0 };
+  const fit = Math.floor((w - 2 * INSET + GAP) / ((w < 1100 ? 205 : 236) + GAP)), shown = Math.min(n, fit);
+  const card = Math.min(n < fit ? 280 : Infinity, (w - 2 * INSET - (shown - 1) * GAP) / shown); // peu de cartes : taille plafonnée, groupe centré
+  return { card, step: card + GAP, drop: 56, tilt: 5, fit };
+};
+const PAUSE_MS = 4000, SPEED = 20; // avance d'une carte toutes les 4 s ; au téléphone, 20 px/s
 
 /**
- * Bande de cartes en arc de cercle, défilement lent. En pause au survol, au toucher, au clavier et hors de l'écran ;
- * aucun défilement automatique si le mouvement réduit est demandé. Elle ne boucle que si les cartes remplissent la largeur.
+ * Bande de cartes en arc de cercle, centrée. Si tout ne tient pas, elle avance lentement, carte par carte (en continu au téléphone). En pause au survol, au toucher, au clavier et hors de l'écran ;
+ * aucun défilement automatique si le mouvement réduit est demandé. Au repos, aucune carte n'est coupée, sauf au téléphone.
  */
 export function RouteBand({ items, sel, onSelect, playing, onPlaying, children }: { items: BandItem[]; sel: string | null; onSelect: (key: string) => void; playing: boolean; onPlaying: (on: boolean) => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), [w, setW] = useState(0);
-  const n = items.length, d = dims(w), loop = w > 0 && n * d.step >= w + d.step * 0.3;
+  const n = items.length, d = dims(w, n), loop = w > 0 && (d.fit ? n > d.fit : n * d.step >= w + d.step * 0.3);
   const copies = loop ? Math.max(2, Math.ceil((w + 2 * d.step) / (n * d.step))) : 1;
-  const slack = Math.max(0, n * d.step - (d.step - d.card) - (w - 32)); // débordement quand la bande ne boucle pas
+  const slack = d.fit ? 0 : Math.max(0, n * d.step - (d.step - d.card) - (w - 32)); // débordement quand la bande ne boucle pas
   const moves = loop || slack > 0;
   // position : hors de l'état React, elle change à chaque image
   const s = useRef({ off: 0, vel: 0, dir: 1, goal: null as number | null, hold: false, wake: 0, moved: false, drag: null as null | { x: number; off: number; px: number; t: number; v: number } });
@@ -42,12 +52,17 @@ export function RouteBand({ items, sel, onSelect, playing, onPlaying, children }
       else x = (slack > 0 ? 16 : (w - n * d.step + d.step - d.card) / 2) + i * d.step - s.current.off;
       const t = (x + d.card / 2 - half) / half;
       c.style.transform = `translate3d(${x.toFixed(2)}px, ${(d.drop * t * t).toFixed(2)}px, 0) rotate(${(t * d.tilt).toFixed(2)}deg)`;
-      c.style.visibility = x > w + 60 || x < -d.card - 60 ? "hidden" : "visible";
+      // une carte qui quitte la largeur s'efface au lieu d'être coupée
+      const out = d.fit ? Math.max(0, INSET - x, x + d.card - (w - INSET)) : 0, op = Math.max(0, 1 - out / (d.card * 0.5));
+      c.style.opacity = op > 0.99 ? "" : op.toFixed(3);
+      c.style.visibility = op === 0 || x > w + 60 || x < -d.card - 60 ? "hidden" : "visible";
     });
-  }, [n, copies, loop, slack, w, d.step, d.card, d.drop, d.tilt]);
+  }, [n, copies, loop, slack, w, d.step, d.card, d.drop, d.tilt, d.fit]);
+  /** Position au repos la plus proche : cartes entières. */
+  const snap = useCallback((off: number) => (d.fit ? Math.round((off + INSET) / d.step) * d.step - INSET : off), [d.fit, d.step]);
 
   // départ : la première carte au centre
-  useEffect(() => { if (!w) return; const c = s.current; c.off = loop ? -(w - d.card) / 2 : 0; c.vel = 0; c.goal = null; c.dir = 1; place(); }, [w, loop, d.card, place]);
+  useEffect(() => { if (!w) return; const c = s.current; c.off = !loop ? 0 : d.fit ? -INSET - Math.floor(d.fit / 2) * d.step : -(w - d.card) / 2; c.wake = performance.now() + PAUSE_MS; c.vel = 0; c.goal = null; c.dir = 1; place(); }, [w, loop, d.card, d.step, d.fit, place]);
 
   useEffect(() => {
     if (!w || !moves) return;
@@ -59,7 +74,7 @@ export function RouteBand({ items, sel, onSelect, playing, onPlaying, children }
       if (c.goal !== null) { c.off += (c.goal - c.off) * Math.min(1, dt * 9); if (reduce || Math.abs(c.goal - c.off) < 0.4) { c.off = c.goal; c.goal = null; } }
       else if (c.drag) { /* suit le doigt */ }
       else if (Math.abs(c.vel) > 4) { c.off += c.vel * dt; c.vel *= Math.pow(0.04, dt); }
-      else if (playing && !c.hold && t > c.wake) c.off += c.dir * d.speed * dt;
+      else if (playing && !c.hold && t > c.wake) { if (d.fit) { c.goal = snap(c.off) + d.step; c.wake = t + PAUSE_MS; } else c.off += c.dir * SPEED * dt; }
       clamp(); if (c.off !== before) place();
       id = requestAnimationFrame(tick);
     };
@@ -74,21 +89,22 @@ export function RouteBand({ items, sel, onSelect, playing, onPlaying, children }
     const up = (e: PointerEvent) => {
       const c = s.current, g = c.drag; if (!g) return;
       if (e.type === "pointerup" && c.moved && performance.now() - g.t < 80 && !reduce) c.vel = Math.max(-1600, Math.min(1600, g.v));
+      if (d.fit) { c.goal = snap(c.off + c.vel * 0.25); c.vel = 0; }
       c.drag = null; delete el.dataset.drag; c.wake = performance.now() + 2500;
     };
     addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     return () => { cancelAnimationFrame(id); io.disconnect(); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
-  }, [w, moves, loop, slack, playing, d.speed, place]);
+  }, [w, moves, loop, slack, playing, d.fit, d.step, snap, place]);
 
-  const goTo = (off: number) => { const c = s.current; c.vel = 0; c.goal = loop ? off : Math.max(0, Math.min(off, slack)); };
-  const nudge = (k: number) => { goTo((s.current.goal ?? s.current.off) + k * d.step); s.current.wake = performance.now() + 3500; };
+  const goTo = (off: number) => { const c = s.current; c.vel = 0; c.goal = loop ? snap(off) : Math.max(0, Math.min(off, slack)); };
+  const nudge = (k: number) => { goTo((s.current.goal ?? s.current.off) + k * d.step); s.current.wake = performance.now() + PAUSE_MS; };
   const ctl = "grid size-11 place-items-center rounded-full text-ink-600 transition-colors hover:bg-ink-900/[0.06] hover:text-ink-950";
 
   return (
     <>
       <div
         ref={box} role="group" aria-label="Parcours de la région" data-band
-        className={clsx("atlas-fade relative mt-1 h-[21rem] touch-pan-y select-none overflow-clip md:h-[23.25rem]", moves && "cursor-grab data-[drag]:cursor-grabbing")}
+        className={clsx("home-frame atlas-fade relative mt-1 h-[21rem] touch-pan-y select-none overflow-clip md:h-[23.25rem]", moves && "cursor-grab data-[drag]:cursor-grabbing")}
         onPointerEnter={(e) => { if (e.pointerType === "mouse") s.current.hold = true; }}
         onPointerLeave={(e) => { if (e.pointerType === "mouse") s.current.hold = false; }}
         onPointerDown={(e) => { const c = s.current; c.moved = false; if (e.button || !moves) return; c.goal = null; c.vel = 0; c.drag = { x: e.clientX, off: c.off, px: e.clientX, t: performance.now(), v: 0 }; }}
@@ -106,7 +122,7 @@ export function RouteBand({ items, sel, onSelect, playing, onPlaying, children }
       >
         {w > 0 && Array.from({ length: copies }, (_, c) => items.map((it) => <Card key={`${c}:${it.key}`} it={it} on={it.key === sel} copy={c > 0} width={d.card} onSelect={onSelect} />))}
       </div>
-      <div className="mx-auto flex min-h-11 max-w-7xl items-center justify-between gap-5 px-4 pb-6 sm:px-6">
+      <div className="home-frame home-pad flex min-h-11 items-center justify-between gap-5 px-4 pb-6 sm:px-6">
         {children}
         {moves && (
           <div className="flex shrink-0 gap-1">

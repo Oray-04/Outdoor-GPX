@@ -78,26 +78,26 @@ export function HomeHero() {
 
   return (
     <>
-      <section className="relative" data-home-hero>
-        <div className="px-4 pb-7 pt-5 sm:px-6 md:pointer-events-none md:absolute md:inset-y-0 md:left-[max(0px,calc(50%-40rem))] md:z-10 md:flex md:w-[46%] md:flex-col md:justify-center md:py-0 md:pr-0 md:[&_a]:pointer-events-auto">
-          <h1 className="text-[min(2.5625rem,10.3vw)] leading-[1.05] tracking-[-0.02em] text-ink-950 md:text-[clamp(2.25rem,5vw,4.625rem)]">Crée ton parcours, il suit <span className="whitespace-nowrap text-ember-600">les chemins</span>.</h1>
+      <section className="home-frame relative" data-home-hero>
+        <div className="home-text px-4 pb-7 pt-5 sm:px-6 md:pointer-events-none md:absolute md:inset-y-0 md:left-0 md:z-10 md:flex md:w-[46%] md:flex-col md:justify-center md:py-0 md:pr-0 md:[&_a]:pointer-events-auto">
+          <h1 className="text-[min(2.5625rem,10.3vw)] leading-[1.05] tracking-[-0.02em] text-ink-950 md:text-[clamp(2.25rem,4.7vw,5.5rem)]">Crée ton parcours, <span className="block whitespace-nowrap">il suit <span className="text-ember-600">les chemins</span>.</span></h1>
           <p className="mt-3.5 text-[1.0625rem] leading-normal text-ink-600 md:mt-5 lg:text-[1.1875rem]">Traces GPX, boucles, météo et hors ligne.</p>
           <div className="mt-6 flex flex-col gap-2 md:mt-8 md:flex-row md:flex-wrap md:items-center md:gap-x-7">
             <ButtonLink href="/creer" size="lg">Créer un parcours</ButtonLink>
             <Link href="/explorer" className="inline-flex min-h-11 items-center justify-center font-medium text-ink-600 underline decoration-ink-900/25 underline-offset-[5px] transition-colors hover:text-ink-950 hover:decoration-current">Explorer les parcours</Link>
           </div>
         </div>
-        <div className="atlas-fixed relative aspect-[390/381] overflow-hidden border-y border-ink-900/10 bg-[#efe9dc] md:aspect-[1440/620] md:max-h-[46rem] md:w-full">
+        <div className="home-map atlas-fixed relative aspect-[390/381] overflow-hidden border-y border-ink-900/10 bg-[#efe9dc] md:bg-paper md:aspect-auto md:h-[min(43vw,46rem)]">
           <AtlasMap fixed features={features} sel={sel} hover={hover} onSelect={(id) => change(() => setSel(id))} onHover={setHover} onMap={setMap} />
           {map && shown && <Trace key={shown.id} map={map} coords={shown.coords} draw={!touched} />}
-          {/* fondu du papier vers la carte : il garde le titre lisible */}
+          {/* fondu du papier vers la carte : il garde le titre lisible (celui de droite est dans globals.css, sous les repères) */}
           <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] bg-linear-to-r from-paper from-45% to-paper/0 md:block" aria-hidden="true" />
           <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-md bg-white/90 px-2 py-1 text-[0.6875rem] leading-tight text-ink-700 md:left-auto md:right-2.5">© IGN – Géoplateforme</span>
         </div>
       </section>
 
       <section aria-labelledby="region-titre">
-        <div className="mx-auto mt-6 flex max-w-7xl flex-col px-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-7">
+        <div className="home-frame home-pad mt-6 flex flex-col px-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-7">
           <h2 id="region-titre" className="font-display text-[1.1875rem] font-semibold leading-tight tracking-normal text-ink-950" aria-live="polite">{region.name}</h2>
           <div className="scroll-row -mx-4 flex px-1 sm:-mx-6 sm:px-3 xl:-mr-3 xl:ml-0 xl:px-0 xl:[mask-image:none]!" role="group" aria-label="Activité">
             {FILTERS.map(([id, label]) => (

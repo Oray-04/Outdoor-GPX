@@ -29,7 +29,7 @@ export function Header() {
   const home = path === "/", guest = auth.enabled && !auth.user;
   return (
     <header className={clsx("z-50 text-ink-900", home ? "relative bg-paper" : "sticky top-0 border-b border-ink-900/8 bg-white transition-shadow duration-150", scrolled && !home && "shadow-card")}>
-      <div className={clsx("mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6", home && "md:grid md:h-19 md:grid-cols-[1fr_auto_1fr]")}>
+      <div className={clsx("mx-auto flex h-16 items-center gap-3 px-4 sm:px-6 lg:gap-6", home ? "home-frame home-pad md:grid md:h-19 md:grid-cols-[1fr_auto_1fr]" : "max-w-7xl")}>
         <Link href="/" aria-label="Accueil Crête" className="justify-self-start transition-opacity hover:opacity-90"><Logo /></Link>
         <nav aria-label="Navigation principale" className="hidden flex-1 items-center gap-1 md:flex lg:gap-1">
           {NAV.map((g) => {
@@ -52,7 +52,7 @@ export function Header() {
               </div>);
           })}
         </nav>
-        <div className="ml-auto hidden items-center gap-1 md:flex lg:gap-2">
+        <div className={clsx("ml-auto hidden items-center gap-1 md:flex lg:gap-2", home && "home-end")}>
           {guest && <Link href="/connexion" className="inline-flex h-10 items-center px-2 text-sm font-medium text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline lg:h-9">{home ? "Se connecter" : "Connexion"}</Link>}
           <ButtonLink href="/compte" variant="ghost" size="sm"><User className="size-4" /><span className={home ? undefined : "max-lg:sr-only"}>{auth.user ? auth.name ?? "Mon espace" : "Mon espace"}</span></ButtonLink>
           {!home && <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>}

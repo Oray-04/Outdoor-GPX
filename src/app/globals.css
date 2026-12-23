@@ -237,6 +237,21 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 .atlas-fixed .atlas-label { bottom: calc(100% - 8px); }
 .atlas-fixed .atlas-marker:is([data-region="paca"], [data-region="occitanie"]) .atlas-label { bottom: auto; top: calc(100% - 8px); }
 @media (max-width: 767px) { .atlas-fixed .atlas-marker:is([data-region="paca"], [data-region="corse"], [data-region="est-bfc"]) .atlas-label { left: auto; right: 0; transform: none; } }
+/* accueil : menu, carte, filtres et parcours partagent les mêmes bords ; sur grand écran, deux marges latérales */
+.home-frame { width: 100%; margin-inline: auto; }
+@media (min-width: 1360px) {
+  .home-frame { max-width: min(125rem, 60vw + 30rem); }
+  .home-pad { padding-inline: 0; }
+  .home-map { border: 0; }
+  .home-text { left: 4%; padding-left: 0; }
+  .home-end { margin-right: -1rem; }
+}
+/* fondu de droite : il efface les pays voisins, entre le fond de carte et les repères (z-index 1), qui restent nets */
+@media (min-width: 768px) {
+  .atlas-fixed .maplibregl-canvas-container { position: absolute; inset: 0; }
+  .atlas-fixed .maplibregl-canvas-container::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 19%; pointer-events: none; background: linear-gradient(to left, var(--color-paper) 8%, rgb(246 243 234 / 0.5) 40%, rgb(246 243 234 / 0)); }
+  .atlas-fixed .atlas-marker { z-index: 1; }
+}
 .trace-draw { stroke-dasharray: 1; animation: trace-draw 1.6s cubic-bezier(0.45, 0, 0.2, 1) both; }
 @keyframes trace-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 

@@ -9,8 +9,12 @@ import { ATLAS_REGIONS, type RegionFeature } from "@/lib/atlas";
 
 const FRANCE: [number, number, number, number] = [-5.4, 41.2, 9.8, 51.2];
 
-/** Vue figée : sur grand écran, la France se place à droite et laisse la gauche au titre. */
-const padding = (w: number) => (w >= 768 ? { left: w * 0.486, right: w * 0.09, top: 24, bottom: 24 } : 12);
+/** Vue figée : sur grand écran, la France prend toute la hauteur et se cale à droite, la Corse juste avant le fondu du bord ; la gauche reste au titre. */
+const padding = ({ clientWidth: w, clientHeight: h }: HTMLElement) => {
+  if (w < 768) return 12;
+  const right = w * 0.065 + Math.max(0, w - 1280) * 0.2, france = (h - 48) * 1.04; // 1,04 : largeur / hauteur de la France à l'écran
+  return { left: Math.max(0, w - right - france), right, top: 24, bottom: 24 };
+};
 
 interface Props {
   features: RegionFeature[]; sel: string | null; hover: string | null;
@@ -37,7 +41,7 @@ export function AtlasMap({ features, sel, hover, onSelect, onHover, onMap, fixed
       ml.setWorkerUrl(`${location.origin}${BASE}/maplibre/maplibre-gl-worker.mjs`);
       if (cancelled || !el.current) return;
       const m = new ml.Map({
-        container: el.current, locale: MAP_LOCALE, attributionControl: fixed ? false : { compact: true }, cooperativeGestures: !fixed, dragPan: !fixed, scrollZoom: !fixed, doubleClickZoom: !fixed, touchZoomRotate: !fixed, touchPitch: !fixed, dragRotate: !fixed, keyboard: !fixed, boxZoom: !fixed, bounds: FRANCE, fitBoundsOptions: { padding: fixed ? padding(el.current.clientWidth) : 24 }, minZoom: fixed ? 3 : 4, maxZoom: 9,
+        container: el.current, locale: MAP_LOCALE, attributionControl: fixed ? false : { compact: true }, cooperativeGestures: !fixed, dragPan: !fixed, scrollZoom: !fixed, doubleClickZoom: !fixed, touchZoomRotate: !fixed, touchPitch: !fixed, dragRotate: !fixed, keyboard: !fixed, boxZoom: !fixed, bounds: FRANCE, fitBoundsOptions: { padding: fixed ? padding(el.current) : 24 }, minZoom: fixed ? 3 : 4, maxZoom: 9,
         style: {
           version: 8,
           sources: {
@@ -63,7 +67,7 @@ export function AtlasMap({ features, sel, hover, onSelect, onHover, onMap, fixed
         markers.current.set(r.id, new ml.Marker({ element: b }).setLngLat(r.marker).addTo(m));
       }
       m.once("style.load", () => setReady(true)); // sans attendre les tuiles
-      if (fixed) m.on("resize", () => m.fitBounds(FRANCE, { padding: padding(m.getContainer().clientWidth), duration: 0 }));
+      if (fixed) m.on("resize", () => m.fitBounds(FRANCE, { padding: padding(m.getContainer()), duration: 0 }));
       map.current = m; cb.current.onMap?.(m);
     })().catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; map.current?.remove(); map.current = null; markers.current.clear(); setReady(false); cb.current.onMap?.(null); };
