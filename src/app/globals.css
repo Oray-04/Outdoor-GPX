@@ -229,6 +229,16 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 .atlas-marker:is(.is-hover, :focus-visible) .atlas-label, .atlas-marker.is-sel .atlas-label { opacity: 1; }
 .atlas-fade { animation: atlas-fade .22s ease-out both; }
 @keyframes atlas-fade { from { opacity: 0; } to { opacity: 1; } }
+/* au doigt, la règle générale des zones de toucher rendait les repères « relative » : ils se décalaient sur la carte */
+.atlas-marker.maplibregl-marker { position: absolute !important; }
+/* accueil : repères de 44 px ; étiquettes du sud sous le point (elles cacheraient la région), celles de l'est alignées à droite au téléphone */
+.atlas-fixed .atlas-marker { width: 44px; height: 44px; border-radius: 9999px; }
+.atlas-fixed .atlas-marker.is-hover, .atlas-fixed .atlas-marker:focus-visible { z-index: 2; }
+.atlas-fixed .atlas-label { bottom: calc(100% - 8px); }
+.atlas-fixed .atlas-marker:is([data-region="paca"], [data-region="occitanie"]) .atlas-label { bottom: auto; top: calc(100% - 8px); }
+@media (max-width: 767px) { .atlas-fixed .atlas-marker:is([data-region="paca"], [data-region="corse"], [data-region="est-bfc"]) .atlas-label { left: auto; right: 0; transform: none; } }
+.trace-draw { stroke-dasharray: 1; animation: trace-draw 1.6s cubic-bezier(0.45, 0, 0.2, 1) both; }
+@keyframes trace-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* contraste renforcé (réglage système) : filets nettement visibles, textes atténués plus foncés, plus de verre */
 @media (prefers-contrast: more) {

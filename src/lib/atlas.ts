@@ -45,3 +45,16 @@ export function regionAt(p: [number, number], features: RegionFeature[]): string
   }
   return null;
 }
+
+/** Noms de régions tels qu'écrits dans la bibliothèque (« Normandie / PACA / … ») → région de l'atlas. */
+const REGION_NAMES: Record<string, string> = {
+  "bretagne": "bretagne-normandie", "normandie": "bretagne-normandie", "hauts-de-france": "hdf-idf", "île-de-france": "hdf-idf",
+  "grand est": "est-bfc", "bourgogne-franche-comté": "est-bfc", "auvergne-rhône-alpes": "aura", "provence-alpes-côte d'azur": "paca", "paca": "paca",
+  "occitanie": "occitanie", "nouvelle-aquitaine": "nouvelle-aquitaine", "centre-val de loire": "centre-val-de-loire", "pays de la loire": "pays-de-la-loire", "corse": "corse",
+};
+const regionsOf = (e: { region: string }) => e.region.split("/").map((n) => n.trim().toLowerCase()).filter(Boolean);
+/** Itinéraires traversant une région : d'abord ceux qui y restent, puis les plus longs. */
+export function tracesOf<T extends { region: string; distanceM: number }>(id: string, lib: readonly T[], max = 3): T[] {
+  return lib.filter((e) => regionsOf(e).some((n) => REGION_NAMES[n] === id))
+    .sort((a, b) => regionsOf(a).length - regionsOf(b).length || b.distanceM - a.distanceM).slice(0, max);
+}

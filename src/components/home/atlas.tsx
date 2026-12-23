@@ -1,13 +1,12 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import type { Map as MLMap, Marker } from "maplibre-gl";
+import type { Map as MLMap } from "maplibre-gl";
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Mountain, TrendingUp } from "lucide-react";
-import { BASEMAPS } from "@/lib/basemaps";
 import { BASE, eventHref, routeHref } from "@/lib/url";
 import { FadeImg } from "@/components/ui/fade-img";
-import { MAP_LOCALE } from "@/components/map/use-map";
+import { AtlasMap } from "./atlas-map";
 import { loadIndex, type LibEntry } from "@/lib/library";
 import { useAllRoutes } from "@/lib/route-vm";
 import { useAllEvents } from "@/lib/repo";
@@ -15,7 +14,6 @@ import { fmtKm, fmtM } from "@/lib/geo";
 import { ATLAS_CATEGORIES, ATLAS_REGIONS, regionAt, type AtlasCategory, type AtlasItem, type RegionFeature } from "@/lib/atlas";
 import credits from "../../../public/atlas/credits.json";
 
-const FRANCE: [number, number, number, number] = [-5.4, 41.2, 9.8, 51.2];
 const SPORT_CAT: Record<string, AtlasCategory> = { trail: "trail", course: "trail", rando: "rando", marche: "rando", velo: "velo", vtt: "vtt", gravel: "vtt" };
 const PRACTICE_CAT: Record<string, AtlasCategory> = { randonnee: "rando", route: "velo", "velo-route": "velo", vtt: "vtt" };
 const photo = (id: string, w: 800 | 1600 = 800) => `${BASE}/atlas/${id}-${w}.webp`;
@@ -29,7 +27,7 @@ const Credit = ({ id, light }: { id: string; light?: boolean }) => { const c = C
 
 /** Carte des régions de l'accueil : grande carte, panneau de région, contenus réels du site rattachés par leur position. */
 export function Atlas() {
-  const el = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), markers = useRef<Map<string, Marker>>(new Map());
+  const map = useRef<MLMap | null>(null), onMap = useCallback((m: MLMap | null) => { map.current = m; }, []);
   const [features, setFeatures] = useState<RegionFeature[]>([]);
   const [lib, setLib] = useState<LibEntry[]>([]);
   const [sel, setSel] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null);
@@ -58,63 +56,6 @@ export function Atlas() {
   const count = (id: string) => shown.filter((i) => i.region === id).length;
   const region = ATLAS_REGIONS.find((r) => r.id === sel) ?? null;
   const regionItems = region ? shown.filter((i) => i.region === region.id) : [];
-
-  // carte : fond IGN atténué + contours réels des régions
-  useEffect(() => {
-    if (!features.length || map.current) return;
-    let cancelled = false;
-    (async () => {
-      const ml = await import("maplibre-gl");
-      ml.setWorkerUrl(`${location.origin}${BASE}/maplibre/maplibre-gl-worker.mjs`);
-      if (cancelled || !el.current) return;
-      const m = new ml.Map({
-        container: el.current, locale: MAP_LOCALE, attributionControl: { compact: true }, cooperativeGestures: true, bounds: FRANCE, fitBoundsOptions: { padding: 24 }, minZoom: 4, maxZoom: 9,
-        style: {
-          version: 8,
-          sources: {
-            base: { type: "raster", tiles: [BASEMAPS[0].tiles], tileSize: 256, maxzoom: 18, attribution: `${BASEMAPS[0].attribution} · Contours : france-geojson (IGN Admin Express, Licence Ouverte)` },
-            reg: { type: "geojson", data: { type: "FeatureCollection", features: features.map((f) => ({ type: "Feature", properties: { ...f.properties, g: ATLAS_REGIONS.find((r) => r.codes.includes(f.properties.code))?.id }, geometry: f.geometry })) } as never, promoteId: "code" },
-          },
-          layers: [
-            { id: "bg", type: "background", paint: { "background-color": "#efe9dc" } },
-            { id: "base", type: "raster", source: "base", paint: { "raster-saturation": -1, "raster-opacity": 0.42, "raster-contrast": -0.1 } },
-            { id: "fill", type: "fill", source: "reg", paint: { "fill-color": ["case", ["boolean", ["feature-state", "sel"], false], "#C35933", ["boolean", ["feature-state", "hover"], false], "#C35933", "#1f4d3a"], "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.22, ["boolean", ["feature-state", "hover"], false], 0.14, 0.07] } },
-            { id: "line", type: "line", source: "reg", paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#C35933", "#1f4d3a"], "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.2, 0.8], "line-opacity": 0.75 } },
-          ],
-        },
-      });
-      m.on("mousemove", "fill", (e) => { const g = e.features?.[0]?.properties?.g as string | undefined; setHover(g ?? null); m.getCanvas().style.cursor = g ? "pointer" : ""; });
-      m.on("mouseleave", "fill", () => { setHover(null); m.getCanvas().style.cursor = ""; });
-      m.on("click", "fill", (e) => { const g = e.features?.[0]?.properties?.g as string | undefined; if (g) setSel(g); });
-      for (const r of ATLAS_REGIONS) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "atlas-marker"; b.setAttribute("aria-label", r.name); b.dataset.region = r.id;
-        b.innerHTML = `<span class="atlas-dot"></span><span class="atlas-label">${r.name}</span>`;
-        b.addEventListener("mouseenter", () => setHover(r.id)); b.addEventListener("mouseleave", () => setHover(null)); b.addEventListener("click", () => setSel(r.id));
-        markers.current.set(r.id, new ml.Marker({ element: b }).setLngLat(r.marker).addTo(m));
-      }
-      map.current = m;
-    })();
-    return () => { cancelled = true; map.current?.remove(); map.current = null; markers.current.clear(); };
-  }, [features]);
-
-  // états de survol et de sélection : contours et marqueurs
-  useEffect(() => {
-    const m = map.current; if (!m || !m.getSource("reg")) return;
-    for (const f of features) { const g = ATLAS_REGIONS.find((r) => r.codes.includes(f.properties.code))?.id; m.setFeatureState({ source: "reg", id: f.properties.code }, { hover: g === hover, sel: g === sel }); }
-    markers.current.forEach((mk, id) => { const n = mk.getElement(); n.classList.toggle("is-hover", id === hover); n.classList.toggle("is-sel", id === sel); });
-  }, [hover, sel, features]);
-
-  // sélection : la carte cadre la région ; retour : la France entière
-  useEffect(() => {
-    const m = map.current; if (!m) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!region) { m.fitBounds(FRANCE, { padding: 24, duration: reduce ? 0 : 500 }); return; }
-    const pts = features.filter((f) => region.codes.includes(f.properties.code)).flatMap((f) => (f.geometry.type === "Polygon" ? f.geometry.coordinates : f.geometry.coordinates.flat()).flat());
-    if (!pts.length) return;
-    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    m.fitBounds([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], { padding: 48, duration: reduce ? 0 : 500 });
-  }, [region, features]);
 
   useEffect(() => { const f = (e: Event) => { const [lng, lat, z] = (e as CustomEvent<[number, number, number]>).detail; const g = features.length ? regionAt([lng, lat], features) : null; if (g) setSel(g); else map.current?.flyTo({ center: [lng, lat], zoom: Math.min(z, 9) }); }; addEventListener("atlas:fly", f); return () => removeEventListener("atlas:fly", f); }, [features]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
@@ -146,7 +87,7 @@ export function Atlas() {
 
         <div className="mt-4 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8">
           <div className="relative h-[58vh] min-h-[20rem] overflow-hidden rounded-[20px] bg-[#efe9dc] ring-1 ring-ink-900/8 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:max-h-[46rem]">
-            <div ref={el} className="size-full" role="region" aria-label="Carte des régions de France métropolitaine" />
+            <AtlasMap features={features} sel={sel} hover={hover} onSelect={setSel} onHover={setHover} onMap={onMap} />
             {peek && (
               <div aria-hidden={!peekOn} className={clsx("pointer-events-none absolute bottom-4 left-4 hidden w-72 overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink-900/8 transition-[opacity,translate] duration-200 ease-out sm:block", peekOn ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>
                 <div className="relative aspect-[16/9] bg-sage-100"><div key={peek.photo} className="atlas-fade absolute inset-0"><Photo id={peek.photo} sizes="288px" /></div></div>

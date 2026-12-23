@@ -25,10 +25,12 @@ export function Header() {
   }, []);
 
   if (path.startsWith("/integrer")) return null; // vue intégrable : aucune navigation du site
+  // accueil : mêmes entrées, plus discret (fond de la page, menu centré, « Créer un parcours » est déjà le bouton principal)
+  const home = path === "/", guest = auth.enabled && !auth.user;
   return (
-    <header className={clsx("sticky top-0 z-50 border-b border-ink-900/8 bg-white text-ink-900 transition-shadow duration-150", scrolled && "shadow-card")}>
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6">
-        <Link href="/" aria-label="Accueil Crête" className="transition-opacity hover:opacity-90"><Logo /></Link>
+    <header className={clsx("z-50 text-ink-900", home ? "relative bg-paper" : "sticky top-0 border-b border-ink-900/8 bg-white transition-shadow duration-150", scrolled && !home && "shadow-card")}>
+      <div className={clsx("mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6", home && "md:grid md:h-19 md:grid-cols-[1fr_auto_1fr]")}>
+        <Link href="/" aria-label="Accueil Crête" className="justify-self-start transition-opacity hover:opacity-90"><Logo /></Link>
         <nav aria-label="Navigation principale" className="hidden flex-1 items-center gap-1 md:flex lg:gap-1">
           {NAV.map((g) => {
             const on = g.match.some((m) => path.startsWith(m));
@@ -51,11 +53,11 @@ export function Header() {
           })}
         </nav>
         <div className="ml-auto hidden items-center gap-1 md:flex lg:gap-2">
-          {auth.enabled && !auth.user && <Link href="/connexion" className="inline-flex h-10 items-center px-2 text-sm font-medium text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline lg:h-9">Connexion</Link>}
-          <ButtonLink href="/compte" variant="ghost" size="sm"><User className="size-4" /><span className="max-lg:sr-only">{auth.user ? auth.name ?? "Mon espace" : "Mon espace"}</span></ButtonLink>
-          <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>
+          {guest && <Link href="/connexion" className="inline-flex h-10 items-center px-2 text-sm font-medium text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline lg:h-9">{home ? "Se connecter" : "Connexion"}</Link>}
+          <ButtonLink href="/compte" variant="ghost" size="sm"><User className="size-4" /><span className={home ? undefined : "max-lg:sr-only"}>{auth.user ? auth.name ?? "Mon espace" : "Mon espace"}</span></ButtonLink>
+          {!home && <ButtonLink href="/creer" size="sm">Créer un parcours</ButtonLink>}
         </div>
-        <div className="ml-auto flex items-center gap-1 md:hidden"><Link href={auth.enabled && !auth.user ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-lg text-ink-800 hover:bg-ink-50"><User className="size-4" /></Link></div>
+        <div className="ml-auto flex items-center gap-1 md:hidden">{home ? <Link href={guest ? "/connexion" : "/compte"} className="inline-flex h-11 items-center text-[0.9375rem] font-medium text-ink-600">{guest ? "Se connecter" : "Mon espace"}</Link> : <Link href={guest ? "/connexion" : "/compte"} aria-label={auth.user ? "Mon espace" : auth.enabled ? "Connexion" : "Mon espace"} className="grid size-11 place-items-center rounded-lg text-ink-800 hover:bg-ink-50"><User className="size-4" /></Link>}</div>
       </div>
     </header>
   );
