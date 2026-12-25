@@ -35,7 +35,8 @@ Chaque compte ne voit que ses données ; seuls les contenus publiés sont lisibl
 - Publication : **seuls les contenus modifiés** sont renvoyés (avant : tout était renvoyé à chaque synchronisation, images de page comprises).
 - Tracés publiés : points presque alignés retirés (2 m en plan, 2 m en altitude), profil et virages conservés ; distance et D+ affichés restent ceux de la trace d'origine.
 - Images importées : WebP réduit à l'import (bandeau visé à 280 000 caractères, carte des coureurs à 600 000).
-- Tracés privés : format compact (`src/lib/track-codec.ts`), environ 3 fois plus léger. **Lecture active, écriture désactivée** (`COMPACT_WRITE`). Ordre à respecter : 1) déployer la version qui sait lire ; 2) ouvrir le site à jour sur tous les appareils ; 3) passer `COMPACT_WRITE` à `true` et redéployer. Ensuite, ne pas revenir à une version du site antérieure à l'étape 1. Un parcours déjà enregistré est compacté à sa prochaine modification.
+- Tracés privés : format compact (`src/lib/track-codec.ts`), environ 3 fois plus léger, écrit à la prochaine modification de chaque parcours. Un parcours compact rangé tel quel par un vieil onglet est remis en ordre au rechargement. Ne pas revenir à une version du site antérieure à `267ffa0`.
+- Onglets restés ouverts : `version.json` est comparé à la version de la page (10 min au plus tôt) et un bandeau propose de recharger, sans jamais recharger d'office.
 - Sur erreur : pause de 15 min si le serveur signale une limite, sinon attente croissante (1, 2, 4… jusqu'à 30 min). Aucune boucle de requêtes.
 - Listes paginées / bornées : parcours d'une zone ≤ 200, événements ≤ 200, collections ≤ 100, synchronisation par pages de 500.
 - Connexion : 5 échecs → formulaire bloqué 60 s ; un e-mail (lien, réinitialisation) au plus par minute.

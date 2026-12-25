@@ -7,10 +7,10 @@ import type { LL, Pt, SavedRoute } from "./types";
 
 /**
  * Interrupteur d'écriture. La lecture des deux formats est toujours active.
- * À passer à `true` seulement quand tous les appareils ont chargé une version du site qui sait lire le format compact :
- * une version plus ancienne ne retrouverait pas les points du parcours.
+ * Les versions du site antérieures à 267ffa0 ne savent pas lire ce format : ne pas y revenir. Un onglet resté ouvert sur l'une
+ * d'elles peut ranger un parcours compact tel quel sur l'appareil ; `healRoutes` le remet en ordre au rechargement.
  */
-export const COMPACT_WRITE = false;
+export const COMPACT_WRITE = true;
 
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const REV = new Map([...ABC].map((c, i) => [c, i]));
@@ -72,10 +72,20 @@ export function packRoute(data: unknown): unknown {
 /** Document lu dans la base → parcours complet. L'ancien format passe sans changement. */
 export function unpackRoute(data: unknown): unknown {
   if (!data || typeof data !== "object" || !("_t" in data)) return data;
-  const { _t, ...rest } = data as { _t: Packed };
+  const { _t, ...rest } = data as { _t: Packed; coords?: unknown[] };
+  if (rest.coords?.length) return rest; // tracé complet présent (modifié depuis) : il fait foi
   if (_t?.v !== 1) throw new Error("Ce parcours a été enregistré par une version plus récente du site : rechargez la page.");
   const flat = decodePoints(_t.s, [DEG, DEG]) as LL[]; let at = 0;
   const segs = _t.n.map((n) => flat.slice(at, (at += n)));
   if (at !== flat.length) throw new Error("Tracé incomplet.");
   return { ...rest, coords: decodePoints(_t.c, [DEG, DEG, ELE]) as Pt[], segs };
+}
+
+/**
+ * Parcours lus sur l'appareil : ceux restés au format compact retrouvent leurs points.
+ * Un tracé illisible s'affiche vide mais garde sa forme compacte, renvoyée telle quelle : rien n'est écrasé dans la base.
+ */
+export function healRoutes(list: unknown): unknown {
+  if (!Array.isArray(list) || !list.some((r) => r && typeof r === "object" && "_t" in r)) return list;
+  return list.map((r) => { try { return unpackRoute(r); } catch { return { ...r, coords: [], segs: [] }; } });
 }

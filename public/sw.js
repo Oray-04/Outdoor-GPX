@@ -42,7 +42,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (isTile(url)) { e.respondWith(caches.open(TILES).then(async (c) => (await c.match(req.url)) || fetch(req))); return; }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("/sw.js")) return;
+  if (url.pathname.endsWith("/sw.js") || url.pathname.endsWith("/version.json")) return; // toujours la valeur du réseau
   e.respondWith(req.mode === "navigate" ? networkFirst(req) : staleWhileRevalidate(req));
 });
 

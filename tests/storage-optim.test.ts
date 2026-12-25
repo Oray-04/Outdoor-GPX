@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import { __setCloudClientForTests } from "../src/lib/cloud";
-import { COMPACT_WRITE, packRoute, unpackRoute } from "../src/lib/track-codec";
+import { COMPACT_WRITE, healRoutes, packRoute, unpackRoute } from "../src/lib/track-codec";
 import { localAdapter, remoteAdapter } from "../src/lib/sync";
 import { syncOnce } from "../src/lib/sync-core";
 import { readStore, writeStore } from "../src/lib/store";
@@ -11,6 +11,7 @@ import { haversine, publicTrack, trackStats } from "../src/lib/geo";
 import { BANNER_BUDGET, MAP_BUDGET, pickEncoding } from "../src/lib/image-resize";
 import { MAX_IMAGE_CHARS } from "../src/lib/event-page";
 import { MAX_MAP_IMAGE_CHARS } from "../src/lib/public-map";
+import { fromSaved } from "../src/lib/route-model";
 import type { LL, Pt, SavedRoute } from "../src/lib/types";
 
 /** Tracé sinueux et vallonné, avec des coordonnées à 14 décimales comme en produit l'éditeur. */
@@ -66,16 +67,33 @@ describe("synchronisation", () => {
     };
     __setCloudClientForTests(createClient("http://api.test", "cle-anon", { global: { fetch: f as typeof fetch }, auth: { persistSession: false } }));
   });
-  it("l'écriture compacte reste désactivée tant que les appareils ne sont pas à jour", async () => {
-    expect(COMPACT_WRITE).toBe(false);
-    writeStore("routes", [{ ...route(coords(50)), _u: 5000 }]);
+  it("vieil onglet : le parcours compact rangé tel quel est réparé à la lecture, puis renvoyé entier", async () => {
+    const r = route(coords(50)), stuck = { ...(packRoute(r) as object), _u: 5000 };
+    localStorage.setItem("crete:routes", JSON.stringify([stuck, { ...route(coords(5)), id: "r-2", _u: 5000 }]));
+    const got = readStore<SavedRoute[]>("routes", []);
+    expect(got[0].coords).toHaveLength(50); expect(got[0].segs).toHaveLength(3); expect(got[0]).not.toHaveProperty("_t"); expect(got[1].coords).toHaveLength(5);
+    expect(readStore("routes", [])).toBe(got); // référence stable : pas de rendu en boucle
     await syncOnce(remoteAdapter("u"), localAdapter, 0, 9999);
-    expect(docs.get("routes/r-1")!.data.coords).toHaveLength(50);
+    expect((unpackRoute(docs.get("routes/r-1")!.data) as SavedRoute).coords).toEqual(got[0].coords);
   });
-  it("activée : compact dans la base, complet sur l'appareil suivant ; les autres documents ne changent pas", async () => {
+  it("tracé compact illisible : affiché vide, mais jamais écrasé dans la base", async () => {
+    const p = packRoute(route(coords(50))) as { _t: object }, future = { ...p, _t: { ...p._t, v: 2 }, _u: 5000 };
+    localStorage.setItem("crete:routes", JSON.stringify([future]));
+    const got = readStore<SavedRoute[]>("routes", [])[0];
+    expect(got.coords).toEqual([]); expect(() => fromSaved(got)).not.toThrow();
+    await syncOnce(remoteAdapter("u"), localAdapter, 0, 9999);
+    expect(docs.get("routes/r-1")!.data._t).toEqual(future._t);
+  });
+  it("tracé complet présent à côté d'un reste compact : le complet fait foi ; liste saine inchangée", () => {
+    const old = route(coords(20)), now = route(coords(30)), list = [now];
+    expect((unpackRoute({ ...now, _t: (packRoute(old) as { _t: object })._t }) as SavedRoute).coords).toHaveLength(30);
+    expect(healRoutes(list)).toBe(list); expect(healRoutes(null)).toBeNull();
+  });
+  it("écriture : compact dans la base, complet sur l'appareil suivant ; les autres documents ne changent pas", async () => {
     const r = route(coords(50));
     writeStore("routes", [{ ...r, _u: 5000 }]); writeStore("collections", [{ id: "c-1", name: "C", description: "", routeIds: ["r-1"], _u: 5000 }]);
-    await syncOnce(remoteAdapter("u", true), localAdapter, 0, 9999);
+    expect(COMPACT_WRITE).toBe(true);
+    await syncOnce(remoteAdapter("u"), localAdapter, 0, 9999);
     expect(docs.get("routes/r-1")!.data).toHaveProperty("_t"); expect(docs.get("routes/r-1")!.data).not.toHaveProperty("coords");
     expect(docs.get("collections/c-1")!.data).toMatchObject({ name: "C", routeIds: ["r-1"] });
     expect(readStore<SavedRoute[]>("routes", [])[0].coords).toEqual(r.coords);

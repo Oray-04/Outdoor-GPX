@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Announcement } from "@/components/layout/announcement";
+import { UpdateNotice } from "@/components/layout/update-notice";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { FeedbackHost } from "@/components/ui/feedback";
 import { TabKeys } from "@/components/ui/tab-keys";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <MobileNav />
           <FeedbackHost />
+          <UpdateNotice />
           <TabKeys />
         </GeoProvider>
         </SyncProvider></AuthProvider>

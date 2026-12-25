@@ -1,11 +1,14 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { healRoutes } from "./track-codec";
 
 /**
  * Couche de persistance locale (localStorage).
  * Une seule interface : remplaçable par la base de données (étape 2) sans toucher aux écrans.
  */
 const PREFIX = "crete:";
+/** Remise en ordre à la lecture : parcours compacts rangés tels quels par un onglet resté sur une ancienne version du site. */
+const HEAL: Record<string, (v: unknown) => unknown> = { routes: healRoutes };
 const listeners = new Map<string, Set<() => void>>();
 const cache = new Map<string, { raw: string | null; value: unknown }>();
 
@@ -16,7 +19,7 @@ function read<T>(key: string, initial: T): T {
   const c = cache.get(key);
   if (c && c.raw === raw) return c.value as T;
   let value: T = initial;
-  if (raw) { try { value = JSON.parse(raw) as T; } catch { value = initial; } }
+  if (raw) { try { const v = JSON.parse(raw) as unknown; value = (HEAL[key] ? HEAL[key](v) : v) as T; } catch { value = initial; } }
   cache.set(key, { raw, value });
   return value;
 }
