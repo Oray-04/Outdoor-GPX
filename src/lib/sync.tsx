@@ -8,7 +8,8 @@ import { useAuth } from "./auth";
 import { syncOnce, type Doc, type Local, type Remote } from "./sync-core";
 import { onLocalChange, setSingleMeta, singleMeta, tombKey, withApplying } from "./repo";
 import { readStore, writeStore } from "./store";
-import { thin, trackStats } from "./geo";
+import { publicTrack, trackStats } from "./geo";
+import { COMPACT_WRITE, packRoute, unpackRoute } from "./track-codec";
 import type { SavedRoute } from "./types";
 import type { EventModel } from "./events";
 import type { Collection } from "./repo";
@@ -52,14 +53,14 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const PAGE = 500;
 
 /** Adaptateur : table `documents` de Supabase. */
-export function remoteAdapter(uid: string): Remote {
+export function remoteAdapter(uid: string, compact = COMPACT_WRITE): Remote {
   return {
     async pull(since) {
       const c = cloud()!; const out: Doc[] = [];
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await c.from("documents").select("kind,id,data,updated_at,deleted").eq("owner_id", uid).gte("updated_at", iso(since)).order("updated_at").range(from, from + PAGE - 1);
         if (error) throw new Error(error.message);
-        for (const r of data ?? []) out.push({ kind: r.kind, id: r.id, data: r.data, ts: Date.parse(r.updated_at), deleted: r.deleted });
+        for (const r of data ?? []) out.push({ kind: r.kind, id: r.id, data: r.kind === "routes" && !r.deleted ? unpackRoute(r.data) : r.data, ts: Date.parse(r.updated_at), deleted: r.deleted });
         if ((data?.length ?? 0) < PAGE) break;
       }
       return out;
@@ -68,7 +69,7 @@ export function remoteAdapter(uid: string): Remote {
       const c = cloud()!; let batch: object[] = []; let size = 0;
       const flush = async () => { if (!batch.length) return; const { error } = await c.from("documents").upsert(batch, { onConflict: "owner_id,kind,id" }); if (error) throw new Error(error.message); batch = []; size = 0; };
       for (const d of docs) {
-        const row = { owner_id: uid, kind: d.kind, id: d.id, data: d.deleted ? {} : d.data, updated_at: iso(d.ts), deleted: d.deleted };
+        const row = { owner_id: uid, kind: d.kind, id: d.id, data: d.deleted ? {} : compact && d.kind === "routes" ? packRoute(d.data) : d.data, updated_at: iso(d.ts), deleted: d.deleted };
         const n = JSON.stringify(row).length;
         if (size + n > 1_500_000) await flush();
         batch.push(row); size += n;
@@ -81,8 +82,7 @@ export function remoteAdapter(uid: string): Remote {
 /** Ligne `public_routes` (géométrie en EWKT, la base la convertit). */
 export function toPublicRow(uid: string, r: SavedRoute) {
   const st = trackStats(r.coords, 3);
-  let pts = thin(r.coords, 10);
-  if (pts.length > 3000) pts = thin(r.coords, (st.distanceM / 3000) * 1.2);
+  const pts = publicTrack(r.coords);
   return {
     id: r.id, owner_id: uid, name: r.name.slice(0, 120) || "Parcours", sport: r.sport, region: r.region, country: r.country,
     distance_m: st.distanceM, gain_m: st.gainM, loss_m: st.lossM, min_ele: st.minEle, max_ele: st.maxEle, description: r.description.slice(0, 2000),

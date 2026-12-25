@@ -9,7 +9,7 @@ import { routesRepo } from "@/lib/repo";
 import { eventHref } from "@/lib/url";
 import { POST_KINDS, postNumbers, postRaceIds, type EventModel, type PostKind } from "@/lib/events";
 import { INTERNAL_KINDS, MAX_MAP_IMAGE_CHARS, SETTABLE_KINDS, isPublic, kindsOf, poisOf, runnerMap, toggleKind, togglePost, type PublicMapSettings } from "@/lib/public-map";
-import { imageToDataUrl } from "@/lib/image-resize";
+import { MAP_BUDGET, imageToDataUrl } from "@/lib/image-resize";
 import { PostIcon } from "./logistics";
 
 /**
@@ -28,7 +28,7 @@ export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: Ev
   const posts = ev.posts.filter((p) => p.kind !== "depart" && p.kind !== "arrivee");
   const shown = posts.filter((p) => isPublic(p, s)).length, internalShown = posts.filter((p) => isPublic(p, s) && INTERNAL_KINDS.includes(p.kind)).length;
   const kinds = kindsOf(s);
-  const upload = async (f?: File) => { if (!f) return; setErr(null); try { const image = await imageToDataUrl(f, { maxChars: MAX_MAP_IMAGE_CHARS, widths: [2000, 1600, 1400, 1200] }); set((x) => ({ ...(x ?? {}), image })); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
+  const upload = async (f?: File) => { if (!f) return; setErr(null); try { const image = await imageToDataUrl(f, { ...MAP_BUDGET, maxChars: MAX_MAP_IMAGE_CHARS }); set((x) => ({ ...(x ?? {}), image })); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[24rem_minmax(0,1fr)]" data-runner-map>

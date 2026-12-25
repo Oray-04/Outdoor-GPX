@@ -12,7 +12,7 @@ import type { EventModel } from "@/lib/events";
 import { BLOCKS, PRESETS, MAX_IMAGE_CHARS, addBlock, addable, canEditEventPage, startingDesign, usePageDefaults, savePageDefaults, clearPageDefaults, fromDefaults, moveBlock, normalizeDesign, patchBlock, removeBlock, type BlockKind, type EventPageDesign, type PageTheme } from "@/lib/event-page";
 import { DesignedEventPage } from "@/components/events/designed-page";
 import { runnerMap } from "@/lib/public-map";
-import { imageToDataUrl } from "@/lib/image-resize";
+import { BANNER_BUDGET, imageToDataUrl } from "@/lib/image-resize";
 
 export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => void }) {
   const { user } = useAuth();
@@ -40,7 +40,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
   const t = design.theme;
   const seg = (on: boolean) => clsx("flex-1 rounded-lg px-2 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", on ? "bg-white text-ink-900 shadow" : "text-ink-600 hover:text-ink-900");
   const routeOf = (rid?: string) => (rid ? routes.find((r) => r.id === rid) ?? null : null);
-  const upload = async (f: File | undefined) => { if (!f) return; setErr(null); try { const data = await imageToDataUrl(f, { maxChars: MAX_IMAGE_CHARS }); theme({ bannerImage: data, banner: "image" }); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
+  const upload = async (f: File | undefined) => { if (!f) return; setErr(null); try { const data = await imageToDataUrl(f, { ...BANNER_BUDGET, maxChars: MAX_IMAGE_CHARS }); theme({ bannerImage: data, banner: "image" }); } catch (e) { setErr((e as Error).message); } finally { if (file.current) file.current.value = ""; } };
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]" data-page-designer="on">

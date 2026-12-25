@@ -163,6 +163,35 @@ export function simplifyIndices(pts: readonly (readonly number[])[], tolM: numbe
   return idx;
 }
 
+/**
+ * Copie publiée d'une trace : retire les points presque alignés, en plan (`tolM`) comme en altitude (`eleTolM`).
+ * Une ligne droite vallonnée garde donc son profil. Au-delà de `maxPoints`, les tolérances sont élargies.
+ */
+export function publicTrack<T extends readonly number[]>(pts: T[], tolM = 2, eleTolM = 2, maxPoints = 3000): T[] {
+  const n = pts.length; if (n <= 2) return pts;
+  const kx = 111320 * Math.cos((pts[0][1] * Math.PI) / 180), ky = 110574;
+  const cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + haversine(pts[i - 1], pts[i]));
+  const run = (f: number) => {
+    const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
+    const stack: [number, number][] = [[0, n - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop()!, dx = (pts[b][0] - pts[a][0]) * kx, dy = (pts[b][1] - pts[a][1]) * ky, l2 = dx * dx + dy * dy, len = cum[b] - cum[a];
+      let m = -1, worst = f;
+      for (let i = a + 1; i < b; i++) {
+        const px = (pts[i][0] - pts[a][0]) * kx, py = (pts[i][1] - pts[a][1]) * ky, t = l2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0;
+        const ele = pts[a][2] + (pts[b][2] - pts[a][2]) * (len ? (cum[i] - cum[a]) / len : 0);
+        const d = Math.max(Math.hypot(px - t * dx, py - t * dy) / tolM, Math.abs(pts[i][2] - ele) / eleTolM);
+        if (d > worst) { worst = d; m = i; }
+      }
+      if (m >= 0) { keep[m] = 1; stack.push([a, m], [m, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  };
+  let f = 1, out = run(f);
+  while (out.length > maxPoints && f < 1000) { f *= 1.4; out = run(f); }
+  return out;
+}
+
 export const bboxOf = (pts: readonly (readonly number[])[]): [number, number, number, number] => {
   let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
   for (const p of pts) { w = Math.min(w, p[0]); e = Math.max(e, p[0]); s = Math.min(s, p[1]); n = Math.max(n, p[1]); }
