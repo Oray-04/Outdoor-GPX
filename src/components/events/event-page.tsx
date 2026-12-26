@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RouteMap } from "@/components/map/route-map";
 import { useAllEvents, collectionsRepo } from "@/lib/repo";
 import { useAllRoutes } from "@/lib/route-vm";
-import { POST_KINDS, type EventModel, type Race } from "@/lib/events";
+import { POST_KINDS, httpsUrl, type EventModel, type Race } from "@/lib/events";
 import { SPORTS } from "@/lib/sports";
 import { cloudEnabled } from "@/lib/cloud";
 import { communityEvent, communityRoute } from "@/lib/community";
@@ -21,7 +21,6 @@ import { DesignedEventPage } from "./designed-page";
 import { runnerMap, poisOf, type PublicPoint } from "@/lib/public-map";
 import type { Poi } from "@/lib/types";
 
-const safeUrl = (u: string) => { try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.href : null; } catch { return null; } };
 
 export function EventPage({ id }: { id: string }) {
   const local = useAllEvents().find((e) => e.id === id);
@@ -43,7 +42,7 @@ export function EventPage({ id }: { id: string }) {
     for (const rid of new Set(missing)) communityRoute(rid).then((v) => setFetched((m) => ({ ...m, [rid]: v }))).catch(() => setFetched((m) => ({ ...m, [rid]: null })));
   }, [ev, all, fetched]);
   const routeOf = (rid?: string): RouteVM | null | undefined => (rid ? all.find((v) => v.id === rid) ?? fetched[rid] : null);
-  const url = useMemo(() => (ev ? safeUrl(ev.registrationUrl) : null), [ev]);
+  const url = useMemo(() => (ev ? httpsUrl(ev.registrationUrl) : null), [ev]);
   const collection = ev?.collectionId ? collectionsRepo.getAll().find((c) => c.id === ev.collectionId) : undefined;
 
   if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center">{cloudEnabled && !local && cloudEv === undefined && id ? <p className="text-ink-500">Chargement de l'événement…</p> : <><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Il n'existe pas sur cet appareil et n'a pas été publié.</p><Link href="/evenements" className="mt-6 inline-block font-medium text-pine-700 underline">Retour au calendrier</Link></>}</div>;

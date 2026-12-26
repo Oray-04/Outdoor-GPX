@@ -105,7 +105,12 @@ insert into public.documents (owner_id, kind, id, data) values ('dddddddd-0000-0
 set role anon; select set_config('request.jwt.claim.sub', '', false);
 select chk('visiteur non connecté : suppression de compte refusée', public.t_try($$select public.delete_my_account()$$) in ('42501', '28000'));
 reset role; set role authenticated; select set_config('request.jwt.claim.sub', 'dddddddd-0000-0000-0000-000000000004', false);
-select chk('dana supprime son propre compte', public.t_try($$select public.delete_my_account()$$) = 'ok');
+select chk('dana : suppression refusée sans authentification récente (session ancienne)', public.t_try($$select public.delete_my_account()$$) = '42501');
+select set_config('request.jwt.claims', json_build_object('amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint - 3600)))::text, false);
+select chk('dana : authentification d''il y a 1 h insuffisante', public.t_try($$select public.delete_my_account()$$) = '42501');
+select set_config('request.jwt.claims', json_build_object('amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint - 30)))::text, false);
+select chk('dana supprime son propre compte après avoir ressaisi son mot de passe', public.t_try($$select public.delete_my_account()$$) = 'ok');
+select set_config('request.jwt.claims', '', false);
 reset role;
 select chk('compte de dana effacé, avec son profil et ses documents', not exists (select 1 from auth.users where id = 'dddddddd-0000-0000-0000-000000000004') and not exists (select 1 from public.profiles where id = 'dddddddd-0000-0000-0000-000000000004') and not exists (select 1 from public.documents where owner_id = 'dddddddd-0000-0000-0000-000000000004'));
 select chk('les autres comptes ne sont pas touchés', exists (select 1 from auth.users where id = 'bbbbbbbb-0000-0000-0000-000000000002'));
@@ -170,14 +175,14 @@ select chk('inscription refusée : aucun compte créé', not exists (select 1 fr
 select chk('ancien compte sans identifiant conservé', (select username is null and first_name is null from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000002'));
 set role anon; select set_config('request.jwt.claim.sub', '', false);
 select chk('visiteur : disponibilité d''un identifiant', public.t_scalar($$select public.username_available('Eve.Martin')$$) = 'false' and public.t_scalar($$select public.username_available('nouveau_nom')$$) = 'true' and public.t_scalar($$select public.username_available('x')$$) = 'false');
-select chk('visiteur : e-mail d''un identifiant introuvable', public.t_try($$select public.login_email('eve.martin')$$) = '42501' and public.t_try($$select private.login_email('eve.martin')$$) = '42501');
+select chk('visiteur : e-mail d''un identifiant introuvable', public.t_try($$select public.login_email('eve.martin')$$) = '42501' and public.t_try($$select private.login_email('eve.martin')$$) = '42501' and public.t_try($$select public.login_result('eve.martin', true)$$) = '42501');
 select chk('visiteur : identité d''autrui illisible', public.t_try($$select first_name from public.profiles$$) = '42501' and public.t_try($$select * from public.my_profile()$$) = '42501');
 reset role;
 set role authenticated; select set_config('request.jwt.claim.sub', 'eeeeeeee-0000-0000-0000-000000000005', false);
 select chk('connecté : lit sa propre identité', public.t_scalar($$select first_name || '|' || username from public.my_profile()$$) = 'Ève|eve.martin');
 select chk('connecté : son propre identifiant reste « disponible » pour lui', public.t_scalar($$select public.username_available('eve.martin')$$) = 'true');
 select chk('connecté : ne lit pas le prénom des autres', public.t_try($$select first_name from public.profiles$$) = '42501');
-select chk('connecté : e-mail d''un identifiant introuvable', public.t_try($$select public.login_email('eve.martin')$$) = '42501');
+select chk('connecté : e-mail d''un identifiant introuvable', public.t_try($$select public.login_email('eve.martin')$$) = '42501' and public.t_try($$select public.login_result('eve.martin', true)$$) = '42501');
 select chk('connecté : modifie son prénom et son identifiant', public.t_rows($$update public.profiles set first_name = 'Eva', username = 'Eva_M' where id = auth.uid()$$) = 1 and public.t_scalar($$select first_name || '|' || username from public.my_profile()$$) = 'Eva|eva_m');
 select chk('connecté : ne modifie pas l''identité d''un autre', public.t_rows($$update public.profiles set first_name = 'Pirate' where id = 'bbbbbbbb-0000-0000-0000-000000000002'$$) = 0);
 select chk('connecté : reprend son ancien identifiant libéré', public.t_try($$update public.profiles set username = 'eve.martin' where id = auth.uid()$$) = 'ok');
@@ -188,5 +193,24 @@ reset role;
 set role service_role;
 select chk('serveur : e-mail retrouvé par identifiant (casse ignorée)', public.t_scalar($$select public.login_email('  EVE.MARTIN ')$$) = 'eve@test.fr');
 select chk('serveur : identifiant inconnu → rien', public.t_scalar($$select coalesce(public.login_email('personne'), 'null')$$) = 'null');
-select chk('serveur : au-delà de 10 essais en 15 min, refus (HTTP 429)', (select bool_and(public.t_try($$select public.login_email('cible')$$) = 'ok') from generate_series(1, 10)) and public.t_try($$select public.login_email('cible')$$) = 'PT429');
+select chk('serveur : les recherches d''identifiant seules ne verrouillent plus le compte', (select bool_and(public.t_try($$select public.login_email('cible')$$) = 'ok') from generate_series(1, 15)));
+select chk('serveur : 10 échecs en 15 min → refus (HTTP 429)', (select bool_and(public.t_try($$select public.login_result('cible', false)$$) = 'ok') from generate_series(1, 10)) and public.t_try($$select public.login_email('cible')$$) = 'PT429');
+select chk('serveur : une connexion réussie remet le compteur à zéro', public.t_try($$select public.login_result('cible', true)$$) = 'ok' and public.t_try($$select public.login_email('cible')$$) = 'ok');
+reset role;
+
+-- Liens d'inscription : https uniquement
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select chk('lien d''inscription https accepté', public.t_try($$insert into public.public_events (id, owner_id, name, date, registration_url) values ('ev-https', auth.uid(), 'Test', '2027-06-20', 'https://www.exemple.fr/inscription')$$) = 'ok');
+select chk('lien d''inscription http refusé', public.t_try($$insert into public.public_events (id, owner_id, name, date, registration_url) values ('ev-http', auth.uid(), 'Test', '2027-06-20', 'http://exemple.fr')$$) = '23514');
+select chk('lien d''inscription javascript: refusé', public.t_try($$insert into public.public_events (id, owner_id, name, date, registration_url) values ('ev-js', auth.uid(), 'Test', '2027-06-20', 'javascript:alert(1)')$$) = '23514');
+select chk('lien avec identifiants intégrés refusé', public.t_try($$insert into public.public_events (id, owner_id, name, date, registration_url) values ('ev-cred', auth.uid(), 'Test', '2027-06-20', 'https://user:mdp@exemple.fr')$$) = '23514');
+select chk('événement sans lien accepté', public.t_try($$insert into public.public_events (id, owner_id, name, date, registration_url) values ('ev-vide', auth.uid(), 'Test', '2027-06-20', '')$$) = 'ok');
+reset role; delete from public.public_events where id in ('ev-https', 'ev-vide');
+
+-- Disponibilité d'identifiant : plafond global par minute (anti-relevé en masse)
+reset role; delete from private.username_check_budget;
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select chk('disponibilité : réponses normales sous le plafond', (select bool_and(public.t_scalar($$select public.username_available('libre.' || 'nom')$$) = 'true') from generate_series(1, 60)));
+select chk('disponibilité : au-delà de 60 par minute, ni oui ni non (NULL)', public.t_scalar($$select coalesce(public.username_available('eve.martin')::text, 'null')$$) = 'null');
 reset role;

@@ -52,9 +52,22 @@ Authentication :
 4. **URL Configuration** : « Site URL » = adresse du site ; « Redirect URLs » limitées à cette adresse
    (`https://oray-04.github.io/Outdoor-GPX/**`). Aucune adresse générique.
 5. **Emails** : délai d'expiration des liens (lien magique, réinitialisation) **1 heure** au plus.
-6. **Attack Protection → CAPTCHA** : fournisseur **Turnstile**, clé secrète Cloudflare (gratuite). Puis renseigner la
-   **clé de site** dans GitHub : Settings → Secrets and variables → Actions → Variables → `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
-   Activer les deux en même temps (sinon la connexion échoue : Supabase exige un jeton que le site n'envoie pas).
+6. **CAPTCHA (Cloudflare Turnstile, gratuit)** — état au 15/12/2026 : **inactif** (aucune clé de site dans le site publié).
+   Le code est prêt : widget sur toutes les formes de connexion, jeton envoyé pour la connexion (e-mail ou identifiant),
+   l'inscription, le lien de connexion et la réinitialisation ; la politique de sécurité du site autorise Cloudflare
+   automatiquement dès qu'une clé de site est présente. Procédure, **dans cet ordre** :
+   1. Cloudflare (compte gratuit) → **Turnstile** → **Add widget** : nom « Crête », domaine `oray-04.github.io`
+      (ajouter `localhost` seulement pour des essais locaux), mode **Managed**. Cloudflare affiche une **Site Key**
+      (publique) et une **Secret Key** (secrète).
+   2. GitHub → dépôt → **Settings → Secrets and variables → Actions → onglet Variables** → **New repository variable** :
+      nom `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, valeur = la Site Key. (Variable, pas secret : elle est publique par nature.)
+   3. Relancer la publication (Actions → « Publier sur GitHub Pages » → Run workflow) et attendre la fin : la page
+      de connexion affiche alors la vérification.
+   4. Supabase → **Authentication → Attack Protection → Enable Captcha protection** : fournisseur **Turnstile**,
+      coller la **Secret Key** dans le champ prévu (elle reste dans Supabase, jamais dans le dépôt). Enregistrer.
+   5. Tester : connexion par e-mail, par identifiant, « Mot de passe oublié » et lien de connexion.
+   Ne jamais activer l'étape 4 avant que l'étape 3 soit en ligne : Supabase refuserait toute connexion sans jeton.
+   Retour arrière : désactiver d'abord l'étape 4, puis vider la variable GitHub.
 
 Non activé, volontairement : **protection contre les mots de passe divulgués** (HaveIBeenPwned). Supabase la réserve aux
 offres payantes ; elle n'est pas activée, conformément à la règle « aucune dépense sans accord ».
