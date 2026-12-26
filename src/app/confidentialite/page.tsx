@@ -76,7 +76,14 @@ export default function Page() {
           <li><b>Durée</b> : selon l&apos;hébergeur, au plus un an.</li>
         </ul>
 
-        <h3>8. Vos messages par e-mail</h3>
+        <h3>8. Protection des inscriptions</h3>
+        <ul>
+          <li><b>Données</b> : à la création d&apos;un compte, adresse IP, date, mode d&apos;inscription et domaine de l&apos;adresse e-mail (partie après « @ »). En cas d&apos;abus, l&apos;adresse e-mail ou IP concernée peut être inscrite sur une liste de refus.</li>
+          <li><b>But</b> : empêcher la création de comptes en série. <b>Base légale</b> : intérêt légitime (sécurité du service).</li>
+          <li><b>Durée</b> : 30 jours, l&apos;effacement ayant lieu lors de l&apos;inscription suivante ; liste de refus : tant que l&apos;interdiction est justifiée.</li>
+        </ul>
+
+        <h3>9. Vos messages par e-mail</h3>
         <ul>
           <li><b>Données</b> : votre adresse et le contenu du message.</li>
           <li><b>But</b> : vous répondre. <b>Base légale</b> : intérêt légitime. <b>Durée</b> : trois ans après le dernier échange.</li>
