@@ -172,6 +172,7 @@ Migration `20270101000000_moderation_purges.sql`, **non appliquée**. Elle activ
 | Signalement traité ou rejeté | 6 mois | `reports_keep_months` |
 | Journal et avertissements | 12 mois | `moderation_keep_months` |
 | Empreinte d'adresse bannie | 12 mois | `signup_ban_months` |
+| Liste de refus des inscriptions (adresse, domaine, IP) | 12 mois après la dernière inscription sur la liste | `blocklist_keep_months` |
 
 - Tous les jours à 3 h 17 (UTC). Chaque purge est isolée : l'échec de l'une n'arrête pas les autres.
 - /admin → Journal affiche la date du dernier passage, et signale une erreur ou un arrêt de plus de 2 jours.

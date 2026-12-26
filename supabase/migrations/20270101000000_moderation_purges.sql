@@ -1,7 +1,7 @@
 -- Modération : purges quotidiennes programmées dans la base (pg_cron, gratuit).
 -- CETTE MIGRATION ACTIVE LES SUPPRESSIONS AUTOMATIQUES : à appliquer seule, en dernier, après un accord séparé.
 --   contenus masqués ou retirés : 30 jours ; signalements traités : 6 mois ; journal et avertissements : 12 mois ;
---   empreintes d'adresses bannies : à leur échéance (12 mois). Durées réglables dans public.app_limits.
+--   empreintes d'adresses bannies et liste de refus des inscriptions : à leur échéance (12 mois). Durées réglables dans public.app_limits.
 -- Voir ce qui serait supprimé AVANT d'appliquer : docs/securite.md, « Purges programmées ».
 
 -- 1) Tâche unique : chaque purge est isolée, l'échec de l'une n'empêche pas les autres ──
@@ -17,7 +17,7 @@ create function private.run_purges() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare f text; n int; res jsonb := '{}'; good boolean := true;
 begin
-  foreach f in array array['purge_moderated', 'purge_reports', 'purge_moderation_log', 'purge_sanctions'] loop
+  foreach f in array array['purge_moderated', 'purge_reports', 'purge_moderation_log', 'purge_sanctions', 'purge_signup_blocklist'] loop
     begin
       execute format('select private.%I()', f) into n;
       res := res || jsonb_build_object(f, n);

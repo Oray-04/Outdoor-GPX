@@ -9,7 +9,7 @@
 --   fermer l'e-mail :      update public.app_limits set value = 0 where key = 'signup_email';
 --   ouvrir Google :        update public.app_limits set value = 1 where key = 'signup_google';
 --   changer un plafond :   update public.app_limits set value = 50 where key = 'signups_per_hour';
---   bannir une adresse :   select private.block_signup('email', 'x@exemple.fr', 'spam');      -- ou 'domain', 'ip'
+--   bannir une adresse :   select private.block_signup('email', 'x@exemple.fr', 'spam');      -- ou 'domain', 'ip' ; 12 mois, la relancer repart pour 12 mois
 --   lever l'interdiction : delete from private.signup_blocklist where value = 'x@exemple.fr';
 -- Retour arrière : désactiver D'ABORD le hook dans Supabase, puis voir en fin de fichier.
 
@@ -19,7 +19,8 @@ insert into public.app_limits (key, value, note) values
   ('signup_google',            0, 'inscription avec Google : 1 = ouverte, 0 = fermée (les comptes existants se connectent toujours)'),
   ('signups_per_hour',        30, 'inscriptions acceptées par heure, tous canaux confondus'),
   ('signups_per_ip_hour',      5, 'inscriptions acceptées par heure depuis une même adresse IP (réseau /64 en IPv6)'),
-  ('signups_per_domain_hour',  5, 'inscriptions acceptées par heure pour un même domaine d''e-mail (hors grandes messageries)')
+  ('signups_per_domain_hour',  5, 'inscriptions acceptées par heure pour un même domaine d''e-mail (hors grandes messageries)'),
+  ('blocklist_keep_months',   12, 'durée d''une interdiction d''adresse, de domaine ou d''IP, en mois')
 on conflict (key) do nothing;
 
 -- 2) Tables internes ──────────────────────────────────────────────────────────
@@ -44,6 +45,7 @@ create table private.signup_blocklist (
   value      text not null check (char_length(value) between 1 and 254),
   reason     text not null default '',
   created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + make_interval(months => coalesce(private.app_limit('blocklist_keep_months'), 12)::int),
   primary key (kind, value)
 );
 alter table private.signup_log       enable row level security;
@@ -75,8 +77,17 @@ declare v text := case p_kind when 'email' then private.normalize_email(p_value)
 begin
   if v is null then raise exception 'Valeur invalide : %', p_value using errcode = '22023'; end if;
   insert into private.signup_blocklist (kind, value, reason) values (p_kind, v, p_reason)
-    on conflict (kind, value) do update set reason = excluded.reason;
+    on conflict (kind, value) do update set reason = excluded.reason, expires_at = excluded.expires_at;
   return v;
+end $$;
+-- Efface les interdictions échues ; lancée chaque jour par private.run_purges() (migration des purges).
+create function private.purge_signup_blocklist() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  delete from private.signup_blocklist where expires_at <= now();
+  get diagnostics n = row_count;
+  return n;
 end $$;
 
 -- 5) Le hook ──────────────────────────────────────────────────────────────────
@@ -106,10 +117,10 @@ begin
     return private.refuse_signup('canal fermé : ' || provider, 403, 'Les inscriptions sont fermées pour le moment.');
   end if;
 
-  -- adresses bannies : message neutre, sans dire pourquoi
-  if exists (select 1 from private.signup_blocklist b where (b.kind = 'email' and b.value = mail)
+  -- adresses bannies : message neutre, sans dire pourquoi ; une interdiction échue n'agit plus, même si la purge n'est pas passée
+  if exists (select 1 from private.signup_blocklist b where b.expires_at > now() and ((b.kind = 'email' and b.value = mail)
       or (b.kind = 'domain' and (b.value = dom or right(dom, char_length(b.value) + 1) = '.' || b.value))
-      or (b.kind = 'ip' and b.value = addr::text)) then
+      or (b.kind = 'ip' and b.value = addr::text))) then
     return private.refuse_signup('banni', 403, 'Inscription impossible avec ces informations. Écrivez-nous si vous pensez à une erreur.');
   end if;
 
@@ -137,14 +148,14 @@ begin
 end $$;
 
 -- 6) Droits : seul le service d'authentification de Supabase appelle le hook ──
-revoke all on function private.normalize_email(text), private.normalize_ip(text), private.block_signup(text, text, text),
+revoke all on function private.normalize_email(text), private.normalize_ip(text), private.block_signup(text, text, text), private.purge_signup_blocklist(),
   private.refuse_signup(text, int, text), private.before_user_created(jsonb) from public, anon, authenticated;
 grant usage on schema private to supabase_auth_admin;
 grant execute on function private.before_user_created(jsonb) to supabase_auth_admin;
 
 -- Retour arrière (APRÈS avoir désactivé le hook dans Supabase, sinon toute inscription échoue) :
---   drop function private.before_user_created(jsonb), private.refuse_signup(text, int, text), private.block_signup(text, text, text),
+--   drop function private.before_user_created(jsonb), private.refuse_signup(text, int, text), private.block_signup(text, text, text), private.purge_signup_blocklist(),
 --     private.normalize_ip(text), private.normalize_email(text);
 --   drop table private.signup_log, private.signup_refusals, private.signup_blocklist;
 --   revoke usage on schema private from supabase_auth_admin;
---   delete from public.app_limits where key in ('signup_email', 'signup_google', 'signups_per_hour', 'signups_per_ip_hour', 'signups_per_domain_hour');
+--   delete from public.app_limits where key in ('signup_email', 'signup_google', 'signups_per_hour', 'signups_per_ip_hour', 'signups_per_domain_hour', 'blocklist_keep_months');

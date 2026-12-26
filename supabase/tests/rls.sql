@@ -239,7 +239,13 @@ select private.block_signup('domain', 'Jetable.example', 'test') as x \gset
 select private.block_signup('ip', '198.51.100.7', 'test') as x \gset
 select private.block_signup('ip', '2001:db8:1:2::1', 'test') as x \gset
 select chk('hook : valeur bannie illisible refusée', public.t_try($$select private.block_signup('ip', 'pas une ip')$$) = '22023' and public.t_try($$select private.block_signup('autre', 'x')$$) = '23514');
+select chk('liste de refus : échéance à 12 mois', (select count(*) = 4 and bool_and(expires_at = now() + interval '12 months' or expires_at between now() + interval '12 months' - interval '1 minute' and now() + interval '12 months') from private.signup_blocklist));
+update private.signup_blocklist set expires_at = now() + interval '1 day' where kind = 'ip'; select private.block_signup('ip', '198.51.100.7', 'récidive') as x \gset
+select chk('liste de refus : bannir de nouveau repart pour 12 mois, sans doublon', (select count(*) = 2 and count(*) filter (where expires_at > now() + interval '11 months') = 1 from private.signup_blocklist where kind = 'ip'));
+select private.block_signup(k, v, 'échue') from (values ('email', 'fini@gmail.com'), ('domain', 'fini.example'), ('ip', '198.51.100.8')) t(k, v) \g /dev/null
+update private.signup_blocklist set expires_at = now() where reason = 'échue';
 set role supabase_auth_admin;
+select chk('liste de refus : une interdiction échue n''agit plus, même sans purge', public.t_hook('fini@gmail.com', 'email', '192.0.2.7') = 'ok' and public.t_hook('a@fini.example', 'email', '192.0.2.8') = 'ok' and public.t_hook('c@gmail.com', 'email', '198.51.100.8') = 'ok');
 select chk('hook : adresse bannie refusée, variantes Gmail comprises', public.t_hook('jeandupont@gmail.com', 'google', '192.0.2.5') = '403' and public.t_hook('J.E.A.N.dupont+2@googlemail.com', 'email', '192.0.2.5') = '403');
 select chk('hook : domaine banni et sous-domaines refusés, domaine voisin accepté', public.t_hook('a@jetable.example', 'email', '192.0.2.6') = '403' and public.t_hook('a@x.jetable.example', 'email', '192.0.2.6') = '403' and public.t_hook('a@nonjetable.example', 'email', '192.0.2.6') = 'ok');
 select chk('hook : IP bannie refusée (IPv4, et réseau /64 en IPv6)', public.t_hook('b@gmail.com', 'email', '198.51.100.7') = '403' and public.t_hook('b@gmail.com', 'email', '2001:db8:1:2:ffff::9') = '403' and public.t_hook('b@gmail.com', 'email', '2001:db8:1:3::1') = 'ok');
