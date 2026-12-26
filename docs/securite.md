@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 183 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 208 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -102,6 +102,15 @@ Migration `20261227000000_content_status.sql`, **non appliquée**. Statuts : `pu
 - **Ordre** : mettre en ligne le site compatible d'abord, appliquer la migration ensuite.
 - **Limite** : une copie republiée sous un nouvel identifiant est un nouveau contenu ; c'est la suspension du compte (lot 5) qui y répond.
 - **Tests par API HTTP** : `POSTGREST=/chemin/postgrest bash supabase/tests/rls.sh`.
+
+## Signalements (lot 2)
+Migration `20261228000000_content_reports.sql`, **non appliquée** ; à appliquer après `content_status`.
+- Réservés aux comptes connectés ; sans compte, l'e-mail de contact. Un signalement par compte et par contenu, 5 par heure (`reports_per_hour`).
+- Chacun ne lit que les siens. L'auteur visé n'en sait rien. L'administrateur voit un repère court du compte, pas son identité.
+- Aucune écriture directe dans la table : `report_content` pour signaler, `admin_set_report_state` pour traiter ou rejeter.
+- Compteur des signalements à traiter dans l'onglet « Modération » de /admin. Pas d'alerte externe.
+- Effacés 6 mois après traitement par `private.purge_reports()`, prête et testée, **pas encore planifiée**. Un signalement non traité n'est jamais effacé.
+- Compte supprimé : ses signalements restent, sans identité.
 
 ## Le jour de l'ouverture au public
 

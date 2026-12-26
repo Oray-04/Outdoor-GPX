@@ -99,8 +99,7 @@ export const collectionsRepo = listKey<Collection>("collections");
 export interface Review { id: string; routeId: string; rating: number; comment: string; at: number }
 export const reviewsRepo = listKey<Review>("reviews");
 
-export interface Report { id: string; routeId: string; routeName: string; message: string; at: number; status: "ouvert" | "traite" }
-export const reportsRepo = listKey<Report>("reports");
+// « reports » : anciens signalements personnels (jamais transmis). La clé reste synchronisée pour ne rien effacer ; voir lib/reports.ts.
 
 export const useFavorites = () => useStore<string[]>("favorites", EMPTY as string[]);
 export const toggleFavorite = (id: string) => { const f = readStore<string[]>("favorites", []); writeSingle("favorites", f.includes(id) ? f.filter((x) => x !== id) : [...f, id]); };

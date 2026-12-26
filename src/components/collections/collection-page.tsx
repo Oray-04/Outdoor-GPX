@@ -5,6 +5,7 @@ import { ArrowLeft, Download, FolderOpen, Globe, Lock, CalendarDays, User } from
 import { RouteCard } from "@/components/ui/route-card";
 import { RoutesMap } from "@/components/library/routes-map";
 import { Button } from "@/components/ui/button";
+import { ReportButton } from "@/components/ui/report-button";
 import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { Badge } from "@/components/ui/badge";
 import { collectionsRepo, eventsRepo } from "@/lib/repo";
@@ -79,6 +80,7 @@ export function CollectionPage({ id }: { id: string }) {
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{data.routes.map((r) => (
           <li key={r.id} className="grid gap-2"><RouteCard route={r} /><Button size="sm" variant="secondary" onClick={() => one(r)}><Download className="size-4" />Télécharger le GPX</Button></li>))}</ul>
       </>) : <p className="mt-6 rounded-xl border border-dashed border-ink-200 p-8 text-center text-ink-500">Cette collection ne contient aucun parcours disponible{data.mine ? " pour l'instant." : " : l'organisateur ne les a pas encore publiés."}</p>}
+      {!data.mine && <ReportButton kind="collection" id={id} className="mt-8" />}
     </div>
   );
 }

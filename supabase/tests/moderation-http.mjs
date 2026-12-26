@@ -58,6 +58,26 @@ try {
   r = await set("admin", "http-1", "removed"); v = [await seen(null, "http-1"), await seen("auteur", "http-1")].join(" "); chk("retiré : invisible du visiteur et de l'auteur", r.s < 300 && v === "0/0/0/0 0/0/0/0", { r, v });
   r = await pub("http-1", "Encore"); chk("retiré : republication refusée (403, message lisible)", r.s === 403 && /^MODERATION/.test(r.j?.message), r);
   r = await api("auteur", "POST", "public_routes?on_conflict=id", [row("http-2"), row("http-1")]); v = await seen(null, "http-2"); chk("un contenu retiré fait refuser tout le lot (le site renvoie alors un par un)", r.s === 403 && v === "0/0/0/0", { r, v });
+
+  // Lot 2 : signalements
+  const rep = (who, id, reason = "erreur") => api(who, "POST", "rpc/report_content", { p_kind: "route", p_id: id, p_reason: reason, p_message: "Test" });
+  await Promise.all([3, 4, 5, 6, 7, 8, 9].map((i) => pub(`http-${i}`)));
+  r = await rep("lecteur", "http-3"); chk("un compte signale", r.s < 300, r);
+  r = await rep("lecteur", "http-3"); chk("deux fois : refusé (409)", r.s === 409, r);
+  r = await rep(null, "http-3"); chk("visiteur : signaler est refusé", r.s === 401, r);
+  r = await rep("auteur", "http-3"); chk("son propre contenu : refusé", r.s === 400, r);
+  r = await rep("lecteur", "http-1"); chk("contenu retiré : non signalable", r.s >= 400, r);
+  r = await Promise.all([4, 5, 6, 7, 8, 9].map((i) => rep("lecteur", `http-${i}`))); chk("6 envois simultanés : le quota de 5 par heure tient", r.filter((x) => x.s < 300).length === 4 && r.filter((x) => x.s === 429).length === 2, r.map((x) => x.s));
+  const cols = "id,kind,content_id,state";
+  r = await api("lecteur", "GET", `content_reports?select=${cols}`); chk("il lit ses signalements", r.j?.length === 5, r); const rid = r.j?.[0]?.id;
+  r = await api("auteur", "GET", `content_reports?select=${cols}`); chk("un autre compte n'en lit aucun", r.s === 200 && r.j.length === 0, r);
+  r = await api(null, "GET", `content_reports?select=${cols}`); chk("un visiteur n'y accède pas", r.s === 401, r);
+  r = await api("lecteur", "PATCH", `content_reports?id=eq.${rid}`, { state: "traite" }); chk("il ne change pas l'état du sien", r.s === 403, r);
+  r = await api("lecteur", "PATCH", `content_reports?id=eq.${rid}`, { reason: "autre" }); chk("il ne change pas le motif du sien", r.s === 403, r);
+  r = await api("lecteur", "DELETE", `content_reports?id=eq.${rid}`); chk("il n'efface pas le sien", r.s === 403, r);
+  for (const [f, b] of [["admin_reports", {}], ["admin_report_count", {}], ["admin_set_report_state", { p_id: rid, p_state: "traite" }]]) { r = await api("lecteur", "POST", `rpc/${f}`, b); chk(`${f} : refusé à un compte ordinaire`, r.s === 403, r); }
+  r = await api("admin", "POST", "rpc/admin_set_report_state", { p_id: rid, p_state: "traite" }); chk("l'admin traite un signalement", r.s < 300, r);
+  r = await api("admin", "POST", "rpc/admin_reports", {}); chk("l'admin lit la file", r.j?.some((x) => x.id === rid && x.state === "traite"), r.s);
 } finally { srv.kill(); }
 console.log(`HTTP : ${ok} réussies, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

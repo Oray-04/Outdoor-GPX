@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, MapPin, CalendarDays, ExternalLink, Settings, Download, FolderOpen, Route as RouteIcon, TriangleAlert } from "lucide-react";
+import { ReportButton } from "@/components/ui/report-button";
 import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,7 @@ export function EventPage({ id }: { id: string }) {
         <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-medium">Informations pratiques</h2><p className="mt-2 whitespace-pre-line text-sm text-ink-700">{ev.practical || "Non renseignées."}</p></section>
         <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-medium">Règlement</h2><p className="mt-2 whitespace-pre-line text-sm text-ink-700">{ev.rules || "Non renseigné."}</p></section>
       </div>
+      {!mine && ev.ownerId !== user?.id && <ReportButton kind="event" id={ev.id} className="mt-8" />}
     </div>
   );
 }

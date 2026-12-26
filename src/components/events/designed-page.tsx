@@ -8,6 +8,7 @@ import { POST_KINDS, type EventModel, type Race } from "@/lib/events";
 import { SPORTS } from "@/lib/sports";
 import type { RouteVM } from "@/lib/route-model";
 import { FORMATS, type GpsFormat } from "@/lib/formats";
+import { ReportButton } from "@/components/ui/report-button";
 import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { collectionHref, manageHref, routeHref } from "@/lib/url";
 import { fmtDuration, fmtKm, fmtM } from "@/lib/geo";
@@ -62,6 +63,7 @@ export function DesignedEventPage({ ev, design, routeOf, url, collectionId, canE
         {!preview && <ModerationNotice kind="event" id={ev.id} />}
         {blocks.map((b) => <Block key={b.id} b={b} ev={ev} runner={runner} routeOf={routeOf} url={url} collectionId={collectionId} canEdit={canEdit} dl={dl} preview={preview} loadingRoutes={loadingRoutes} A={A} />)}
         {!blocks.length && <p className="rounded-2xl p-6 text-center" style={{ background: "var(--ev-card)", color: "var(--ev-muted)" }}>Aucun bloc affiché.</p>}
+        {!preview && !canEdit && ev.origin === "community" && <ReportButton kind="event" id={ev.id} className="min-w-0 justify-self-start rounded-2xl bg-white p-1 ring-1 ring-ink-900/8" />}
       </main>
     </div>
   );

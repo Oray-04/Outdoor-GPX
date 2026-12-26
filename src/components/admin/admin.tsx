@@ -1,12 +1,12 @@
 "use client";
 import { undoable, ask } from "@/components/ui/feedback";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Trash2, BadgeCheck, Download, Upload, Plus, AlertTriangle, ShieldAlert } from "lucide-react";
+import { Trash2, BadgeCheck, Download, Upload, Plus, ShieldAlert } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { activitiesRepo, collectionsRepo, eventsRepo, reportsRepo, reviewsRepo, routesRepo, saveEditorial, saveTerrains, useEditorial, useTerrains } from "@/lib/repo";
+import { activitiesRepo, collectionsRepo, eventsRepo, reviewsRepo, routesRepo, saveEditorial, saveTerrains, useEditorial, useTerrains } from "@/lib/repo";
 import { useVerified } from "@/lib/route-vm";
 import { writeStore } from "@/lib/store";
 import { download } from "@/lib/formats";
@@ -17,6 +17,8 @@ import { cloud } from "@/lib/cloud";
 import { Field } from "@/components/ui/field";
 import { missingInDb, REASONS, STATUS_LABEL, type ContentStatus } from "@/lib/moderation";
 import { UsagePanel } from "./usage-panel";
+import { ReportsPanel } from "./reports-panel";
+import { newReportCount } from "@/lib/reports";
 import { routeHref, manageHref } from "@/lib/url";
 
 type Tab = "consommation" | "apercu" | "parcours" | "moderation" | "evenements" | "categories" | "editorial" | "donnees" | "membres";
@@ -27,22 +29,25 @@ function storageBytes() { let n = 0; try { for (let i = 0; i < localStorage.leng
 
 export function Admin() {
   const [tab, setTab] = useState<Tab>("apercu");
+  const { isAdmin } = useAuth(), [todo, setTodo] = useState(0); // signalements à traiter
+  const count = useCallback(() => { if (isAdmin) newReportCount().then(setTodo).catch(() => {}); }, [isAdmin]);
+  useEffect(count, [count]);
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="page-title">Administration</h1>
       <div className="mt-3 flex items-start gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm"><ShieldAlert className="mt-1 size-4 shrink-0 text-warn" /><p>Cette console agit sur les données de <b>cet appareil</b>. Elle n'est protégée par aucun compte (étape 2 reportée) : ne la déployez pas publiquement en l'état.</p></div>
-      <div className="mt-4 flex overflow-x-auto border-b border-ink-900/8" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-3 text-sm font-medium", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}</button>)}</div>
-      <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, membres: <Members /> }[tab]}</div>
+      <div className="mt-4 flex overflow-x-auto border-b border-ink-900/8" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-3 text-sm font-medium", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}{k === "moderation" && todo > 0 && <span className="relative ml-2 text-ember-700">{todo}<span className="sr-only"> signalement(s) à traiter</span></span>}</button>)}</div>
+      <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation onChange={count} />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, membres: <Members /> }[tab]}</div>
     </div>
   );
 }
 
 function Overview() {
-  const routes = routesRepo.useAll(), events = eventsRepo.useAll(), acts = activitiesRepo.useAll(), reports = reportsRepo.useAll(), reviews = reviewsRepo.useAll(), cols = collectionsRepo.useAll();
+  const routes = routesRepo.useAll(), events = eventsRepo.useAll(), acts = activitiesRepo.useAll(), reviews = reviewsRepo.useAll(), cols = collectionsRepo.useAll();
   const [bytes, setBytes] = useState<number | null>(null);
-  useEffect(() => setBytes(storageBytes()), [routes, events, acts, reports, reviews, cols]);
+  useEffect(() => setBytes(storageBytes()), [routes, events, acts, reviews, cols]);
   const km = routes.reduce((s, r) => s + fromSaved(r).stats.distanceM, 0);
-  const items = [["Parcours", routes.length], ["Distance cumulée", fmtKm(km)], ["Événements", events.length], ["Activités", acts.length], ["Avis", reviews.length], ["Collections", cols.length], ["Signalements ouverts", reports.filter((r) => r.status === "ouvert").length], ["Stockage utilisé", bytes == null ? "—" : `${(bytes / 1024).toFixed(0)} Ko`]];
+  const items = [["Parcours", routes.length], ["Distance cumulée", fmtKm(km)], ["Événements", events.length], ["Activités", acts.length], ["Avis", reviews.length], ["Collections", cols.length], ["Stockage utilisé", bytes == null ? "—" : `${(bytes / 1024).toFixed(0)} Ko`]];
   return <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{items.map(([l, v]) => <div key={l} className="rounded-xl bg-white p-4 ring-1 ring-ink-900/8"><dt className="text-xs font-medium text-ink-400">{l}</dt><dd className="font-display text-2xl font-medium">{v}</dd></div>)}</dl>;
 }
 
@@ -58,13 +63,11 @@ function RoutesAdmin() {
     <Button size="sm" variant="ghost" aria-label="Supprimer" onClick={() => { const saved = routesRepo.get(r.id); routesRepo.remove(r.id); if (saved) undoable(`« ${r.name} » supprimé.`, () => routesRepo.upsert(saved)); }}><Trash2 className="size-4" /></Button></li>)}</ul>;
 }
 
-function Moderation() {
-  const reports = reportsRepo.useAll(), reviews = reviewsRepo.useAll(), routes = routesRepo.useAll();
+function Moderation({ onChange }: { onChange: () => void }) {
+  const reviews = reviewsRepo.useAll(), routes = routesRepo.useAll();
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section><h2 className="mb-2 flex items-center gap-2 text-lg font-medium"><AlertTriangle className="size-4 text-ember-500" />Signalements ({reports.length})</h2>
-        <ul className="grid gap-2">{reports.sort((a, b) => b.at - a.at).map((r) => <li key={r.id} className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><div className="flex items-center justify-between gap-2"><Link href={routeHref(r.routeId)} className="font-medium hover:text-pine-700">{r.routeName}</Link><Badge tone={r.status === "ouvert" ? "ember" : "pine"}>{r.status === "ouvert" ? "Ouvert" : "Traité"}</Badge></div><p className="mt-1 text-sm">{r.message}</p><p className="text-xs text-ink-400">{new Date(r.at).toLocaleString("fr-FR")}</p>
-          <div className="mt-2 flex gap-2"><Button size="sm" variant="secondary" onClick={() => reportsRepo.upsert({ ...r, status: r.status === "ouvert" ? "traite" : "ouvert" })}>{r.status === "ouvert" ? "Marquer traité" : "Rouvrir"}</Button><Button size="sm" variant="ghost" onClick={() => reportsRepo.remove(r.id)}>Supprimer</Button></div></li>)}{!reports.length && <li className="text-sm text-ink-500">Aucun signalement.</li>}</ul></section>
+      <ReportsPanel onChange={onChange} />
       <section><h2 className="mb-2 text-lg font-medium">Avis ({reviews.length})</h2>
         <ul className="grid gap-2">{reviews.sort((a, b) => b.at - a.at).map((r) => <li key={r.id} className="flex items-start gap-2 rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><div className="min-w-0 flex-1"><p className="text-sm font-medium">{"★".repeat(r.rating)}<span className="ml-2 font-normal text-ink-500">{routes.find((x) => x.id === r.routeId)?.name ?? "Parcours supprimé"}</span></p>{r.comment && <p className="text-sm">{r.comment}</p>}</div><Button size="sm" variant="ghost" aria-label="Supprimer l'avis" onClick={() => reviewsRepo.remove(r.id)}><Trash2 className="size-4" /></Button></li>)}{!reviews.length && <li className="text-sm text-ink-500">Aucun avis.</li>}</ul></section>
     </div>
