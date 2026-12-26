@@ -5,6 +5,7 @@ import { ArrowLeft, Download, FolderOpen, Globe, Lock, CalendarDays, User } from
 import { RouteCard } from "@/components/ui/route-card";
 import { RoutesMap } from "@/components/library/routes-map";
 import { Button } from "@/components/ui/button";
+import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { Badge } from "@/components/ui/badge";
 import { collectionsRepo, eventsRepo } from "@/lib/repo";
 import { useAllRoutes } from "@/lib/route-vm";
@@ -71,6 +72,7 @@ export function CollectionPage({ id }: { id: string }) {
         <Button variant="brand" disabled={busy || !data.routes.length} onClick={zip}><Download className="size-4" />{busy ? "Préparation…" : "Tout télécharger (ZIP de GPX)"}</Button>
       </header>
       {msg && <p role="alert" className="mt-3 text-sm text-danger">{msg}</p>}
+      <ModerationNotice kind="collection" id={id} className="mt-6" />
       {data.description && <p className="mt-4 whitespace-pre-line text-ink-700">{data.description}</p>}
       {data.routes.length > 0 ? (<>
         <div className="mt-6"><RoutesMap routes={data.routes} /></div>

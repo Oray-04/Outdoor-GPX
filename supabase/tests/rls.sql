@@ -89,9 +89,9 @@ select chk('géométrie simplifiée renvoyée', (select geometry->>'type' from p
 -- ───── Administrateur ─────
 reset role; set role authenticated; select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
 select chk('admin : ne voit toujours pas les documents privés', (select count(*) from public.documents) = 0);
-select chk('admin : supprime un événement publié (modération)', public.t_rows($$delete from public.public_events where id = 'ev-alice-1'$$) = 1);
-select chk('admin : supprime une collection publiée (modération)', public.t_rows($$delete from public.public_collections where id = 'col-alice-1'$$) = 1);
-select chk('admin : supprime un parcours publié (modération)', public.t_rows($$delete from public.public_routes where id = 'route-alice-1'$$) = 1);
+select chk('admin : ne supprime plus directement un événement publié (il masque ou retire)', public.t_rows($$delete from public.public_events where id = 'ev-alice-1'$$) = 0);
+select chk('admin : ne supprime plus directement une collection publiée (il masque ou retire)', public.t_rows($$delete from public.public_collections where id = 'col-alice-1'$$) = 0);
+select chk('admin : ne supprime plus directement un parcours publié (il masque ou retire)', public.t_rows($$delete from public.public_routes where id = 'route-alice-1'$$) = 0);
 reset role;
 delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select chk('suppression d''un compte supprime ses documents et parcours', (select count(*) from public.documents) = 0 and (select count(*) from public.public_routes) = 0);

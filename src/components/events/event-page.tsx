@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, MapPin, CalendarDays, ExternalLink, Settings, Download, FolderOpen, Route as RouteIcon, TriangleAlert } from "lucide-react";
+import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RouteMap } from "@/components/map/route-map";
@@ -67,6 +68,7 @@ export function EventPage({ id }: { id: string }) {
           {mine && <Link href={manageHref(ev.id)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-ink-200 bg-white px-5 font-medium hover:bg-ink-50"><Settings className="size-4" />Gérer</Link>}
         </div>
       </header>
+      <ModerationNotice kind="event" id={ev.id} className="mt-6" />
       {ev.description && <p className="mt-6 whitespace-pre-line text-ink-700">{ev.description}</p>}
 
       {ev.races.length > 0 && (

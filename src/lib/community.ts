@@ -1,5 +1,6 @@
 import { cloud } from "./cloud";
 import { trackStats } from "./geo";
+import { isPublished } from "./moderation";
 import { difficultyOf, estimateMinutes, type Sport } from "./sports";
 import type { RouteVM } from "./route-model";
 import type { Pt } from "./types";
@@ -35,7 +36,7 @@ import type { EventModel, Race } from "./events";
 import { normalizeDesign } from "./event-page";
 import { normalizeRunnerMap } from "./public-map";
 
-export interface EventRow { id: string; owner_id: string; name: string; organizer: string; date: string; place: string; region: string; description: string; rules: string; practical: string; registration_url: string; races: Race[]; collection_id: string | null; page?: unknown; runner_map?: unknown }
+export interface EventRow { id: string; owner_id: string; name: string; organizer: string; date: string; place: string; region: string; description: string; rules: string; practical: string; registration_url: string; races: Race[]; collection_id: string | null; page?: unknown; runner_map?: unknown; status?: string }
 export const eventFromRow = (r: EventRow): EventModel => ({
   id: r.id, name: r.name, organizer: r.organizer, date: r.date, place: r.place, region: r.region, description: r.description, rules: r.rules, practical: r.practical,
   registrationUrl: r.registration_url, races: Array.isArray(r.races) ? r.races : [], posts: [], volunteers: [], team: [], origin: "community", createdAt: 0, visibility: "public", collectionId: r.collection_id ?? undefined, ownerId: r.owner_id, page: normalizeDesign(r.page), runnerMap: normalizeRunnerMap(r.runner_map),
@@ -46,7 +47,7 @@ export async function communityEvents(): Promise<EventModel[]> {
   const c = cloud(); if (!c) return [];
   const { data, error } = await c.from("public_events").select("*").gte("date", new Date().toISOString().slice(0, 10)).order("date").limit(200);
   if (error) throw new Error(error.message);
-  return ((data ?? []) as EventRow[]).map(eventFromRow);
+  return ((data ?? []) as EventRow[]).filter(isPublished).map(eventFromRow);
 }
 export async function communityEvent(id: string): Promise<EventModel | null> {
   const c = cloud(); if (!c) return null;
@@ -91,11 +92,11 @@ export async function communityOwner(ownerId: string): Promise<OwnerPage | null>
   const c = cloud(); if (!c) return null;
   const [p, cols, evs] = await Promise.all([
     c.from("profiles").select("id,display_name,bio").eq("id", ownerId).maybeSingle(),
-    c.from("public_collections").select("id,title,description,route_ids").eq("owner_id", ownerId).order("updated_at", { ascending: false }).limit(100),
+    c.from("public_collections").select("*").eq("owner_id", ownerId).order("updated_at", { ascending: false }).limit(100),
     c.from("public_events").select("*").eq("owner_id", ownerId).order("date").limit(100),
   ]);
   if (p.error || cols.error || evs.error) throw new Error((p.error ?? cols.error ?? evs.error)!.message);
   if (!p.data) return null;
   return { id: ownerId, name: p.data.display_name || "Organisateur", bio: p.data.bio ?? "",
-    collections: (cols.data ?? []).map((x) => ({ id: x.id, title: x.title, description: x.description, count: x.route_ids.length })), events: ((evs.data ?? []) as EventRow[]).map(eventFromRow) };
+    collections: ((cols.data ?? []) as (CollectionRow & { status?: string })[]).filter(isPublished).map((x) => ({ id: x.id, title: x.title, description: x.description, count: x.route_ids.length })), events: ((evs.data ?? []) as EventRow[]).filter(isPublished).map(eventFromRow) };
 }

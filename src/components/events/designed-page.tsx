@@ -8,6 +8,7 @@ import { POST_KINDS, type EventModel, type Race } from "@/lib/events";
 import { SPORTS } from "@/lib/sports";
 import type { RouteVM } from "@/lib/route-model";
 import { FORMATS, type GpsFormat } from "@/lib/formats";
+import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { collectionHref, manageHref, routeHref } from "@/lib/url";
 import { fmtDuration, fmtKm, fmtM } from "@/lib/geo";
 import { poisOf, type PublicPoint, type RunnerMap } from "@/lib/public-map";
@@ -58,6 +59,7 @@ export function DesignedEventPage({ ev, design, routeOf, url, collectionId, canE
       </header>
       <style>{`[data-event-page="custom"] .ev-cta{background:var(--ev-accent);color:var(--ev-on-accent)}`}</style>
       <main className={preview ? "grid gap-4 p-4" : "mx-auto grid max-w-5xl gap-5 px-4 py-8 sm:px-6"}>
+        {!preview && <ModerationNotice kind="event" id={ev.id} />}
         {blocks.map((b) => <Block key={b.id} b={b} ev={ev} runner={runner} routeOf={routeOf} url={url} collectionId={collectionId} canEdit={canEdit} dl={dl} preview={preview} loadingRoutes={loadingRoutes} A={A} />)}
         {!blocks.length && <p className="rounded-2xl p-6 text-center" style={{ background: "var(--ev-card)", color: "var(--ev-muted)" }}>Aucun bloc affiché.</p>}
       </main>

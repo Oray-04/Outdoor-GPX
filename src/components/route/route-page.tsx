@@ -12,6 +12,7 @@ import { WeatherPanel } from "./weather-panel";
 import { fromTrack } from "@/lib/editor-core";
 import { ElevationChart, type ChartMarker } from "./elevation-chart";
 import { Button } from "@/components/ui/button";
+import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { Badge } from "@/components/ui/badge";
 import { useAllRoutes, useVerified } from "@/lib/route-vm";
 import { routesRepo, reviewsRepo, reportsRepo, useFavorites, toggleFavorite, useLayers } from "@/lib/repo";
@@ -125,6 +126,7 @@ export function RoutePage({ id }: { id: string }) {
           {mine && <Link href={editorHref(route.id)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pine-600 px-5 text-[0.9375rem] font-medium text-white hover:bg-pine-700"><Pencil className="size-4" />Modifier</Link>}
         </div>
       </header>
+      <ModerationNotice kind="route" id={route.id} className="mt-6" />
       {msg && <p role="status" className="mt-4 rounded-lg bg-pine-50 px-3 py-2 text-sm text-pine-700">{msg}</p>}
 
       <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] bg-ink-900/8 ring-1 ring-ink-900/8 sm:grid-cols-4 lg:grid-cols-[1.3fr_1.3fr_1.3fr_repeat(5,minmax(0,1fr))]">

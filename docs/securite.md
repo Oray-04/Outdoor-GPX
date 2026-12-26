@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 126 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 183 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -92,6 +92,16 @@ Suivi : `select * from private.signup_refusals order by hour desc;`
 
 Le réglage général « Allow new users to sign up » reste prioritaire. Un attaquant peut consommer le plafond général et bloquer
 les inscriptions légitimes pendant une heure : le CAPTCHA reste nécessaire.
+
+## Modération des contenus publiés (lot 1 : statuts)
+Migration `20261227000000_content_status.sql`, **non appliquée**. Statuts : `published`, `pending`, `hidden` (réversible), `removed` (administrateur seul).
+- La décision est gardée dans `private.content_moderation`, à part du contenu : supprimer puis republier ne la contourne pas. La colonne `status` en est une copie, recalculée à chaque écriture et non modifiable par l'API.
+- Masquer ou retirer exige un motif type et une phrase, lus par l'auteur (`my_moderation`), sans le nom du modérateur.
+- Suppression définitive 30 jours après le masquage, suspendue pendant une contestation. `private.purge_moderated()` est prête et testée, mais **rien ne la lance encore** : pg_cron fera l'objet d'une migration séparée.
+- L'administrateur ne supprime plus directement un contenu publié : il passe par `admin_set_content_status`.
+- **Ordre** : mettre en ligne le site compatible d'abord, appliquer la migration ensuite.
+- **Limite** : une copie republiée sous un nouvel identifiant est un nouveau contenu ; c'est la suspension du compte (lot 5) qui y répond.
+- **Tests par API HTTP** : `POSTGREST=/chemin/postgrest bash supabase/tests/rls.sh`.
 
 ## Le jour de l'ouverture au public
 

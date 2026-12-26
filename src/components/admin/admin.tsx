@@ -14,6 +14,8 @@ import { fmtKm } from "@/lib/geo";
 import { fromSaved } from "@/lib/route-model";
 import { useAuth } from "@/lib/auth";
 import { cloud } from "@/lib/cloud";
+import { Field } from "@/components/ui/field";
+import { missingInDb, REASONS, STATUS_LABEL, type ContentStatus } from "@/lib/moderation";
 import { UsagePanel } from "./usage-panel";
 import { routeHref, manageHref } from "@/lib/url";
 
@@ -122,28 +124,56 @@ function DataAdmin() {
   );
 }
 
+interface PublicRow { id: string; name: string; owner_id: string; distance_m: number; updated_at: string; status?: ContentStatus }
 function Members() {
   const auth = useAuth();
-  const [routes, setRoutes] = useState<{ id: string; name: string; owner_id: string; distance_m: number; updated_at: string }[] | null>(null);
+  const [routes, setRoutes] = useState<PublicRow[] | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null); // parcours dont le formulaire de masquage est ouvert
+  const [reason, setReason] = useState(""); const [message, setMessage] = useState(""); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false);
   const load = async () => {
     const c = cloud(); if (!c) return;
-    const r = await c.from("public_routes").select("id,name,owner_id,distance_m,updated_at").order("updated_at", { ascending: false }).limit(200);
+    const list = (cols: string) => c.from("public_routes").select(cols).order("updated_at", { ascending: false }).limit(200);
+    let r = await list("id,name,owner_id,distance_m,updated_at,status");
+    if (r.error && missingInDb(r.error)) r = await list("id,name,owner_id,distance_m,updated_at"); // base d'avant la migration des statuts
     if (r.error) { setErr(r.error.message); return; }
+    const rows = (r.data ?? []) as unknown as PublicRow[];
     // seulement les profils des auteurs affichés (pas toute la table)
-    const owners = [...new Set((r.data ?? []).map((x) => x.owner_id))];
+    const owners = [...new Set(rows.map((x) => x.owner_id))];
     const p = owners.length ? await c.from("profiles").select("id,display_name").in("id", owners) : { data: [], error: null };
     if (p.error) { setErr(p.error.message); return; }
-    setRoutes(r.data); setNames(Object.fromEntries((p.data ?? []).map((x) => [x.id, x.display_name])));
+    setErr(null); setRoutes(rows); setNames(Object.fromEntries((p.data ?? []).map((x) => [x.id, x.display_name])));
   };
   useEffect(() => { if (auth.isAdmin) load(); }, [auth.isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const remove = async (id: string) => { if (!(await ask("Retirer ce parcours public ?", { confirm: "Retirer", danger: true }))) return; const { error } = await cloud()!.from("public_routes").delete().eq("id", id); if (error) setErr(error.message); else load(); };
+  const decide = async (id: string, status: ContentStatus) => {
+    setBusy(true);
+    const { error } = await cloud()!.rpc("admin_set_content_status", { p_kind: "route", p_id: id, p_status: status, p_reason: status === "hidden" ? reason : null, p_message: status === "hidden" ? message.trim() : "" });
+    setBusy(false);
+    if (error) { setErr(missingInDb(error) ? "Le masquage sera disponible après la mise à jour de la base de données." : error.message); return; }
+    setOpen(null); await load();
+  };
+  const hide = (id: string) => { setTried(true); if (reason && message.trim().length >= 10) void decide(id, "hidden"); };
+  const input = "rounded-lg border border-ink-200 bg-white px-3 text-sm font-normal";
 
   if (!auth.enabled) return <div className="max-w-2xl rounded-xl bg-white p-5 ring-1 ring-ink-900/8 text-sm text-ink-700"><h2 className="text-lg font-medium">Membres et parcours publics</h2><p className="mt-2">Disponible quand les comptes seront activés. Pas d'abonnement ni de paiement.</p><Badge tone="ember" className="mt-3">Comptes non activés</Badge></div>;
   if (!auth.user || !auth.isAdmin) return <div className="max-w-2xl rounded-xl bg-white p-5 ring-1 ring-ink-900/8 text-sm text-ink-700"><h2 className="text-lg font-medium">Modération des parcours publics</h2><p className="mt-2">Réservé aux administrateurs : {auth.user ? "votre compte n'a pas ce droit (colonne is_admin du profil, à activer dans la base)." : "connectez-vous avec un compte administrateur."}</p>{!auth.user && <Link href="/connexion" className="mt-3 inline-block font-medium text-pine-700 underline">Se connecter</Link>}</div>;
   return (
     <div><h2 className="text-lg font-medium">Parcours publics ({routes?.length ?? "…"})</h2>{err && <p role="alert" className="mt-2 text-sm text-danger">{err}</p>}
-      <ul className="mt-3 grid gap-2">{routes?.map((r) => <li key={r.id} className="flex items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><div className="min-w-0 flex-1"><Link href={routeHref(r.id)} className="font-medium hover:text-pine-700">{r.name}</Link><p className="text-xs text-ink-500">par {names[r.owner_id] || "membre"} · {fmtKm(r.distance_m)} · {new Date(r.updated_at).toLocaleDateString("fr-FR")}</p></div><Button size="sm" variant="ghost" aria-label="Retirer" onClick={() => remove(r.id)}><Trash2 className="size-4" /></Button></li>)}{routes && !routes.length && <li className="text-sm text-ink-500">Aucun parcours public.</li>}</ul></div>
+      <ul className="mt-3 grid gap-2">{routes?.map((r) => { const st = r.status ?? "published"; return (
+        <li key={r.id} className="min-w-0 rounded-xl bg-white p-3 ring-1 ring-ink-900/8">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1"><Link href={routeHref(r.id)} className="font-medium hover:text-pine-700">{r.name}</Link><p className="text-xs text-ink-500">par {names[r.owner_id] || "membre"} · {fmtKm(r.distance_m)} · {new Date(r.updated_at).toLocaleDateString("fr-FR")}{st !== "published" && <> · <Badge tone="ember">{STATUS_LABEL[st]}</Badge></>}</p></div>
+            {st === "published"
+              ? <Button className="min-h-11" size="sm" variant="secondary" aria-expanded={open === r.id} onClick={() => { setOpen(open === r.id ? null : r.id); setReason(""); setMessage(""); setTried(false); }}>Masquer</Button>
+              : <Button className="min-h-11" size="sm" variant="secondary" disabled={busy} onClick={() => void decide(r.id, "published")}>Rétablir</Button>}
+          </div>
+          {open === r.id && <form noValidate className="mt-3 grid max-w-xl gap-3" onSubmit={(e) => { e.preventDefault(); hide(r.id); }}>
+            <Field l="Motif" required error={tried && !reason ? "Choisissez un motif." : null}><select required aria-invalid={tried && !reason} value={reason} onChange={(e) => setReason(e.target.value)} className={`${input} h-11 w-full min-w-0`}><option value="">Choisir…</option>{Object.entries(REASONS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+            <Field l="Explication lue par l'auteur" required hint="Dites précisément ce qui pose problème." error={tried && message.trim().length < 10 ? "Écrivez une phrase d'au moins 10 caractères." : null}><textarea required aria-invalid={tried && message.trim().length < 10} maxLength={500} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className={`${input} w-full min-w-0 py-2`} /></Field>
+            <p className="text-xs text-ink-500">Le parcours disparaît du public tout de suite. Vous pouvez le rétablir ; sinon, il est supprimé après 30 jours.</p>
+            <div className="flex flex-wrap gap-2"><Button type="submit" variant="brand" disabled={busy}>Masquer le parcours</Button><Button type="button" variant="ghost" onClick={() => setOpen(null)}>Annuler</Button></div>
+          </form>}
+        </li>); })}{routes && !routes.length && <li className="text-sm text-ink-500">Aucun parcours public.</li>}</ul></div>
   );
 }

@@ -19,7 +19,7 @@ run() { as_pg "$PSQL -d crete -f $1"; }
 cat > "$DIR/stub.sql" <<'SQL'
 create schema auth; create schema if not exists extensions;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text, last_sign_in_at timestamptz, raw_user_meta_data jsonb);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
 do $$ begin
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -29,11 +29,13 @@ grant usage on schema public, extensions to anon, authenticated;
 grant usage on schema auth to anon, authenticated;
 alter database crete set search_path = "$user", public, extensions;
 SQL
-chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; cp supabase/tests/rls.sql "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
+chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; cat supabase/tests/rls.sql supabase/tests/moderation.sql > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
 as_pg "$PSQL -d crete -f $DIR/stub.sql"
 as_pg "psql -h $DIR -p $PORT -U postgres -d crete -v ON_ERROR_STOP=1 -q -X -c 'select 1'" >/dev/null
 as_pg "$PSQL -d crete -f $DIR/mig.sql"
 as_pg "psql -h $DIR -p $PORT -U postgres -d crete -v ON_ERROR_STOP=0 -X -A -t -f $DIR/rls.sql" 2>&1 | tee "$DIR/out.txt"
 echo "----"
 if grep -qE '^FAIL|ERROR' "$DIR/out.txt"; then echo "ÉCHEC : voir les lignes FAIL / ERROR"; exit 1; fi
+# Mêmes règles, par de vraies requêtes HTTP signées (PostgREST, l'API de Supabase) : POSTGREST=/chemin/postgrest bash supabase/tests/rls.sh
+if [ -n "${POSTGREST:-}" ]; then node supabase/tests/moderation-http.mjs "$POSTGREST" "$DIR" "$PORT"; else echo "(tests HTTP non lancés : variable POSTGREST absente)"; fi
 echo "OK : $(grep -c '^PASS' "$DIR/out.txt") vérifications réussies"

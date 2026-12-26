@@ -13,6 +13,7 @@ import { COMPACT_WRITE, packRoute, unpackRoute } from "./track-codec";
 import type { SavedRoute } from "./types";
 import { httpsUrl, type EventModel } from "./events";
 import type { Collection } from "./repo";
+import { isModerationError, refreshModeration } from "./moderation";
 
 const LIST_KEYS = ["routes", "activities", "collections", "reviews", "reports", "events"] as const;
 /** clé locale → type de document dans la base */
@@ -116,35 +117,39 @@ export function rowHash(row: object): string {
 }
 /** Lignes nouvelles ou modifiées depuis la dernière publication. */
 export function changedRows<T extends { id: string }>(rows: T[], memo: Record<string, string>): T[] { return rows.filter((r) => memo[r.id] !== rowHash(r)); }
-/** Publie les parcours « public » et retire ceux qui ne le sont plus (ou ont été supprimés). */
+/** Publie les contenus « public » et retire ceux qui ne le sont plus (ou ont été supprimés). */
 export async function syncPublic(uid: string) {
-  const c = cloud()!;
-  const routes = readStore<SavedRoute[]>("routes", []);
-  const want = routes.filter((r) => r.visibility === "public" && r.coords.length > 1);
-  const had = new Set(readStore<string[]>(PUBLISHED, []));
-  const rows = want.map((r) => toPublicRow(uid, r)), hashKey = `${PUBLISHED}:hash`, memo = readStore<Record<string, string>>(hashKey, {});
-  const todo = changedRows(rows, memo);
-  for (let i = 0; i < todo.length; i += 25) {
-    const chunk = todo.slice(i, i + 25);
-    const { error } = await c.from("public_routes").upsert(chunk, { onConflict: "id" });
-    if (error) throw new Error(error.message);
-    for (const r of chunk) memo[r.id] = rowHash(r);
-    writeStore(hashKey, memo);
-  }
-  const keep = new Set(want.map((r) => r.id));
-  const drop = [...had].filter((id) => !keep.has(id));
-  if (drop.length) { const { error } = await c.from("public_routes").delete().in("id", drop).eq("owner_id", uid); if (error) throw new Error(error.message); for (const id of drop) delete memo[id]; writeStore(hashKey, memo); }
-  writeStore(PUBLISHED, [...keep]);
-  await publishSimple(uid, "public_events", "sync:published:events", readStore<EventModel[]>("events", []).filter((e) => e.visibility === "public" && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e) => toPublicEvent(uid, e)));
-  await publishSimple(uid, "public_collections", "sync:published:collections", readStore<Collection[]>("collections", []).filter((c) => c.visibility === "public").map((c) => toPublicCollection(uid, c)));
+  const routes = readStore<SavedRoute[]>("routes", []).filter((r) => r.visibility === "public" && r.coords.length > 1);
+  const events = readStore<EventModel[]>("events", []).filter((e) => e.visibility === "public" && /^\d{4}-\d{2}-\d{2}$/.test(e.date));
+  const cols = readStore<Collection[]>("collections", []).filter((c) => c.visibility === "public");
+  const keys = [PUBLISHED, `${PUBLISHED}:events`, `${PUBLISHED}:collections`];
+  // contenus retirés par la modération : inutile de les renvoyer, la base les refuse
+  const any = routes.length + events.length + cols.length > 0 || keys.some((k) => readStore<string[]>(k, []).length > 0);
+  const removed = new Set((any ? await refreshModeration(uid) : []).filter((m) => m.status === "removed").map((m) => `${m.kind}:${m.content_id}`));
+  await publishRows(uid, "public_routes", keys[0], routes.map((r) => toPublicRow(uid, r)), 25, (id) => removed.has(`route:${id}`));
+  await publishRows(uid, "public_events", keys[1], events.map((e) => toPublicEvent(uid, e)), 100, (id) => removed.has(`event:${id}`));
+  await publishRows(uid, "public_collections", keys[2], cols.map((c) => toPublicCollection(uid, c)), 100, (id) => removed.has(`collection:${id}`));
 }
 
-/** Publie les lignes données et retire celles qui ne sont plus publiques. */
-async function publishSimple(uid: string, table: "public_events" | "public_collections", memoKey: string, rows: { id: string }[]) {
+/** Publie les lignes nouvelles ou modifiées, par lots, et retire celles qui ne sont plus publiques. */
+async function publishRows(uid: string, table: "public_routes" | "public_events" | "public_collections", memoKey: string, all: { id: string }[], size: number, isRemoved: (id: string) => boolean) {
   const c = cloud()!, hashKey = `${memoKey}:hash`, memo = readStore<Record<string, string>>(hashKey, {});
-  const todo = changedRows(rows, memo);
-  if (todo.length) { const { error } = await c.from(table).upsert(todo, { onConflict: "id" }); if (error) throw new Error(error.message); for (const r of todo) memo[r.id] = rowHash(r); writeStore(hashKey, memo); }
-  const keep = new Set(rows.map((r) => r.id));
+  const send = async (rows: { id: string }[]) => (await c.from(table).upsert(rows, { onConflict: "id" })).error;
+  const forgotten = all.filter((r) => isRemoved(r.id) && memo[r.id] != null); // renvoyés un jour s'ils sont rétablis
+  if (forgotten.length) { for (const r of forgotten) delete memo[r.id]; writeStore(hashKey, memo); }
+  const todo = changedRows(all.filter((r) => !isRemoved(r.id)), memo);
+  for (let i = 0; i < todo.length; i += size) {
+    const chunk = todo.slice(i, i + size); let done = chunk;
+    const error = await send(chunk);
+    if (error && isModerationError(error.message)) {
+      // retiré à l'instant : un seul contenu refusé ne doit pas bloquer les autres
+      done = [];
+      for (const r of chunk) { const e = await send([r]); if (!e) done.push(r); else if (!isModerationError(e.message)) throw new Error(e.message); }
+    } else if (error) throw new Error(error.message);
+    for (const r of done) memo[r.id] = rowHash(r);
+    writeStore(hashKey, memo);
+  }
+  const keep = new Set(all.map((r) => r.id));
   const drop = readStore<string[]>(memoKey, []).filter((id) => !keep.has(id));
   if (drop.length) { const { error } = await c.from(table).delete().in("id", drop).eq("owner_id", uid); if (error) throw new Error(error.message); for (const id of drop) delete memo[id]; writeStore(hashKey, memo); }
   writeStore(memoKey, [...keep]);
