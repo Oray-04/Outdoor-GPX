@@ -18,9 +18,13 @@ export function LogPanel() {
     if (r.data) { const d = r.data; setMore(d.length === PAGE_SIZE); setList((cur) => before == null ? d : [...(cur ?? []), ...d]); }
   }, []);
   useEffect(() => { void load(null); }, [load]);
+  // absente (base pas à jour) ou jamais lancée : la purge n'est pas active ; on le dit au lieu de le laisser croire
+  const [purge, setPurge] = useState<{ at: string; ok: boolean; late: boolean } | null | undefined>();
+  useEffect(() => { let dead = false; void panel<{ at: string; ok: boolean; late: boolean }>("admin_purge_status").then((r) => { if (!dead) setPurge(r.data?.at ? r.data : null); }); return () => { dead = true; }; }, []);
   return (
     <section className="min-w-0"><h2 className="text-lg font-medium">Journal de modération</h2>
       <p className="mt-1 text-sm text-ink-600">Chaque action y est inscrite et ne peut être ni modifiée ni effacée. Conservation : 12 mois.</p>
+      {purge !== undefined && <p data-purge={purge ? (purge.ok && !purge.late ? "ok" : "alerte") : "inactive"} className={`mt-1 text-sm ${purge && purge.ok && !purge.late ? "text-ink-600" : "font-medium text-ink-900"}`}>{!purge ? "Suppression automatique des données arrivées à échéance : pas encore active." : `Dernière suppression automatique : ${new Date(purge.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}${!purge.ok ? ", avec une erreur" : purge.late ? ". Elle ne tourne plus depuis plus de 2 jours" : ""}.`}</p>}
       {err && <p role="alert" className="mt-3 text-sm text-danger">{err}</p>}
       <ol className="mt-3 grid gap-2">{list?.map((l) => (
         <li key={l.id} data-log={l.action} className="min-w-0 rounded-xl bg-white p-3 text-sm ring-1 ring-ink-900/8">

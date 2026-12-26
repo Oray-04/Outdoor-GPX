@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 355 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 371 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -97,7 +97,7 @@ les inscriptions légitimes pendant une heure : le CAPTCHA reste nécessaire.
 Migration `20261227000000_content_status.sql`, **non appliquée**. Statuts : `published`, `pending`, `hidden` (réversible), `removed` (administrateur seul).
 - La décision est gardée dans `private.content_moderation`, à part du contenu : supprimer puis republier ne la contourne pas. La colonne `status` en est une copie, recalculée à chaque écriture et non modifiable par l'API.
 - Masquer ou retirer exige un motif type et une phrase, lus par l'auteur (`my_moderation`), sans le nom du modérateur.
-- Suppression définitive 30 jours après le masquage, suspendue pendant une contestation. `private.purge_moderated()` est prête et testée, mais **rien ne la lance encore** : pg_cron fera l'objet d'une migration séparée.
+- Suppression définitive 30 jours après le masquage, suspendue pendant une contestation. `private.purge_moderated()` est testée ; lancée par la migration des purges, **pas encore appliquée**.
 - L'administrateur ne supprime plus directement un contenu publié : il passe par `admin_set_content_status`.
 - **Ordre** : mettre en ligne le site compatible d'abord, appliquer la migration ensuite.
 - **Limite** : une copie republiée sous un nouvel identifiant est un nouveau contenu ; c'est la suspension du compte (lot 5) qui y répond.
@@ -109,7 +109,7 @@ Migration `20261228000000_content_reports.sql`, **non appliquée** ; à applique
 - Chacun ne lit que les siens. L'auteur visé n'en sait rien. L'administrateur voit un repère court du compte, pas son identité.
 - Aucune écriture directe dans la table : `report_content` pour signaler, `admin_set_report_state` pour traiter ou rejeter.
 - Compteur des signalements à traiter dans l'onglet « Modération » de /admin. Pas d'alerte externe.
-- Effacés 6 mois après traitement par `private.purge_reports()`, prête et testée, **pas encore planifiée**. Un signalement non traité n'est jamais effacé.
+- Effacés 6 mois après traitement par `private.purge_reports()`, testée ; lancée par la migration des purges, **pas encore appliquée**. Un signalement non traité n'est jamais effacé.
 - Compte supprimé : ses signalements restent, sans identité.
 
 ## Panel de modération (lot 3)
@@ -162,6 +162,22 @@ Migration `20261231000000_account_sanctions.sql`, **non appliquée** ; à appliq
 - **Clé des empreintes** : tirée au sort par la migration et rangée dans le coffre Supabase (Vault) sous `moderation_email_key`. Personne n'a à la saisir ni à la copier. Si elle est perdue ou remplacée, les interdictions d'adresse en cours cessent d'agir ; rien d'autre n'est touché.
 - Lever l'interdiction d'une adresse dont le compte n'existe plus : `select private.unblock_email('adresse');` dans l'éditeur SQL.
 - **Storage** : aucun espace de fichiers n'existe. Si l'on en crée un, ajouter sur `storage.objects` une règle restrictive utilisant `private.is_suspended()`.
+
+## Purges programmées
+Migration `20270101000000_moderation_purges.sql`, **non appliquée**. Elle active pg_cron (gratuit) et les suppressions automatiques : à appliquer seule, en dernier, après accord séparé.
+
+| Donnée | Supprimée après | Réglage (`app_limits`) |
+|---|---|---|
+| Contenu masqué ou retiré | 30 jours, délai suspendu pendant une contestation | `moderation_purge_days` |
+| Signalement traité ou rejeté | 6 mois | `reports_keep_months` |
+| Journal et avertissements | 12 mois | `moderation_keep_months` |
+| Empreinte d'adresse bannie | 12 mois | `signup_ban_months` |
+
+- Tous les jours à 3 h 17 (UTC). Chaque purge est isolée : l'échec de l'une n'arrête pas les autres.
+- /admin → Journal affiche la date du dernier passage, et signale une erreur ou un arrêt de plus de 2 jours.
+- Voir ce qui partirait, sans rien supprimer : `select kind, content_id, purge_at from private.content_moderation where status in ('hidden', 'removed') and contested_at is null and purge_at <= now();`
+- Lancer à la main : `select private.run_purges();`. Arrêter : `select cron.unschedule('crete-moderation-purges');`.
+- Les copies de sauvegarde de Supabase suivent leur propre durée de conservation.
 
 ## Le jour de l'ouverture au public
 

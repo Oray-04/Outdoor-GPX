@@ -8,6 +8,9 @@ DIR=$(mktemp -d); chmod 755 "$DIR"; chown postgres "$DIR" 2>/dev/null || true
 PORT=${PGPORT:-54329}
 as_pg() { if [ "$(id -u)" = 0 ]; then su postgres -c "$*"; else bash -c "$*"; fi; }
 as_pg "$PGBIN/initdb -D $DIR/data -A trust >/dev/null"
+# pg_cron : le vrai s'il est installé (paquet postgresql-16-cron), sinon une doublure qui enregistre seulement la programmation
+CRON=; if [ -f "$("$PGBIN/pg_config" --sharedir 2>/dev/null || echo /usr/share/postgresql/16)/extension/pg_cron.control" ]; then CRON=1
+  printf "shared_preload_libraries = 'pg_cron'\ncron.database_name = 'crete'\ncron.use_background_workers = on\n" >> "$DIR/data/postgresql.conf"; fi
 as_pg "$PGBIN/pg_ctl -D $DIR/data -o '-p $PORT -k $DIR' -l $DIR/log -w start >/dev/null"
 trap 'as_pg "$PGBIN/pg_ctl -D $DIR/data -m immediate stop >/dev/null" || true; rm -rf "$DIR"' EXIT
 PSQL="psql -h $DIR -p $PORT -U postgres -v ON_ERROR_STOP=1 -q -X"
@@ -35,7 +38,12 @@ grant usage on schema public, extensions to anon, authenticated;
 grant usage on schema auth to anon, authenticated;
 alter database crete set search_path = "$user", public, extensions;
 SQL
-chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; (echo "-- validation des événements : essayée à part, dans links.sql"; echo "update public.app_limits set value = 0 where key = 'events_review';"; cat supabase/tests/rls.sql supabase/tests/moderation.sql supabase/tests/reports.sql supabase/tests/panel.sql supabase/tests/links.sql supabase/tests/sanctions.sql) > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
+chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"
+if [ -z "$CRON" ]; then
+  echo "create schema cron; create table cron.job (jobname text primary key, schedule text, command text); create function cron.schedule(a text, b text, c text) returns bigint language sql as 'insert into cron.job values (a, b, c) on conflict (jobname) do update set schedule = b, command = c returning 1::bigint';" >> "$DIR/stub.sql"
+  sed -i '/^create extension if not exists pg_cron/d' "$DIR/mig.sql"
+fi
+ (echo "-- validation des événements : essayée à part, dans links.sql"; echo "update public.app_limits set value = 0 where key = 'events_review';"; cat supabase/tests/rls.sql supabase/tests/moderation.sql supabase/tests/reports.sql supabase/tests/panel.sql supabase/tests/links.sql supabase/tests/sanctions.sql supabase/tests/purges.sql) > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
 as_pg "$PSQL -d crete -f $DIR/stub.sql"
 as_pg "psql -h $DIR -p $PORT -U postgres -d crete -v ON_ERROR_STOP=1 -q -X -c 'select 1'" >/dev/null
 as_pg "$PSQL -d crete -f $DIR/mig.sql"

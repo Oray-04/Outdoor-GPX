@@ -86,7 +86,7 @@ try {
   for (const t of ["moderation_log", "profile_moderation"]) { r = await api("admin", "GET", t); chk(`${t} : table non exposée, même à l'admin`, r.s === 404, r); }
   for (const f of ["log_moderation", "purge_moderation_log"]) { r = await rpc("admin", f); chk(`${f} : fonction interne non exposée`, r.s === 404, r); }
   r = await rpc("admin", "admin_contents", { p_status: "removed" }); chk("l'admin filtre les contenus retirés", r.j?.length > 0 && r.j.every((x) => x.status === "removed"), r);
-  r = await rpc("admin", "admin_log"); const n = r.j?.length; chk("l'admin lit le journal, chaque action y figure", r.j?.some((x) => x.action === "retirer" && x.content_id === "http-1") && r.j.some((x) => x.action === "signalement_traite"), r);
+  r = await rpc("admin", "admin_log"); const last = r.j?.[0]?.id; chk("l'admin lit le journal, chaque action y figure", r.j?.some((x) => x.action === "retirer" && x.content_id === "http-1") && r.j.some((x) => x.action === "signalement_traite"), r);
   r = await api("auteur", "PATCH", `profiles?id=eq.${U.auteur}`, { bio: "Texte déplacé" }); chk("(l'auteur remplit sa présentation)", r.s < 300, r);
   r = await rpc("admin", "admin_clear_bio", { p_user: U.auteur, p_reason: "autre", p_message: "Phrase d'explication." }); chk("l'admin vide une présentation", r.s < 300, r);
   await api("auteur", "PATCH", `profiles?id=eq.${U.auteur}`, { bio: "Texte déplacé" }); r = await api(null, "GET", `profiles?id=eq.${U.auteur}&select=bio`); chk("renvoyer le même texte ne le remet pas", r.j?.[0]?.bio === "", r);
@@ -98,7 +98,7 @@ try {
   r = await rpc("admin", "admin_contents", {}, aal("admin", "aal2", "x".repeat(40))); chk("2FA exigée : jeton « avec code » falsifié refusé", r.s === 401, r);
   r = await rpc("lecteur", "admin_contents", {}, aal("lecteur", "aal2")); chk("2FA : un code ne donne pas le rôle admin", r.s === 403, r);
   sql("update public.app_limits set value = 0 where key = 'moderation_require_mfa'");
-  r = await rpc("admin", "admin_log", {}, aal("admin", "aal1")); chk("2FA non exigée : l'admin modère sans code ; les refus n'ont rien écrit au journal", r.s === 200 && r.j.length === n + 1, r.j?.length);
+  r = await rpc("admin", "admin_log", {}, aal("admin", "aal1")); chk("2FA non exigée : l'admin modère sans code ; les refus n'ont rien écrit au journal", r.s === 200 && r.j.filter((x) => x.id > last).length === 1, r.j?.slice(0, 4));
 
   // Lot 4 : liens d'inscription et premiers événements
   sql("update public.app_limits set value = 1 where key = 'events_review'");
