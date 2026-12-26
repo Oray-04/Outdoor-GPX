@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, MapPin, CalendarDays, ExternalLink, Settings, Download, FolderOpen, Route as RouteIcon, TriangleAlert } from "lucide-react";
+import { LinkHost } from "@/components/events/link-host";
 import { ReportButton } from "@/components/ui/report-button";
 import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { Badge } from "@/components/ui/badge";
@@ -66,6 +67,7 @@ export function EventPage({ id }: { id: string }) {
           <p className="mt-1 text-sm text-ink-500">Organisé par {ev.ownerId ? <Link className="font-medium text-pine-700 underline" href={ownerHref(ev.ownerId)}>{ev.organizer}</Link> : ev.organizer}</p></div>
         <div className="flex flex-wrap gap-2">
           {url && <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ember-600 px-5 font-medium text-white hover:bg-ember-700"><ExternalLink className="size-4" />S'inscrire</a>}
+          {url && <LinkHost url={url} className="self-center text-sm" />}
           {mine && <Link href={manageHref(ev.id)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-ink-200 bg-white px-5 font-medium hover:bg-ink-50"><Settings className="size-4" />Gérer</Link>}
         </div>
       </header>

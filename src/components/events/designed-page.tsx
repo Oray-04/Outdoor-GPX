@@ -8,6 +8,7 @@ import { POST_KINDS, type EventModel, type Race } from "@/lib/events";
 import { SPORTS } from "@/lib/sports";
 import type { RouteVM } from "@/lib/route-model";
 import { FORMATS, type GpsFormat } from "@/lib/formats";
+import { LinkHost } from "./link-host";
 import { ReportButton } from "@/components/ui/report-button";
 import { ModerationNotice } from "@/components/ui/moderation-notice";
 import { collectionHref, manageHref, routeHref } from "@/lib/url";
@@ -53,6 +54,7 @@ export function DesignedEventPage({ ev, design, routeOf, url, collectionId, canE
             </div>
             <div className="flex flex-wrap gap-2">
               {url && <A href={url} ext className={`ev-cta ${cta}`}><ExternalLink className="size-4" />S&apos;inscrire</A>}
+              {url && <LinkHost url={url} className="self-center text-sm" />}
               {canEdit && !preview && <><Link href={`${manageHref(ev.id)}#rubrique-page`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/90 px-4 font-medium text-ink-900 hover:bg-white"><Palette className="size-4" />Personnaliser</Link><Link href={manageHref(ev.id)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/90 px-4 font-medium text-ink-900 hover:bg-white"><Settings className="size-4" />Gérer</Link></>}
             </div>
           </div>
@@ -98,7 +100,7 @@ function Block({ b, ev, runner, routeOf, url, collectionId, canEdit, dl, preview
     case "inscription": return (
       <section aria-label={title} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6" style={{ background: "var(--ev-primary)", color: "var(--ev-on-primary)" }}>
         <div className="min-w-0"><p className="text-xl font-medium">{title}</p><p className="mt-1 text-sm opacity-90">{b.text?.trim() || (url ? "Réservez votre dossard en ligne." : "Les inscriptions ouvriront prochainement.")}</p></div>
-        {url && <A href={url} ext className="ev-cta inline-flex h-11 items-center gap-2 rounded-xl px-5 font-medium"><ExternalLink className="size-4" />S&apos;inscrire</A>}
+        {url && <div className="grid min-w-0 justify-items-start gap-1"><A href={url} ext className="ev-cta inline-flex h-11 items-center gap-2 rounded-xl px-5 font-medium"><ExternalLink className="size-4" />S&apos;inscrire</A><LinkHost url={url} className="text-xs" /></div>}
       </section>);
     case "courses": return ev.races.length ? <Section title={title}>
       {collectionId && <p className="-mt-1 mb-3"><A href={collectionHref(collectionId)} className="inline-flex items-center gap-2 text-sm font-medium underline" style={{ color: "var(--ev-link)" }}><FolderOpen className="size-4" />Tous les parcours de l&apos;événement</A></p>}

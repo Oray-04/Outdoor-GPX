@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 254 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 306 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -142,6 +142,15 @@ update public.app_limits set value = 0 where key = 'moderation_require_mfa';
 ```
 
 Le mot de passe suffit alors de nouveau. L'appareil perdu reste enregistré sur le compte : son retrait se fait côté Supabase, étape à vérifier pendant la répétition.
+
+## Liens d'événements et premiers événements (lot 4)
+Migration `20261230000000_event_links.sql`, **non appliquée** ; à appliquer après `moderation_panel`.
+- Lien d'inscription : https et nom de domaine uniquement. Adresses IP (même déguisées), identifiants et raccourcisseurs connus sont refusés par le site **et** par la base.
+- Liste des raccourcisseurs : `src/lib/link-rules.ts` et `private.link_shorteners` (un test vérifie qu'elles sont identiques). Ajout immédiat, sans redéployer : `insert into private.link_shorteners (host) values ('exemple.co');`. Aucune liste n'est complète.
+- Le site de destination est affiché à côté du bouton « S'inscrire ». Aucune adresse n'est ouverte par le serveur.
+- Premier événement d'un compte : en attente jusqu'à l'approbation. Ensuite, publication directe, tant qu'aucun de ses contenus n'est masqué ou supprimé et qu'aucun signalement pour lien frauduleux ou contenu inapproprié n'est marqué « traité ».
+- Événement publié dont le site du lien change : remis en attente, même s'il est supprimé puis recréé. Réglage : `events_review` (1 = oui).
+- **Limite** : le contenu d'un site peut changer après l'approbation sans que l'adresse change. Les signalements servent à cela.
 
 ## Le jour de l'ouverture au public
 

@@ -1,3 +1,4 @@
+import { checkLink } from "./link-rules";
 import type { Sport } from "./sports";
 import { haversine, trackStats } from "./geo";
 import type { Pt } from "./types";
@@ -263,17 +264,5 @@ export function proposePosts({ race, coords, pois = [], roads = [], newId }: Pro
   return out.sort((a, b) => a.km - b.km);
 }
 
-/**
- * Lien d'inscription publiable : https uniquement (http, javascript:, data:… refusés), avec un nom d'hôte,
- * sans identifiants intégrés (https://utilisateur:mdp@…). Renvoie l'adresse normalisée, ou null.
- * Même règle que la contrainte de la base (public_events_url_https).
- */
-export function httpsUrl(raw: string | null | undefined): string | null {
-  const v = (raw ?? "").trim();
-  if (!v || v.length > 500 || !/^https:\/\//i.test(v)) return null;
-  try {
-    const u = new URL(v);
-    if (u.protocol !== "https:" || !u.hostname.includes(".") || u.username || u.password) return null;
-    return u.href;
-  } catch { return null; }
-}
+/** Lien d'inscription publiable, normalisé, ou null (règle et raisons de refus : link-rules.ts). */
+export const httpsUrl = (raw: string | null | undefined): string | null => checkLink(raw).url;

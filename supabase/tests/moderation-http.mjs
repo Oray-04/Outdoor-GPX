@@ -99,6 +99,18 @@ try {
   r = await rpc("lecteur", "admin_contents", {}, aal("lecteur", "aal2")); chk("2FA : un code ne donne pas le rôle admin", r.s === 403, r);
   sql("update public.app_limits set value = 0 where key = 'moderation_require_mfa'");
   r = await rpc("admin", "admin_log", {}, aal("admin", "aal1")); chk("2FA non exigée : l'admin modère sans code ; les refus n'ont rien écrit au journal", r.s === 200 && r.j.length === n + 1, r.j?.length);
+
+  // Lot 4 : liens d'inscription et premiers événements
+  sql("update public.app_limits set value = 1 where key = 'events_review'");
+  const evt = (id, registration_url) => api("auteur", "POST", "public_events?on_conflict=id", [{ id, owner_id: U.auteur, name: "Trail", date: "2027-06-01", registration_url }]);
+  const seesEvent = async (who, id) => (await api(who, "GET", `public_events?id=eq.${id}&select=id,status`)).j;
+  for (const u of ["http://exemple.fr", "https://127.0.0.1/x", "https://2130706433", "https://banque.fr@pirate.fr", "https://bit.ly/x"]) { r = await evt("http-ev-ko", u); chk(`lien refusé en base : ${u}`, r.s >= 400, r); }
+  r = await evt("http-ev", "https://inscription.fr"); let a4 = await seesEvent("auteur", "http-ev"), v4 = await seesEvent(null, "http-ev"); chk("premier événement : en attente, vu de son auteur, invisible du visiteur", r.s < 300 && a4[0]?.status === "pending" && v4.length === 0, { r, a4, v4 });
+  r = await api("auteur", "PATCH", "public_events?id=eq.http-ev", { status: "published" }); chk("l'auteur ne s'approuve pas lui-même", r.s === 403, r);
+  r = await rpc("auteur", "admin_set_content_status", { p_kind: "event", p_id: "http-ev", p_status: "published" }); chk("ni par la fonction d'administration", r.s === 403, r);
+  r = await rpc("admin", "admin_pending_count"); chk("l'admin voit un contenu à valider", r.j === 1, r);
+  r = await rpc("admin", "admin_set_content_status", { p_kind: "event", p_id: "http-ev", p_status: "published" }); v4 = await seesEvent(null, "http-ev"); chk("approuvé : visible du visiteur", r.s < 300 && v4.length === 1, { r, v4 });
+  r = await evt("http-ev", "https://pirate.fr"); v4 = await seesEvent(null, "http-ev"); chk("site du lien changé après approbation : invisible du visiteur", r.s < 300 && v4.length === 0, { r, v4 });
 } finally { srv.kill(); }
 console.log(`HTTP : ${ok} réussies, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

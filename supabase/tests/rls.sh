@@ -30,7 +30,7 @@ grant usage on schema public, extensions to anon, authenticated;
 grant usage on schema auth to anon, authenticated;
 alter database crete set search_path = "$user", public, extensions;
 SQL
-chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; cat supabase/tests/rls.sql supabase/tests/moderation.sql supabase/tests/reports.sql supabase/tests/panel.sql > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
+chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; (echo "-- validation des événements : essayée à part, dans links.sql"; echo "update public.app_limits set value = 0 where key = 'events_review';"; cat supabase/tests/rls.sql supabase/tests/moderation.sql supabase/tests/reports.sql supabase/tests/panel.sql supabase/tests/links.sql) > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
 as_pg "$PSQL -d crete -f $DIR/stub.sql"
 as_pg "psql -h $DIR -p $PORT -U postgres -d crete -v ON_ERROR_STOP=1 -q -X -c 'select 1'" >/dev/null
 as_pg "$PSQL -d crete -f $DIR/mig.sql"

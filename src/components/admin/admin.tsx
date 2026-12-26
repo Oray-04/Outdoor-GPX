@@ -18,7 +18,7 @@ import { PublicationsPanel } from "./publications-panel";
 import { AccountsPanel } from "./accounts-panel";
 import { LogPanel } from "./log-panel";
 import { SecurityPanel } from "./security-panel";
-import { newReportCount } from "@/lib/reports";
+import { newReportCount, pendingCount } from "@/lib/reports";
 import { routeHref, manageHref } from "@/lib/url";
 
 type Tab = "consommation" | "apercu" | "parcours" | "moderation" | "publications" | "comptes" | "journal" | "securite" | "evenements" | "categories" | "editorial" | "donnees";
@@ -29,14 +29,14 @@ function storageBytes() { let n = 0; try { for (let i = 0; i < localStorage.leng
 
 export function Admin() {
   const [tab, setTab] = useState<Tab>("apercu");
-  const { isAdmin } = useAuth(), [todo, setTodo] = useState(0); // signalements à traiter
-  const count = useCallback(() => { if (isAdmin) newReportCount().then(setTodo).catch(() => {}); }, [isAdmin]);
+  const { isAdmin } = useAuth(), [todo, setTodo] = useState({ moderation: 0, publications: 0 }); // signalements à traiter, contenus à valider
+  const count = useCallback(() => { if (isAdmin) Promise.all([newReportCount(), pendingCount()]).then(([moderation, publications]) => setTodo({ moderation, publications })).catch(() => {}); }, [isAdmin]);
   useEffect(count, [count]);
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="page-title">Administration</h1>
       <p className="mt-3 max-w-3xl text-sm text-ink-600">Modération, Publications, Comptes, Journal, Sécurité et Consommation concernent le <b className="font-medium">site en ligne</b> : la base de données vérifie votre compte administrateur à chaque action. Les autres onglets n&apos;agissent que sur les données de <b className="font-medium">cet appareil</b>.</p>
-      <div className="mt-4 flex overflow-x-auto border-b border-ink-900/8" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-3 text-sm font-medium", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}{k === "moderation" && todo > 0 && <span className="relative ml-2 text-ember-700">{todo}<span className="sr-only"> signalement(s) à traiter</span></span>}</button>)}</div>
+      <div className="mt-4 flex overflow-x-auto border-b border-ink-900/8" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-3 text-sm font-medium", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}{(k === "moderation" || k === "publications") && todo[k] > 0 && <span className="relative ml-2 text-ember-700">{todo[k]}<span className="sr-only"> {k === "moderation" ? "signalement(s) à traiter" : "contenu(s) à valider"}</span></span>}</button>)}</div>
       <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation onChange={count} />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, publications: <AdminOnly><PublicationsPanel onChange={count} /></AdminOnly>, comptes: <AdminOnly><AccountsPanel onChange={count} /></AdminOnly>, journal: <AdminOnly><LogPanel /></AdminOnly>, securite: <AdminOnly><SecurityPanel /></AdminOnly> }[tab]}</div>
     </div>
   );

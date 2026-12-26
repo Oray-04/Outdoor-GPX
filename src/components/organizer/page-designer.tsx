@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { useAllRoutes } from "@/lib/route-vm";
 import { eventHref } from "@/lib/url";
-import type { EventModel } from "@/lib/events";
+import { httpsUrl, type EventModel } from "@/lib/events";
 import { BLOCKS, PRESETS, MAX_IMAGE_CHARS, addBlock, addable, canEditEventPage, startingDesign, usePageDefaults, savePageDefaults, clearPageDefaults, fromDefaults, moveBlock, normalizeDesign, patchBlock, removeBlock, type BlockKind, type EventPageDesign, type PageTheme } from "@/lib/event-page";
 import { DesignedEventPage } from "@/components/events/designed-page";
 import { runnerMap } from "@/lib/public-map";
@@ -108,7 +108,7 @@ export function PageDesigner({ ev, save }: { ev: EventModel; save: (fn: (e: Even
           <div className="flex gap-1 rounded-xl bg-ink-100 p-1" role="group" aria-label="Taille de l'aperçu">{([["ordinateur", Monitor], ["mobile", Smartphone]] as const).map(([k, I]) => <button key={k} type="button" aria-pressed={device === k} aria-label={`Aperçu ${k}`} onClick={() => setDevice(k)} className={clsx("grid h-8 w-10 place-items-center rounded-lg", device === k ? "bg-white shadow" : "text-ink-500")}><I className="size-4" /></button>)}</div></div>
         <div className="overflow-hidden rounded-2xl bg-ink-200/60 p-2 ring-1 ring-ink-900/8">
           <div className={clsx("mx-auto max-h-[44rem] overflow-y-auto overflow-x-hidden rounded-xl bg-white shadow", device === "mobile" ? "w-[23rem] max-w-full" : "w-full")} data-page-preview>
-            <DesignedEventPage ev={ev} design={design} routeOf={routeOf} url={/^https?:\/\//i.test(ev.registrationUrl) ? ev.registrationUrl : null} collectionId={ev.collectionId} canEdit dl={() => {}} preview runner={runnerMap(ev, (rid) => routeOf(rid)?.pois ?? [])} />
+            <DesignedEventPage ev={ev} design={design} routeOf={routeOf} url={httpsUrl(ev.registrationUrl)} collectionId={ev.collectionId} canEdit dl={() => {}} preview runner={runnerMap(ev, (rid) => routeOf(rid)?.pois ?? [])} />
           </div>
         </div>
       </div>

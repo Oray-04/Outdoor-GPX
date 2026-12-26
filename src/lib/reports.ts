@@ -26,6 +26,11 @@ export async function sendReport(kind: ContentKind, id: string, reason: string, 
   const { error } = await cloud()!.rpc("report_content", { p_kind: kind, p_id: id, p_reason: reason, p_message: message.trim() });
   return error ? reportError(error) : null;
 }
+/** Nombre de contenus en attente de validation (0 si la base n'est pas à jour ou si la lecture échoue). */
+export async function pendingCount(): Promise<number> {
+  const { data, error } = await cloud()!.rpc("admin_pending_count");
+  return error ? 0 : Number(data) || 0;
+}
 /** Nombre de signalements à traiter (0 si la base n'est pas à jour ou si la lecture échoue). */
 export async function newReportCount(): Promise<number> {
   const { data, error } = await cloud()!.rpc("admin_report_count");

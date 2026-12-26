@@ -29,6 +29,8 @@ const isItem = (x: Partial<ModerationItem> | null): x is ModerationItem => !!x &
 export const missingInDb = (e: { code?: string } | null) => e?.code === "PGRST202" || e?.code === "42883" || e?.code === "42703";
 /** Refus de la base parce que le contenu a été retiré : ne concerne que ce contenu, pas toute la synchronisation. */
 export const isModerationError = (message: string) => /^MODERATION/.test(message);
+/** Lien refusé par la base (liste de raccourcisseurs plus récente que celle du site) : ne concerne que cet événement. */
+export const isLinkError = (message: string) => /^LIEN/.test(message);
 /** Seuls les contenus publiés figurent dans les listes (statut absent : base d'avant la migration). */
 export const isPublished = (r: { status?: string }) => !r.status || r.status === "published";
 
