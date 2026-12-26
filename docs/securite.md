@@ -11,7 +11,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   (migration `20261211000000_public_read_switch.sql`).
   - `0` (actuel) : lisibles seulement par les comptes connectés, même par appel direct à l'API.
   - `1` : lisibles par tous (site public).
-- **Écriture** : chaque contenu n'est modifiable que par son propriétaire ; suppression aussi par un administrateur.
+- **Écriture** : chaque contenu n'est modifiable que par son propriétaire ; suppression aussi par un administrateur (par les fonctions de modération une fois la migration du lot 1 appliquée).
 - **Administrateur** : la colonne `is_admin` n'est ni lisible ni modifiable par les utilisateurs ; les fonctions
   d'administration refusent les non-administrateurs.
 - **Limites anti-abus** : débit d'écriture, nombre et taille des contenus par compte, mode économie quand la base se remplit
@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 208 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 254 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -112,6 +112,37 @@ Migration `20261228000000_content_reports.sql`, **non appliquée** ; à applique
 - Effacés 6 mois après traitement par `private.purge_reports()`, prête et testée, **pas encore planifiée**. Un signalement non traité n'est jamais effacé.
 - Compte supprimé : ses signalements restent, sans identité.
 
+## Panel de modération (lot 3)
+Migration `20261229000000_moderation_panel.sql`, **non appliquée** ; à appliquer après les deux précédentes.
+- **Contrôle** : chaque fonction appelle `private.require_moderator()` dans la base. Les onglets de /admin ne protègent rien par eux-mêmes.
+- **Journal** (`private.moderation_log`) : ajout seul. Un déclencheur refuse modification, effacement et vidage, même au propriétaire de la base. Deux exceptions : identité et phrase libre retirées quand le compte est supprimé, lignes effacées après 12 mois (`private.purge_moderation_log()`, testée, **pas encore planifiée**). Une personne ayant accès au tableau de bord Supabase pourrait désactiver ce déclencheur : le journal protège des erreurs et de l'API, pas du titulaire du projet.
+- L'action et sa ligne de journal sont dans la même transaction : l'une n'existe pas sans l'autre. Masquer ou supprimer un contenu traite ses signalements en attente.
+- **Comptes** : recherche par identifiant, repère court ou adresse e-mail exacte. Adresse, prénom et nom ne sont jamais renvoyés.
+- **Présentation vidée** : le compte garde son nom ; la personne lit le motif dans « Mon espace » ; le même texte ne peut pas être remis (empreinte gardée 12 mois).
+
+### Double authentification de l'administrateur
+Prête dans /admin, onglet « Sécurité », et **non exigée** (`moderation_require_mfa` = 0). Tant qu'elle ne l'est pas, le mot de passe suffit pour modérer, même si un appareil est enregistré.
+
+Ordre à suivre, sans rien sauter :
+1. Vérifier l'accès à supabase.com **sans** le téléphone qui servira aux codes. C'est la sortie de secours.
+2. /admin → Sécurité : activer, puis ajouter un **deuxième appareil**.
+3. Se déconnecter, se reconnecter, saisir le code avec chaque appareil.
+4. Répéter la récupération : passer le réglage à 1, vérifier que modérer sans code est refusé, le remettre à 0 depuis Supabase, vérifier que l'accès revient.
+5. Seulement ensuite, rendre le code obligatoire (SQL Editor). Sans appareil validé, cette commande ne change rien :
+
+```sql
+update public.app_limits set value = 1 where key = 'moderation_require_mfa' and exists (
+  select 1 from auth.mfa_factors f join public.profiles p on p.id = f.user_id where p.is_admin and f.status = 'verified');
+```
+
+**Téléphone perdu** : utiliser l'appareil de secours, puis retirer l'appareil perdu dans l'onglet « Sécurité ». Sans appareil de secours, dans le SQL Editor de Supabase :
+
+```sql
+update public.app_limits set value = 0 where key = 'moderation_require_mfa';
+```
+
+Le mot de passe suffit alors de nouveau. L'appareil perdu reste enregistré sur le compte : son retrait se fait côté Supabase, étape à vérifier pendant la répétition.
+
 ## Le jour de l'ouverture au public
 
 1. Base (SQL Editor) : `update public.app_limits set value = 1 where key = 'public_read';`
@@ -124,7 +155,6 @@ Retour en privé : faire l'inverse (`public_read` = 0, `NEXT_PUBLIC_LOCK` = 1).
 
 ## Points restants, sans risque immédiat
 
-- Les signalements d'erreur des visiteurs restent sur leur appareil : l'administrateur ne les reçoit pas. Pour un site
-  public avec beaucoup de contributeurs, prévoir un signalement partagé (modération).
+- Tant que la migration du lot 2 n'est pas appliquée, aucun signalement ne parvient à l'administrateur.
 - La lecture des contenus publics ne peut pas être limitée par adresse IP dans la base ; la bande passante gratuite
   (5 Go / mois) peut être consommée par un tiers (voir `docs/couts.md`).

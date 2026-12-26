@@ -78,6 +78,27 @@ try {
   for (const [f, b] of [["admin_reports", {}], ["admin_report_count", {}], ["admin_set_report_state", { p_id: rid, p_state: "traite" }]]) { r = await api("lecteur", "POST", `rpc/${f}`, b); chk(`${f} : refusé à un compte ordinaire`, r.s === 403, r); }
   r = await api("admin", "POST", "rpc/admin_set_report_state", { p_id: rid, p_state: "traite" }); chk("l'admin traite un signalement", r.s < 300, r);
   r = await api("admin", "POST", "rpc/admin_reports", {}); chk("l'admin lit la file", r.j?.some((x) => x.id === rid && x.state === "traite"), r.s);
+
+  // Lot 3 : panel, journal, double authentification
+  const rpc = (who, f, b = {}, token) => api(who, "POST", `rpc/${f}`, b, token), aal = (who, level, key) => jwt({ role: "authenticated", sub: U[who], aal: level }, key);
+  const calls = [["admin_contents", {}], ["admin_members", { p_query: "http" }], ["admin_log", {}], ["admin_mfa_required", {}], ["admin_clear_bio", { p_user: U.auteur, p_reason: "autre", p_message: "Phrase d'explication." }], ["admin_set_contested", { p_kind: "route", p_id: "http-1", p_contested: true }]];
+  for (const [f, b] of calls) { const a = await rpc("lecteur", f, b), v0 = await rpc(null, f, b); chk(`${f} : refusé au compte ordinaire et au visiteur`, a.s === 403 && v0.s === 401, [a, v0]); }
+  for (const t of ["moderation_log", "profile_moderation"]) { r = await api("admin", "GET", t); chk(`${t} : table non exposée, même à l'admin`, r.s === 404, r); }
+  for (const f of ["log_moderation", "purge_moderation_log"]) { r = await rpc("admin", f); chk(`${f} : fonction interne non exposée`, r.s === 404, r); }
+  r = await rpc("admin", "admin_contents", { p_status: "removed" }); chk("l'admin filtre les contenus retirés", r.j?.length > 0 && r.j.every((x) => x.status === "removed"), r);
+  r = await rpc("admin", "admin_log"); const n = r.j?.length; chk("l'admin lit le journal, chaque action y figure", r.j?.some((x) => x.action === "retirer" && x.content_id === "http-1") && r.j.some((x) => x.action === "signalement_traite"), r);
+  r = await api("auteur", "PATCH", `profiles?id=eq.${U.auteur}`, { bio: "Texte déplacé" }); chk("(l'auteur remplit sa présentation)", r.s < 300, r);
+  r = await rpc("admin", "admin_clear_bio", { p_user: U.auteur, p_reason: "autre", p_message: "Phrase d'explication." }); chk("l'admin vide une présentation", r.s < 300, r);
+  await api("auteur", "PATCH", `profiles?id=eq.${U.auteur}`, { bio: "Texte déplacé" }); r = await api(null, "GET", `profiles?id=eq.${U.auteur}&select=bio`); chk("renvoyer le même texte ne le remet pas", r.j?.[0]?.bio === "", r);
+  r = await rpc("auteur", "my_profile_notice"); chk("l'auteur lit pourquoi, sans le nom du modérateur", r.j?.length === 1 && !JSON.stringify(r.j).includes(U.admin), r);
+  sql("update public.app_limits set value = 1 where key = 'moderation_require_mfa'");
+  r = await rpc("admin", "admin_contents", {}, aal("admin", "aal1")); chk("2FA exigée : jeton sans code refusé", r.s === 403 && /double authentification/.test(r.j?.message), r);
+  r = await set("admin", "http-3", "hidden", aal("admin", "aal1")); v = await seen(null, "http-3"); chk("2FA exigée : l'action sans code n'a aucun effet", r.s === 403 && v === "1/1/1/1", { r, v });
+  r = await rpc("admin", "admin_contents", {}, aal("admin", "aal2")); chk("2FA exigée : jeton avec code accepté", r.s === 200, r);
+  r = await rpc("admin", "admin_contents", {}, aal("admin", "aal2", "x".repeat(40))); chk("2FA exigée : jeton « avec code » falsifié refusé", r.s === 401, r);
+  r = await rpc("lecteur", "admin_contents", {}, aal("lecteur", "aal2")); chk("2FA : un code ne donne pas le rôle admin", r.s === 403, r);
+  sql("update public.app_limits set value = 0 where key = 'moderation_require_mfa'");
+  r = await rpc("admin", "admin_log", {}, aal("admin", "aal1")); chk("2FA non exigée : l'admin modère sans code ; les refus n'ont rien écrit au journal", r.s === 200 && r.j.length === n + 1, r.j?.length);
 } finally { srv.kill(); }
 console.log(`HTTP : ${ok} réussies, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

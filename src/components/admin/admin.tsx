@@ -2,10 +2,9 @@
 import { undoable, ask } from "@/components/ui/feedback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Trash2, BadgeCheck, Download, Upload, Plus, ShieldAlert } from "lucide-react";
+import { Trash2, BadgeCheck, Download, Upload, Plus } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { activitiesRepo, collectionsRepo, eventsRepo, reviewsRepo, routesRepo, saveEditorial, saveTerrains, useEditorial, useTerrains } from "@/lib/repo";
 import { useVerified } from "@/lib/route-vm";
 import { writeStore } from "@/lib/store";
@@ -13,16 +12,17 @@ import { download } from "@/lib/formats";
 import { fmtKm } from "@/lib/geo";
 import { fromSaved } from "@/lib/route-model";
 import { useAuth } from "@/lib/auth";
-import { cloud } from "@/lib/cloud";
-import { Field } from "@/components/ui/field";
-import { missingInDb, REASONS, STATUS_LABEL, type ContentStatus } from "@/lib/moderation";
 import { UsagePanel } from "./usage-panel";
 import { ReportsPanel } from "./reports-panel";
+import { PublicationsPanel } from "./publications-panel";
+import { AccountsPanel } from "./accounts-panel";
+import { LogPanel } from "./log-panel";
+import { SecurityPanel } from "./security-panel";
 import { newReportCount } from "@/lib/reports";
 import { routeHref, manageHref } from "@/lib/url";
 
-type Tab = "consommation" | "apercu" | "parcours" | "moderation" | "evenements" | "categories" | "editorial" | "donnees" | "membres";
-const TABS: [Tab, string][] = [["apercu", "Aperçu"], ["consommation", "Consommation"], ["parcours", "Parcours"], ["moderation", "Modération"], ["evenements", "Événements"], ["categories", "Catégories"], ["editorial", "Contenus"], ["donnees", "Données"], ["membres", "Parcours publics"]];
+type Tab = "consommation" | "apercu" | "parcours" | "moderation" | "publications" | "comptes" | "journal" | "securite" | "evenements" | "categories" | "editorial" | "donnees";
+const TABS: [Tab, string][] = [["apercu", "Aperçu"], ["moderation", "Modération"], ["publications", "Publications"], ["comptes", "Comptes"], ["journal", "Journal"], ["securite", "Sécurité"], ["consommation", "Consommation"], ["parcours", "Parcours"], ["evenements", "Événements"], ["categories", "Catégories"], ["editorial", "Contenus"], ["donnees", "Données"]];
 const PREFIX = "crete:";
 
 function storageBytes() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(PREFIX)) n += k.length + (localStorage.getItem(k)?.length ?? 0); } } catch { /* indisponible */ } return n * 2; }
@@ -35,9 +35,9 @@ export function Admin() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="page-title">Administration</h1>
-      <div className="mt-3 flex items-start gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm"><ShieldAlert className="mt-1 size-4 shrink-0 text-warn" /><p>Cette console agit sur les données de <b>cet appareil</b>. Elle n'est protégée par aucun compte (étape 2 reportée) : ne la déployez pas publiquement en l'état.</p></div>
+      <p className="mt-3 max-w-3xl text-sm text-ink-600">Modération, Publications, Comptes, Journal, Sécurité et Consommation concernent le <b className="font-medium">site en ligne</b> : la base de données vérifie votre compte administrateur à chaque action. Les autres onglets n&apos;agissent que sur les données de <b className="font-medium">cet appareil</b>.</p>
       <div className="mt-4 flex overflow-x-auto border-b border-ink-900/8" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 px-4 py-3 text-sm font-medium", tab === k ? "border-b-2 border-pine-600 text-pine-700" : "text-ink-500")}>{l}{k === "moderation" && todo > 0 && <span className="relative ml-2 text-ember-700">{todo}<span className="sr-only"> signalement(s) à traiter</span></span>}</button>)}</div>
-      <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation onChange={count} />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, membres: <Members /> }[tab]}</div>
+      <div className="mt-6">{{ consommation: <UsagePanel />, apercu: <Overview />, parcours: <RoutesAdmin />, moderation: <Moderation onChange={count} />, evenements: <EventsAdmin />, categories: <Categories />, editorial: <EditorialAdmin />, donnees: <DataAdmin />, publications: <AdminOnly><PublicationsPanel onChange={count} /></AdminOnly>, comptes: <AdminOnly><AccountsPanel onChange={count} /></AdminOnly>, journal: <AdminOnly><LogPanel /></AdminOnly>, securite: <AdminOnly><SecurityPanel /></AdminOnly> }[tab]}</div>
     </div>
   );
 }
@@ -127,56 +127,9 @@ function DataAdmin() {
   );
 }
 
-interface PublicRow { id: string; name: string; owner_id: string; distance_m: number; updated_at: string; status?: ContentStatus }
-function Members() {
+/** Onglets qui agissent sur le site en ligne. L'affichage est un confort : c'est la base qui refuse les autres comptes. */
+function AdminOnly({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
-  const [routes, setRoutes] = useState<PublicRow[] | null>(null);
-  const [names, setNames] = useState<Record<string, string>>({});
-  const [err, setErr] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(null); // parcours dont le formulaire de masquage est ouvert
-  const [reason, setReason] = useState(""); const [message, setMessage] = useState(""); const [tried, setTried] = useState(false); const [busy, setBusy] = useState(false);
-  const load = async () => {
-    const c = cloud(); if (!c) return;
-    const list = (cols: string) => c.from("public_routes").select(cols).order("updated_at", { ascending: false }).limit(200);
-    let r = await list("id,name,owner_id,distance_m,updated_at,status");
-    if (r.error && missingInDb(r.error)) r = await list("id,name,owner_id,distance_m,updated_at"); // base d'avant la migration des statuts
-    if (r.error) { setErr(r.error.message); return; }
-    const rows = (r.data ?? []) as unknown as PublicRow[];
-    // seulement les profils des auteurs affichés (pas toute la table)
-    const owners = [...new Set(rows.map((x) => x.owner_id))];
-    const p = owners.length ? await c.from("profiles").select("id,display_name").in("id", owners) : { data: [], error: null };
-    if (p.error) { setErr(p.error.message); return; }
-    setErr(null); setRoutes(rows); setNames(Object.fromEntries((p.data ?? []).map((x) => [x.id, x.display_name])));
-  };
-  useEffect(() => { if (auth.isAdmin) load(); }, [auth.isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const decide = async (id: string, status: ContentStatus) => {
-    setBusy(true);
-    const { error } = await cloud()!.rpc("admin_set_content_status", { p_kind: "route", p_id: id, p_status: status, p_reason: status === "hidden" ? reason : null, p_message: status === "hidden" ? message.trim() : "" });
-    setBusy(false);
-    if (error) { setErr(missingInDb(error) ? "Le masquage sera disponible après la mise à jour de la base de données." : error.message); return; }
-    setOpen(null); await load();
-  };
-  const hide = (id: string) => { setTried(true); if (reason && message.trim().length >= 10) void decide(id, "hidden"); };
-  const input = "rounded-lg border border-ink-200 bg-white px-3 text-sm font-normal";
-
-  if (!auth.enabled) return <div className="max-w-2xl rounded-xl bg-white p-5 ring-1 ring-ink-900/8 text-sm text-ink-700"><h2 className="text-lg font-medium">Membres et parcours publics</h2><p className="mt-2">Disponible quand les comptes seront activés. Pas d'abonnement ni de paiement.</p><Badge tone="ember" className="mt-3">Comptes non activés</Badge></div>;
-  if (!auth.user || !auth.isAdmin) return <div className="max-w-2xl rounded-xl bg-white p-5 ring-1 ring-ink-900/8 text-sm text-ink-700"><h2 className="text-lg font-medium">Modération des parcours publics</h2><p className="mt-2">Réservé aux administrateurs : {auth.user ? "votre compte n'a pas ce droit (colonne is_admin du profil, à activer dans la base)." : "connectez-vous avec un compte administrateur."}</p>{!auth.user && <Link href="/connexion" className="mt-3 inline-block font-medium text-pine-700 underline">Se connecter</Link>}</div>;
-  return (
-    <div><h2 className="text-lg font-medium">Parcours publics ({routes?.length ?? "…"})</h2>{err && <p role="alert" className="mt-2 text-sm text-danger">{err}</p>}
-      <ul className="mt-3 grid gap-2">{routes?.map((r) => { const st = r.status ?? "published"; return (
-        <li key={r.id} className="min-w-0 rounded-xl bg-white p-3 ring-1 ring-ink-900/8">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1"><Link href={routeHref(r.id)} className="font-medium hover:text-pine-700">{r.name}</Link><p className="text-xs text-ink-500">par {names[r.owner_id] || "membre"} · {fmtKm(r.distance_m)} · {new Date(r.updated_at).toLocaleDateString("fr-FR")}{st !== "published" && <> · <Badge tone="ember">{STATUS_LABEL[st]}</Badge></>}</p></div>
-            {st === "published"
-              ? <Button className="min-h-11" size="sm" variant="secondary" aria-expanded={open === r.id} onClick={() => { setOpen(open === r.id ? null : r.id); setReason(""); setMessage(""); setTried(false); }}>Masquer</Button>
-              : <Button className="min-h-11" size="sm" variant="secondary" disabled={busy} onClick={() => void decide(r.id, "published")}>Rétablir</Button>}
-          </div>
-          {open === r.id && <form noValidate className="mt-3 grid max-w-xl gap-3" onSubmit={(e) => { e.preventDefault(); hide(r.id); }}>
-            <Field l="Motif" required error={tried && !reason ? "Choisissez un motif." : null}><select required aria-invalid={tried && !reason} value={reason} onChange={(e) => setReason(e.target.value)} className={`${input} h-11 w-full min-w-0`}><option value="">Choisir…</option>{Object.entries(REASONS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
-            <Field l="Explication lue par l'auteur" required hint="Dites précisément ce qui pose problème." error={tried && message.trim().length < 10 ? "Écrivez une phrase d'au moins 10 caractères." : null}><textarea required aria-invalid={tried && message.trim().length < 10} maxLength={500} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className={`${input} w-full min-w-0 py-2`} /></Field>
-            <p className="text-xs text-ink-500">Le parcours disparaît du public tout de suite. Vous pouvez le rétablir ; sinon, il est supprimé après 30 jours.</p>
-            <div className="flex flex-wrap gap-2"><Button type="submit" variant="brand" disabled={busy}>Masquer le parcours</Button><Button type="button" variant="ghost" onClick={() => setOpen(null)}>Annuler</Button></div>
-          </form>}
-        </li>); })}{routes && !routes.length && <li className="text-sm text-ink-500">Aucun parcours public.</li>}</ul></div>
-  );
+  if (auth.isAdmin) return <>{children}</>;
+  return <div className="max-w-2xl rounded-2xl bg-white p-5 text-sm text-ink-700 ring-1 ring-ink-900/8"><h2 className="text-lg font-medium">Réservé aux administrateurs</h2><p className="mt-2">{!auth.enabled ? "Disponible quand les comptes seront activés." : auth.user ? "Votre compte n'a pas ce droit." : "Connectez-vous avec un compte administrateur."}</p>{auth.enabled && !auth.user && <Link href="/connexion" className="mt-3 inline-block font-medium text-pine-700 underline">Se connecter</Link>}</div>;
 }
