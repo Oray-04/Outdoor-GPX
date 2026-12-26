@@ -26,11 +26,16 @@ do $$ begin
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create role supabase_auth_admin nologin;
 end $$;
+create extension if not exists pgcrypto schema extensions;
+-- coffre de Supabase (Vault), réduit à ce que les migrations utilisent
+create schema vault; create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text, description text);
+create view vault.decrypted_secrets as select id, name, description, secret as decrypted_secret from vault.secrets;
+create function vault.create_secret(new_secret text, new_name text, new_description text) returns uuid language sql as $$ insert into vault.secrets (secret, name, description) values (new_secret, new_name, new_description) returning id $$;
 grant usage on schema public, extensions to anon, authenticated;
 grant usage on schema auth to anon, authenticated;
 alter database crete set search_path = "$user", public, extensions;
 SQL
-chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; (echo "-- validation des événements : essayée à part, dans links.sql"; echo "update public.app_limits set value = 0 where key = 'events_review';"; cat supabase/tests/rls.sql supabase/tests/moderation.sql supabase/tests/reports.sql supabase/tests/panel.sql supabase/tests/links.sql) > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
+chmod 644 "$DIR/stub.sql"; cat supabase/migrations/*.sql > "$DIR/mig.sql"; (echo "-- validation des événements : essayée à part, dans links.sql"; echo "update public.app_limits set value = 0 where key = 'events_review';"; cat supabase/tests/rls.sql supabase/tests/moderation.sql supabase/tests/reports.sql supabase/tests/panel.sql supabase/tests/links.sql supabase/tests/sanctions.sql) > "$DIR/rls.sql"; chmod 644 "$DIR"/*.sql
 as_pg "$PSQL -d crete -f $DIR/stub.sql"
 as_pg "psql -h $DIR -p $PORT -U postgres -d crete -v ON_ERROR_STOP=1 -q -X -c 'select 1'" >/dev/null
 as_pg "$PSQL -d crete -f $DIR/mig.sql"

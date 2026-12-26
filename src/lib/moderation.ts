@@ -31,6 +31,8 @@ export const missingInDb = (e: { code?: string } | null) => e?.code === "PGRST20
 export const isModerationError = (message: string) => /^MODERATION/.test(message);
 /** Lien refusé par la base (liste de raccourcisseurs plus récente que celle du site) : ne concerne que cet événement. */
 export const isLinkError = (message: string) => /^LIEN/.test(message);
+/** Compte suspendu : la base refuse tout enregistrement. */
+export const isSuspendedError = (message: string) => /^COMPTE SUSPENDU/.test(message);
 /** Seuls les contenus publiés figurent dans les listes (statut absent : base d'avant la migration). */
 export const isPublished = (r: { status?: string }) => !r.status || r.status === "published";
 

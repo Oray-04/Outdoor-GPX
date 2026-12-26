@@ -15,7 +15,7 @@ grant execute on function public.t_as(text), public.t_pub(text, text), public.t_
 select chk('règles : une seule règle de lecture par rôle et par table publique, aucune en « true »', not exists (
   select 1 from pg_policies p cross join lateral unnest(p.roles) r where p.schemaname = 'public' and p.tablename in ('public_routes', 'public_events', 'public_collections') and p.permissive = 'PERMISSIVE'
   group by p.tablename, p.cmd, r having count(*) > 1) and not exists (select 1 from pg_policies where schemaname = 'public' and (qual = 'true' or with_check = 'true')) and not exists (
-  select 1 from pg_policies where schemaname = 'public' and tablename in ('public_routes', 'public_events', 'public_collections') and cmd in ('SELECT', 'DELETE') and qual not like '%status%'));
+  select 1 from pg_policies where schemaname = 'public' and tablename in ('public_routes', 'public_events', 'public_collections') and permissive = 'PERMISSIVE' and cmd in ('SELECT', 'DELETE') and qual not like '%status%'));
 select chk('droits : fonctions definer de la modération avec search_path vide', not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and p.prosecdef and not coalesce(p.proconfig @> array['search_path=""'], false)));
 
 set role authenticated; select public.t_as('auteur') \g /dev/null

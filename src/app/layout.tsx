@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { SuspendedBanner } from "@/components/account/account-notice";
 import { Announcement } from "@/components/layout/announcement";
 import { UpdateNotice } from "@/components/layout/update-notice";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <OfflineBoot />
           <Announcement />
           <Header />
+          <SuspendedBanner />
           <main id="contenu"><AccessGate>{children}</AccessGate></main>
           <Footer />
           <MobileNav />

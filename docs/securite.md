@@ -35,7 +35,7 @@ Audit du 11/12/2026. Le site est statique (GitHub Pages) : toute la sécurité c
   Seul le site (https://oray-04.github.io) peut l'appeler.
 - **Mot de passe** : 8 caractères minimum avec minuscule, majuscule et chiffre, différent de l'identifiant et de l'e-mail
   (vérifié dans le formulaire). Les mots de passe sont chiffrés par Supabase Auth, jamais stockés par le site.
-- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 306 vérifications, dont le mode privé, le mode public
+- **Tests** : `bash supabase/tests/rls.sh` (base locale jetable, 355 vérifications, dont le mode privé, le mode public
   et l'identité des comptes) ; `tests/login-function.test.ts` et `tests/identity.test.ts`.
 
 ## Réglages à faire dans le tableau de bord Supabase (non modifiables depuis le code)
@@ -151,6 +151,17 @@ Migration `20261230000000_event_links.sql`, **non appliquée** ; à appliquer ap
 - Premier événement d'un compte : en attente jusqu'à l'approbation. Ensuite, publication directe, tant qu'aucun de ses contenus n'est masqué ou supprimé et qu'aucun signalement pour lien frauduleux ou contenu inapproprié n'est marqué « traité ».
 - Événement publié dont le site du lien change : remis en attente, même s'il est supprimé puis recréé. Réglage : `events_review` (1 = oui).
 - **Limite** : le contenu d'un site peut changer après l'approbation sans que l'adresse change. Les signalements servent à cela.
+
+## Avertissement, suspension, bannissement (lot 5)
+Migration `20261231000000_account_sanctions.sql`, **non appliquée** ; à appliquer après `event_links`. Actions dans /admin → Comptes, toutes inscrites au journal.
+- **Avertir** : n'empêche rien. La personne le lit dans « Mon espace ».
+- **Suspendre** : la base refuse toute écriture (données privées, publications, signalements, présentation), même avec une session ouverte avant. Restent possibles : lecture, export, correction de l'identité, suppression du compte.
+- **Bannir** : suspension, et adresse e-mail refusée à l'inscription pendant 12 mois. Même effet si un compte sanctionné se supprime. **Sans effet tant que le hook d'inscription n'est pas activé** dans Supabase.
+- **Réactiver** : lève la suspension et l'interdiction d'adresse. Le prochain événement repasse par la validation.
+- Les contenus déjà publiés d'un compte suspendu restent visibles : les masquer un par un. Un compte administrateur ne peut pas être sanctionné.
+- **Clé des empreintes** : tirée au sort par la migration et rangée dans le coffre Supabase (Vault) sous `moderation_email_key`. Personne n'a à la saisir ni à la copier. Si elle est perdue ou remplacée, les interdictions d'adresse en cours cessent d'agir ; rien d'autre n'est touché.
+- Lever l'interdiction d'une adresse dont le compte n'existe plus : `select private.unblock_email('adresse');` dans l'éditeur SQL.
+- **Storage** : aucun espace de fichiers n'existe. Si l'on en crée un, ajouter sur `storage.objects` une règle restrictive utilisant `private.is_suspended()`.
 
 ## Le jour de l'ouverture au public
 

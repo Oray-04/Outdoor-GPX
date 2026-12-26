@@ -3,7 +3,7 @@ import { missingInDb, type ContentKind, type ContentStatus } from "./moderation"
 
 /** Panel de modération (migration moderation_panel). La base contrôle l'administrateur à chaque appel : rien n'est décidé ici. */
 export interface AdminContent { kind: ContentKind; content_id: string; name: string | null; owner_id: string; owner: string; status: ContentStatus; updated_at: string; reason: string | null; message: string; decided_at: string | null; purge_at: string | null; contested: boolean; purged: boolean; reports: number }
-export interface AdminMember { id: string; username: string | null; display_name: string; bio: string; created_at: string; is_admin: boolean; published: number; moderated: number; reports_received: number; reports_rejected: number }
+export interface AdminMember { id: string; username: string | null; display_name: string; bio: string; created_at: string; is_admin: boolean; published: number; moderated: number; reports_received: number; reports_rejected: number; sanction?: "suspended" | "banned" | null; sanction_reason?: string | null; sanction_message?: string | null; sanctioned_at?: string | null; warnings?: { reason: string; message: string; at: string }[] }
 export interface LogEntry { id: number; at: string; actor: string | null; action: string; kind: ContentKind | "account"; content_id: string | null; content_name: string | null; subject: string | null; reason: string | null; message: string }
 
 export const KIND_LABEL: Record<ContentKind | "account", string> = { route: "Parcours", event: "Événement", collection: "Collection", account: "Compte" };
@@ -12,6 +12,7 @@ export const LOG_ACTION: Record<string, string> = {
   approuver: "Approuvé", rejeter: "Rejeté", masquer: "Masqué", retirer: "Supprimé du site", retablir: "Rétabli", mettre_en_attente: "Mis en attente",
   contestation_ouverte: "Contestation ouverte", contestation_close: "Contestation close", suppression_definitive: "Suppression définitive",
   signalement_traite: "Signalement traité", signalement_rejete: "Signalement rejeté", signalement_rouvert: "Signalement rouvert", presentation_videe: "Présentation vidée",
+  avertir: "Averti", suspendre: "Suspendu", bannir: "Banni", reactiver: "Réactivé",
 };
 export const PAGE_SIZE = 50;
 

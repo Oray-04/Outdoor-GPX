@@ -111,6 +111,25 @@ try {
   r = await rpc("admin", "admin_pending_count"); chk("l'admin voit un contenu à valider", r.j === 1, r);
   r = await rpc("admin", "admin_set_content_status", { p_kind: "event", p_id: "http-ev", p_status: "published" }); v4 = await seesEvent(null, "http-ev"); chk("approuvé : visible du visiteur", r.s < 300 && v4.length === 1, { r, v4 });
   r = await evt("http-ev", "https://pirate.fr"); v4 = await seesEvent(null, "http-ev"); chk("site du lien changé après approbation : invisible du visiteur", r.s < 300 && v4.length === 0, { r, v4 });
+  // Lot 5 : suspension. Le jeton de l'auteur date d'AVANT la suspension : c'est la « session déjà ouverte ».
+  sql("update public.app_limits set value = 0 where key = 'events_review'");
+  const sanction = (who, id, p_action) => rpc(who, "admin_sanction", { p_user: id, p_action, p_reason: "autre", p_message: "Phrase d'explication." });
+  const doc = () => api("auteur", "POST", "documents?on_conflict=owner_id,kind,id", [{ owner_id: U.auteur, kind: "favorites", id: "h5", data: {}, updated_at: new Date().toISOString(), deleted: false }]);
+  r = await doc(); chk("(préparation) synchronisation privée", r.s < 300, r);
+  r = await pub("http-5"); chk("(préparation) publication", r.s < 300, r);
+  await api("lecteur", "POST", "public_routes?on_conflict=id", [{ ...row("http-lecteur"), owner_id: U.lecteur }]);
+  for (const w of ["auteur", "lecteur", null]) { r = await sanction(w, U.lecteur, "suspendre"); chk(`${w ?? "visiteur"} : ne suspend personne`, r.s === 401 || r.s === 403, r); }
+  r = await sanction("admin", U.auteur, "suspendre"); chk("l'admin suspend", r.s < 300, r);
+  const susp = (x) => x.s === 403 && /^COMPTE SUSPENDU/.test(x.j?.message ?? "");
+  const tries = { "synchronisation privée": doc, "suppression privée": () => api("auteur", "DELETE", "documents?id=eq.h5"), "nouvelle publication": () => pub("http-6"), "modification": () => api("auteur", "PATCH", "public_routes?id=eq.http-5", { name: "X" }),
+    "retrait": () => api("auteur", "DELETE", "public_routes?id=eq.http-5"), "événement": () => evt("http-ev5", ""), "signalement": () => rpc("auteur", "report_content", { p_kind: "route", p_id: "http-lecteur", p_reason: "autre", p_message: "x" }), "présentation": () => api("auteur", "PATCH", `profiles?id=eq.${U.auteur}`, { bio: "Texte" }) };
+  for (const [n, f] of Object.entries(tries)) { r = await f(); chk(`suspendu, session ouverte avant : ${n} refusée`, susp(r), r); }
+  r = await sanction("auteur", U.auteur, "reactiver"); chk("le compte suspendu ne se réactive pas", r.s === 403, r);
+  r = await api("auteur", "GET", "documents?select=id"); chk("suspendu : lit et exporte ses données", r.s === 200 && r.j.length > 0, r);
+  r = await api("auteur", "PATCH", `profiles?id=eq.${U.auteur}`, { first_name: "Corrigé" }); chk("suspendu : corrige son identité", r.s < 300, r);
+  r = await rpc("auteur", "my_account_status"); chk("suspendu : lit le motif", r.j?.sanction?.level === "suspended" && r.j.sanction.message === "Phrase d'explication.", r);
+  r = await rpc("lecteur", "my_account_status"); chk("un autre compte ne voit que le sien", r.j?.sanction === null, r);
+  r = await sanction("admin", U.auteur, "reactiver"); const back = [await doc(), await pub("http-5", "Retour")]; chk("réactivé : tout refonctionne", r.s < 300 && back.every((x) => x.s < 300), { r, back });
 } finally { srv.kill(); }
 console.log(`HTTP : ${ok} réussies, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

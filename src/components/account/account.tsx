@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ProfileForm, MonthlyChart, activityTotals, fmtAct } from "./shared";
 import { CloudCard } from "./cloud-card";
+import { AccountNotice } from "./account-notice";
 import { ProfileNotice } from "./profile-notice";
 import { MyRoutes } from "./my-routes";
 import { useAllRoutes, useVerified } from "@/lib/route-vm";
@@ -51,7 +52,7 @@ export function Account() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
       <nav aria-label="Sections" className="sticky top-16 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-ink-900/8 bg-paper px-4 py-2 lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0">{nav.map(([id, l]) => <a key={id} href={`#${id}`} className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-900/5 hover:text-ink-900">{l}</a>)}</nav>
       <div className="grid min-w-0 gap-10">
-        <Section id="compte" title="Compte et synchronisation"><CloudCard /></Section>
+        <Section id="compte" title="Compte et synchronisation"><AccountNotice /><CloudCard /></Section>
         <Section id="profil" title="Profil"><ProfileNotice /><ProfileForm /></Section>
         <Section id="parcours" title={`Mes parcours (${mine.length})`} action={<Link href="/creer" className="inline-flex min-h-9 items-center rounded-lg px-2 text-sm font-medium text-pine-700 underline hover:bg-pine-50">Créer</Link>}>
           {mine.length ? <MyRoutes routes={mine} verified={verified} /> : <Empty>Aucun parcours. <Link className="font-medium text-pine-700 underline" href="/creer">Créez-en un</Link> ou <Link className="font-medium text-pine-700 underline" href="/fichiers">importez un fichier</Link>.</Empty>}</Section>

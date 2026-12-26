@@ -13,7 +13,7 @@ import { COMPACT_WRITE, packRoute, unpackRoute } from "./track-codec";
 import type { SavedRoute } from "./types";
 import { httpsUrl, type EventModel } from "./events";
 import type { Collection } from "./repo";
-import { isLinkError, isModerationError, refreshModeration } from "./moderation";
+import { isLinkError, isModerationError, isSuspendedError, refreshModeration } from "./moderation";
 
 const LIST_KEYS = ["routes", "activities", "collections", "reviews", "reports", "events"] as const;
 /** clé locale → type de document dans la base */
@@ -164,6 +164,8 @@ const SyncCtx = createContext<Ctx>({ status: "off", lastSync: null, error: null,
 export const useSync = () => useContext(SyncCtx);
 
 const PAUSE_KEY = "sync:pause-until", FAILS_KEY = "sync:fails";
+/** Compte pour lequel la base a refusé un envoi parce qu'il est suspendu : garde le bandeau d'une page à l'autre. */
+export const SUSPENDED_KEY = "sync:suspended";
 /** Lève la pause (bouton « Synchroniser maintenant ») : l'utilisateur relance volontairement. */
 export const clearSyncPause = () => { writeStore(PAUSE_KEY, 0); };
 
@@ -186,10 +188,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       await syncPublic(uid);
       writeStore(lastKey, r.lastSync);
       setState({ status: "ok", lastSync: r.lastSync, error: null, pulled: r.pulled, pushed: r.pushed });
-      writeStore(FAILS_KEY, 0);
+      writeStore(FAILS_KEY, 0); writeStore(SUSPENDED_KEY, null);
     } catch (e) {
       const msg = (e as Error).message || "Synchronisation impossible.";
       // limite du serveur (HTTP 429, « LIMITE : … ») : pause de 15 min ; autre erreur : attente croissante (1, 2, 4… jusqu'à 30 min)
+      if (isSuspendedError(msg)) writeStore(SUSPENDED_KEY, uid);
       const fails = readStore<number>(FAILS_KEY, 0) + 1; writeStore(FAILS_KEY, fails);
       const wait = /LIMITE|429|too many|rate limit/i.test(msg) ? 15 * 60_000 : Math.min(30, 2 ** (fails - 1)) * 60_000;
       if (fails > 1 || /LIMITE|429/i.test(msg)) writeStore(PAUSE_KEY, Date.now() + wait);
