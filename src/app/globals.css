@@ -117,7 +117,7 @@ html[data-framed] body { visibility: hidden; }
 
 /* zones de toucher d'au moins 40 px autour des petits boutons-icônes (le dessin ne change pas) */
 @media (pointer: coarse) {
-  :is(button, a, [role="button"]):is([class*="size-5"], [class*="size-6"], [class*="size-7"], [class*="size-8"], [class*="size-9"]):not([class*="absolute"], [class*="fixed"], .maplibregl-marker *) { position: relative; }
+  :is(button, a, [role="button"]):is([class*="size-5"], [class*="size-6"], [class*="size-7"], [class*="size-8"], [class*="size-9"]):not([class*="absolute"], [class*="fixed"], .maplibregl-marker, .maplibregl-marker *) { position: relative; }
   :is(button, a, [role="button"]):is([class*="size-5"], [class*="size-6"], [class*="size-7"], [class*="size-8"], [class*="size-9"]):not(.maplibregl-marker *)::after { content: ""; position: absolute; inset: var(--tap, -4px); }
   :is(button, a, [role="button"])[class~="size-5"] { --tap: -10px; }
   :is(button, a, [role="button"])[class~="size-6"] { --tap: -8px; }
@@ -134,7 +134,7 @@ html[data-framed] body { visibility: hidden; }
    (~8 px au-dessus et au-dessous) ; le dessin et la mise en page ne bougent pas. Exclusions : éléments positionnés,
    pseudo-éléments déjà utilisés, petites icônes (règle « size-* » ci-dessus), marqueurs de carte. */
 @media (pointer: coarse) {
-  :is(button, a[href], [role="button"], [role="tab"], summary):not([class*="absolute"], [class*="fixed"], [class*="sticky"], [class*="after:"], [class*="size-"], .sr-only, .maplibregl-ctrl *, .maplibregl-marker *, [data-handle], [data-milestone-btn], .no-tap) { position: relative; }
+  :is(button, a[href], [role="button"], [role="tab"], summary):not([class*="absolute"], [class*="fixed"], [class*="sticky"], [class*="after:"], [class*="size-"], .sr-only, .maplibregl-ctrl *, .maplibregl-marker, .maplibregl-marker *, [data-handle], [data-milestone-btn], .no-tap) { position: relative; }
   :is(button, a[href], [role="button"], [role="tab"], summary):not([class*="absolute"], [class*="fixed"], [class*="sticky"], [class*="after:"], [class*="size-"], .sr-only, .maplibregl-ctrl *, .maplibregl-marker *, [data-handle], [data-milestone-btn], .no-tap)::after { content: ""; position: absolute; inset: -8px -2px; }
   /* commandes de carte (zoom, boussole, calques) : 40 px au doigt au lieu de 29 */
   .maplibregl-ctrl-group button, .maplibregl-ctrl .map-ctrl-btn { width: 40px !important; height: 40px !important; }
@@ -220,6 +220,9 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 /* icônes de l'interface : un seul trait ; les marqueurs de carte gardent le leur pour rester lisibles */
 .lucide { stroke-width: 1.5; }
 .maplibregl-marker .lucide { stroke-width: 2; }
+/* Marqueurs de carte (POI, postes, départ, arrivée…) : MapLibre les place depuis le coin de la carte, ils doivent rester « absolute ».
+   En « relative », chacun est poussé par la hauteur des précédents et n'est plus sur ses coordonnées GPS (constaté au doigt, déc. 2026). */
+.maplibregl-marker { position: absolute !important; }
 
 /* ───── maquette « atlas » ───── */
 .atlas-marker { display: grid; place-items: center; width: 28px; height: 28px; background: none; border: 0; cursor: pointer; }
@@ -229,8 +232,6 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
 .atlas-marker:is(.is-hover, :focus-visible) .atlas-label, .atlas-marker.is-sel .atlas-label { opacity: 1; }
 .atlas-fade { animation: atlas-fade .22s ease-out both; }
 @keyframes atlas-fade { from { opacity: 0; } to { opacity: 1; } }
-/* au doigt, la règle générale des zones de toucher rendait les repères « relative » : ils se décalaient sur la carte */
-.atlas-marker.maplibregl-marker { position: absolute !important; }
 /* accueil : repères de 44 px ; étiquettes du sud sous le point (elles cacheraient la région), celles de l'est alignées à droite au téléphone */
 .atlas-fixed .atlas-marker { width: 44px; height: 44px; border-radius: 9999px; }
 .atlas-fixed .atlas-marker.is-hover, .atlas-fixed .atlas-marker:focus-visible { z-index: 2; }
