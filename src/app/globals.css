@@ -197,7 +197,7 @@ body:has(main [data-workspace]:not([data-workspace="scroll"])) .site-footer { di
 
 /* Fenêtres d'information et contrôles de la carte */
 .maplibregl-popup-content { border-radius: 16px !important; padding: 12px 28px 12px 16px !important; box-shadow: var(--shadow-lift) !important; font-family: var(--font-sans); }
-.maplibregl-popup-close-button { width: 26px; height: 26px; font-size: 18px; border-radius: 8px; color: var(--color-ink-500); right: 3px !important; top: 3px !important; }
+.maplibregl-popup-close-button { position: absolute !important; /* en haut à droite de la bulle, aussi au doigt */ width: 26px; height: 26px; font-size: 18px; border-radius: 8px; color: var(--color-ink-500); right: 3px !important; top: 3px !important; }
 .maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; box-shadow: var(--shadow-card) !important; }
 
 /* changement de page : un simple fondu très court, sans déplacement (la réponse doit paraître immédiate) */

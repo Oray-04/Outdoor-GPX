@@ -11,6 +11,7 @@ import { ArrowLeft, Plus, Trash2, FileDown, Printer, Users, X, UserPlus, Check, 
 import clsx from "clsx";
 import { useMap } from "@/components/map/use-map";
 import { LayerControl } from "@/components/map/layer-control";
+import { MapFrame } from "@/components/map/map-frame";
 import { PoiIcon } from "@/components/ui/poi-icon";
 import { poiPinSvg } from "@/lib/poi-icons";
 import { routeMarkerSvg } from "@/lib/route-markers";
@@ -75,7 +76,8 @@ export function Logistics({ ev, save }: P) {
   const hasRoute = !!route && route.coords.length > 1;
   const palette = (Object.keys(POST_KINDS) as PostKind[]).filter((k) => !hasRoute || !isEndpoint(k));
   const [kind, setKind] = useState<PostKind>("ravito");
-  const kindsRef = useScrollFade<HTMLDivElement>();
+  const kindsRef = useScrollFade<HTMLDivElement>(), fullKindsRef = useScrollFade<HTMLDivElement>();
+  const kindChips = palette.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={clsx("inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border py-1 pl-1 pr-3 text-xs font-medium transition-[color,background-color,border-color,opacity,transform]", kind === k ? "border-pine-700 bg-pine-700 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-ink-400")}><PostIcon kind={k} size={22} />{POST_KINDS[k].label}</button>);
   const [msg, setMsg] = useState<string | null>(null);
   const posts = useMemo(() => (race ? postsOfRace(ev.posts, race.id) : []).sort((a, b) => a.km - b.km), [ev.posts, race]); // y compris les postes communs à plusieurs parcours
   const { el, map, ml, ready } = useMap({ preserveBuffer: true });
@@ -275,7 +277,7 @@ export function Logistics({ ev, save }: P) {
   const tools = (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <select aria-label="Course" className="h-10 rounded-lg border border-ink-200 bg-white px-3 text-sm font-medium" value={race?.id} onChange={(e) => { setRaceId(e.target.value); setSel(null); }}>{ev.races.map((r) => <option key={r.id} value={r.id}>{r.label}{r.participants ? ` · ${r.participants} coureurs` : ""}</option>)}</select>
-      <div ref={kindsRef} role="group" aria-label="Type de poste à placer" className="scroll-row -mx-1 flex w-full min-w-0 gap-2 px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">{palette.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={clsx("inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border py-1 pl-1 pr-3 text-xs font-medium transition-[color,background-color,border-color,opacity,transform]", kind === k ? "border-pine-700 bg-pine-700 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-ink-400")}><PostIcon kind={k} size={22} />{POST_KINDS[k].label}</button>)}</div>
+      <div ref={kindsRef} role="group" aria-label="Type de poste à placer" className="scroll-row -mx-1 flex w-full min-w-0 gap-2 px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">{kindChips}</div>
     </div>
   );
   const actions = (
@@ -381,7 +383,14 @@ export function Logistics({ ev, save }: P) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">
           {/* carte de travail : la molette zoome directement (sans clic) ; sur écran tactile, deux doigts pour la déplacer, la page reste défilable */}
-          <div data-workspace="touch" className="relative h-[min(72vh,44rem)] min-h-[22rem] overflow-hidden rounded-2xl shadow-card ring-1 ring-ink-900/8"><div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte logistique : molette pour zoomer, cliquez pour placer un poste, glissez un poste pour le déplacer" /></div><LayerControl map={map} ready={ready} /></div>
+          <div data-workspace="touch" className="group/carte relative flex h-[min(72vh,44rem)] min-h-[22rem] flex-col overflow-hidden rounded-2xl shadow-card ring-1 ring-ink-900/8 data-[fullscreen=true]:rounded-none">
+            <MapFrame className="min-h-0 flex-1"><div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte logistique : molette pour zoomer, cliquez pour placer un poste, glissez un poste pour le déplacer" /></div><LayerControl map={map} ready={ready} /></MapFrame>
+            {/* en plein écran seulement : le type de poste à placer et le dernier message restent sous la main */}
+            <div data-full-tools className="hidden shrink-0 gap-1 border-t border-ink-900/8 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 [@media(max-height:480px)]:pb-1 [@media(max-height:480px)]:pt-2 group-data-[fullscreen=true]/carte:grid">
+              <div ref={fullKindsRef} role="group" aria-label="Type de poste à placer" className="scroll-row flex min-w-0 gap-2 pb-1">{kindChips}</div>
+              <p className="line-clamp-2 text-xs text-ink-600 [@media(max-height:480px)]:line-clamp-1" aria-live="polite">{msg ?? "Choisissez un type, puis touchez la carte pour placer le poste. Glissez un marqueur pour l'ajuster."}</p>
+            </div>
+          </div>
           <p className="mt-2 text-xs text-ink-500"><span className="hidden [@media(pointer:fine)]:inline">Molette : zoom · glisser : déplacer · clic droit + glisser : tourner · boussole : nord · poignée ⟳ : orienter le poste.</span><span className="[@media(pointer:fine)]:hidden">Deux doigts : déplacer, zoomer, tourner · boussole : nord · poignée ⟳ : orienter le poste.</span></p>
           <p className="mt-1 text-xs text-ink-500" aria-live="polite">{busy ? <span className="inline-flex items-center gap-2 font-medium text-pine-700"><Loader2 className="size-4 animate-spin" />{busy}</span> : hint}</p>
           <div className="mt-2">{actions}</div>
