@@ -7,6 +7,8 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowLeft, FileText, SlidersHorizontal, CalendarRange, Check, ChevronDown, CircleAlert, CircleDashed, Clock, Copy, Flag, GanttChart, Link2, ListChecks, Plus, Redo2, Search, Trash2, Undo2, User, Wand2, X, Diamond, CircleDot, Pencil, Ban, Info, Users, MessageSquare, Send, Upload, Download, FileSpreadsheet, FileJson } from "lucide-react";
 import { eventsRepo } from "@/lib/repo";
+import { SECTIONS } from "@/lib/section-draft";
+import { SaveBar, useSectionDraft } from "../section-draft";
 import { readStore, writeStore } from "@/lib/store";
 import { download, safeName } from "@/lib/formats";
 import { directory, peopleOfPole } from "@/lib/planning-people";
@@ -37,18 +39,18 @@ const StateIcon = ({ s, className = "size-3.5" }: { s: ShownState; className?: s
 const fmt = (d: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", o);
 const initials = (n?: string) => (n ?? "").split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join("");
 
-/** Planning de l'événement + sauvegarde automatique ; le planning de départ est enregistré dès l'ouverture. */
-export function usePlanning(ev: EventModel, save: Save) {
+/** Planning de l'événement : `save` garde les modifications en attente ; `init` enregistre le planning de départ et la migration dès l'ouverture. */
+export function usePlanning(ev: EventModel, save: Save, init: Save) {
   const [report, setReport] = useState<MigrationReport | null>(null);
   useEffect(() => {
     const raw = ev.planning as { v?: number } | undefined;
-    if (!normalizePlanning(raw)) { save((e) => (normalizePlanning(e.planning) ? e : { ...e, planning: { ...defaultPlanning(e), updatedAt: Date.now() } })); return; }
+    if (!normalizePlanning(raw)) { init((e) => (normalizePlanning(e.planning) ? e : { ...e, planning: { ...defaultPlanning(e), updatedAt: Date.now() } })); return; }
     // migration de schéma : copie intégrale de l'original d'abord (réversible), puis enregistrement au nouveau format
     if ((raw?.v ?? 1) < PLANNING_SCHEMA) {
       const key = backupKey(ev.id), from = raw?.v ?? 1;
       if (!readStore(key, null)) writeStore(key, { savedAt: new Date().toISOString(), event: { id: ev.id, name: ev.name }, schema: from, planning: raw });
       const m = normalizePlanning(raw)!; setReport(migrationReport(raw, m));
-      save((e) => ({ ...e, planning: { ...normalizePlanning(e.planning)!, updatedAt: Date.now() } }));
+      init((e) => ({ ...e, planning: { ...normalizePlanning(e.planning)!, updatedAt: Date.now() } }));
     }
   }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const p = useMemo(() => planningOf(ev), [ev]);
@@ -61,15 +63,16 @@ export const backupKey = (eventId: string) => `planning-backup:${eventId}`;
 export function PlanningPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
   if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
-  return <PlanningWorkspace ev={ev} />;
+  return <PlanningWorkspace key={ev.id} ev={ev} />;
 }
 
 interface Filters { states: ShownState[]; priority: Priority | ""; owner: string; group: string; pole?: string; q: string; issues?: boolean; milestones?: boolean; raceWeek?: boolean }
 const NO_FILTER: Filters = { states: [], priority: "", owner: "", group: "", q: "" };
 
-function PlanningWorkspace({ ev }: { ev: EventModel }) {
-  const save: Save = useCallback((fn) => { const cur = eventsRepo.get(ev.id) ?? ev; eventsRepo.upsert(fn(cur)); }, [ev]);
-  const { p, set: rawSet, report, clearReport } = usePlanning(ev, save);
+function PlanningWorkspace({ ev: saved }: { ev: EventModel }) {
+  const init: Save = useCallback((fn) => { eventsRepo.upsert(fn(eventsRepo.get(saved.id) ?? saved)); }, [saved]);
+  const d = useSectionDraft(saved, SECTIONS.planning), ev = d.ev;
+  const { p, set: rawSet, report, clearReport } = usePlanning(ev, d.save, init);
   const backup = readStore<{ savedAt: string; schema: number; planning: unknown } | null>(backupKey(ev.id), null);
   const past = useRef<PlanningModel[]>([]), future = useRef<PlanningModel[]>([]); const [, bump] = useState(0);
   const pRef = useRef(p); pRef.current = p;
@@ -123,7 +126,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
       <Link href={`${manageHref(ev.id)}#rubrique-planning`} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0"><p className="eyebrow">Organisation Trail · Planning</p><h1 className="page-title">Planning de l&apos;organisation</h1>
-          <p className="mt-1 text-sm text-ink-600">Tâches, échéances, dépendances et responsables. Enregistrement automatique{p.updatedAt ? <span className="text-ink-400"> · {new Date(p.updatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span> : null}.</p></div>
+          <p className="mt-1 text-sm text-ink-600">Tâches, échéances, dépendances et responsables.</p></div>
         <div className="flex flex-wrap items-center gap-2">
           <Round label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></Round>
           <Round label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></Round>
@@ -142,6 +145,7 @@ function PlanningWorkspace({ ev }: { ev: EventModel }) {
           <button type="button" onClick={() => newTask()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-pine-700 px-4 text-sm font-medium text-white hover:bg-pine-800" data-action="nouvelle-tache"><Plus className="size-4" />Nouvelle tâche</button>
         </div>
       </header>
+      <SaveBar d={d} />
 
       {notice && <div role="status" className="mt-4 flex items-start gap-2 rounded-xl bg-pine-50 px-3 py-2 text-sm" data-planning-notice><Info className="mt-1 size-4 shrink-0" /><p className="min-w-0 flex-1">{notice}</p><button type="button" aria-label="Masquer" onClick={() => setNotice(null)} className="grid size-6 place-items-center rounded-lg hover:bg-black/5"><X className="size-4" /></button></div>}
       {report && <MigrationNotice r={report} onClose={clearReport} onDownload={() => backup && download(`${safeName(ev.name)}-planning-original-v${backup.schema}.json`, JSON.stringify(backup, null, 2), "application/json")} />}

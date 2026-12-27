@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { Eye, EyeOff, ImagePlus, Trash2, ExternalLink, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RouteMap } from "@/components/map/route-map";
-import { routesRepo } from "@/lib/repo";
+import { useDraft } from "./section-draft";
 import { eventHref } from "@/lib/url";
 import { POST_KINDS, postNumbers, postRaceIds, type EventModel, type PostKind } from "@/lib/events";
 import { INTERNAL_KINDS, MAX_MAP_IMAGE_CHARS, SETTABLE_KINDS, isPublic, kindsOf, poisOf, runnerMap, toggleKind, togglePost, type PublicMapSettings } from "@/lib/public-map";
@@ -17,7 +17,7 @@ import { PostIcon } from "./logistics";
  * Indépendante de la préparation : on choisit ce qui est montré, les postes de la logistique ne changent jamais.
  */
 export function RunnerMapPanel({ ev, save }: { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => void }) {
-  const routes = routesRepo.useAll();
+  const { routes } = useDraft();
   const s = ev.publicMap;
   const set = (fn: (x: PublicMapSettings | undefined) => PublicMapSettings) => save((e) => ({ ...e, publicMap: fn(e.publicMap) }));
   const rm = useMemo(() => runnerMap(ev, (rid) => routes.find((r) => r.id === rid)?.pois ?? []), [ev, routes]);

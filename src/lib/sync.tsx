@@ -79,6 +79,21 @@ export function remoteAdapter(uid: string, compact = COMPACT_WRITE): Remote {
   };
 }
 
+/** Versions plus récentes en ligne des documents demandés : seules les dates sont lues, puis le contenu de ceux qui ont changé. */
+export async function pullNewer(uid: string, wanted: { kind: string; id: string; ts: number }[]): Promise<Doc[]> {
+  const c = cloud()!, out: Doc[] = [];
+  for (const kind of new Set(wanted.map((w) => w.kind))) {
+    const mine = new Map(wanted.filter((w) => w.kind === kind).map((w) => [w.id, w.ts]));
+    const heads = await c.from("documents").select("id,updated_at").eq("owner_id", uid).eq("kind", kind).in("id", [...mine.keys()]);
+    if (heads.error) throw new Error(heads.error.message);
+    const newer = (heads.data ?? []).filter((h) => Date.parse(h.updated_at) > (mine.get(h.id) ?? 0)).map((h) => h.id); if (!newer.length) continue;
+    const { data, error } = await c.from("documents").select("kind,id,data,updated_at,deleted").eq("owner_id", uid).eq("kind", kind).in("id", newer);
+    if (error) throw new Error(error.message);
+    for (const r of data ?? []) out.push({ kind: r.kind, id: r.id, data: r.kind === "routes" && !r.deleted ? unpackRoute(r.data) : r.data, ts: Date.parse(r.updated_at), deleted: r.deleted });
+  }
+  return out;
+}
+
 /** Ligne `public_routes` (géométrie en EWKT, la base la convertit). */
 export function toPublicRow(uid: string, r: SavedRoute) {
   const st = trackStats(r.coords, 3);
@@ -151,9 +166,20 @@ async function publishSimple(uid: string, table: "public_events" | "public_colle
 }
 
 export interface SyncState { status: "off" | "idle" | "syncing" | "ok" | "error"; lastSync: number | null; error: string | null; pulled: number; pushed: number }
-interface Ctx extends SyncState { syncNow: () => Promise<void> }
-const SyncCtx = createContext<Ctx>({ status: "off", lastSync: null, error: null, pulled: 0, pushed: 0, syncNow: async () => {} });
+interface Ctx extends SyncState {
+  syncNow: () => Promise<void>;
+  /**
+   * Enregistrement demandé par l'utilisateur : relit les documents en ligne, laisse `prepare` fusionner, envoie, puis `commit` écrit sur l'appareil.
+   * Rien n'est écrit sur l'appareil si l'envoi échoue (l'erreur est renvoyée). `prepare` rend `null` pour renoncer.
+   */
+  saveDocs: (wanted: () => { kind: string; id: string; ts: number }[], prepare: () => Promise<Doc[] | null>, commit: () => void) => Promise<boolean>;
+}
+const SyncCtx = createContext<Ctx>({ status: "off", lastSync: null, error: null, pulled: 0, pushed: 0, syncNow: async () => {}, saveDocs: async (_w, prepare, commit) => { if (!(await prepare())) return false; commit(); return true; } });
 export const useSync = () => useContext(SyncCtx);
+
+const SAVE_TIMEOUT_MS = 20_000;
+/** Réseau muet : on n'attend pas indéfiniment, les modifications restent en attente et l'utilisateur peut réessayer. */
+const limited = <T,>(p: Promise<T>): Promise<T> => { let t: ReturnType<typeof setTimeout>; return Promise.race([p, new Promise<never>((_, no) => { t = setTimeout(() => no(new Error("Le serveur ne répond pas.")), SAVE_TIMEOUT_MS); })]).finally(() => clearTimeout(t)); };
 
 const PAUSE_KEY = "sync:pause-until", FAILS_KEY = "sync:fails";
 /** Lève la pause (bouton « Synchroniser maintenant ») : l'utilisateur relance volontairement. */
@@ -192,6 +218,19 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     }
   }, [uid]);
 
+  const saveDocs = useCallback<Ctx["saveDocs"]>(async (wanted, prepare, commit) => {
+    if (!uid) { if (!(await prepare())) return false; commit(); return true; } // sans compte : l'appareil est le seul stockage
+    // une synchronisation en cours enverrait l'ancienne version : on la laisse finir, puis on prend sa place
+    for (const end = Date.now() + SAVE_TIMEOUT_MS; running.current;) { if (Date.now() > end) throw new Error("Une synchronisation est déjà en cours."); await new Promise((r) => setTimeout(r, 100)); }
+    running.current = true;
+    try {
+      for (const d of await limited(pullNewer(uid, wanted()))) localAdapter.apply(d);
+      const docs = await prepare(); if (!docs) return false;
+      await limited(remoteAdapter(uid).push(docs));
+      commit(); return true;
+    } finally { running.current = false; if (again.current) { again.current = false; setTimeout(syncNow, 500); } }
+  }, [uid, syncNow]);
+
   useEffect(() => {
     if (!uid) { setState({ status: "off", lastSync: null, error: null, pulled: 0, pushed: 0 }); return; }
     setState((s) => ({ ...s, status: "idle", lastSync: readStore<number>(`sync:last:${uid}`, 0) || null }));
@@ -206,6 +245,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     return () => { off(); clearTimeout(t); window.removeEventListener("focus", onFocus); clearInterval(iv); };
   }, [uid, syncNow]);
 
-  const value = useMemo(() => ({ ...state, syncNow }), [state, syncNow]);
+  const value = useMemo(() => ({ ...state, syncNow, saveDocs }), [state, syncNow, saveDocs]);
   return <SyncCtx.Provider value={value}>{children}</SyncCtx.Provider>;
 }

@@ -3,6 +3,8 @@ import { useScrollFade } from "@/components/ui/scroll-row";
 import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { RunnerMapPanel } from "./runner-map";
+import { DraftProvider, SaveBar, SaveButton, useDraft, useSectionDraft } from "./section-draft";
+import { SECTIONS } from "@/lib/section-draft";
 import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -42,11 +44,19 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
  */
 export function Consistency({ ev, save }: P) {
   const routes = routesRepo.useAll();
-  useEffect(() => {
+  const opened = useRef(false);
+  const check = () => {
     const stale = ev.races.filter((r) => { const rt = r.routeId ? routes.find((x) => x.id === r.routeId) : null; return rt && raceOutOfSync(r, rt.coords); });
     const orphan = cleanAssignments(ev) !== ev;
     if (stale.length || orphan) save((e) => cleanAssignments({ ...e, races: e.races.map((r) => { const rt = stale.some((x) => x.id === r.id) ? routes.find((x) => x.id === r.routeId) : null; return rt ? { ...r, ...raceFactsFromRoute(rt.coords) } : r; }) }));
     syncEventsWithRoutes(); // idempotent : n'écrit que si un poste doit suivre son POI
+  };
+  const latest = useRef(check); latest.current = check;
+  // Un autre onglet enregistre le parcours puis l'événement : agir entre les deux réécrirait l'ancien événement par-dessus le nouveau.
+  // Première vérification immédiate, les suivantes une fois les écritures arrivées.
+  useEffect(() => {
+    if (!opened.current) { opened.current = true; latest.current(); return; }
+    const t = setTimeout(() => latest.current(), 400); return () => clearTimeout(t);
   }, [ev, routes]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
@@ -69,7 +79,7 @@ function postMarkerEl(kind: PostKind, n: number, staff: string, statusColor: str
 }
 
 export function Logistics({ ev, save }: P) {
-  const routes = routesRepo.useAll();
+  const space = useDraft(), routes = space.routes;
   const [raceId, setRaceId] = useState(ev.races[0]?.id ?? "");
   const race = ev.races.find((r) => r.id === raceId) ?? ev.races[0];
   const route = race?.routeId ? routes.find((r) => r.id === race.routeId) : undefined;
@@ -90,9 +100,10 @@ export function Logistics({ ev, save }: P) {
   const clickRef = useRef<(lng: number, lat: number) => void>(() => {});
   const moveRef = useRef<(p: Post, lng: number, lat: number) => void>(() => {});
 
-  const routeNow = () => (race?.routeId ? routesRepo.get(race.routeId) : undefined); // lecture fraîche avant chaque écriture
+  const routeOf = (id: string) => space.allRoutes().find((r) => r.id === id);
+  const routeNow = () => (race?.routeId ? routeOf(race.routeId) : undefined); // lecture fraîche avant chaque écriture
   /** Écrit les POI du parcours : la logistique de tous les événements qui l'utilisent est réalignée aussitôt (POI partagés). */
-  const writeRoute = (routeId: string | undefined, fn: (pois: Poi[]) => Poi[]) => { const rt = routeId ? routesRepo.get(routeId) : undefined; if (!rt) return false; const r = routesRepo.upsert({ ...rt, pois: fn(rt.pois ?? []), updatedAt: Date.now() }); if (!r.ok) setMsg(r.error ?? "Enregistrement impossible."); return r.ok; };
+  const writeRoute = (routeId: string | undefined, fn: (pois: Poi[]) => Poi[]) => { const rt = routeId ? routeOf(routeId) : undefined; if (!rt) return false; space.setPois(rt.id, fn(rt.pois ?? [])); return true; };
   const writePois = (fn: (pois: Poi[]) => Poi[]) => writeRoute(race?.routeId, fn);
   // parcours distincts de l'événement (deux courses sur le même parcours n'en font qu'un)
   const eventRoutes = useMemo(() => { const m = new Map<string, { routeId: string; name: string; races: string[] }>(); for (const r of ev.races) { const rt = r.routeId ? routes.find((x) => x.id === r.routeId) : undefined; if (!rt || rt.coords.length < 2) continue; const cur = m.get(rt.id) ?? { routeId: rt.id, name: rt.name, races: [] }; cur.races.push(r.label); m.set(rt.id, cur); } return [...m.values()]; }, [ev.races, routes]);
@@ -141,7 +152,7 @@ export function Logistics({ ev, save }: P) {
     const rt = routeNow();
     if (rt && rt.coords.length > 1 && p.poiId) {
       const at = placeOn(rt.coords, p.kind, lng, lat);
-      if (writePois((pois) => pois.map((q) => (q.id === p.poiId ? { ...q, lng: at.lng, lat: at.lat } : q)))) setMsg(`« ${p.name} » déplacé ${at.offTrackM ? `à ${at.offTrackM} m du tracé` : "sur le tracé"} (km ${at.km.toFixed(1).replace(".", ",")}) — parcours mis à jour.`);
+      if (writePois((pois) => pois.map((q) => (q.id === p.poiId ? { ...q, lng: at.lng, lat: at.lat } : q)))) setMsg(`« ${p.name} » déplacé ${at.offTrackM ? `à ${at.offTrackM} m du tracé` : "sur le tracé"} (km ${at.km.toFixed(1).replace(".", ",")}) — parcours mis à jour à l'enregistrement.`);
       return;
     }
     if (rt && rt.coords.length > 1 && isEndpoint(p.kind)) {
@@ -161,7 +172,7 @@ export function Logistics({ ev, save }: P) {
   const remove = async (p: Post) => {
     const vols = volunteersAt(ev, p.id), rt = routeNow();
     if (p.poiId && rt) {
-      const holders = routesWithPoi(routesRepo.getAll(), p.poiId);
+      const holders = routesWithPoi(space.allRoutes(), p.poiId);
       if (!(await ask(`Supprimer « ${p.name} » ?\n\nCe point est partagé avec ${holders.length > 1 ? `les parcours ${holders.map((h) => `« ${h.name} »`).join(", ")}` : `le parcours « ${rt.name} »`} : il en sera retiré${vols.length ? `, et ${vols.length} bénévole(s) seront remis à « non affecté » (fiches conservées)` : ""}.${holders.length > 1 ? "\n\nPour le retirer d'un seul parcours, décochez ce parcours dans « Commun à plusieurs parcours »." : ""}`, { confirm: "Supprimer", danger: true }))) return;
       for (const h of holders) writeRoute(h.id, (pois) => pois.filter((q) => q.id !== p.poiId));
     } else save((e) => ({ ...e, posts: e.posts.filter((x) => x.id !== p.id), volunteers: e.volunteers.map((v) => (v.postId === p.id ? { ...v, postId: "" } : v)) }));
@@ -243,15 +254,15 @@ export function Logistics({ ev, save }: P) {
     popup.current.on("close", () => setSel((x) => (x === p.id ? null : x)));
   }, [sel, posts, ev.volunteers, ready, map, ml]); // eslint-disable-line react-hooks/exhaustive-deps
   const autoN = posts.filter((p) => p.auto).length;
-  const geo = () => routesRepo.getAll().map((r) => ({ id: r.id, name: r.name, coords: r.coords }));
+  const geo = () => space.allRoutes().map((r) => ({ id: r.id, name: r.name, coords: r.coords }));
   /** Cartes PDF cadrées sur chaque parcours et tous ses postes, même fond que la carte affichée. */
   const exportMaps = async (all: boolean) => {
     if (!race || busy) return; setBusy("Préparation de la carte…");
-    try { download(`${safeName(ev.name)}-${all ? "cartes-logistique" : `${safeName(race.label)}-carte`}.pdf`, await logisticsMapsPdf(eventsRepo.get(ev.id) ?? ev, all ? ev.races.filter((r) => r.routeId) : [race], geo(), { style: map.current?.getStyle(), progress: setBusy }), "application/pdf"); setMsg("Carte PDF téléchargée."); }
+    try { download(`${safeName(ev.name)}-${all ? "cartes-logistique" : `${safeName(race.label)}-carte`}.pdf`, await logisticsMapsPdf(space.event(), all ? ev.races.filter((r) => r.routeId) : [race], geo(), { style: map.current?.getStyle(), progress: setBusy }), "application/pdf"); setMsg("Carte PDF téléchargée."); }
     catch { setMsg("Export de la carte impossible : le fond de carte n'a pas pu être chargé. Réessayez dans un instant."); } finally { setBusy(null); }
   };
   const exportVolunteers = async () => {
-    if (busy) return; const cur = eventsRepo.get(ev.id) ?? ev; setBusy("Préparation des fiches…");
+    if (busy) return; const cur = space.event(); setBusy("Préparation des fiches…");
     try { download(`${safeName(ev.name)}-benevoles.pdf`, await volunteersPdf(cur, cur.volunteers, geo(), { style: map.current?.getStyle(), progress: setBusy }), "application/pdf"); setMsg("Tableau d'affectation et fiches bénévoles téléchargés."); }
     catch { setMsg("Export des fiches impossible."); } finally { setBusy(null); }
   };
@@ -268,8 +279,8 @@ export function Logistics({ ev, save }: P) {
   const mutualise = async (g: Post[]) => {
     const vols = groupVolunteers(ev, g), labels = [...new Set(g.flatMap(postRaceIds).map((id) => ev.races.find((r) => r.id === id)?.label))].join(", ");
     if (!(await ask(`Mutualiser « ${g[0].name} » pour ${labels} ?\n\nUn seul poste, une seule équipe : effectif retenu ${Math.max(...g.map((p) => p.staffNeeded))} bénévole(s) au lieu de ${g.reduce((s2, p) => s2 + p.staffNeeded, 0)}.${vols.length ? `\nLes ${vols.length} bénévole(s) déjà affecté(s) rejoignent le poste commun.` : ""}\nUne course peut être séparée ensuite.`, { confirm: "Mutualiser", danger: false }))) return;
-    if (isEndpoint(g[0].kind)) { save((e) => mergeEndpoints(e, g.map((p) => p.id))); setTimeout(() => syncEventsWithRoutes(), 0); }
-    else { const plan = mergePoiPlan(eventsRepo.get(ev.id) ?? ev, routesRepo.getAll(), g.map((p) => p.id)); if (!plan) return; save(() => plan.ev); for (const [rid, pois] of plan.writes) writeRoute(rid, () => pois); }
+    if (isEndpoint(g[0].kind)) { save((e) => mergeEndpoints(e, g.map((p) => p.id))); setTimeout(() => space.realign(), 0); }
+    else { const plan = mergePoiPlan(space.event(), space.allRoutes(), g.map((p) => p.id)); if (!plan) return; save(() => plan.ev); for (const [rid, pois] of plan.writes) writeRoute(rid, () => pois); }
     setMsg(`« ${g[0].name} » est maintenant un poste commun à ${labels} : une seule équipe, comptée une fois.`);
   };
   if (!ev.races.length) return <p className="rounded-xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">Ajoutez d&apos;abord une course dans l&apos;étape « Votre trail ».</p>;
@@ -286,7 +297,7 @@ export function Logistics({ ev, save }: P) {
       <Button size="sm" variant="secondary" onClick={() => exportMaps(false)} disabled={!posts.length || !!busy} data-action="pdf-carte"><FileDown className="size-4" />Carte PDF</Button>
       {ev.races.filter((r) => r.routeId).length > 1 && <Button size="sm" variant="secondary" onClick={() => exportMaps(true)} disabled={!!busy} data-action="pdf-cartes"><FileDown className="size-4" />Cartes de toutes les courses</Button>}
       <Button size="sm" variant="secondary" onClick={exportVolunteers} disabled={!ev.volunteers.length || !!busy} data-action="pdf-benevoles"><FileDown className="size-4" />Fiches bénévoles PDF</Button>
-      <Button size="sm" variant="secondary" onClick={() => download(`${safeName(ev.name)}-benevoles.csv`, volunteersCsv(eventsRepo.get(ev.id) ?? ev), "text/csv;charset=utf-8")} disabled={!ev.volunteers.length} data-action="csv-benevoles"><Sheet className="size-4" />Bénévoles CSV</Button>
+      <Button size="sm" variant="secondary" onClick={() => download(`${safeName(ev.name)}-benevoles.csv`, volunteersCsv(space.event()), "text/csv;charset=utf-8")} disabled={!ev.volunteers.length} data-action="csv-benevoles"><Sheet className="size-4" />Bénévoles CSV</Button>
       <Button size="sm" variant="secondary" onClick={() => window.print()}><Printer className="size-4" />Imprimer</Button>
     </div>
   );
@@ -308,16 +319,16 @@ export function Logistics({ ev, save }: P) {
       {shown.map((p) => { const i = posts.indexOf(p), linked = !!p.poiId && hasRoute, endpoint = isEndpoint(p.kind) && hasRoute, vols = volunteersAt(ev, p.id), s = postStatus(ev, p), full = ev.posts.find((x) => x.id === p.id) ?? p, on = postRaceIds(full); return (
         <li key={p.id} id={`post-${p.id}`} aria-label={`Poste ${i + 1} — ${p.name}`} data-post-status={s} className={clsx("shrink-0 overflow-hidden rounded-2xl border-l-[5px] bg-white p-3 shadow-card ring-1", sel === p.id ? "ring-2 ring-pine-600" : "ring-ink-900/8", s === "complet" ? "border-l-pine-600" : s === "partiel" ? "border-l-warn" : s === "vide" ? "border-l-danger" : "border-l-ink-200")}>
           <div className="flex items-center gap-2"><button type="button" onClick={() => focus(p)} title="Voir sur la carte" aria-label={`Voir le poste ${i + 1} sur la carte`} className="relative shrink-0"><PostIcon kind={p.kind} size={30} /><span className="absolute -left-1.5 -top-1.5 grid min-w-[1.1rem] place-items-center rounded-full border border-white bg-ink-950 px-1 text-xs font-medium leading-4 text-white">{i + 1}</span></button>
-            <input aria-label="Nom du poste" className="min-w-0 flex-1 rounded border border-transparent px-1 text-sm font-medium hover:border-ink-200" value={draft[p.id] ?? p.name} onFocus={() => setSel(p.id)} onChange={(e) => setDraft((d) => ({ ...d, [p.id]: e.target.value }))} onBlur={() => rename(p)} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
+            <input data-validation-sortie aria-label="Nom du poste" className="min-w-0 flex-1 rounded border border-transparent px-1 text-sm font-medium hover:border-ink-200" value={draft[p.id] ?? p.name} onFocus={() => setSel(p.id)} onChange={(e) => setDraft((d) => ({ ...d, [p.id]: e.target.value }))} onBlur={() => rename(p)} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
             {badge(s, vols.length, p.staffNeeded)}
-            {endpoint ? (p.pinned ? <button type="button" className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-pine-700 underline" onClick={() => { upd(p.id, { pinned: undefined }); syncEventsWithRoutes(race?.routeId); setMsg(`${POST_KINDS[p.kind].label} recalé sur l'extrémité du parcours.`); }}>Recaler</button> : null)
+            {endpoint ? (p.pinned ? <button type="button" className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-pine-700 underline" onClick={() => { upd(p.id, { pinned: undefined }); space.realign(); setMsg(`${POST_KINDS[p.kind].label} recalé sur l'extrémité du parcours.`); }}>Recaler</button> : null)
               : <button aria-label="Supprimer le poste" className="grid size-7 shrink-0 place-items-center rounded hover:bg-ink-100" onClick={() => remove(p)}><Trash2 className="size-4" /></button>}</div>
           <p className="mt-1 flex flex-wrap items-center gap-2 pl-10 text-xs text-ink-500">{POST_KINDS[p.kind].label} · km {p.km.toFixed(1).replace(".", ",")}
             {p.offTrackM ? <span className="rounded-lg bg-glacier-100 px-2 py-1 font-medium text-glacier-600">Hors tracé · {p.offTrackM} m</span> : null}
             {(() => { const n = runnersAt(ev, ev.posts.find((x) => x.id === p.id) ?? p); return n ? <span className="rounded-lg bg-ember-500/10 px-2 py-1 font-medium text-ember-600" data-runners title="Somme des participants prévus des courses qui passent à ce poste">≈ {n} coureurs</span> : null; })()}{linked && <span className="rounded-lg bg-pine-50 px-2 py-1 font-medium text-pine-700" title="Nom, type et position partagés avec les points d'intérêt du parcours : une seule saisie">Partagé avec le parcours</span>}
             {endpoint && <span className="rounded-lg bg-ink-50 px-2 py-1 font-medium text-ink-600">{p.pinned ? "Déplacé à la main" : "Extrémité du parcours"}</span>}
             {p.auto && <><span className="rounded-lg bg-sage-100 px-2 py-1 font-medium text-sage-600">Proposé — à vérifier</span><button type="button" className="font-medium text-pine-700 underline" onClick={() => upd(p.id, { auto: undefined })}>Confirmer</button></>}</p>
-          {on.length > 1 && <div className="mt-2 ml-10 rounded-lg bg-glacier-100/60 px-2 py-2 text-xs text-glacier-600" data-common-races><b>Poste commun</b> — une seule équipe pour : {on.map((rid, k) => { const r = ev.races.find((x) => x.id === rid), km = rid === full.raceId ? full.km : full.shared?.find((x) => x.raceId === rid)?.km; return <span key={rid}>{k ? " · " : ""}<span className="whitespace-nowrap">{r?.label ?? "?"} (km {km != null ? km.toFixed(1).replace(".", ",") : "?"}){isEndpoint(full.kind) && rid !== full.raceId ? <button type="button" className="ml-1 font-medium underline" onClick={() => { save((e) => splitEndpoint(e, full.id, rid)); setTimeout(() => syncEventsWithRoutes(), 0); setMsg(`${r?.label} a de nouveau son propre ${POST_KINDS[full.kind].label.toLowerCase()} ; l'équipe reste sur le poste commun.`); }} aria-label={`Séparer ${r?.label} de ce poste commun`}>séparer</button> : null}</span></span>; })}</div>}
+          {on.length > 1 && <div className="mt-2 ml-10 rounded-lg bg-glacier-100/60 px-2 py-2 text-xs text-glacier-600" data-common-races><b>Poste commun</b> — une seule équipe pour : {on.map((rid, k) => { const r = ev.races.find((x) => x.id === rid), km = rid === full.raceId ? full.km : full.shared?.find((x) => x.raceId === rid)?.km; return <span key={rid}>{k ? " · " : ""}<span className="whitespace-nowrap">{r?.label ?? "?"} (km {km != null ? km.toFixed(1).replace(".", ",") : "?"}){isEndpoint(full.kind) && rid !== full.raceId ? <button type="button" className="ml-1 font-medium underline" onClick={() => { save((e) => splitEndpoint(e, full.id, rid)); setTimeout(() => space.realign(), 0); setMsg(`${r?.label} a de nouveau son propre ${POST_KINDS[full.kind].label.toLowerCase()} ; l'équipe reste sur le poste commun.`); }} aria-label={`Séparer ${r?.label} de ce poste commun`}>séparer</button> : null}</span></span>; })}</div>}
           {linked && eventRoutes.length > 1 && (() => { const holders = routesWithPoi(routes, p.poiId!), isCommon = holders.length > 1 || !!holders[0]?.pois.find((q) => q.id === p.poiId)?.common; return (
             <div className="mt-2 rounded-xl bg-ink-50 p-2 text-xs">
               <label className="flex items-center gap-2 font-medium"><input type="checkbox" className="size-4 accent-[var(--color-pine-600)]" checked={isCommon} onChange={(e) => setCommon(p, e.target.checked)} data-action="commun" />Commun à plusieurs parcours</label>
@@ -332,7 +343,7 @@ export function Logistics({ ev, save }: P) {
                 <div className="min-w-0 flex-1"><p className="font-medium text-ink-900">{v.name}</p><p className="text-ink-600">{v.phone ? <a className="underline" href={`tel:${v.phone.replace(/\s/g, "")}`}>{v.phone}</a> : "pas de téléphone"}{v.from || v.to ? ` · ${v.from || "?"}–${v.to || "?"}` : ""}</p>
                   <p className="mt-1 text-ink-500">{POST_KINDS[p.kind].label} · {on.map((rid) => ev.races.find((x) => x.id === rid)?.label).join(" + ")}</p></div>
                 <button type="button" aria-label={`Retirer ${v.name} de ce poste`} title="Retirer de ce poste (la fiche est conservée)" className="grid size-6 shrink-0 place-items-center rounded-lg hover:bg-pine-100" onClick={() => save((e) => assignVolunteer(e, v.id, ""))}><X className="size-4" /></button></div>
-              {editIns === v.id ? <textarea autoFocus aria-label={`Consignes de ${v.name}`} rows={2} defaultValue={v.instructions} className="mt-2 w-full rounded-lg border border-ink-200 bg-white p-2 text-xs" onBlur={(e) => { const t = e.target.value; save((x) => ({ ...x, volunteers: x.volunteers.map((y) => (y.id === v.id ? { ...y, instructions: t } : y)) })); setEditIns(null); }} />
+              {editIns === v.id ? <textarea autoFocus data-validation-sortie aria-label={`Consignes de ${v.name}`} rows={2} defaultValue={v.instructions} className="mt-2 w-full rounded-lg border border-ink-200 bg-white p-2 text-xs" onBlur={(e) => { const t = e.target.value; save((x) => ({ ...x, volunteers: x.volunteers.map((y) => (y.id === v.id ? { ...y, instructions: t } : y)) })); setEditIns(null); }} />
                 : <button type="button" onClick={() => setEditIns(v.id)} className={clsx("mt-2 block w-full rounded-lg px-2 py-1 text-left", v.instructions ? "bg-white text-ink-700 ring-1 ring-ink-900/8" : "border border-dashed border-ink-200 text-ink-400")} aria-label={`Modifier les consignes de ${v.name}`}>{v.instructions ? <><b className="text-ink-500">Consignes : </b>{v.instructions}</> : "+ Ajouter des consignes"}</button>}
             </li>)}</ul>}
             {p.staffNeeded > vols.length && <div className="mt-2 flex flex-wrap gap-1" aria-label={`${p.staffNeeded - vols.length} place(s) libre(s)`}>{Array.from({ length: Math.min(8, p.staffNeeded - vols.length) }, (_, k) => <span key={k} className={clsx("rounded-lg border border-dashed px-2 py-1 text-xs font-medium", s === "vide" ? "border-danger/50 text-danger" : "border-warn/60 text-[#8a5a00]")}>Place libre</span>)}{p.staffNeeded - vols.length > 8 ? <span className="text-xs text-ink-500">+{p.staffNeeded - vols.length - 8}</span> : null}</div>}
@@ -386,9 +397,9 @@ export function Logistics({ ev, save }: P) {
           <div data-workspace="touch" className="group/carte relative flex h-[min(72vh,44rem)] min-h-[22rem] flex-col overflow-hidden rounded-2xl shadow-card ring-1 ring-ink-900/8 data-[fullscreen=true]:rounded-none">
             <MapFrame className="min-h-0 flex-1"><div className="absolute inset-0"><div ref={el} className="size-full" role="application" aria-label="Carte logistique : molette pour zoomer, cliquez pour placer un poste, glissez un poste pour le déplacer" /></div><LayerControl map={map} ready={ready} /></MapFrame>
             {/* en plein écran seulement : le type de poste à placer et le dernier message restent sous la main */}
-            <div data-full-tools className="hidden shrink-0 gap-1 border-t border-ink-900/8 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 [@media(max-height:480px)]:pb-1 [@media(max-height:480px)]:pt-2 group-data-[fullscreen=true]/carte:grid">
-              <div ref={fullKindsRef} role="group" aria-label="Type de poste à placer" className="scroll-row flex min-w-0 gap-2 pb-1">{kindChips}</div>
-              <p className="line-clamp-2 text-xs text-ink-600 [@media(max-height:480px)]:line-clamp-1" aria-live="polite">{msg ?? "Choisissez un type, puis touchez la carte pour placer le poste. Glissez un marqueur pour l'ajuster."}</p>
+            <div data-full-tools className="hidden shrink-0 grid-cols-[minmax(0,1fr)] gap-1 border-t border-ink-900/8 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 [@media(max-height:480px)]:pb-1 [@media(max-height:480px)]:pt-2 group-data-[fullscreen=true]/carte:grid">
+              <div className="flex items-center gap-3"><div ref={fullKindsRef} role="group" aria-label="Type de poste à placer" className="scroll-row flex min-w-0 flex-1 gap-2 pb-1">{kindChips}</div><SaveButton d={space} /></div>
+              <p className="line-clamp-2 text-xs text-ink-600 [@media(max-height:480px)]:line-clamp-1" aria-live="polite">{(space.status === "error" && `${space.error} Vos modifications sont conservées.`) || msg || "Choisissez un type, puis touchez la carte pour placer le poste. Glissez un marqueur pour l'ajuster."}</p>
             </div>
           </div>
           <p className="mt-2 text-xs text-ink-500"><span className="hidden [@media(pointer:fine)]:inline">Molette : zoom · glisser : déplacer · clic droit + glisser : tourner · boussole : nord · poignée ⟳ : orienter le poste.</span><span className="[@media(pointer:fine)]:hidden">Deux doigts : déplacer, zoomer, tourner · boussole : nord · poignée ⟳ : orienter le poste.</span></p>
@@ -402,6 +413,7 @@ export function Logistics({ ev, save }: P) {
 }
 
 export function Volunteers({ ev, save }: P) {
+  const space = useDraft();
   const empty = { name: "", phone: "", email: "", postId: "", from: "", to: "", instructions: "" };
   const [f, setF] = useState(empty);
   const [nameErr, setNameErr] = useState(false);
@@ -409,8 +421,8 @@ export function Volunteers({ ev, save }: P) {
   const [q, setQ] = useState("");
   const [editIns, setEditIns] = useState<string | null>(null);
   const add = (e: React.FormEvent) => { e.preventDefault(); if (!filled(f.name)) { setNameErr(true); return; } setNameErr(false); save((x) => ({ ...x, volunteers: [...x.volunteers, { id: uid(), ...f, name: f.name.trim(), email: f.email.trim() || undefined }] })); setF(empty); };
-  const geo = () => routesRepo.getAll().map((r) => ({ id: r.id, name: r.name, coords: r.coords }));
-  const pdf = async (vols: Volunteer[], name: string) => { if (busy) return; setBusy("Préparation…"); try { download(`${safeName(ev.name)}-${name}.pdf`, await volunteersPdf(eventsRepo.get(ev.id) ?? ev, vols, geo(), { progress: setBusy }), "application/pdf"); } finally { setBusy(null); } };
+  const geo = () => space.allRoutes().map((r) => ({ id: r.id, name: r.name, coords: r.coords }));
+  const pdf = async (vols: Volunteer[], name: string) => { if (busy) return; setBusy("Préparation…"); try { download(`${safeName(ev.name)}-${name}.pdf`, await volunteersPdf(space.event(), vols, geo(), { progress: setBusy }), "application/pdf"); } finally { setBusy(null); } };
   const nums = postNumbers(ev), sorted = [...ev.posts].sort((a, b) => (ev.races.findIndex((r) => r.id === a.raceId) - ev.races.findIndex((r) => r.id === b.raceId)) || ((nums.get(a.id)?.n ?? 0) - (nums.get(b.id)?.n ?? 0)));
   const st = staffing(ev), raceNames = (p: Post) => postRaceIds(p).map((id) => ev.races.find((r) => r.id === id)?.label).filter(Boolean).join(" + ");
   const list = ev.volunteers.filter((v) => !q.trim() || `${v.name} ${v.phone} ${v.email ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -427,7 +439,7 @@ export function Volunteers({ ev, save }: P) {
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-medium"><Users className="size-4" />{ev.volunteers.length} bénévole(s)</h2>
           <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" disabled={!ev.volunteers.length || !!busy} onClick={() => pdf(ev.volunteers, "benevoles")} data-action="pdf-benevoles">{busy ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}{busy ?? "Affectations et fiches (PDF)"}</Button>
-            <Button size="sm" variant="secondary" disabled={!ev.volunteers.length} onClick={() => download(`${safeName(ev.name)}-benevoles.csv`, volunteersCsv(eventsRepo.get(ev.id) ?? ev), "text/csv;charset=utf-8")} data-action="csv-benevoles"><Sheet className="size-4" />Exporter (CSV)</Button></div></div>
+            <Button size="sm" variant="secondary" disabled={!ev.volunteers.length} onClick={() => download(`${safeName(ev.name)}-benevoles.csv`, volunteersCsv(space.event()), "text/csv;charset=utf-8")} data-action="csv-benevoles"><Sheet className="size-4" />Exporter (CSV)</Button></div></div>
         <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Effectifs de l'événement" data-staffing-all>{([[`${st.covered}/${st.need}`, "places pourvues", st.missing ? "text-danger" : "text-pine-700"], [String(st.missing), "à trouver", st.missing ? "text-danger" : "text-pine-700"], [String(st.unassigned), "non affecté(s)", st.unassigned ? "text-[#8a5a00]" : "text-ink-500"], [String(st.mutualised), "mutualisé(s) (postes communs)", "text-glacier-600"]] as const).map(([n, l, c]) => <div key={l} className="rounded-xl bg-white p-3 ring-1 ring-ink-900/8"><p className={clsx("font-display text-xl font-medium", c)}>{n}</p><p className="text-xs text-ink-500">{l}</p></div>)}</div>
         {ev.volunteers.length > 4 && <input type="search" aria-label="Rechercher un bénévole" placeholder="Rechercher (nom, téléphone, e-mail)…" className={clsx(inp, "mb-3")} value={q} onChange={(e) => setQ(e.target.value)} />}
         <ul className="grid gap-2">{list.map((v) => { const p = ev.posts.find((x) => x.id === v.postId), s = p ? postStatus(ev, p) : null; return (
@@ -441,7 +453,7 @@ export function Volunteers({ ev, save }: P) {
                 <label className="flex items-center gap-2 text-xs font-medium"><span className="sr-only">Poste</span><select aria-label={`Poste de ${v.name}`} className={clsx("h-9 max-w-[15rem] rounded-lg border bg-white px-2 text-sm", p ? "border-ink-200" : "border-warn/60")} value={p ? v.postId : ""} onChange={(e) => save((x) => assignVolunteer(x, v.id, e.target.value))}><option value="">Non affecté</option>{sorted.map((qq) => <option key={qq.id} value={qq.id}>{postLabel(ev, qq)}</option>)}</select></label>
                 <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => pdf([v], safeName(v.name))}><FileDown className="size-4" />Fiche</Button><Button size="sm" variant="ghost" aria-label={`Supprimer la fiche de ${v.name}`} onClick={async () => (await ask(`Supprimer la fiche de ${v.name} ?`, { confirm: "Supprimer", danger: true })) && save((x) => ({ ...x, volunteers: x.volunteers.filter((y) => y.id !== v.id) }))}><Trash2 className="size-4" /></Button></div>
             </div>
-            {editIns === v.id ? <textarea autoFocus aria-label={`Consignes de ${v.name}`} rows={2} defaultValue={v.instructions} className="mt-2 w-full rounded-lg border border-ink-200 p-2 text-sm" onBlur={(e) => { const t = e.target.value; save((x) => ({ ...x, volunteers: x.volunteers.map((y) => (y.id === v.id ? { ...y, instructions: t } : y)) })); setEditIns(null); }} />
+            {editIns === v.id ? <textarea autoFocus data-validation-sortie aria-label={`Consignes de ${v.name}`} rows={2} defaultValue={v.instructions} className="mt-2 w-full rounded-lg border border-ink-200 p-2 text-sm" onBlur={(e) => { const t = e.target.value; save((x) => ({ ...x, volunteers: x.volunteers.map((y) => (y.id === v.id ? { ...y, instructions: t } : y)) })); setEditIns(null); }} />
               : <button type="button" onClick={() => setEditIns(v.id)} aria-label={`Modifier les consignes de ${v.name}`} className={clsx("mt-2 block w-full rounded-lg px-3 py-2 text-left text-sm", v.instructions || p?.note ? "bg-sage-100/50 text-ink-800" : "border border-dashed border-ink-200 text-ink-400")}>{v.instructions ? <><b className="text-ink-600">Consignes : </b>{v.instructions}</> : "+ Ajouter des consignes"}{p?.note ? <span className="mt-1 block text-xs text-ink-600"><b>Poste : </b>{p.note}</span> : null}</button>}
           </li>); })}</ul>
         {ev.posts.length > 0 && <CoverageSummary ev={ev} />}
@@ -533,22 +545,30 @@ export function LogisticsSummary({ ev }: { ev: EventModel }) {
 /** Page dédiée à la préparation logistique d'un événement. */
 export function LogisticsPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
-  const [sub, setSub] = useState<"postes" | "benevoles" | "passages" | "coureurs">(() => (typeof window !== "undefined" && location.hash === "#carte-coureurs" ? "coureurs" : "postes"));
   if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
-  const save = (fn: (e: EventModel) => EventModel) => { eventsRepo.upsert(fn(eventsRepo.get(ev.id) ?? ev)); };
+  return <LogisticsWorkspace key={ev.id} saved={ev} />;
+}
+
+function LogisticsWorkspace({ saved }: { saved: EventModel }) {
+  const d = useSectionDraft(saved, SECTIONS.logistique), { ev, save, routes, realign } = d;
+  // brouillon en cours : postes tenus d'accord avec les points des parcours, comme pour l'événement enregistré
+  useEffect(() => { realign(); }, [ev, routes, realign]);
+  const [sub, setSub] = useState<"postes" | "benevoles" | "passages" | "coureurs">(() => (typeof window !== "undefined" && location.hash === "#carte-coureurs" ? "coureurs" : "postes"));
+  const init = (fn: (e: EventModel) => EventModel) => { eventsRepo.upsert(fn(eventsRepo.get(saved.id) ?? saved)); };
   return (
     <div className="mx-auto max-w-[96rem] px-3 py-5 sm:px-6">
-      <Consistency ev={ev} save={save} />
+      <Consistency ev={saved} save={init} />
       <Link href={`${manageHref(ev.id)}#rubrique-logistique`} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-3"><div className="min-w-0"><p className="eyebrow">Organisation Trail · Logistique</p><h1 className="page-title">Préparation logistique</h1>
-        <p className="mt-1 max-w-3xl text-sm text-ink-600">Départ et arrivée : extrémités des parcours. Les POI des parcours sont repris ; toute modification ici met le parcours à jour.</p></div>
+        <p className="mt-1 max-w-3xl text-sm text-ink-600">Départ et arrivée : extrémités des parcours. Les POI des parcours sont repris ; les modifications enregistrées ici mettent le parcours à jour.</p></div>
         <Tabs label="Logistique" value={sub} onChange={setSub} items={[["postes", `Carte et postes (${ev.posts.length})`], ["benevoles", `Bénévoles (${ev.volunteers.length})`], ["passages", "Temps de passage"], ["coureurs", "Carte des coureurs"]]} /></header>
-      <div className="mt-4">
+      <SaveBar d={d} />
+      <DraftProvider value={d}><div className="mt-4">
         {sub === "postes" && <Logistics ev={ev} save={save} />}
         {sub === "benevoles" && <Volunteers ev={ev} save={save} />}
         {sub === "passages" && <Passages ev={ev} />}
         {sub === "coureurs" && <RunnerMapPanel ev={ev} save={save} />}
-      </div>
+      </div></DraftProvider>
     </div>
   );
 }

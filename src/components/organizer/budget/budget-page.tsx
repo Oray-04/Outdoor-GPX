@@ -19,16 +19,18 @@ import { budgetXlsx } from "@/lib/budget-xlsx";
 import { applyImport, budgetBackup, readBackup, type ImportRow } from "@/lib/budget-import";
 import { CompareChart, ShareChart, TimelineChart, STATUS, categoryColor, eur } from "./budget-charts";
 import { LineDrawer, StorageNotice, SynthesisPanel, TreasuryPanel } from "./budget-panels";
+import { SaveBar, useSectionDraft } from "../section-draft";
+import { SECTIONS } from "@/lib/section-draft";
 import { ImportDialog } from "./budget-import-dialog";
 
 type Save = (fn: (e: EventModel) => EventModel) => void;
 
-/** Budget de l'événement + sauvegarde automatique ; le budget de départ est enregistré dès l'ouverture (identifiants stables). */
-export function useBudget(ev: EventModel, save: Save) {
+/** Budget de l'événement : `save` garde les modifications en attente ; `init` enregistre le budget de départ dès l'ouverture (identifiants stables). */
+export function useBudget(ev: EventModel, save: Save, init: Save) {
   // horodatages écrits par cette page : tout autre changement de `updatedAt` vient de l'extérieur (autre onglet, import par script)
   const own = useRef(new Set<number>());
   const stamp = (prev?: number) => { const ts = Math.max(Date.now(), (prev ?? 0) + 1); own.current.add(ts); return ts; };
-  useEffect(() => { if (ev.budget && typeof (ev.budget as BudgetModel).updatedAt === "number") own.current.add((ev.budget as BudgetModel).updatedAt!); if (!normalizeBudget(ev.budget)) save((e) => (normalizeBudget(e.budget) ? e : { ...e, budget: { ...defaultBudget(e), updatedAt: stamp() } })); }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ev.budget && typeof (ev.budget as BudgetModel).updatedAt === "number") own.current.add((ev.budget as BudgetModel).updatedAt!); if (!normalizeBudget(ev.budget)) init((e) => (normalizeBudget(e.budget) ? e : { ...e, budget: { ...defaultBudget(e), updatedAt: stamp() } })); }, [ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const b = useMemo(() => budgetOf(ev), [ev]);
   // la modification s'applique toujours au budget enregistré le plus récent (jamais à un état React périmé)
   const set = useCallback((fn: (b: BudgetModel) => BudgetModel) => save((e) => { const cur = budgetOf(e); return { ...e, budget: { ...fn(cur), updatedAt: stamp(cur.updatedAt) } }; }), [save]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -42,12 +44,13 @@ const n = (s: string) => { const v = Number(s.replace(/\s/g, "").replace(",", ".
 export function BudgetPage({ id }: { id: string }) {
   const ev = eventsRepo.useAll().find((e) => e.id === id);
   if (!ev) return <div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="page-title">Événement introuvable</h1><p className="mt-2 text-ink-600">Les événements sont enregistrés sur cet appareil.</p><Link href="/organisateurs" className="mt-6 inline-block font-medium text-pine-700 underline">Retour</Link></div>;
-  return <BudgetWorkspace ev={ev} />;
+  return <BudgetWorkspace key={ev.id} ev={ev} />;
 }
 
-function BudgetWorkspace({ ev }: { ev: EventModel }) {
-  const save: Save = useCallback((fn) => { const cur = eventsRepo.get(ev.id) ?? ev; eventsRepo.upsert(fn(cur)); }, [ev]);
-  const { b, set: rawSet, isOwn, adopt } = useBudget(ev, save);
+function BudgetWorkspace({ ev: saved }: { ev: EventModel }) {
+  const init: Save = useCallback((fn) => { eventsRepo.upsert(fn(eventsRepo.get(saved.id) ?? saved)); }, [saved]);
+  const d = useSectionDraft(saved, SECTIONS.budget), ev = d.ev;
+  const { b, set: rawSet, isOwn, adopt } = useBudget(ev, d.save, init);
   // historique : annuler / rétablir (Ctrl+Z / Ctrl+Y)
   const past = useRef<BudgetModel[]>([]), future = useRef<BudgetModel[]>([]); const [, bump] = useState(0);
   const bRef = useRef(b); bRef.current = b;
@@ -91,15 +94,13 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
   const [filter, setFilter] = useState<"tout" | Flow | "alertes">("tout");
   const [q, setQ] = useState("");
   const [colsOpen, setColsOpen] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-  useEffect(() => { if (b.updatedAt) setSavedAt(b.updatedAt); }, [b.updatedAt]);
 
   return (
     <div className="mx-auto max-w-[96rem] px-3 py-5 sm:px-6" data-budget>
       <Link href={`${manageHref(ev.id)}#rubrique-budget`} className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900"><ArrowLeft className="size-4" />{ev.name} — organisation</Link>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0"><p className="eyebrow">Organisation Trail · Budget</p><h1 className="page-title">Budget de l&apos;événement</h1>
-          <p className="mt-1 text-sm text-ink-600">Prévisionnel et réel, dépenses et recettes : tout se calcule au fil de la saisie. Enregistrement automatique{savedAt ? <span className="text-ink-400"> · {new Date(savedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span> : null}.</p></div>
+          <p className="mt-1 text-sm text-ink-600">Prévisionnel et réel, dépenses et recettes : tout se calcule au fil de la saisie.</p></div>
         <div className="flex flex-wrap gap-2">
           <IconBtn label="Annuler (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 className="size-4" /></IconBtn>
           <IconBtn label="Rétablir (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 className="size-4" /></IconBtn>
@@ -117,6 +118,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
           <input ref={jsonRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void restoreJson(f); e.target.value = ""; }} data-json-file />
         </div>
       </header>
+      <SaveBar d={d} />
       <StorageNotice onBackup={backup} />
       {notice && <div role="status" className={clsx("mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm", notice.tone === "warn" ? "bg-warn/10" : "bg-pine-50 text-pine-900")} data-budget-notice><Info className="mt-1 size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 flex-1">{notice.text}</p><button type="button" aria-label="Masquer le message" onClick={() => setNotice(null)} className="grid size-6 place-items-center rounded-lg hover:bg-black/5"><X className="size-4" /></button></div>}
 
@@ -136,7 +138,7 @@ function BudgetWorkspace({ ev }: { ev: EventModel }) {
 
       {/* Barre d'outils du tableau (collante tant que le tableau est à l'écran) */}
       <div>
-      <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-16 items-center gap-2 rounded-2xl bg-paper py-2">
+      <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-32 items-center gap-2 rounded-2xl bg-paper py-2">
         <div role="group" aria-label="Filtrer" className="flex rounded-lg bg-ink-100 p-1 text-sm font-medium">
           {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-lg px-3 py-2 transition-[color,background-color,border-color,opacity,transform]", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
         </div>

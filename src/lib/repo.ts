@@ -82,6 +82,19 @@ export function syncEventsWithRoutes(routeId?: string) {
     }
   } finally { syncing = false; }
 }
+/**
+ * Enregistre en une fois un événement et les points de ses parcours (rubrique logistique), puis réaligne les autres événements.
+ * Tout ou rien : si l'événement ne peut pas être écrit (stockage plein), les parcours reviennent à leur état précédent.
+ */
+export function commitEvent(ev: EventModel, routes: SavedRoute[], ts: number): { ok: boolean; error?: string } {
+  const stamp = <T extends { id: string }>(list: T[], items: T[]) => list.map((x) => { const n = items.find((i) => i.id === x.id); return n ? { ...n, _u: ts } : x; });
+  const before = baseRoutes.getAll();
+  if (routes.length) { const r = baseRoutes.replaceAll(stamp(before, routes)); if (!r.ok) return r; }
+  const res = eventsRepo.replaceAll(stamp(eventsRepo.getAll(), [ev]));
+  if (!res.ok) { if (routes.length) baseRoutes.replaceAll(before); return res; }
+  if (routes.length) { emit("routes"); syncEventsWithRoutes(); }
+  emit("events"); return res;
+}
 /** Renomme un parcours : seul le nom change (tracé, altitudes, statistiques et points d'intérêt intacts). Les courses, collections et la bibliothèque lisent le parcours par son identifiant : le nouveau nom s'affiche partout. */
 export function renameRoute(id: string, name: string): { ok: boolean; error?: string } {
   const n = name.replace(/\s+/g, " ").trim().slice(0, 120); if (!n) return { ok: false, error: "Le nom ne peut pas être vide." };

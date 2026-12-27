@@ -20,6 +20,8 @@ const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f
 
 export function undoable(text: string, undo: () => void) { haptic(12); toast = { id: ++seq, text, undo }; emit(); }
 export function notify(text: string) { toast = { id: ++seq, text }; emit(); }
+/** Retire le bandeau « Annuler » : l'écran auquel il se rapporte n'est plus là. */
+export function dropToast() { if (toast) { toast = null; emit(); } }
 export function ask(message: string, opts: { confirm?: string; danger?: boolean } = {}): Promise<boolean> {
   question?.resolve(false);
   return new Promise((resolve) => { question = { id: ++seq, message, confirm: opts.confirm ?? "Confirmer", danger: opts.danger ?? true, resolve }; emit(); });
@@ -34,7 +36,7 @@ function ToastView() {
   const hide = () => { setOn(false); setTimeout(() => { setShown(null); if (toast && toast === t) toast = null; }, prefersReducedMotion() ? 0 : PRESENCE_MS); };
   const arm = () => { clearTimeout(timer.current); timer.current = setTimeout(() => { if (!paused.current) hide(); }, UNDO_MS); };
   useEffect(() => {
-    if (!t) return;
+    if (!t) { clearTimeout(timer.current); setOn(false); setShown(null); return; }
     setShown(t); const r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); arm();
     return () => { cancelAnimationFrame(r); clearTimeout(timer.current); };
   }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
