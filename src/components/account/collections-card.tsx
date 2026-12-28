@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, Link2, Download, Globe, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/done-button";
 import { Badge } from "@/components/ui/badge";
 import { collectionsRepo, eventsRepo, routesRepo, useFavorites, type Collection } from "@/lib/repo";
 import { useAllRoutes } from "@/lib/route-vm";
@@ -27,7 +28,7 @@ export function CollectionsCard() {
   const add = (e: React.FormEvent) => { e.preventDefault(); if (!name.trim()) { setNameErr(true); return; } setNameErr(false); collectionsRepo.upsert({ id: uid(), name: name.trim(), description: "", routeIds: [], visibility: vis }); setName(""); };
   const patch = (c: Collection, p: Partial<Collection>) => collectionsRepo.upsert({ ...c, ...p });
   const toggle = (c: Collection, rid: string) => patch(c, { routeIds: c.routeIds.includes(rid) ? c.routeIds.filter((x) => x !== rid) : [...c.routeIds, rid] });
-  const copy = async (c: Collection) => { try { await navigator.clipboard.writeText(`${location.origin}${BASE}${collectionHref(c.id)}`); setNote("Lien copié."); } catch { setNote("Copie impossible : sélectionnez le lien manuellement."); } };
+  const copy = async (c: Collection) => { try { await navigator.clipboard.writeText(`${location.origin}${BASE}${collectionHref(c.id)}`); setNote("Lien copié."); return true; } catch { setNote("Copie impossible : sélectionnez le lien manuellement."); return false; } };
   const zip = async (c: Collection) => {
     const files = c.routeIds.map((id) => routes.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => !!r).map((r) => ({ name: `${safeName(r.name)}.gpx`, content: serialize("gpx", { name: r.name, description: r.description, coords: r.coords, pois: r.pois }) }));
     if (!files.length) { setNote("Cette collection ne contient aucun parcours disponible."); return; }
@@ -67,7 +68,7 @@ export function CollectionsCard() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Link href={collectionHref(c.id)} className="inline-flex h-10 items-center rounded-xl border border-ink-200 bg-white px-4 text-sm font-medium hover:bg-ink-50 lg:h-9">Ouvrir la page</Link>
               <Button size="sm" variant="secondary" onClick={() => zip(c)}><Download className="size-4" />Tout télécharger (ZIP)</Button>
-              {c.visibility === "public" && cloudEnabled && <Button size="sm" variant="secondary" onClick={() => copy(c)}><Link2 className="size-4" />Copier le lien public</Button>}
+              {c.visibility === "public" && cloudEnabled && <CopyButton size="sm" variant="secondary" onAct={() => copy(c)} icon={<Link2 className="size-4" />}>Copier le lien public</CopyButton>}
             </div>
             {c.visibility === "public" && !cloudEnabled && <p className="mt-1 text-xs text-ink-500">Le lien public sera disponible quand les comptes seront activés.</p>}
           </li>);

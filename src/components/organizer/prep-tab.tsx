@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { TriangleAlert, CircleCheck, Info, FileDown, Copy, FilePlus2, Loader2, Ruler, Siren } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/done-button";
 import { routesRepo } from "@/lib/repo";
 import { ROAD_CLASS_LABEL } from "@/lib/routing";
 import { download, safeName } from "@/lib/formats";
@@ -26,7 +27,6 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
   const toggle = (id: string) => set({ done: done.has(id) ? [...done].filter((x) => x !== id) : [...done, id] });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "warn"; text: string } | null>(null);
-  const [copied, setCopied] = useState(false);
   const year = /^\d{4}/.test(ev.date) ? +ev.date.slice(0, 4) : new Date().getFullYear();
   const maxKm = Math.max(0, ...ev.races.map((r) => r.distanceKm));
   const file = adminFile(ev, prep);
@@ -36,7 +36,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
   const linked = ev.races.filter((r) => r.routeId && routes.some((x) => x.id === r.routeId));
 
   const insertRules = async () => { if (ev.rules.trim() && !(await ask("Un règlement est déjà enregistré. Le remplacer par ce projet ?", { confirm: "Confirmer", danger: false }))) return; save((e) => ({ ...e, rules: draft })); setMsg({ kind: "ok", text: "Projet enregistré comme règlement : relisez-le et complétez les mentions entre crochets." }); };
-  const copyRules = async () => { try { await navigator.clipboard.writeText(draft); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setMsg({ kind: "warn", text: "Copie impossible : sélectionnez le texte à la main." }); } };
+  const copyRules = async () => { try { await navigator.clipboard.writeText(draft); return true; } catch { setMsg({ kind: "warn", text: "Copie impossible : sélectionnez le texte à la main." }); return false; } };
   const pdf = async () => download(`${safeName(ev.name)}-preparation.pdf`, await prepPdf(ev.name, `${ev.organizer || "Organisateur à préciser"} · ${ev.date || "date à préciser"} · ${ev.place || "lieu à préciser"}`, PREP_NOTICE, prepReport(ev, prep)), "application/pdf");
 
   return (
@@ -116,7 +116,7 @@ export function PrepTab({ ev, save, part }: { ev: EventModel; save: (fn: (e: Eve
       {part === "documents" && (<>
       <section className={card} aria-labelledby="prep-rules">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="prep-rules" className="text-lg font-medium">Règlement type</h2><p className="text-sm text-ink-500">Projet tiré de vos courses, barrières et matériel. À relire : complétez les mentions entre crochets.</p></div>
-          <div className="flex flex-wrap gap-2"><Button variant="secondary" size="sm" onClick={copyRules}><Copy className="size-4" />{copied ? "Copié" : "Copier"}</Button><Button size="sm" onClick={insertRules}><FilePlus2 className="size-4" />Utiliser comme règlement</Button></div></div>
+          <div className="flex flex-wrap gap-2"><CopyButton variant="secondary" size="sm" onAct={copyRules} icon={<Copy className="size-4" />}>Copier</CopyButton><Button size="sm" onClick={insertRules}><FilePlus2 className="size-4" />Utiliser comme règlement</Button></div></div>
         {ev.rules.trim() ? <label className="mt-3 grid gap-1 text-sm font-medium">Règlement de l&apos;événement (modifiable, publié sur la page de l&apos;événement)<textarea aria-label="Règlement de l'événement" rows={12} className="rounded-xl border border-ink-200 p-3 font-sans text-xs leading-relaxed" value={ev.rules} onChange={(e) => save((x) => ({ ...x, rules: e.target.value }))} /></label> : null}
         <details className="mt-3" open={!ev.rules.trim()}><summary className="cursor-pointer text-sm font-medium text-pine-700">Projet généré à partir de vos courses</summary>
         <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-ink-50 p-3 font-sans text-xs leading-relaxed text-ink-800" tabIndex={0} aria-label="Projet de règlement">{draft}</pre></details>

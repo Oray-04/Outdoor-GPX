@@ -1,5 +1,6 @@
 "use client";
 import { undoable, ask } from "@/components/ui/feedback";
+import { DoneLabel, useFlash } from "@/components/ui/done-button";
 import { useAnimatedClose, scrimCls, drawerCls, dialogCls, useSwipeClose, useDialogFocus, useMergedRef } from "@/lib/presence";
 import { prefersReducedMotion, rubberband, spring, scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -154,7 +155,7 @@ function PlanningWorkspace({ ev: saved }: { ev: EventModel }) {
         <div className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8" data-progress-card>
           <div className="flex items-baseline justify-between gap-2"><p className="text-xs font-medium text-ink-500">Avancement global</p><p className="font-display text-2xl font-medium tabular-nums" data-progress>{progView === "duree" ? prog : ratio.pct} %</p></div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={progView === "duree" ? prog : ratio.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Avancement global ${progView === "duree" ? prog : ratio.pct} %`}><div className="h-full rounded-full bg-pine-600 transition-colors" style={{ width: `${progView === "duree" ? prog : ratio.pct}%` }} /></div>
-          <div role="group" aria-label="Mode de calcul" className="mt-2 flex rounded-lg bg-ink-100 p-1 text-xs font-medium">{([["duree", "Pondéré par la durée"], ["ratio", `Terminées / total (${ratio.done}/${ratio.total})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={progView === k} onClick={() => setProgView(k)} className={clsx("flex-1 rounded-lg px-2 py-1", progView === k ? "bg-white shadow-sm" : "text-ink-500")} data-progress-view={k}>{l}</button>)}</div>
+          <div role="group" aria-label="Mode de calcul" data-seg className="mt-2 flex rounded-lg bg-ink-100 p-1 text-xs font-medium">{([["duree", "Pondéré par la durée"], ["ratio", `Terminées / total (${ratio.done}/${ratio.total})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={progView === k} onClick={() => setProgView(k)} className={clsx("flex-1 rounded-lg px-2 py-1", progView === k ? "bg-white shadow-sm" : "text-ink-500")} data-progress-view={k}>{l}</button>)}</div>
           <p className="mt-2 text-xs text-ink-500" data-progress-help>{progView === "duree" ? "Moyenne de l'avancement de chaque tâche (sous-tâches cochées, sinon curseur ; terminée = 100 %), pondérée par sa durée en jours : une tâche de 10 jours pèse 10 fois plus qu'une tâche d'un jour. Les jalons comptent pour un jour." : "Nombre de tâches terminées divisé par le nombre total de tâches, jalons exclus, quelle que soit leur durée."}</p>
           <p className="mt-1 text-xs text-ink-500">{dc.tasks} tâche(s) et {dc.milestones.total} jalon(s){daysLeft != null ? ` · ${daysLeft > 0 ? `J−${daysLeft}` : daysLeft === 0 ? "Jour J" : "événement passé"}` : ""}{next ? ` · prochaine échéance : ${next.title.slice(0, 40)}${next.title.length > 40 ? "…" : ""} (${fmt(next.end)})` : ""}</p>
         </div>
@@ -184,7 +185,7 @@ function PlanningWorkspace({ ev: saved }: { ev: EventModel }) {
 
       {/* Barre d'outils */}
       <div className="mt-4 flex flex-wrap items-center gap-2" data-planning-toolbar>
-        <div role="tablist" aria-label="Vue" className="flex rounded-lg bg-ink-100 p-1 text-sm font-medium">
+        <div role="tablist" aria-label="Vue" data-seg className="flex rounded-lg bg-ink-100 p-1 text-sm font-medium">
           {([["gantt", "Gantt", GanttChart], ["liste", "Liste détaillée", ListChecks]] as const).map(([k, l, I]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-2 transition-[color,background-color,border-color,opacity,transform]", view === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")} data-view={k}><I className="size-4" />{l}</button>)}
         </div>
         <label className="flex h-9 min-w-[11rem] flex-1 items-center gap-2 rounded-lg bg-white px-3 ring-1 ring-ink-900/8 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher une tâche</span><input value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Rechercher une tâche…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
@@ -308,7 +309,7 @@ function Gantt({ p, tasks, ev, set, onOpen, onAdd, today }: { p: PlanningModel; 
   return (
     <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/8" data-gantt>
       <div className="flex flex-wrap items-center gap-2 border-b border-ink-900/8 px-3 py-2">
-        <div role="group" aria-label="Échelle" className="flex rounded-lg bg-ink-100 p-1 text-xs font-medium">{(Object.keys(ZOOMS) as Zoom[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("rounded-lg px-3 py-1", zoom === z ? "bg-white text-ink-900 shadow-sm" : "text-ink-500")} data-zoom={z}>{ZOOMS[z].label}</button>)}</div>
+        <div role="group" aria-label="Échelle" data-seg className="flex rounded-lg bg-ink-100 p-1 text-xs font-medium">{(Object.keys(ZOOMS) as Zoom[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("rounded-lg px-3 py-1", zoom === z ? "bg-white text-ink-900 shadow-sm" : "text-ink-500")} data-zoom={z}>{ZOOMS[z].label}</button>)}</div>
         <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(today) - el.clientWidth / 3), behavior: scrollBehavior() }); }} className="rounded-md px-3 py-1 text-xs font-medium text-ember-600 ring-1 ring-ember-500/40 hover:bg-ember-50">Aujourd&apos;hui</button>
         {evDay != null && <button type="button" onClick={() => { const el = scroller.current; if (el) el.scrollTo({ left: Math.max(0, X(evDay) - el.clientWidth / 2), behavior: scrollBehavior() }); }} className="rounded-md px-3 py-1 text-xs font-medium text-pine-700 ring-1 ring-pine-600/40 hover:bg-pine-50">Jour J</button>}
         <ul className="ml-auto flex flex-wrap gap-3 text-xs text-ink-600" aria-label="Légende">{(Object.keys(STATE_COLOR) as ShownState[]).map((s) => <li key={s} className="inline-flex items-center gap-1"><i className="h-2.5 w-4 rounded-sm" style={{ background: STATE_COLOR[s].bar }} />{STATE_LABEL[s]}</li>)}<li className="inline-flex items-center gap-1"><Diamond className="size-4" />Jalon</li><li className="inline-flex items-center gap-1"><Link2 className="size-4" />Dépendance</li><li className="inline-flex items-center gap-1"><i className="h-0 w-4 border-t-2 border-dashed border-[#c0362c]" />impossible</li><li className="inline-flex items-center gap-1"><i className="h-0 w-4 border-t-2 border-[#c26a00]" />incohérente</li></ul>
@@ -521,7 +522,7 @@ function TaskDrawer({ t, p, set, owners, onClose, today, eventDate }: { t: PlanT
 const fmtDate = (d?: string) => (!d ? "date inconnue" : d.length > 10 ? new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : fmt(d, { day: "numeric", month: "short", year: "numeric" }));
 function Comments({ t, set, people }: { t: PlanTask; set: (fn: (p: PlanningModel) => PlanningModel) => void; people: string[] }) {
   const [text, setText] = useState(""); const [author, setAuthor] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("crete:planning-author") ?? "" : ""));
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null), [flash, fire] = useFlash(), ok = flash && !text;
   const list = t.comments ?? [];
   return (
     <section aria-label="Commentaires" data-comments>
@@ -539,10 +540,10 @@ function Comments({ t, set, people }: { t: PlanTask; set: (fn: (p: PlanningModel
           {ini && !who && <p className="mt-1 text-xs text-ink-500">Initiales « {ini} » : aucune ou plusieurs personnes correspondent, l&apos;auteur n&apos;est pas attribué.</p>}
         </li>); })}</ol>
       {!list.length && <p className="text-xs text-ink-500">Aucun commentaire.</p>}
-      <form className="mt-2 grid gap-2" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; set((x) => addComment(x, t.id, { text, author })); setText(""); if (author.trim()) localStorage.setItem("crete:planning-author", author.trim()); }}>
+      <form className="mt-2 grid gap-2" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; set((x) => addComment(x, t.id, { text, author })); setText(""); fire(); if (author.trim()) localStorage.setItem("crete:planning-author", author.trim()); }}>
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Ajouter un commentaire…" aria-label="Nouveau commentaire" className="rounded-lg border border-ink-200 px-3 py-2 text-sm" data-field="commentaire" />
         <div className="flex gap-2"><input list="owners" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Votre nom (facultatif)" aria-label="Auteur du commentaire" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3 text-sm" data-field="auteur" />
-          <button disabled={!text.trim()} className="inline-flex h-9 items-center gap-2 rounded-lg bg-pine-700 hover:bg-pine-800 px-3 text-sm font-medium text-white disabled:opacity-40" data-action="commenter"><Send className="size-4" />Publier</button></div>
+          <button disabled={!text.trim()} className={clsx("press inline-flex h-9 items-center gap-2 rounded-lg bg-pine-700 hover:bg-pine-800 active:bg-pine-900 px-3 text-sm font-medium text-white", ok ? "" : "disabled:opacity-40")} data-action="commenter"><DoneLabel icon={<Send className="size-4" />} done="Publié" ok={ok}>Publier</DoneLabel></button></div>
       </form>
     </section>
   );

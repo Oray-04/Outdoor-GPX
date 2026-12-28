@@ -91,7 +91,7 @@ export function Library({ initialSport }: { initialSport?: string }) {
             <p className="text-sm text-ink-600"><b>{list.length}</b> parcours</p>
             <div className="flex items-center gap-2">
               <label className="text-sm">Tri <select className="ml-1 h-9 rounded-lg border border-ink-200 bg-white px-2 text-sm" value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}>{Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-              <div className="flex rounded-lg bg-ink-100 p-1" role="group" aria-label="Affichage">
+              <div data-seg className="flex rounded-lg bg-ink-100 p-1" role="group" aria-label="Affichage">
                 <button aria-pressed={view === "list"} onClick={() => setView("list")} className={clsx("flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium", view === "list" && "bg-white shadow")}><List className="size-4" />Liste</button>
                 <button aria-pressed={view === "map"} onClick={() => setView("map")} className={clsx("flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium", view === "map" && "bg-white shadow")}><MapIcon className="size-4" />Carte</button>
               </div>

@@ -128,7 +128,7 @@ export function OfflinePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[22rem_1fr]">
         <section ref={form} className={card} aria-label="Télécharger une zone">
           <h2 className="text-lg font-medium">Télécharger une zone</h2>
-          <div role="group" aria-label="Zone à télécharger" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1">
+          <div role="group" aria-label="Zone à télécharger" data-seg className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1">
             {([["view", "Zone visible"], ["routes", "Autour de parcours"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={clsx("rounded-lg py-2 text-sm font-medium", mode === k ? "bg-white shadow" : "text-ink-600")}>{l}</button>)}
           </div>
           {mode === "view" ? <p className="mt-2 text-xs text-ink-500">La zone téléchargée est celle que vous voyez sur la carte : déplacez et zoomez pour la cadrer.</p> : (

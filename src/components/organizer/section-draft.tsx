@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, CircleAlert, CircleDot, Loader2, Save as SaveIcon } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
+import { DoneLabel, useFlash } from "@/components/ui/done-button";
 import { ask, dropToast } from "@/components/ui/feedback";
 import { useAuth } from "@/lib/auth";
 import type { EventModel } from "@/lib/events";
@@ -139,9 +140,11 @@ function StatusText({ d }: { d: SectionDraft }) {
 }
 /** Bouton identique dans les trois rubriques (et dans la carte en grand). */
 export function SaveButton({ d }: { d: SectionDraft }) {
+  const [flash, fire] = useFlash(), seen = useRef(d.savedAt), ok = flash && d.status === "clean";
+  useEffect(() => { if (d.savedAt && d.savedAt !== seen.current) fire(); seen.current = d.savedAt; }, [d.savedAt, fire]);
   return (
-    <Button variant="brand" size="sm" className="h-11! shrink-0" disabled={d.status === "clean" || d.status === "saving"} onClick={() => void d.commit()} data-action="enregistrer">
-      {d.status === "saving" ? <Loader2 className="size-4 animate-spin" /> : <SaveIcon className="size-4" />}{d.status === "error" ? "Réessayer" : "Enregistrer"}
+    <Button variant="brand" size="sm" className={clsx("h-11! shrink-0", ok && "opacity-100!")} disabled={d.status === "clean" || d.status === "saving"} onClick={() => void d.commit()} data-action="enregistrer">
+      <DoneLabel icon={<SaveIcon className="size-4" />} done="Enregistré" busy={d.status === "saving"} ok={ok}>{d.status === "error" ? "Réessayer" : "Enregistrer"}</DoneLabel>
     </Button>
   );
 }

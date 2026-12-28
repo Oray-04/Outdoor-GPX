@@ -8,6 +8,7 @@ import { UpdateNotice } from "@/components/layout/update-notice";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { FeedbackHost } from "@/components/ui/feedback";
 import { TabKeys } from "@/components/ui/tab-keys";
+import { SegThumb } from "@/components/ui/seg-thumb";
 import { OfflineBoot } from "@/components/offline/offline-boot";
 import { CSP } from "@/lib/csp";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <FeedbackHost />
           <UpdateNotice />
           <TabKeys />
+          <SegThumb />
         </GeoProvider>
         </SyncProvider></AuthProvider>
       </body>

@@ -139,7 +139,7 @@ function BudgetWorkspace({ ev: saved }: { ev: EventModel }) {
       {/* Barre d'outils du tableau (collante tant que le tableau est à l'écran) */}
       <div>
       <div className="z-20 mt-5 flex flex-wrap sm:sticky sm:top-32 items-center gap-2 rounded-2xl bg-paper py-2">
-        <div role="group" aria-label="Filtrer" className="flex rounded-lg bg-ink-100 p-1 text-sm font-medium">
+        <div role="group" aria-label="Filtrer" data-seg className="flex rounded-lg bg-ink-100 p-1 text-sm font-medium">
           {([["tout", "Tout"], ["depense", "Dépenses"], ["recette", "Recettes"], ["alertes", `Alertes (${t.alerts.length})`]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={clsx("rounded-lg px-3 py-2 transition-[color,background-color,border-color,opacity,transform]", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>)}
         </div>
         <label className="flex h-9 min-w-[12rem] flex-1 items-center gap-2 rounded-lg bg-white px-3 ring-1 ring-ink-900/8 sm:max-w-xs"><Search className="size-4 text-ink-400" /><span className="sr-only">Rechercher un poste</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un poste, un fournisseur…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>

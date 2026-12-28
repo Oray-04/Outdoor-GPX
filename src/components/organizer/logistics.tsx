@@ -36,7 +36,7 @@ export type P = { ev: EventModel; save: (fn: (e: EventModel) => EventModel) => v
 /** Sous-onglets : mêmes pastilles partout. */
 export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: [T, string][]; label: string }) {
   const ref = useScrollFade<HTMLDivElement>();
-  return <div ref={ref} role="tablist" aria-label={label} className="scroll-row flex w-fit max-w-full gap-1 rounded-lg bg-ink-100 p-1">{items.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={value === k} onClick={() => onChange(k)} className={clsx("shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>;
+  return <div ref={ref} role="tablist" aria-label={label} data-seg className="scroll-row flex w-fit max-w-full gap-1 rounded-lg bg-ink-100 p-1">{items.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={value === k} onClick={() => onChange(k)} className={clsx("shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", value === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>;
 }
 
 /**

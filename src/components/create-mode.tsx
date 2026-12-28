@@ -12,7 +12,7 @@ export function CreateModeSwitch({ mode }: { mode: "tracer" | "generer" }) {
     </Link>
   );
   return (
-    <nav aria-label="Méthode de création" className="flex gap-1 rounded-xl bg-ink-900/[0.06] p-1" data-create-mode>
+    <nav aria-label="Méthode de création" data-seg className="flex gap-1 rounded-xl bg-ink-900/[0.06] p-1" data-create-mode>
       {opt("tracer", "/creer/", "Tracer à la main", PenLine)}
       {opt("generer", "/creer/?mode=generer", "Générer un parcours", Sparkles)}
     </nav>

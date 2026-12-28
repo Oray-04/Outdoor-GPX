@@ -8,6 +8,7 @@ import { useMap } from "@/components/map/use-map";
 import { LayerControl } from "@/components/map/layer-control";
 import { MapFrame, StatBanner } from "@/components/map/map-frame";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/done-button";
 import { Badge } from "@/components/ui/badge";
 import { routesRepo } from "@/lib/repo";
 import { analyzeRoute, GROUP_LABEL, ZONE_KINDS, ZONE_STATUS, type Analysis, sliceByDistance, type Portion, type Ring, type ZoneStatus } from "@/lib/analysis";
@@ -189,7 +190,7 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
   const crossed = useMemo(() => (a ? crossedParcels(a) : []), [a]);
   const shown = crossed.filter((p) => !q.trim() || `${p.commune} ${p.ref} ${p.insee}`.toLowerCase().includes(q.trim().toLowerCase()));
   const comm = a ? communesOf(a) : [], touched = a ? touchedParcels(a) : [];
-  const copyRefs = async () => { try { await navigator.clipboard.writeText(crossed.map((p) => `${p.commune} — ${p.ref}`).join("\n")); setMsg("Références copiées."); } catch { setMsg("Copie impossible : utilisez l'export CSV."); } };
+  const copyRefs = async () => { try { await navigator.clipboard.writeText(crossed.map((p) => `${p.commune} — ${p.ref}`).join("\n")); setMsg("Références copiées."); return true; } catch { setMsg("Copie impossible : utilisez l'export CSV."); return false; } };
   const s = a?.summary;
   const banner = <StatBanner title={`${label}${route ? ` · ${route.name}` : ""}`} items={a ? [{ label: "Parcelles", value: String(crossed.length) }, { label: "Communes", value: String(comm.length) }, { label: "Hors parcelles", value: `${km(a.nonCadastralM, 1)} km` }, { label: "Zonages", value: String(a.zones.length) }] : [{ label: "Distance", value: fmtKm(coords.length > 1 ? cumulative(coords).at(-1)! : 0) }]} />;
   return (
@@ -212,7 +213,7 @@ function RouteView({ route, label, a, stale }: { route: SavedRoute | undefined; 
           {!a ? <p className="p-3 text-ink-500">Lancez l&apos;analyse : parcelles traversées, communes, zonages et chemins.</p>
           : tab === "parcelles" ? (<>
             {stale && <p className="mb-2 rounded-lg bg-ember-100 px-2 py-2 text-xs text-ember-600">Le parcours a été modifié depuis cette analyse : relancez-la.</p>}
-            <div className="mb-2 flex gap-2"><input aria-label="Filtrer les parcelles" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer (commune, section, numéro…)" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3" /><Button size="sm" variant="secondary" onClick={copyRefs}><Copy className="size-4" />Copier</Button></div>
+            <div className="mb-2 flex gap-2"><input aria-label="Filtrer les parcelles" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer (commune, section, numéro…)" className="h-9 min-w-0 flex-1 rounded-lg border border-ink-200 px-3" /><CopyButton size="sm" variant="secondary" onAct={copyRefs} icon={<Copy className="size-4" />}>Copier</CopyButton></div>
             {msg && <p className="mb-2 text-xs text-pine-700">{msg}</p>}
             <p className="mb-2 text-xs text-ink-500">{shown.length} parcelle(s), dans l&apos;ordre du parcours. Sur parcelles : {km(a.routeM - a.nonCadastralM, 2)} km · hors parcelles (voirie, cours d&apos;eau non cadastrés…) : {km(a.nonCadastralM, 2)} km.</p>
             <table className="w-full text-left text-xs" data-cadastre-table="parcelles"><thead><tr className="border-b border-ink-900/8 text-ink-500"><th className="py-1">Commune</th><th>Référence</th><th className="text-right">Entrée</th><th className="text-right">Sur parcelle</th></tr></thead>

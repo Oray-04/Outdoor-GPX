@@ -12,6 +12,8 @@ import { WeatherPanel } from "./weather-panel";
 import { fromTrack } from "@/lib/editor-core";
 import { ElevationChart, type ChartMarker } from "./elevation-chart";
 import { Button } from "@/components/ui/button";
+import { CopyButton, DoneButton } from "@/components/ui/done-button";
+import { FavButton } from "@/components/ui/fav-button";
 import { Badge } from "@/components/ui/badge";
 import { useAllRoutes, useVerified } from "@/lib/route-vm";
 import { routesRepo, reviewsRepo, reportsRepo, useFavorites, toggleFavorite, useLayers } from "@/lib/repo";
@@ -94,13 +96,14 @@ export function RoutePage({ id }: { id: string }) {
       else download(`${safeName(route.name)}-profil.pdf`, await chartToPdf(chartRef.current, { title: route.name, lines: [`Distance ${fmtKm(s.distanceM)} · D+ ${fmtM(s.gainM)} · D- ${fmtM(s.lossM)}`, `Altitude ${fmtM(s.minEle)} - ${fmtM(s.maxEle)} · ${SPORTS[route.sport].label} · durée estimée ${fmtDuration(route.durationMin)}`] }), "application/pdf");
     } catch { setMsg("Export du profil impossible."); }
   };
-  const sendReview = () => { if (!rating) { setMsg("Choisissez une note de 1 à 5."); return; } reviewsRepo.upsert({ id: uid(), routeId: route.id, rating, comment: comment.trim(), at: Date.now() }); setRating(0); setComment(""); setMsg("Avis enregistré sur cet appareil."); };
+  const sendReview = () => { if (!rating) { setMsg("Choisissez une note de 1 à 5."); return false; } reviewsRepo.upsert({ id: uid(), routeId: route.id, rating, comment: comment.trim(), at: Date.now() }); setRating(0); setComment(""); setMsg("Avis enregistré sur cet appareil."); return true; };
   const sendReport = () => { if (!report.trim()) { setReportErr(true); return; } setReportErr(false); reportsRepo.upsert({ id: uid(), routeId: route.id, routeName: route.name, message: report.trim(), at: Date.now(), status: "ouvert" }); setReport(""); setReporting(false); setMsg("Signalement enregistré : il apparaît dans l'administration."); };
   /** Copie d'un parcours publié sur l'appareil (consultation et navigation hors ligne). */
   const saveCopy = () => {
     const st = fromTrack(route.coords, route.pois); const now = Date.now();
     const res = routesRepo.upsert({ id: uid(), name: route.name, description: route.description, sport: route.sport, segs: st.segs, waypoints: st.waypoints, coords: route.coords, pois: st.pois, terrain: route.terrain, visibility: "prive", region: route.region, country: route.country, layer: "mine", source: "import", fileName: "parcours publié", createdAt: now, updatedAt: now });
     setMsg(res.ok ? "Copie enregistrée sur votre appareil : retrouvez-la dans « Mes parcours » et préparez-la dans « Hors ligne »." : res.error ?? "Enregistrement impossible.");
+    return res.ok;
   };
   const del = () => { const saved = routesRepo.get(route.id); routesRepo.remove(route.id); if (saved) undoable(`« ${route.name} » supprimé.`, () => routesRepo.upsert(saved)); router.push("/parcours/"); };
   const upPhoto = async (f?: File) => { if (!f) return; const r = await addPhoto(route.id, f); if (!r.ok) setMsg(r.error ?? "Ajout impossible."); };
@@ -117,8 +120,8 @@ export function RoutePage({ id }: { id: string }) {
           <p className="mt-1 flex items-center gap-2 text-ink-600"><MapPin className="size-4" />{[route.region, route.country].filter(Boolean).join(", ") || "Lieu non renseigné"}{reviews.length > 0 && <span className="ml-3 inline-flex items-center gap-1"><Star className="size-4 fill-ember-400 text-ember-400" />{avg.toFixed(1).replace(".", ",")} ({reviews.length})</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant={isFav ? "primary" : "secondary"} aria-pressed={isFav} onClick={() => toggleFavorite(route.id)}><Heart className={clsx("size-4", isFav && "fill-current")} />{isFav ? "Favori" : "Ajouter aux favoris"}</Button>
-          {route.origin === "community" && <Button variant="brand" onClick={saveCopy}>Enregistrer sur mon appareil</Button>}
+          <FavButton on={isFav} onToggle={() => toggleFavorite(route.id)} />
+          {route.origin === "community" && <DoneButton variant="brand" onAct={saveCopy} done="Enregistré">Enregistrer sur mon appareil</DoneButton>}
           <Button variant="secondary" onClick={() => exp("gpx")}><Download className="size-4" />GPX</Button>
           <Button variant="secondary" onClick={share}><Share2 className="size-4" />Partager</Button>
           <Button variant="secondary" onClick={() => { setIti(true); setTimeout(() => document.getElementById("itinerance")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }), 60); }}><Store className="size-4" />Itinérance</Button>
@@ -160,14 +163,14 @@ export function RoutePage({ id }: { id: string }) {
           <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-medium">Avis et notes</h2>
             <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button key={n} role="radio" aria-checked={rating === n} aria-label={`${n} étoile${n > 1 ? "s" : ""}`} onClick={() => setRating(n)}><Star className={clsx("size-7", n <= rating ? "fill-ember-400 text-ember-400" : "text-ink-300")} /></button>)}</div>
             <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Votre commentaire (optionnel)" rows={3} maxLength={1000} className="mt-3 w-full rounded-lg border border-ink-200 p-3 text-sm" />
-            <Button className="mt-2" size="sm" variant="brand" onClick={sendReview}>Publier mon avis</Button>
+            <DoneButton className="mt-2" size="sm" variant="brand" onAct={sendReview} done="Publié">Publier mon avis</DoneButton>
             <ul className="mt-4 grid gap-3">{reviews.sort((a, b) => b.at - a.at).map((r) => <li key={r.id} className="rounded-lg bg-ink-50 p-3 text-sm"><div className="flex items-center justify-between"><span className="flex">{Array.from({ length: r.rating }).map((_, i) => <Star key={i} className="size-4 fill-ember-400 text-ember-400" />)}</span><button className="text-xs text-ink-400 hover:text-danger" onClick={() => reviewsRepo.remove(r.id)}>Supprimer</button></div>{r.comment && <p className="mt-1">{r.comment}</p>}<p className="mt-1 text-xs text-ink-400">{new Date(r.at).toLocaleDateString("fr-FR")}</p></li>)}</ul>
             <p className="mt-2 text-xs text-ink-400">Les avis sont enregistrés sur cet appareil.</p></section>
         </div>
         <div className="grid content-start gap-6">
           <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-medium">Informations pratiques</h2>
             <dl className="mt-3 grid gap-2 text-sm"><div><dt className="text-ink-400">Départ</dt><dd className="font-medium">{start[1].toFixed(5)}, {start[0].toFixed(5)} · {fmtM(start[2])}</dd></div>{route.sourceUrl && <div><dt className="text-ink-400">Source</dt><dd className="font-medium"><a className="inline-flex items-center gap-1 text-pine-700 underline" href={route.sourceUrl} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink className="size-4" />Page d'origine du parcours</a></dd></div>}<div><dt className="text-ink-400">Type</dt><dd className="font-medium">{route.loop ? "Boucle" : "Aller simple"}</dd></div><div><dt className="text-ink-400">Durée estimée</dt><dd className="font-medium">{fmtDuration(route.durationMin)} (estimation, non contractuelle)</dd></div></dl>
-            <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => { navigator.clipboard?.writeText(`${start[1].toFixed(5)}, ${start[0].toFixed(5)}`); setMsg("Coordonnées copiées."); }}><Copy className="size-4" />Copier</Button>
+            <div className="mt-3 flex flex-wrap gap-2"><CopyButton size="sm" variant="secondary" icon={<Copy className="size-4" />} onAct={async () => { try { await navigator.clipboard.writeText(`${start[1].toFixed(5)}, ${start[0].toFixed(5)}`); setMsg("Coordonnées copiées."); return true; } catch { setMsg("Copie impossible dans ce navigateur."); return false; } }}>Copier</CopyButton>
               <a className="inline-flex h-9 items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 text-sm font-medium hover:bg-ink-50" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/directions?to=${start[1]},${start[0]}`}><ExternalLink className="size-4" />Itinéraire d'accès</a></div></section>
           <section className="rounded-2xl bg-white p-5 ring-1 ring-ink-900/8"><h2 className="text-lg font-medium">Points d'intérêt</h2>
             {route.pois.length ? <ul className="mt-3 grid gap-2">{route.pois.map((p) => <li key={p.id} className="flex items-center gap-2 text-sm"><PoiIcon type={p.type} size={26} /><span className="flex-1">{p.name}</span><span className="text-ink-400">km {(distanceAlong(route.coords, cum, p) / 1000).toFixed(1).replace(".", ",")}</span></li>)}</ul> : <p className="mt-2 text-sm text-ink-500">Aucun point d'intérêt renseigné.</p>}</section>

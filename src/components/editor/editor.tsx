@@ -1,5 +1,6 @@
 "use client";
 import { undoable, ask } from "@/components/ui/feedback";
+import { DoneLabel, useFlash } from "@/components/ui/done-button";
 import { scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Marker, GeoJSONSource } from "maplibre-gl";
@@ -155,6 +156,7 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
     if (JSON.stringify(merged) !== JSON.stringify(st.pois)) setMsg({ kind: "ok", text: "Points d'intérêt mis à jour depuis la logistique de l'événement (partagés avec ce parcours)." });
   }, [storedPoisKey, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
   const saveRef = useRef<() => void>(() => {});
+  const [flash, flashSaved] = useFlash(), savedOk = flash && !dirty;
   const canSave = dirty && hasTrack && elev !== "loading" && coords.length >= 2 && saved !== "saving";
   const save = useCallback(async (): Promise<boolean> => {
     if (st.waypoints.length < 2 || coords.length < 2) { setMsg({ kind: "warn", text: "Tracez au moins deux points avant d'enregistrer." }); return false; }
@@ -171,7 +173,7 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
     if (!rid.current) { createdHere.current = rId; setId(rId); rid.current = rId; window.history.replaceState(null, "", withBase(editorHref(rId))); }
     const savedState = pois === st.pois ? st : { ...st, pois };
     if (savedState !== st) setHist((h) => h.map((x, i) => (i === hi ? savedState : x)));
-    savedSt.current = savedState; savedMeta.current = JSON.stringify(nextMeta); setMeta(nextMeta); setSaved("saved");
+    savedSt.current = savedState; savedMeta.current = JSON.stringify(nextMeta); setMeta(nextMeta); setSaved("saved"); flashSaved();
     setMsg({ kind: "ok", text: "Parcours enregistré dans votre bibliothèque." });
     // Région et pays : complétés ensuite, sans retarder l'enregistrement (service facultatif, 6 s au plus)
     if (!region && !country) {
@@ -657,7 +659,7 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
               <span className={clsx("inline-flex items-center gap-1", dirty ? "font-medium text-ember-600" : "text-ink-500")} aria-live="polite" data-save-state={dirty ? "dirty" : rid.current ? "saved" : "new"}>
                 {saved === "saving" ? <><Loader2 className="size-4 animate-spin" />Enregistrement…</> : dirty ? <><AlertTriangle className="size-4" />Non enregistré</> : rid.current ? <><Check className="size-4 text-pine-600" />Enregistré</> : null}
               </span>
-              <Button size="sm" variant={dirty ? "primary" : "secondary"} className="!h-8 !rounded-lg !px-3 !text-xs" disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><SaveIcon className="size-4" />Enregistrer</Button>
+              <Button size="sm" variant={dirty ? "primary" : "secondary"} className={clsx("!h-8 !rounded-lg !px-3 !text-xs", savedOk && "opacity-100!")} disabled={!canSave} onClick={() => save()} title={hasTrack ? "Enregistrer le parcours dans la bibliothèque (Ctrl+S)" : "Tracez au moins deux points"}><DoneLabel icon={<SaveIcon className="size-4" />} done="Enregistré" ok={savedOk}>Enregistrer</DoneLabel></Button>
             </span>
           </div>
           <p className="px-3 pb-1 pt-1 font-display text-sm font-medium lg:hidden" aria-label="Résumé du parcours">{stats ? `${fmtKm(stats.distanceM)} · +${fmtM(stats.gainM)} · −${fmtM(stats.lossM)} · ${fmtDuration(durationMin)}` : "Posez des points sur la carte"}</p>
@@ -668,7 +670,7 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
                 <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-950/90 px-2 py-1 text-xs font-medium text-white opacity-0 shadow transition-[color,background-color,border-color,opacity,transform] group-hover/tool:opacity-100 group-focus-within/tool:opacity-100">{l}</span></span>))}
             <span className="min-w-0 truncate text-xs text-ink-500" title={`Le tracé privilégie les ${PROFILE_HINT[routeProfile]}`}>{SPORTS[meta.sport].label}</span>
           </div>
-          <div className="mx-3 mb-2 mt-2 flex rounded-lg bg-ink-100 p-1 text-xs font-medium" role="tablist">
+          <div data-seg className="mx-3 mb-2 mt-2 flex rounded-lg bg-ink-100 p-1 text-xs font-medium" role="tablist">
             {([["trace", "Tracé"], ["props", "Infos"], ["poi", "POI"], ["fichiers", "Fichiers"]] as const).map(([k, l]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setSheet((x) => (x === "peek" ? "half" : x)); }} className={clsx("flex-1 rounded-lg py-2 transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-pine-700 shadow-sm" : "text-ink-500 hover:text-ink-800")}>{l}</button>
             ))}

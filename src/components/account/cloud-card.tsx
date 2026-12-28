@@ -5,6 +5,7 @@ import { CloudOff, RefreshCw, LogOut, Check, AlertTriangle, Loader2, Trash2, Key
 import { PASSWORD_FLAG } from "@/lib/access";
 import { cloud } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
+import { DoneLabel, useFlash } from "@/components/ui/done-button";
 import { fr, useAuth } from "@/lib/auth";
 import { clearSyncPause, useSync } from "@/lib/sync";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -83,7 +84,7 @@ function DeleteAccount() {
 function PasswordForm() {
   const auth = useAuth();
   const [needed] = useState(() => typeof window !== "undefined" && !!sessionStorage.getItem(PASSWORD_FLAG));
-  const [open, setOpen] = useState(needed), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [busy, setBusy] = useState(false), [tried, setTried] = useState(false);
+  const [ok, fire] = useFlash(), [open, setOpen] = useState(needed), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [busy, setBusy] = useState(false), [tried, setTried] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm aria-[invalid=true]:border-danger";
   const ctx = { username: auth.identity?.username ?? "", email: auth.user?.email ?? "" };
@@ -94,7 +95,7 @@ function PasswordForm() {
     if (pw !== pw2) return setMsg({ ok: false, text: "Les deux mots de passe ne correspondent pas." });
     setBusy(true); const { error } = await cloud()!.auth.updateUser({ password: pw }); setBusy(false);
     if (error) return setMsg({ ok: false, text: fr(error.message) });
-    sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setTried(false); setMsg({ ok: true, text: `Mot de passe enregistré : connectez-vous avec ${auth.identity?.username ? "votre identifiant ou " : ""}votre e-mail et ce mot de passe.` });
+    fire(); sessionStorage.removeItem(PASSWORD_FLAG); setPw(""); setPw2(""); setTried(false); setMsg({ ok: true, text: `Mot de passe enregistré : connectez-vous avec ${auth.identity?.username ? "votre identifiant ou " : ""}votre e-mail et ce mot de passe.` });
   }
   if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex w-fit items-center gap-2 font-medium text-pine-700 underline" data-action="mot-de-passe"><KeyRound className="size-4" />Changer mon mot de passe</button>;
   return (
@@ -104,7 +105,7 @@ function PasswordForm() {
       <PasswordChecklist pw={pw} username={ctx.username} email={ctx.email} />
       <label className="grid gap-1 text-sm font-medium">Confirmation du mot de passe<PasswordInput autoComplete="new-password" maxLength={72} value={pw2} onChange={(e) => setPw2(e.target.value)} className={inp} invalid={conf === "mismatch"} /></label>
       <p className="min-h-4 text-xs" aria-live="polite">{conf === "ok" && <span className="text-pine-700">Les mots de passe correspondent.</span>}{conf === "mismatch" && <span className="text-danger">Les deux mots de passe ne correspondent pas.</span>}</p>
-      <div className="flex gap-2"><Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Enregistrer</Button>{!needed && <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>}</div>
+      <div className="flex gap-2"><Button type="submit" size="sm" disabled={busy}><DoneLabel done="Enregistré" tight busy={busy} ok={ok}>Enregistrer</DoneLabel></Button>{!needed && <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>}</div>
       {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-pine-700" : "text-danger"}>{msg.text}</p>}
     </form>
   );

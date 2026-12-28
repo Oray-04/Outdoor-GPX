@@ -10,6 +10,7 @@ import { Sheet, type SheetState } from "@/components/layout/sheet";
 import { MapFrame, StatBanner } from "@/components/map/map-frame";
 import { ElevationChart } from "@/components/route/elevation-chart";
 import { Button } from "@/components/ui/button";
+import { DoneButton } from "@/components/ui/done-button";
 import { generateLoops, GenerationError, type Proposal, type Progress } from "@/lib/generator";
 import { PROFILE_HINT, profileForSport, routeVia, surfaceShare } from "@/lib/routing";
 import { addElevation, lastElevationSource } from "@/lib/ign";
@@ -146,7 +147,7 @@ export function GeneratorPage({ modeSwitch }: { modeSwitch?: React.ReactNode } =
     const st = fromTrack(p.coords, []); const now = Date.now(); const sport = PRACTICES.find((x) => x.id === practice)!.sport;
     return { id: uid(), name: `Boucle ${Math.round(p.distanceM / 1000)} km · ${Math.round(p.gainM)} m D+ (générée)`, description: `Générée automatiquement (cible ${km} km${maxGain ? ", dénivelé maximisé" : ""}).`, sport, segs: st.segs, waypoints: st.waypoints, coords: p.coords, pois: [], terrain: [], visibility: "prive", region: "", country: "", layer: "mine", source: "creation", createdAt: now, updatedAt: now };
   };
-  const saveIt = (p: Proposal, open: boolean) => { const r = toRoute(p); const res = routesRepo.upsert(r); if (!res.ok) { setMsg({ kind: "err", text: res.error ?? "Enregistrement impossible." }); return; } if (open) location.assign(withBase(editorHref(r.id))); else setMsg({ kind: "ok", text: "Parcours enregistré dans « Mes parcours »." }); };
+  const saveIt = (p: Proposal, open: boolean) => { const r = toRoute(p); const res = routesRepo.upsert(r); if (!res.ok) { setMsg({ kind: "err", text: res.error ?? "Enregistrement impossible." }); return false; } if (open) location.assign(withBase(editorHref(r.id))); else setMsg({ kind: "ok", text: "Parcours enregistré dans « Mes parcours »." }); return true; };
 
   const idx = (p: Proposal) => props.findIndex((x) => x.id === p.id);
   const inp = "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm";
@@ -204,7 +205,7 @@ export function GeneratorPage({ modeSwitch }: { modeSwitch?: React.ReactNode } =
             })}</ul>
             {selected && <div className="grid gap-2">
               <ElevationChart points={profile} onHover={setHover} height={150} />
-              <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => saveIt(selected, true)}><Pencil className="size-4" />Modifier dans l'éditeur</Button><Button size="sm" variant="secondary" onClick={() => saveIt(selected, false)}><Save className="size-4" />Enregistrer</Button>
+              <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => saveIt(selected, true)}><Pencil className="size-4" />Modifier dans l'éditeur</Button><DoneButton size="sm" variant="secondary" onAct={() => saveIt(selected, false)} icon={<Save className="size-4" />} done="Enregistré">Enregistrer</DoneButton>
                 <Button size="sm" variant="secondary" onClick={() => download(`${safeName("boucle-generee")}.gpx`, serialize("gpx", { name: toRoute(selected).name, coords: selected.coords, pois: [] }), FORMATS.gpx.mime)}><Download className="size-4" />GPX</Button></div>
             </div>}
             <p className="text-xs text-ink-500">L'aller-retour dépend du réseau de chemins : essayez un autre départ pour d'autres boucles. Données OpenStreetMap, rien n'est garanti : vérifiez le tracé (praticabilité, accès) avant de partir.</p>

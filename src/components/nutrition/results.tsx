@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Wheat, Droplets, Sparkles as Salt, Coffee, TriangleAlert, Info, ShieldAlert, FileDown, Save, Package, ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
+import { DoneButton } from "@/components/ui/done-button";
 import type { NutritionResult } from "@/lib/nutrition/engine";
 import { shortfalls, type Gap, type Slot } from "@/lib/nutrition/plan";
 import { gapFixes } from "@/lib/nutrition/gaps";
@@ -57,7 +58,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label="Plan nutritionnel">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="eyebrow">Votre plan</p><h2 className="text-2xl sm:text-3xl">{input.race.name || "Plan de course"}</h2><p className="text-sm text-ink-600">{input.race.distanceKm != null ? `${input.race.distanceKm} km · ` : ""}{input.race.gainM ? `${input.race.gainM} m D+ · ` : ""}{fmtDur(dur)} · départ {input.race.startTime} · {input.weather.tempC} °C, {input.weather.humidityPct} % d&apos;humidité</p></div>
-        <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={onSave}><Save className="size-4" />{saved ? "Plan enregistré" : "Enregistrer le plan"}</Button><Button onClick={onPdf} data-action="pdf"><FileDown className="size-4" />Fiche PDF</Button></div>
+        <div className="flex flex-wrap gap-2"><DoneButton variant="secondary" onAct={() => { onSave(); return true; }} icon={<Save className="size-4" />} done="Enregistré">{saved ? "Plan enregistré" : "Enregistrer le plan"}</DoneButton><Button onClick={onPdf} data-action="pdf"><FileDown className="size-4" />Fiche PDF</Button></div>
       </div>
 
       {/* l'essentiel, en clair */}
@@ -116,7 +117,7 @@ export function Results({ input, r, onPdf, onSave, saved }: { input: PlanInput; 
       {/* détails : un nutriment à la fois, grand graphique */}
       <section className="surface p-4 sm:p-5" aria-labelledby="res-details" data-section="details">
         <h3 id="res-details" className="text-xl font-semibold">Comprendre le détail</h3>
-        <div role="tablist" aria-label="Nutriment" className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
+        <div role="tablist" aria-label="Nutriment" data-seg className="mt-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-ink-100 p-1">{TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={clsx("shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity,transform]", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>{l}</button>)}</div>
         <div className="mt-4 grid gap-3">
           {tab === "carbsG" && <>
             <p className="text-sm text-ink-700">Les glucides (sucres des gels, barres, boissons) sont le carburant de l&apos;effort. Objectif <b>{r.carbs.gph} g/h</b>, soit <b>{r.carbs.totalG} g</b> sur la course{r.carbs.totalG !== r.carbs.flatTotalG ? ` (démarrage progressif ; ${r.carbs.flatTotalG} g sans lui)` : ""}. <Badge ok={r.carbs.source === "calcul"}>{r.carbs.source === "calcul" ? "Calculé" : "Valeur saisie"}</Badge></p>

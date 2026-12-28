@@ -65,13 +65,31 @@ function ToastView() {
   );
 }
 
+const HOLD_MS = 800;
+/**
+ * Suppression définitive : à la souris ou au doigt, maintenir le bouton jusqu'au bout du remplissage (relâcher annule).
+ * Au clavier ou avec un lecteur d'écran, une activation suffit : la question est déjà posée et « Annuler » a le focus.
+ */
+function HoldButton({ label, onDone, onEarly }: { label: string; onDone: () => void; onEarly: () => void }) {
+  const [holding, setHolding] = useState(false), t = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(t.current), []);
+  const stop = () => { if (!t.current) return; clearTimeout(t.current); t.current = undefined; setHolding(false); onEarly(); };
+  return (
+    <button type="button" data-hold={holding ? "en-cours" : ""} aria-describedby="ask-aide"
+      onPointerDown={(e) => { if (e.button || !e.isPrimary || t.current) return; setHolding(true); t.current = setTimeout(() => { t.current = undefined; onDone(); }, HOLD_MS); }}
+      onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop} onContextMenu={(e) => e.preventDefault()} onClick={(e) => { if (e.detail === 0) onDone(); }}
+      className="relative h-10 touch-none select-none overflow-hidden rounded-lg bg-danger px-4 text-sm font-medium text-white transition-colors hover:bg-[#a52e25]"><span className="hold-fill" aria-hidden="true" /><span className="relative">{label}</span></button>
+  );
+}
+
 function AskView() {
   const q = useSyncExternalStore(subscribe, () => question, () => null);
   const [cur, setCur] = useState<Ask | null>(null), [on, setOn] = useState(false);
+  const [early, setEarly] = useState(false);
   const cancelBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!q) return;
-    setCur(q); const r = requestAnimationFrame(() => requestAnimationFrame(() => { setOn(true); cancelBtn.current?.focus(); }));
+    setCur(q); setEarly(false); const r = requestAnimationFrame(() => requestAnimationFrame(() => { setOn(true); cancelBtn.current?.focus(); }));
     return () => cancelAnimationFrame(r);
   }, [q]);
   const answer = (ok: boolean) => {
@@ -84,14 +102,16 @@ function AskView() {
     window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true);
   }); // eslint-disable-line react-hooks/exhaustive-deps
   if (!cur) return null;
+  const hold = cur.danger && /^(Supprimer|Effacer)$/.test(cur.confirm);
   return (
     <div className="fixed inset-0 z-[130] grid place-items-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="ask-texte">
       <div className={clsx("absolute inset-0 bg-ink-950/45 transition-opacity duration-200", on ? "opacity-100" : "opacity-0")} onClick={() => answer(false)} aria-hidden="true" />
       <div className={clsx("relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-lift transition-[opacity,translate] duration-200 ease-out", on ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>
         <p id="ask-texte" className="whitespace-pre-line text-[0.9375rem] leading-relaxed text-ink-900">{cur.message}</p>
+        {hold && <p id="ask-aide" role="status" className="mt-2 text-sm text-ink-600">{early ? "Relâché trop tôt : maintenez" : "Maintenez"} «&nbsp;{cur.confirm}&nbsp;» pour confirmer.</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button ref={cancelBtn} type="button" onClick={() => answer(false)} className="press h-10 rounded-lg border border-ink-900/15 px-4 text-sm font-medium text-ink-900 transition-colors hover:bg-ink-50 active:bg-ink-100">Annuler</button>
-          <button type="button" onClick={() => answer(true)} className={clsx("press h-10 rounded-lg px-4 text-sm font-medium text-white transition-colors", cur.danger ? "bg-danger hover:bg-[#a52e25] active:bg-[#8a261f]" : "bg-pine-700 hover:bg-pine-800 active:bg-pine-900")}>{cur.confirm}</button>
+          {hold ? <HoldButton label={cur.confirm} onDone={() => answer(true)} onEarly={() => setEarly(true)} /> : <button type="button" onClick={() => answer(true)} className={clsx("press h-10 rounded-lg px-4 text-sm font-medium text-white transition-colors", cur.danger ? "bg-danger hover:bg-[#a52e25] active:bg-[#8a261f]" : "bg-pine-700 hover:bg-pine-800 active:bg-pine-900")}>{cur.confirm}</button>}
         </div>
       </div>
     </div>

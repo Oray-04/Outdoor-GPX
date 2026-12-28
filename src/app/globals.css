@@ -107,6 +107,37 @@ p, li { text-wrap: pretty; }
 /* retour à l'appui : instantané, dès le contact (les boutons « .press » ont leur propre teinte d'appui) */
 :where(a, button, [role="button"], [role="tab"], summary, label:has(> input[type="checkbox"], > input[type="radio"])) { -webkit-tap-highlight-color: transparent; }
 :where(a[href], button, [role="button"], [role="tab"], summary):not(.press, :disabled, [aria-disabled="true"], .maplibregl-marker, .maplibregl-marker *, .atlas-marker):active { opacity: 0.72; transition: opacity 0s; }
+/* ── Micro-interactions des boutons (mouvements de 1 à 4 px, coupés par « animations réduites » plus bas) ── */
+/* enfoncement */
+.press { transition-property: color, background-color, border-color, opacity, transform; transition-duration: 0.15s, 0.15s, 0.15s, 0.15s, 0.22s; transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-out-soft); }
+.press:active:not(:disabled) { transform: translateY(1px) scale(0.99); transition-duration: 0s, 0s, 0s, 0s, 0.07s; }
+/* flèche d'un lien ou d'un bouton d'action */
+:is(a, button) .lucide-arrow-right { transition: transform 0.2s var(--ease-out-soft), color 0.15s; }
+:is(a, button):is(:focus-visible, :active) .lucide-arrow-right { transform: translateX(4px); }
+@media (hover: hover) { :is(a, button):hover .lucide-arrow-right { transform: translateX(4px); } }
+/* sélecteurs sur fond gris : fond blanc glissant (positions posées par components/ui/seg-thumb.tsx) */
+[data-seg] { position: relative; isolation: isolate; }
+[data-seg-on]::before { content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: var(--seg-w); height: var(--seg-h); transform: translate(var(--seg-x), var(--seg-y)); border-radius: var(--seg-radius); background: #fff; box-shadow: var(--seg-shadow); pointer-events: none; }
+[data-seg-on="pret"]::before { transition: transform 0.28s var(--ease-out-soft), width 0.28s var(--ease-out-soft), height 0.28s var(--ease-out-soft); }
+[data-seg-on] > :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) { background-color: transparent; box-shadow: none; }
+[data-seg] > :is(a, button):not(.maplibregl-marker, .maplibregl-marker *) { position: relative; }
+[data-seg] > :is(a, button)::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.6); clip-path: inset(0 100% 0 0); transition: clip-path 0.24s var(--ease-out-soft); pointer-events: none; }
+@media (hover: hover) { [data-seg] > :is(a, button):not([aria-selected="true"], [aria-pressed="true"], [aria-current="page"], :disabled):hover::before { clip-path: inset(0); } }
+/* libellés superposés (repos, envoi, fait) : la case garde la taille du plus large */
+.done-label { display: inline-grid; align-items: center; justify-items: center; }
+.done-label[data-icon] { justify-items: start; }
+.done-label > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.15s ease-out, visibility 0.15s; }
+.done-label > [data-on] { opacity: 1; visibility: visible; }
+.done-tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+[data-on] > .done-tick path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.24s ease-out 0.05s; }
+/* maintien pour supprimer */
+.hold-fill { position: absolute; inset: 0; background: rgb(10 21 20 / 0.35); transform: scaleX(0); transform-origin: left; transition: transform 0.16s ease-out; }
+[data-hold="en-cours"] > .hold-fill { transform: scaleX(1); transition: transform 0.8s linear; }
+/* favori */
+.fav-pop { animation: fav-pop 0.32s var(--ease-out-soft); }
+@keyframes fav-pop { 40% { transform: scale(1.28); } }
+@media (prefers-reduced-motion: reduce) { .press:active:not(:disabled), :is(a, button) .lucide-arrow-right { transform: none !important; } }
+
 /* accueil : voile flou derrière les textes du hero, fondu sur ses bords (pas de cadre visible) */
 /* accueil : ombre portée discrète derrière les lettres, pour détacher le texte quelle que soit la luminosité de la photo (aucun encadré) */
 .hero-shadow { text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 14px rgb(0 0 0 / 0.38); }
