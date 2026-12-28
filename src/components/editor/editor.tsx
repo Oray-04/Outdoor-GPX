@@ -3,7 +3,7 @@ import { undoable, ask } from "@/components/ui/feedback";
 import { scrollBehavior } from "@/lib/spring";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Marker, GeoJSONSource } from "maplibre-gl";
-import { Eye, EyeOff, X, Undo2, Redo2, Route, Route as RouteIcon, ArrowLeftRight, Repeat, Trash2, Copy, Scissors, Flag, Upload, Download, MapPin, Loader2, Check, AlertTriangle, Plus, Merge, LocateFixed, Wand2, Save as SaveIcon, Bike, MountainSnow, Zap, Footprints, ChevronDown, Layers } from "lucide-react";
+import { Eye, EyeOff, X, Undo2, Redo2, Route, Route as RouteIcon, ArrowLeftRight, Repeat, Trash2, Copy, Scissors, Flag, Upload, Download, MapPin, Loader2, Check, AlertTriangle, Plus, Merge, LocateFixed, Wand2, Save as SaveIcon, Bike, MountainSnow, Zap, Footprints, ChevronDown, Layers, Pencil } from "lucide-react";
 import clsx from "clsx";
 import { StraightSegment } from "./trace-mode-icons";
 import { useMap } from "@/components/map/use-map";
@@ -14,7 +14,8 @@ import { MapFrame, StatBanner } from "@/components/map/map-frame";
 import { ElevationChart, type ChartMarker } from "@/components/route/elevation-chart";
 import { Button } from "@/components/ui/button";
 import { PoiIcon } from "@/components/ui/poi-icon";
-import { poiMarkerEl, poiPopupEl } from "@/lib/poi-icons";
+import { poiMarkerEl, poiPinSvg, poiPopupEl } from "@/lib/poi-icons";
+import { PoiPanel, fmtCoords, isTouchScreen, revealOnMap, usePoiMove } from "@/components/map/poi-move";
 import { routeMarkerEl } from "@/lib/route-markers";
 import * as E from "@/lib/editor-core";
 import { addElevation, seedElevations } from "@/lib/ign";
@@ -222,10 +223,24 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
   const routeProfile = profileForSport(meta.sport);
   const routerRef = useRef(makeRouter({ engine, profile: routeProfile }));
   routerRef.current = makeRouter({ engine, profile: routeProfile, onSource: setLastSource });
+  // écran tactile : toucher un POI ouvre son panneau ; il ne se déplace qu'avec « Déplacer », puis « Valider »
+  const [panelId, setPanelId] = useState<string | null>(null), [panelNote, setPanelNote] = useState<string | null>(null);
+  const poiMove = usePoiMove({
+    map, ml,
+    resolve: (_, lng, lat) => ({ lng: +lng.toFixed(6), lat: +lat.toFixed(6), info: coords.length > 1 ? poiWhere(lng, lat) : undefined }),
+    onValidate: (pid, lng, lat) => { commit({ ...st, pois: st.pois.map((x) => (x.id === pid ? { ...x, lng, lat } : x)) }); setPanelNote("Nouvelle position validée. Touchez « Enregistrer » pour la conserver."); },
+  });
+  const poiWhere = (lng: number, lat: number) => { const pr = E.projectOnTrack(coords, cum, lng, lat); return `km ${(pr.atM / 1000).toFixed(1).replace(".", ",")}, ${pr.offM > 15 ? `à ${Math.round(pr.offM)} m du tracé` : "sur le tracé"}`; };
+  const poiMovingRef = useRef(false); poiMovingRef.current = !!poiMove.moving;
+  const panelPoi = panelId ? st.pois.find((x) => x.id === panelId) : undefined;
+  const closePanel = () => { poiMove.cancel(); setPanelId(null); setPanelNote(null); };
+  useEffect(() => { if (panelId && !panelPoi) closePanel(); }, [panelId, !!panelPoi]); // eslint-disable-line react-hooks/exhaustive-deps
   const clickRef = useRef<(lng: number, lat: number, px: { x: number; y: number }) => void>(() => {});
   clickRef.current = (lng, lat, px) => {
     const m = map.current; if (!m || busy) return;
     if (Date.now() - suppressClick.current < 400) return; // clic fantôme à la fin d'un tirage
+    if (poiMove.tap(lng, lat)) return;
+    if (panelPoi) { closePanel(); return; } // premier appui hors du panneau : il se ferme, sans ajouter de point au tracé
     if (sectMode) {
       if (coords.length < 2) return;
       const pr = E.projectOnTrack(coords, cum, lng, lat);
@@ -275,7 +290,7 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
     const m = map.current, lib = ml.current; if (!m || !lib || !ready) return;
     const start = (e: { lngLat: { lng: number; lat: number }; point: { x: number; y: number }; originalEvent: MouseEvent | TouchEvent; preventDefault: () => void }) => {
       const md = modesRef.current; const oe = e.originalEvent;
-      if (md.poiMode || sectModeRef.current || md.busy || dragRef.current || stRef.current.segs.length === 0) return;
+      if (poiMovingRef.current || md.poiMode || sectModeRef.current || md.busy || dragRef.current || stRef.current.segs.length === 0) return;
       if ((oe.target as HTMLElement | null)?.closest?.(".maplibregl-marker")) return; // un marqueur existant gère son propre glissement
       if ("button" in oe && oe.button !== 0) return;
       if ("touches" in oe && oe.touches.length !== 1) return;
@@ -364,7 +379,9 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
     for (const p of st.pois) {
       const d = poiMarkerEl(p.type, p.name);
       d.addEventListener("click", (ev) => {
-        ev.stopPropagation(); setTab("poi"); setSelPoi(p.id);
+        ev.stopPropagation(); setSelPoi(p.id);
+        if (isTouchScreen()) { setPanelNote(null); setPanelId(p.id); requestAnimationFrame(() => requestAnimationFrame(() => revealOnMap(m, p.lng, p.lat))); return; }
+        setTab("poi");
         new lib.Popup({ closeButton: true, closeOnClick: false, offset: 40 }).setLngLat([p.lng, p.lat]).setDOMContent(poiPopupEl(p.type, p.name, "Modifiable dans l'onglet POI")).addTo(m);
       });
       poiMarkers.current.push(new lib.Marker({ element: d, anchor: "bottom" }).setLngLat([p.lng, p.lat]).addTo(m));
@@ -626,6 +643,12 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
         <ElevationChart ref={chartRef} points={profile} markers={chartMarkers} onHover={chartHover} activeIndex={hoverIdx} height={150} coords={coords} selection={zone} onSelect={onZone} selectionActions={zoneActions} />
       </div>
 
+      {panelPoi && <PoiPanel icon={<PoiIcon type={panelPoi.type} size={36} />} name={panelPoi.name || POI_TYPES[panelPoi.type].label} category={POI_TYPES[panelPoi.type].label} note={panelNote} move={poiMove} onClose={closePanel}
+        onMove={() => { setPanelNote(null); setPoiMode(null); poiMove.start({ id: panelPoi.id, name: panelPoi.name, lng: panelPoi.lng, lat: panelPoi.lat, svg: poiPinSvg(panelPoi.type, 44) }); }}
+        rows={[["Coordonnées", fmtCoords(panelPoi.lng, panelPoi.lat)], ...(coords.length > 1 ? [["Position", poiWhere(panelPoi.lng, panelPoi.lat)] as [string, string]] : []), ...(panelPoi.common ? [["Partage", "Commun à plusieurs parcours"] as [string, string]] : [])]}
+        actions={[{ id: "fiche", label: "Renommer", icon: <Pencil className="size-4" />, onClick: () => { closePanel(); setTab("poi"); setSheet((x) => (x === "peek" ? "half" : x)); setTimeout(() => document.getElementById(`poi-${panelPoi.id}`)?.scrollIntoView({ block: "center" }), 60); } },
+          { id: "supprimer", label: "Supprimer", icon: <Trash2 className="size-4" />, danger: true, onClick: async () => { if (await ask(`Supprimer « ${panelPoi.name} » de ce parcours ?`, { confirm: "Supprimer", danger: true })) { closePanel(); commit({ ...stRef.current, pois: stRef.current.pois.filter((x) => x.id !== panelPoi.id) }); } } }]} />}
+
       <Sheet floating state={sheet} onState={setSheet} side="right" label="Propriétés du parcours" className="lg:relative lg:col-start-1 lg:row-start-1 lg:m-3 lg:w-[21rem] lg:justify-self-end" header={<div className="border-b border-ink-900/8">
           {modeSwitch && <div className="px-3 pt-1 lg:pt-3">{modeSwitch}</div>}
           <div className="flex items-center justify-between gap-2 px-3 pt-1 lg:pt-3">
@@ -745,7 +768,7 @@ export function Editor({ routeId, modeSwitch }: { routeId?: string; modeSwitch?:
             {usedBy.length > 0 && <p className="rounded-lg bg-pine-50 px-3 py-2 text-xs text-pine-800" data-shared="1">Points partagés avec la logistique de {usedBy.map((e) => `« ${e.name} »`).join(", ")} : ajoutés, déplacés ou supprimés ici, ils le sont aussi là-bas après « Enregistrer » (et inversement). Ravitaillement, eau, contrôle, secours, parking, passage (signaleur) et point de vue y deviennent des postes.</p>}
             <div className="flex flex-wrap gap-2">{(Object.keys(POI_TYPES) as PoiType[]).map((t) => <button key={t} aria-pressed={poiMode === t} onClick={() => setPoiMode(poiMode === t ? null : t)} className={clsx("inline-flex items-center gap-2 rounded-md border py-1 pl-1 pr-3 text-xs font-medium", poiMode === t ? "border-transparent text-white" : "border-ink-200")} style={poiMode === t ? { background: POI_TYPES[t].color } : undefined}><PoiIcon decorative type={t} size={22} className={poiMode === t ? "ring-2 ring-white/70" : ""} />{POI_TYPES[t].label}</button>)}</div>
             <ul className="grid gap-2">{st.pois.map((p) => (
-              <li key={p.id} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
+              <li key={p.id} id={`poi-${p.id}`} className={clsx("flex items-center gap-2 rounded-lg border p-2", selPoi === p.id ? "border-pine-600 bg-pine-50" : "border-ink-900/8")}>
                 <PoiIcon type={p.type} size={28} />
                 {p.common && <span className="shrink-0 rounded-md bg-glacier-100 px-2 py-1 text-xs font-medium text-glacier-600" title="Point commun à plusieurs parcours : toute modification enregistrée ici est reportée sur les autres ; le supprimer ici le retire seulement de ce parcours">Commun</span>}
                 <input aria-label="Nom du point" className="min-w-0 flex-1 rounded border border-transparent px-1 py-1 text-sm hover:border-ink-200" value={p.name} onChange={(e) => commit({ ...st, pois: st.pois.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)) })} />

@@ -22,6 +22,7 @@ export const MAP_LOCALE = {
 export function isEmbeddedMap(e: HTMLElement | null): boolean {
   if (!e || typeof window === "undefined") return false;
   if (e.closest('[data-fullscreen="true"], .fixed.inset-0') || (document.fullscreenElement && document.fullscreenElement.contains(e))) return false;
+  if (e.closest("[data-poi-moving]") || e.querySelector("[data-poi-moving]")) return false; // point en cours de déplacement au doigt : gestes de carte normaux
   const w = e.closest("[data-workspace]");
   if (!w) return true;
   const kind = w.getAttribute("data-workspace");

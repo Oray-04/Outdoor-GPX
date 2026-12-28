@@ -9,11 +9,12 @@ import { Field, RequiredLegend, filled } from "@/components/ui/field";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GeoJSONSource, Marker, Popup } from "maplibre-gl";
-import { ArrowLeft, Plus, Trash2, FileDown, Printer, Users, X, UserPlus, Check, Flag, FlagTriangleRight, MapPinned, ArrowRight, CircleAlert, CircleDashed, ChevronDown, Loader2, Sheet, Eye } from "lucide-react";
+import { Pencil, ArrowLeft, Plus, Trash2, FileDown, Printer, Users, X, UserPlus, Check, Flag, FlagTriangleRight, MapPinned, ArrowRight, CircleAlert, CircleDashed, ChevronDown, Loader2, Sheet, Eye } from "lucide-react";
 import clsx from "clsx";
 import { useMap } from "@/components/map/use-map";
 import { LayerControl } from "@/components/map/layer-control";
 import { MapFrame } from "@/components/map/map-frame";
+import { PoiPanel, fmtCoords, isTouchScreen, revealOnMap, usePoiMove, type PanelAction } from "@/components/map/poi-move";
 import { PoiIcon } from "@/components/ui/poi-icon";
 import { poiPinSvg } from "@/lib/poi-icons";
 import { routeMarkerSvg } from "@/lib/route-markers";
@@ -132,7 +133,24 @@ export function Logistics({ ev, save }: P) {
   };
   const upd = (id: string, patch: Partial<Post>) => save((e) => ({ ...e, posts: e.posts.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
 
+  // écran tactile : toucher un poste ouvre son panneau ; il ne se déplace qu'avec « Déplacer », puis « Valider »
+  const [panelId, setPanelId] = useState<string | null>(null), [panelNote, setPanelNote] = useState<string | null>(null);
+  const poiMove = usePoiMove({
+    map, ml,
+    resolve: (id, lng, lat) => {
+      const p = posts.find((x) => x.id === id), rt = routeNow(); if (!p || !rt || rt.coords.length < 2) return { lng: +lng.toFixed(6), lat: +lat.toFixed(6) };
+      const at = placeOn(rt.coords, p.kind, lng, lat); return { lng: at.lng, lat: at.lat, info: `km ${at.km.toFixed(1).replace(".", ",")}, ${at.offTrackM ? `à ${at.offTrackM} m du tracé` : "sur le tracé"}` };
+    },
+    onValidate: (id, lng, lat) => { const p = posts.find((x) => x.id === id); if (!p) return; moveRef.current(p, lng, lat); setPanelNote("Nouvelle position validée. Touchez « Enregistrer » pour la conserver."); },
+  });
+  const panelPost = panelId ? posts.find((p) => p.id === panelId) : undefined;
+  const closePanel = () => { poiMove.cancel(); setPanelId(null); setPanelNote(null); };
+  useEffect(() => { if (panelId && !panelPost) closePanel(); }, [panelId, !!panelPost]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { closePanel(); }, [raceId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   clickRef.current = (lng, lat) => {
+    if (poiMove.tap(lng, lat)) return;
+    if (panelPost) { closePanel(); return; } // premier appui hors du panneau : il se ferme, sans poser de poste
     if (!race) return;
     const rt = routeNow();
     if (rt && rt.coords.length > 1 && !isEndpoint(kind)) {
@@ -207,10 +225,10 @@ export function Logistics({ ev, save }: P) {
       const b = postMarkerEl(p.kind, postNumbers(ev).get(p.id)?.n ?? i + 1, `${vols.length}/${need}`, POST_STATUS[postStatus(ev, p)].color, sel === p.id, !!p.auto, `Poste ${i + 1} — ${p.name} (km ${p.km})${p.offTrackM ? `, à ${p.offTrackM} m du tracé` : ""} : ${vols.length ? vols.map((v) => v.name).join(", ") : "aucun bénévole"}${p.auto ? " — proposé, à vérifier" : ""}${postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p).length > 1 ? " — commun à plusieurs parcours" : ""}. Glisser pour déplacer.`);
       if (postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p).length > 1) { const ring = document.createElement("span"); ring.className = "absolute -bottom-1.5 -right-2 rounded-full border border-white bg-glacier-600 px-1 text-[9px] font-medium leading-[0.95rem] text-white shadow"; ring.textContent = `×${postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p).length}`; ring.title = "Commun à plusieurs parcours"; b.append(ring); }
       // grand écran : la fiche du poste (à côté de la carte) est amenée en vue ; petit écran : la carte reste en place (la fiche est dessous)
-      b.addEventListener("click", (e) => { e.stopPropagation(); setSel(p.id); if (window.matchMedia("(min-width: 1024px)").matches) setTimeout(() => document.getElementById(`post-${p.id}`)?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() }), 50); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); setSel(p.id); if (isTouchScreen()) { setPanelNote(null); setPanelId(p.id); requestAnimationFrame(() => requestAnimationFrame(() => revealOnMap(m, p.lng!, p.lat!))); return; } if (window.matchMedia("(min-width: 1024px)").matches) setTimeout(() => document.getElementById(`post-${p.id}`)?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() }), 50); });
       // orientation : le marqueur pivote autour de sa pointe (le point exact du poste), indépendamment de l'orientation de la carte
       b.style.transformOrigin = "50% 100%";
-      const mk = new lib.Marker({ element: b, anchor: "bottom", draggable: true, rotation: p.rotation ?? 0, rotationAlignment: "viewport" }).setLngLat([p.lng, p.lat]).addTo(m);
+      const mk = new lib.Marker({ element: b, anchor: "bottom", draggable: !isTouchScreen(), rotation: p.rotation ?? 0, rotationAlignment: "viewport" }).setLngLat([p.lng, p.lat]).addTo(m);
       mk.on("dragend", () => { const ll = mk.getLngLat(); moveRef.current(p, ll.lng, ll.lat); });
       marks.current.push(mk); markOf.current.set(p.id, mk);
     });
@@ -244,6 +262,7 @@ export function Logistics({ ev, save }: P) {
   useEffect(() => {
     const m = map.current, lib = ml.current; if (!m || !lib || !ready) return;
     popup.current?.remove(); popup.current = null;
+    if (panelId) return; // le panneau remplace la bulle
     const idx = posts.findIndex((x) => x.id === sel), p = posts[idx]; if (!p || p.lng == null || p.lat == null) return;
     const vols = volunteersAt(ev, p.id), box = document.createElement("div"); box.className = "text-sm";
     const h = document.createElement("div"); h.className = "font-medium"; h.textContent = `Poste ${idx + 1} — ${p.name}`;
@@ -252,7 +271,7 @@ export function Logistics({ ev, save }: P) {
     box.append(h, k, l);
     popup.current = new lib.Popup({ closeButton: true, closeOnClick: false, offset: 40 }).setLngLat([p.lng, p.lat]).setDOMContent(box).addTo(m);
     popup.current.on("close", () => setSel((x) => (x === p.id ? null : x)));
-  }, [sel, posts, ev.volunteers, ready, map, ml]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sel, posts, ev.volunteers, ready, map, ml, panelId]); // eslint-disable-line react-hooks/exhaustive-deps
   const autoN = posts.filter((p) => p.auto).length;
   const geo = () => space.allRoutes().map((r) => ({ id: r.id, name: r.name, coords: r.coords }));
   /** Cartes PDF cadrées sur chaque parcours et tous ses postes, même fond que la carte affichée. */
@@ -381,8 +400,20 @@ export function Logistics({ ev, save }: P) {
     </div>
   );
   const hint = msg ?? (hasRoute ? `Choisissez un type puis cliquez sur la carte : près du tracé, le poste s'aimante sur la trace ; plus loin (parking, secours sur accès véhicule…), il reste où vous cliquez. Glissez un marqueur pour l'ajuster. Chaque poste est aussi un point d'intérêt du parcours « ${route!.name} » : une seule saisie, visible des deux côtés.` : "Liez un parcours à cette course pour placer les postes sur le tracé et les partager avec lui.");
+  const poiPanel = (() => {
+    const p = panelPost; if (!p || p.lng == null || p.lat == null) return null;
+    const vols = volunteersAt(ev, p.id), on = postRaceIds(ev.posts.find((x) => x.id === p.id) ?? p), fixed = isEndpoint(p.kind) && hasRoute, full = !!map.current?.getContainer().closest('[data-fullscreen="true"], :fullscreen'), ic = POST_ICON[p.kind];
+    const actions: PanelAction[] = [];
+    if (!full) actions.push({ id: "fiche", label: "Fiche", icon: <Pencil className="size-4" />, onClick: () => { setFilter("tous"); closePanel(); setTimeout(() => document.getElementById(`post-${p.id}`)?.scrollIntoView({ block: "center", behavior: scrollBehavior() }), 60); } });
+    if (!fixed) actions.push({ id: "supprimer", label: "Supprimer", icon: <Trash2 className="size-4" />, danger: true, onClick: () => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); void remove(p); } });
+    return <PoiPanel icon={<PostIcon kind={p.kind} size={36} />} name={p.name} category={`${POST_KINDS[p.kind].label} · poste ${postNumbers(ev).get(p.id)?.n ?? ""}`} note={panelNote} move={poiMove} onClose={closePanel} actions={actions}
+      onMove={() => { setPanelNote(null); poiMove.start({ id: p.id, name: p.name, lng: p.lng!, lat: p.lat!, svg: ic === "start" || ic === "finish" ? routeMarkerSvg(ic, 48) : poiPinSvg(ic, 44) }); }}
+      rows={[["Coordonnées", fmtCoords(p.lng, p.lat)], ["Position", `km ${p.km.toFixed(1).replace(".", ",")}${p.offTrackM ? `, à ${p.offTrackM} m du tracé` : hasRoute ? ", sur le tracé" : ""}`], ["Bénévoles", `${vols.length}/${p.staffNeeded}${vols.length ? ` · ${vols.map((v) => v.name).join(", ")}` : ""}`],
+        ...(on.length > 1 ? [["Commun à", on.map((id) => ev.races.find((r) => r.id === id)?.label).join(", ")] as [string, string]] : []), ...(p.cutoffH != null ? [["Barrière", `${String(p.cutoffH).replace(".", ",")} h après le départ`] as [string, string]] : []), ...(p.note ? [["Consignes", p.note] as [string, string]] : [])]} />;
+  })();
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      {poiPanel}
       {tools}
       {counts.length > 0 && <ul aria-label="Équipements et postes sur la carte" className="flex flex-wrap gap-2 text-xs">{counts.map(([k, n]) => <li key={k} className="inline-flex items-center gap-1 rounded-lg bg-white py-1 pl-1 pr-3 font-medium text-ink-700 ring-1 ring-ink-900/8"><PostIcon kind={k} size={18} />{POST_KINDS[k].label} · {n}</li>)}</ul>}
       {(candidates.length > 0 || onTrack.length > 0) && <section aria-label="Postes communs détectés" className="rounded-2xl border border-glacier-500/40 bg-glacier-100/60 p-3" data-candidates>
@@ -402,7 +433,7 @@ export function Logistics({ ev, save }: P) {
               <p className="line-clamp-2 text-xs text-ink-600 [@media(max-height:480px)]:line-clamp-1" aria-live="polite">{(space.status === "error" && `${space.error} Vos modifications sont conservées.`) || msg || "Choisissez un type, puis touchez la carte pour placer le poste. Glissez un marqueur pour l'ajuster."}</p>
             </div>
           </div>
-          <p className="mt-2 text-xs text-ink-500"><span className="hidden [@media(pointer:fine)]:inline">Molette : zoom · glisser : déplacer · clic droit + glisser : tourner · boussole : nord · poignée ⟳ : orienter le poste.</span><span className="[@media(pointer:fine)]:hidden">Deux doigts : déplacer, zoomer, tourner · boussole : nord · poignée ⟳ : orienter le poste.</span></p>
+          <p className="mt-2 text-xs text-ink-500"><span className="hidden [@media(pointer:fine)]:inline">Molette : zoom · glisser : déplacer · clic droit + glisser : tourner · boussole : nord · poignée ⟳ : orienter le poste.</span><span className="[@media(pointer:fine)]:hidden">Toucher un poste : ses informations et « Déplacer » · deux doigts : déplacer la carte, zoomer, tourner · boussole : nord · poignée ⟳ : orienter le poste.</span></p>
           <p className="mt-1 text-xs text-ink-500" aria-live="polite">{busy ? <span className="inline-flex items-center gap-2 font-medium text-pine-700"><Loader2 className="size-4 animate-spin" />{busy}</span> : hint}</p>
           <div className="mt-2">{actions}</div>
         </div>

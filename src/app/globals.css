@@ -263,3 +263,17 @@ main > *:has([data-fullscreen="true"], .fixed.inset-0) { animation: none; transf
   .glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .text-white\/55, .text-white\/60, .text-white\/70 { color: rgb(255 255 255 / 0.85); }
 }
+
+/* Point d'intérêt en cours de déplacement au doigt : le repère provisoire ressort, les autres s'effacent et ne réagissent plus */
+[data-poi-moving] .maplibregl-marker:not([data-poi-move]) { opacity: 0.4 !important; pointer-events: none; }
+[data-poi-moving] :is(.maplibregl-popup, [data-rotate]) { display: none; }
+.poi-move-pin { display: block; transform-origin: bottom; transition: transform 150ms ease-out; }
+.poi-move-pin::before { content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; translate: -50% 0; border-radius: 50%; border: 3px solid var(--color-ember-600); background: rgb(255 255 255 / 0.55); }
+.poi-move-pin > svg { position: relative; }
+[data-poi-move][data-grabbed] .poi-move-pin { transform: translateY(-8px) scale(1.1); }
+.poi-move-grip { position: absolute; left: 50%; top: calc(100% + 14px); display: grid; place-items: center; width: 52px; height: 52px; translate: -50% 0; border-radius: 50%; border: 3px solid #fff; background: var(--color-ember-600); color: #fff; box-shadow: 0 2px 8px rgb(8 19 15 / 0.35); }
+[data-poi-move][data-grabbed] .poi-move-grip { background: var(--color-ember-800); }
+@media (prefers-reduced-motion: reduce) { .poi-move-pin { transition: none; } }
+/* Panneau d'un point ouvert : le volet du parcours lui laisse la place ; pendant le déplacement, les outils de tracé aussi */
+@media (max-width: 1023px) { body:has([data-poi-panel]) aside[data-s] { visibility: hidden; } }
+[data-workspace]:has([data-poi-moving]) [data-editor-toolbar] { visibility: hidden; }
